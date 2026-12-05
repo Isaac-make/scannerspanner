@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-05T20:35:56.468024+00:00",
+  "timestamp": "2026-12-05T21:35:33.016398+00:00",
   "meta": {
     "universe_stocks": {
       "total": 316,
@@ -7,19 +7,21 @@
       "GB": 61
     },
     "universe": 26,
-    "discovered": 3,
+    "discovered": 6,
     "topdown": {
       "universe": 316,
       "volume_spikes": 21,
       "brands_swept": 200,
       "trends_requests": 40,
       "rate_limited_brands_carried": 0,
-      "promoted": 6
+      "promoted": 3
     },
     "carried_from_retry_queue": 0,
     "still_rate_limited": [],
     "deferred_for_time": 0,
-    "runtime_sec": 1009
+    "runtime_sec": 801,
+    "serpapi_credits_this_run": 0,
+    "serpapi_credits_this_month": 0
   },
   "evaluations": [
     {
@@ -38,7 +40,7 @@
         "asin_uk": null,
         "origin": "topdown",
         "notes": [
-          "topdown prescreen US surge 157.1%, volume x2.44"
+          "topdown prescreen US surge 335.0%, volume x2.44"
         ]
       },
       "metrics": {
@@ -50,43 +52,9 @@
         "market_cap_fmt": "$5.28B",
         "next_earnings": "2027-03-17",
         "days_to_earnings": 102,
-        "surge_pct": 423.5,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 3.83,
-            "recent_avg": 9.86,
-            "surge_pct": 157.1,
-            "peak_date": "2026-11-28",
-            "peak_age_days": 7,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "PASS",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 2.78,
-            "recent_avg": 14.57,
-            "surge_pct": 423.5,
-            "peak_date": "2026-11-28",
-            "peak_age_days": 7,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [
-          "GB"
-        ],
-        "velocity_sources": {
-          "google_trends": "PASS",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "PASS"
-        },
-        "revenue_yoy_pct": -0.3
+        "revenue_yoy_pct": -0.3,
+        "financial_news_mentions": 69,
+        "msrp_source": null
       },
       "gates": [
         {
@@ -117,56 +85,6 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
-          "status": "PASS",
-          "summary": "Search surge [US 157.1%, GB 423.5%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
-          "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 3.83,
-                "recent_avg": 9.86,
-                "surge_pct": 157.1,
-                "peak_date": "2026-11-28",
-                "peak_age_days": 7,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              },
-              "GB": {
-                "status": "PASS",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 2.78,
-                "recent_avg": 14.57,
-                "surge_pct": 423.5,
-                "peak_date": "2026-11-28",
-                "peak_age_days": 7,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "PASS",
-              "articles_30d": 130,
-              "velocity_ratio": 15.37
-            }
-          }
-        },
-        {
           "name": "Fundamental health",
           "status": "FAIL",
           "summary": "revenue -0.3% YoY (falling knife).",
@@ -181,7 +99,7 @@
             },
             "guidance_cut_headlines": [],
             "six_month_return_pct": -8.0,
-            "surge_pct": 423.5
+            "surge_pct": null
           }
         }
       ]
@@ -191,9 +109,9 @@
       "as_of": null,
       "flags": [],
       "candidate": {
-        "product": "Gildan Activewear",
-        "ticker": "GIL",
-        "company": "Gildan Activewear Inc.",
+        "product": "Mama's Creations",
+        "ticker": "MAMA",
+        "company": "Mama's Creations, Inc.",
         "relationship": "owner",
         "msrp": null,
         "msrp_source": "none",
@@ -202,477 +120,27 @@
         "asin_uk": null,
         "origin": "topdown",
         "notes": [
-          "topdown prescreen US surge 328.6%"
+          "topdown prescreen US surge 200.0%"
         ]
       },
       "metrics": {
-        "product": "Gildan Activewear",
-        "ticker": "GIL",
-        "price": 34.78,
+        "product": "Mama's Creations",
+        "ticker": "MAMA",
+        "price": 11.37,
         "price_date": "2026-12-04",
-        "market_cap": 6441364480.0,
-        "market_cap_fmt": "$6.44B",
-        "next_earnings": "2027-02-17",
-        "days_to_earnings": 74,
-        "surge_pct": 12614.3,
-        "trends": {
-          "US": {
-            "status": "PASS",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 0.0,
-            "recent_avg": 63.57,
-            "surge_pct": 12614.3,
-            "peak_date": "2026-12-02",
-            "peak_age_days": 3,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "ok": false,
-            "reason": "only 0 daily points"
-          }
-        },
-        "breakout_geos": [
-          "US"
-        ],
-        "velocity_sources": {
-          "google_trends": "PASS",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL",
-          "scarcity": "FAIL"
-        }
+        "market_cap": 536066720.0,
+        "market_cap_fmt": "$536M",
+        "next_earnings": "2026-12-08",
+        "days_to_earnings": 3,
+        "revenue_yoy_pct": 55.0,
+        "financial_news_mentions": 6,
+        "msrp_source": null
       },
       "gates": [
         {
           "name": "Ownership & licensing",
           "status": "PASS",
-          "summary": "Gildan Activewear Inc. sells the product directly.",
-          "evidence": {
-            "relationship": "owner",
-            "industry": "Apparel Manufacturing"
-          }
-        },
-        {
-          "name": "Market cap range",
-          "status": "PASS",
-          "summary": "$6.44B vs band $150M\u2013$7.50B",
-          "evidence": {
-            "market_cap": 6441364480.0,
-            "source": "yfinance"
-          }
-        },
-        {
-          "name": "Earnings catalyst window",
-          "status": "PASS",
-          "summary": "Earnings 2027-02-17 is 74 days out (need 14\u2013105).",
-          "evidence": {
-            "next_earnings": "2027-02-17",
-            "days": 74
-          }
-        },
-        {
-          "name": "Multi-channel velocity",
-          "status": "FAIL",
-          "summary": "Search surge [US 12614.3%, GB n/a%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
-          "evidence": {
-            "trends": {
-              "US": {
-                "status": "PASS",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 0.0,
-                "recent_avg": 63.57,
-                "surge_pct": 12614.3,
-                "peak_date": "2026-12-02",
-                "peak_age_days": 3,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              },
-              "GB": {
-                "status": "FAIL",
-                "ok": false,
-                "reason": "only 0 daily points"
-              }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 66,
-              "velocity_ratio": 1.14
-            },
-            "scarcity": {
-              "status": "FAIL",
-              "proof": "No stockouts or 50%+ resale markup proven."
-            }
-          }
-        }
-      ]
-    },
-    {
-      "verdict": "REJECTED",
-      "as_of": null,
-      "flags": [],
-      "candidate": {
-        "product": "Suja Life",
-        "ticker": "SUJA",
-        "company": "Suja Life, Inc.",
-        "relationship": "owner",
-        "msrp": null,
-        "msrp_source": "none",
-        "retailer_urls": [],
-        "asin_us": null,
-        "asin_uk": null,
-        "origin": "topdown",
-        "notes": [
-          "topdown prescreen US surge 300.0%"
-        ]
-      },
-      "metrics": {
-        "product": "Suja Life",
-        "ticker": "SUJA",
-        "price": 6.0,
-        "price_date": "2026-12-04",
-        "market_cap": 231750080.0,
-        "market_cap_fmt": "$232M",
-        "next_earnings": "2027-03-02",
-        "days_to_earnings": 87,
-        "surge_pct": 13785.7,
-        "trends": {
-          "US": {
-            "status": "PASS",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 0.0,
-            "recent_avg": 69.43,
-            "surge_pct": 13785.7,
-            "peak_date": "2026-11-24",
-            "peak_age_days": 11,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "ok": false,
-            "reason": "only 0 daily points"
-          }
-        },
-        "breakout_geos": [
-          "US"
-        ],
-        "velocity_sources": {
-          "google_trends": "PASS",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL",
-          "scarcity": "FAIL"
-        }
-      },
-      "gates": [
-        {
-          "name": "Ownership & licensing",
-          "status": "PASS",
-          "summary": "Suja Life, Inc. sells the product directly.",
-          "evidence": {
-            "relationship": "owner",
-            "industry": "Beverages - Non-Alcoholic"
-          }
-        },
-        {
-          "name": "Market cap range",
-          "status": "PASS",
-          "summary": "$232M vs band $150M\u2013$7.50B",
-          "evidence": {
-            "market_cap": 231750080.0,
-            "source": "yfinance"
-          }
-        },
-        {
-          "name": "Earnings catalyst window",
-          "status": "PASS",
-          "summary": "Earnings 2027-03-02 is 87 days out (need 14\u2013105).",
-          "evidence": {
-            "next_earnings": "2027-03-02",
-            "days": 87
-          }
-        },
-        {
-          "name": "Multi-channel velocity",
-          "status": "FAIL",
-          "summary": "Search surge [US 13785.7%, GB n/a%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
-          "evidence": {
-            "trends": {
-              "US": {
-                "status": "PASS",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 0.0,
-                "recent_avg": 69.43,
-                "surge_pct": 13785.7,
-                "peak_date": "2026-11-24",
-                "peak_age_days": 11,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              },
-              "GB": {
-                "status": "FAIL",
-                "ok": false,
-                "reason": "only 0 daily points"
-              }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 15,
-              "velocity_ratio": 0.29
-            },
-            "scarcity": {
-              "status": "FAIL",
-              "proof": "No stockouts or 50%+ resale markup proven."
-            }
-          }
-        }
-      ]
-    },
-    {
-      "verdict": "REJECTED",
-      "as_of": null,
-      "flags": [],
-      "candidate": {
-        "product": "Molson Coors Beverage",
-        "ticker": "TAP",
-        "company": "Molson Coors Beverage Company",
-        "relationship": "owner",
-        "msrp": null,
-        "msrp_source": "none",
-        "retailer_urls": [],
-        "asin_us": null,
-        "asin_uk": null,
-        "origin": "topdown",
-        "notes": [
-          "topdown prescreen US surge 242.9%"
-        ]
-      },
-      "metrics": {
-        "product": "Molson Coors Beverage",
-        "ticker": "TAP",
-        "price": 39.43,
-        "price_date": "2026-12-04",
-        "market_cap": 7308492288.0,
-        "market_cap_fmt": "$7.31B",
-        "next_earnings": "2027-02-17",
-        "days_to_earnings": 74,
-        "surge_pct": 8700.0,
-        "trends": {
-          "US": {
-            "status": "PASS",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 0.0,
-            "recent_avg": 44.0,
-            "surge_pct": 8700.0,
-            "peak_date": "2026-12-03",
-            "peak_age_days": 2,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "PASS",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 0.0,
-            "recent_avg": 14.29,
-            "surge_pct": 2757.1,
-            "peak_date": "2026-12-02",
-            "peak_age_days": 3,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [
-          "US",
-          "GB"
-        ],
-        "velocity_sources": {
-          "google_trends": "PASS",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL",
-          "scarcity": "FAIL"
-        }
-      },
-      "gates": [
-        {
-          "name": "Ownership & licensing",
-          "status": "PASS",
-          "summary": "Molson Coors Beverage Company sells the product directly.",
-          "evidence": {
-            "relationship": "owner",
-            "industry": "Beverages - Brewers"
-          }
-        },
-        {
-          "name": "Market cap range",
-          "status": "PASS",
-          "summary": "$7.31B vs band $150M\u2013$7.50B",
-          "evidence": {
-            "market_cap": 7308492288.0,
-            "source": "yfinance"
-          }
-        },
-        {
-          "name": "Earnings catalyst window",
-          "status": "PASS",
-          "summary": "Earnings 2027-02-17 is 74 days out (need 14\u2013105).",
-          "evidence": {
-            "next_earnings": "2027-02-17",
-            "days": 74
-          }
-        },
-        {
-          "name": "Multi-channel velocity",
-          "status": "FAIL",
-          "summary": "Search surge [US 8700.0%, GB 2757.1%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
-          "evidence": {
-            "trends": {
-              "US": {
-                "status": "PASS",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 0.0,
-                "recent_avg": 44.0,
-                "surge_pct": 8700.0,
-                "peak_date": "2026-12-03",
-                "peak_age_days": 2,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              },
-              "GB": {
-                "status": "PASS",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 0.0,
-                "recent_avg": 14.29,
-                "surge_pct": 2757.1,
-                "peak_date": "2026-12-02",
-                "peak_age_days": 3,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 12,
-              "velocity_ratio": 0.23
-            },
-            "scarcity": {
-              "status": "FAIL",
-              "proof": "No stockouts or 50%+ resale markup proven."
-            }
-          }
-        }
-      ]
-    },
-    {
-      "verdict": "REJECTED",
-      "as_of": null,
-      "flags": [],
-      "candidate": {
-        "product": "Westrock Coffee",
-        "ticker": "WEST",
-        "company": "Westrock Coffee Company",
-        "relationship": "owner",
-        "msrp": null,
-        "msrp_source": "none",
-        "retailer_urls": [],
-        "asin_us": null,
-        "asin_uk": null,
-        "origin": "topdown",
-        "notes": [
-          "topdown prescreen US surge 985.7%"
-        ]
-      },
-      "metrics": {
-        "product": "Westrock Coffee",
-        "ticker": "WEST",
-        "price": 8.68,
-        "price_date": "2026-12-04",
-        "market_cap": 868645760.0,
-        "market_cap_fmt": "$869M",
-        "next_earnings": "2027-03-11",
-        "days_to_earnings": 96,
-        "surge_pct": 12785.7,
-        "trends": {
-          "US": {
-            "status": "PASS",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 0.0,
-            "recent_avg": 64.43,
-            "surge_pct": 12785.7,
-            "peak_date": "2026-12-03",
-            "peak_age_days": 2,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "ok": false,
-            "reason": "only 0 daily points"
-          }
-        },
-        "breakout_geos": [
-          "US"
-        ],
-        "velocity_sources": {
-          "google_trends": "PASS",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL",
-          "scarcity": "FAIL"
-        }
-      },
-      "gates": [
-        {
-          "name": "Ownership & licensing",
-          "status": "PASS",
-          "summary": "Westrock Coffee Company sells the product directly.",
+          "summary": "Mama's Creations, Inc. sells the product directly.",
           "evidence": {
             "relationship": "owner",
             "industry": "Packaged Foods"
@@ -681,66 +149,19 @@
         {
           "name": "Market cap range",
           "status": "PASS",
-          "summary": "$869M vs band $150M\u2013$7.50B",
+          "summary": "$536M vs band $150M\u2013$7.50B",
           "evidence": {
-            "market_cap": 868645760.0,
+            "market_cap": 536066720.0,
             "source": "yfinance"
           }
         },
         {
           "name": "Earnings catalyst window",
-          "status": "PASS",
-          "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105).",
-          "evidence": {
-            "next_earnings": "2027-03-11",
-            "days": 96
-          }
-        },
-        {
-          "name": "Multi-channel velocity",
           "status": "FAIL",
-          "summary": "Search surge [US 12785.7%, GB n/a%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "Earnings 2026-12-08 is 3 days out (need 14\u2013105).",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "PASS",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 0.0,
-                "recent_avg": 64.43,
-                "surge_pct": 12785.7,
-                "peak_date": "2026-12-03",
-                "peak_age_days": 2,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              },
-              "GB": {
-                "status": "FAIL",
-                "ok": false,
-                "reason": "only 0 daily points"
-              }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 23,
-              "velocity_ratio": 1.25
-            },
-            "scarcity": {
-              "status": "FAIL",
-              "proof": "No stockouts or 50%+ resale markup proven."
-            }
+            "next_earnings": "2026-12-08",
+            "days": 3
           }
         }
       ]
@@ -750,9 +171,9 @@
       "as_of": null,
       "flags": [],
       "candidate": {
-        "product": "B&G Foods",
-        "ticker": "BGS",
-        "company": "B&G Foods, Inc.",
+        "product": "Oatly Group AB",
+        "ticker": "OTLY",
+        "company": "Oatly Group AB (publ)",
         "relationship": "owner",
         "msrp": null,
         "msrp_source": "none",
@@ -761,54 +182,27 @@
         "asin_uk": null,
         "origin": "topdown",
         "notes": [
-          "topdown prescreen US surge 357.1%"
+          "topdown prescreen US surge 200.0%"
         ]
       },
       "metrics": {
-        "product": "B&G Foods",
-        "ticker": "BGS",
-        "price": 4.1,
+        "product": "Oatly Group AB",
+        "ticker": "OTLY",
+        "price": 14.4,
         "price_date": "2026-12-04",
-        "market_cap": 332677184.0,
-        "market_cap_fmt": "$333M",
-        "next_earnings": "2027-03-02",
-        "days_to_earnings": 87,
-        "surge_pct": 13328.6,
-        "trends": {
-          "US": {
-            "status": "PASS",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 0.0,
-            "recent_avg": 67.14,
-            "surge_pct": 13328.6,
-            "peak_date": "2026-11-23",
-            "peak_age_days": 12,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "ok": false,
-            "reason": "only 0 daily points"
-          }
-        },
-        "breakout_geos": [
-          "US"
-        ],
-        "velocity_sources": {
-          "google_trends": "PASS",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL",
-          "scarcity": "FAIL"
-        }
+        "market_cap": 459541088.0,
+        "market_cap_fmt": "$460M",
+        "next_earnings": "2027-02-10",
+        "days_to_earnings": 67,
+        "revenue_yoy_pct": 9.1,
+        "financial_news_mentions": 2,
+        "msrp_source": null
       },
       "gates": [
         {
           "name": "Ownership & licensing",
           "status": "PASS",
-          "summary": "B&G Foods, Inc. sells the product directly.",
+          "summary": "Oatly Group AB (publ) sells the product directly.",
           "evidence": {
             "relationship": "owner",
             "industry": "Packaged Foods"
@@ -817,66 +211,56 @@
         {
           "name": "Market cap range",
           "status": "PASS",
-          "summary": "$333M vs band $150M\u2013$7.50B",
+          "summary": "$460M vs band $150M\u2013$7.50B",
           "evidence": {
-            "market_cap": 332677184.0,
+            "market_cap": 459541088.0,
             "source": "yfinance"
           }
         },
         {
           "name": "Earnings catalyst window",
           "status": "PASS",
-          "summary": "Earnings 2027-03-02 is 87 days out (need 14\u2013105).",
+          "summary": "Earnings 2027-02-10 is 67 days out (need 14\u2013105).",
           "evidence": {
-            "next_earnings": "2027-03-02",
-            "days": 87
+            "next_earnings": "2027-02-10",
+            "days": 67
           }
         },
         {
-          "name": "Multi-channel velocity",
-          "status": "FAIL",
-          "summary": "Search surge [US 13328.6%, GB n/a%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +9.1% YoY (MRQ), no guidance cuts.",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "PASS",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 0.0,
-                "recent_avg": 67.14,
-                "surge_pct": 13328.6,
-                "peak_date": "2026-11-23",
-                "peak_age_days": 12,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+            "revenue": {
+              "source": "yfinance revenueGrowth (MRQ YoY)",
+              "yoy_pct": 9.1
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Information parity (Wall St silence)",
+          "status": "FAIL",
+          "summary": "Wall St already knows: 2 mainstream story(ies), 0 analyst note(s).",
+          "evidence": {
+            "outlet_articles": [
+              {
+                "title": "Verlinvest Announces Commencement of Technical Tender Offer to Facilitate Buyout of Joint Venture Partner's Interest in Oatly Group AB - Yahoo Finance",
+                "source": "Yahoo Finance",
+                "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNUDNSVmxMcWlzbWhsaVFPQzB2d2RwRTZxeFVuQWU3YkdiWTB6LWJuTGNhb0FKckZkWWlBeThsUE1ieG4tRnZLV3NQbjdYVnVLTXdBSVVwVTAxa195UVg1M214NnM1OTJWWjVyNXlsdzNESlVVRlNwcDFjckxBUmRJMDJUSy00ZHlFV1pLbzV0UGZhdVpZWW5qV2Q2eFZpNWlna2ZVMEdtaU5Gcm9RanFYWG1IcXlBZw?oc=5",
+                "date": "2026-11-20"
               },
-              "GB": {
-                "status": "FAIL",
-                "ok": false,
-                "reason": "only 0 daily points"
+              {
+                "title": "Oatly Q3 Revenue Rises 9.1% to $243.1 Million but Company Cuts Full-Year Profit Outlook",
+                "source": "Yahoo Finance feed",
+                "url": "https://investorshub.advfn.com/market-news/article/38821/oatly-q3-revenue-rises-9-1-to-243-1-million-but-company-cuts-full-year-profit-outlook",
+                "date": null
               }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 21,
-              "velocity_ratio": 0.36
-            },
-            "scarcity": {
-              "status": "FAIL",
-              "proof": "No stockouts or 50%+ resale markup proven."
-            }
+            ],
+            "analyst_notes": [],
+            "distinct_outlets": 2,
+            "mainstream_stories": 2,
+            "total": 2
           }
         }
       ]
@@ -897,7 +281,7 @@
         "asin_uk": null,
         "origin": "bottomup",
         "notes": [
-          "seen in: [r/CasualUK] Someone said they deserve their own post."
+          "seen in: [r/Costco] December 01, 2026 - Costco Monthly Megathread: Post New Costco Finds (please type the product name in your co"
         ]
       },
       "metrics": {
@@ -909,40 +293,9 @@
         "market_cap_fmt": "$3.51B",
         "next_earnings": "2027-02-04",
         "days_to_earnings": 61,
-        "surge_pct": 8.6,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 79.38,
-            "recent_avg": 79.0,
-            "surge_pct": -0.5,
-            "peak_date": "2026-10-12",
-            "peak_age_days": 54,
-            "building_in_window": false,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 79.43,
-            "recent_avg": 86.29,
-            "surge_pct": 8.6,
-            "peak_date": "2026-12-05",
-            "peak_age_days": 0,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [],
-        "velocity_sources": {
-          "google_trends": "FAIL",
-          "reddit": "PASS",
-          "youtube": "NO_DATA",
-          "consumer_news": "PASS"
-        }
+        "revenue_yoy_pct": -13.0,
+        "financial_news_mentions": 127,
+        "msrp_source": null
       },
       "gates": [
         {
@@ -973,59 +326,84 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
+          "name": "Fundamental health",
           "status": "FAIL",
-          "summary": "Search surge [US -0.5%, GB 8.6%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "revenue -13.0% YoY (falling knife).",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 79.38,
-                "recent_avg": 79.0,
-                "surge_pct": -0.5,
-                "peak_date": "2026-10-12",
-                "peak_age_days": 54,
-                "building_in_window": false,
-                "last_point": "2026-12-05"
-              },
-              "GB": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 79.43,
-                "recent_avg": 86.29,
-                "surge_pct": 8.6,
-                "peak_date": "2026-12-05",
-                "peak_age_days": 0,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              }
+            "revenue": {
+              "source": "SEC Revenues",
+              "period": "Q ending 2026-09-30",
+              "revenue": 1954500000.0,
+              "prior_revenue": 2247000000.0,
+              "yoy_pct": -13.0,
+              "filed": "2026-11-19"
             },
-            "reddit": {
-              "status": "PASS",
-              "mentions_30d": 79,
-              "subreddits": 16,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 12,
-              "via": [
-                "arctic_shift"
-              ],
-              "top": [
-                "https://www.reddit.com/r/CasualUK/comments/1yd3zzn/someone_said_they_deserve_their_own_post/",
-                "https://www.reddit.com/r/CasualUK/comments/1yd8phn/christmas_on_a_budget/",
-                "https://www.reddit.com/r/Costco/comments/1yak5n9/costco_makes_an_appearance_in_the_last_of_us_hbo/"
-              ]
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "PASS",
-              "articles_30d": 169,
-              "velocity_ratio": 2.57
-            }
+            "guidance_cut_headlines": [],
+            "six_month_return_pct": -9.8,
+            "surge_pct": null
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Currys",
+        "ticker": "CURY.L",
+        "company": "Currys plc",
+        "relationship": "owner",
+        "msrp": null,
+        "msrp_source": "none",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "bottomup",
+        "notes": [
+          "seen in: [Google rising GB] when will currys restock ps5",
+          "breakout:GB"
+        ]
+      },
+      "metrics": {
+        "product": "Currys",
+        "ticker": "CURY.L",
+        "price": 139.5,
+        "price_date": "2026-12-04",
+        "market_cap": 1842357139.055603,
+        "market_cap_fmt": "$1.84B",
+        "next_earnings": "2026-12-17",
+        "days_to_earnings": 12,
+        "revenue_yoy_pct": 4.9,
+        "financial_news_mentions": 4,
+        "msrp_source": null
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Currys plc sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Specialty Retail"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$1.84B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 1842357139.055603,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "FAIL",
+          "summary": "Earnings 2026-12-17 is 12 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2026-12-17",
+            "days": 12
           }
         }
       ]
@@ -1056,40 +434,51 @@
         "market_cap_fmt": "$334M",
         "next_earnings": "2027-03-11",
         "days_to_earnings": 96,
-        "surge_pct": 72.6,
+        "revenue_yoy_pct": 3.0,
+        "financial_news_mentions": 0,
+        "surge_pct": 52.3,
         "trends": {
           "US": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 49.57,
-            "recent_avg": 77.29,
-            "surge_pct": 55.9,
-            "peak_date": "2026-11-27",
-            "peak_age_days": 8,
+            "granularity": "weekly",
+            "baseline_avg": 52.33,
+            "recent_avg": 56.5,
+            "window_avg": 45.6,
+            "surge_pct": 8.0,
+            "window_lift_pct": -12.9,
+            "peak_date": "2025-12-21",
+            "peak_age_days": 336,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           },
           "GB": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 49.98,
-            "recent_avg": 86.29,
-            "surge_pct": 72.6,
-            "peak_date": "2026-11-29",
-            "peak_age_days": 6,
+            "granularity": "weekly",
+            "baseline_avg": 56.47,
+            "recent_avg": 86.0,
+            "window_avg": 77.0,
+            "surge_pct": 52.3,
+            "window_lift_pct": 36.4,
+            "peak_date": "2025-12-21",
+            "peak_age_days": 336,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           }
         },
         "breakout_geos": [],
         "velocity_sources": {
           "google_trends": "FAIL",
-          "reddit": "PASS",
-          "youtube": "NO_DATA",
-          "consumer_news": "PASS"
-        }
+          "youtube": "FAIL",
+          "consumer_news": "PASS",
+          "reddit": "PASS"
+        },
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -1120,39 +509,86 @@
           }
         },
         {
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +3.0% YoY (Q ending 2026-09-30), no guidance cuts.",
+          "evidence": {
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 258342000.0,
+              "prior_revenue": 250905000.0,
+              "yoy_pct": 3.0,
+              "filed": "2026-11-05"
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Information parity (Wall St silence)",
+          "status": "PASS",
+          "summary": "0 financial-press/analyst mentions linking product to stock.",
+          "evidence": {
+            "outlet_articles": [],
+            "analyst_notes": [],
+            "distinct_outlets": 0,
+            "mainstream_stories": 0,
+            "total": 0
+          }
+        },
+        {
           "name": "Multi-channel velocity",
           "status": "FAIL",
-          "summary": "Search surge [US 55.9%, GB 72.6%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "Search surge [US 8.0%, GB 52.3%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Best surge 52.3% is under +300%.",
           "evidence": {
             "trends": {
               "US": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 49.57,
-                "recent_avg": 77.29,
-                "surge_pct": 55.9,
-                "peak_date": "2026-11-27",
-                "peak_age_days": 8,
+                "granularity": "weekly",
+                "baseline_avg": 52.33,
+                "recent_avg": 56.5,
+                "window_avg": 45.6,
+                "surge_pct": 8.0,
+                "window_lift_pct": -12.9,
+                "peak_date": "2025-12-21",
+                "peak_age_days": 336,
                 "building_in_window": true,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               },
               "GB": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 49.98,
-                "recent_avg": 86.29,
-                "surge_pct": 72.6,
-                "peak_date": "2026-11-29",
-                "peak_age_days": 6,
+                "granularity": "weekly",
+                "baseline_avg": 56.47,
+                "recent_avg": 86.0,
+                "window_avg": 77.0,
+                "surge_pct": 52.3,
+                "window_lift_pct": 36.4,
+                "peak_date": "2025-12-21",
+                "peak_age_days": 336,
                 "building_in_window": true,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               }
+            },
+            "youtube": {
+              "status": "FAIL",
+              "window_count": 304825,
+              "recent_count": 138646,
+              "velocity_ratio": 0.95
+            },
+            "consumer_news": {
+              "status": "PASS",
+              "articles_30d": 14,
+              "velocity_ratio": 1.52
             },
             "reddit": {
               "status": "PASS",
-              "mentions_30d": 38,
+              "mentions_30d": 37,
               "subreddits": 2,
               "velocity_ratio": "n/a (undated)",
               "uk_subreddit_posts": 0,
@@ -1164,14 +600,6 @@
                 "https://www.reddit.com/r/funkopop/comments/1yapkpe/my_funko_pop_collection/",
                 "https://www.reddit.com/r/toys/comments/1ybsqpg/am_i_the_only_one_who_collects_toys_without_a/"
               ]
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "PASS",
-              "articles_30d": 14,
-              "velocity_ratio": 1.52
             }
           }
         }
@@ -1203,40 +631,51 @@
         "market_cap_fmt": "$334M",
         "next_earnings": "2027-03-11",
         "days_to_earnings": 96,
-        "surge_pct": 770.6,
+        "revenue_yoy_pct": 3.0,
+        "financial_news_mentions": 0,
+        "surge_pct": 75.6,
         "trends": {
           "US": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 24.77,
-            "recent_avg": 30.86,
-            "surge_pct": 24.6,
-            "peak_date": "2026-09-19",
-            "peak_age_days": 77,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
+            "granularity": "weekly",
+            "baseline_avg": 57.55,
+            "recent_avg": 54.5,
+            "window_avg": 55.4,
+            "surge_pct": -5.3,
+            "window_lift_pct": -3.7,
+            "peak_date": "2026-04-12",
+            "peak_age_days": 224,
+            "building_in_window": false,
+            "last_point": "2026-11-22"
           },
           "GB": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 3.18,
-            "recent_avg": 27.71,
-            "surge_pct": 770.6,
-            "peak_date": "2026-10-30",
-            "peak_age_days": 36,
+            "granularity": "weekly",
+            "baseline_avg": 40.14,
+            "recent_avg": 70.5,
+            "window_avg": 56.6,
+            "surge_pct": 75.6,
+            "window_lift_pct": 41.0,
+            "peak_date": "2025-12-07",
+            "peak_age_days": 350,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           }
         },
         "breakout_geos": [],
         "velocity_sources": {
           "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL"
-        }
+          "youtube": "FAIL",
+          "consumer_news": "FAIL",
+          "reddit": "FAIL"
+        },
+        "msrp_source": null
       },
       "gates": [
         {
@@ -1267,35 +706,82 @@
           }
         },
         {
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +3.0% YoY (Q ending 2026-09-30), no guidance cuts.",
+          "evidence": {
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 258342000.0,
+              "prior_revenue": 250905000.0,
+              "yoy_pct": 3.0,
+              "filed": "2026-11-05"
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Information parity (Wall St silence)",
+          "status": "PASS",
+          "summary": "0 financial-press/analyst mentions linking product to stock.",
+          "evidence": {
+            "outlet_articles": [],
+            "analyst_notes": [],
+            "distinct_outlets": 0,
+            "mainstream_stories": 0,
+            "total": 0
+          }
+        },
+        {
           "name": "Multi-channel velocity",
           "status": "FAIL",
-          "summary": "Search surge [US 24.6%, GB 770.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "Search surge [US -5.3%, GB 75.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Best surge 75.6% is under +300%.",
           "evidence": {
             "trends": {
               "US": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 24.77,
-                "recent_avg": 30.86,
-                "surge_pct": 24.6,
-                "peak_date": "2026-09-19",
-                "peak_age_days": 77,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+                "granularity": "weekly",
+                "baseline_avg": 57.55,
+                "recent_avg": 54.5,
+                "window_avg": 55.4,
+                "surge_pct": -5.3,
+                "window_lift_pct": -3.7,
+                "peak_date": "2026-04-12",
+                "peak_age_days": 224,
+                "building_in_window": false,
+                "last_point": "2026-11-22"
               },
               "GB": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 3.18,
-                "recent_avg": 27.71,
-                "surge_pct": 770.6,
-                "peak_date": "2026-10-30",
-                "peak_age_days": 36,
+                "granularity": "weekly",
+                "baseline_avg": 40.14,
+                "recent_avg": 70.5,
+                "window_avg": 56.6,
+                "surge_pct": 75.6,
+                "window_lift_pct": 41.0,
+                "peak_date": "2025-12-07",
+                "peak_age_days": 350,
                 "building_in_window": true,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               }
+            },
+            "youtube": {
+              "status": "FAIL",
+              "window_count": 18880,
+              "recent_count": 8974,
+              "velocity_ratio": 1.04
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 3,
+              "velocity_ratio": 0.57
             },
             "reddit": {
               "status": "FAIL",
@@ -1305,14 +791,6 @@
               "uk_subreddit_posts": 0,
               "via": [],
               "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 3,
-              "velocity_ratio": 0.57
             }
           }
         }
@@ -1344,40 +822,51 @@
         "market_cap_fmt": "$334M",
         "next_earnings": "2027-03-11",
         "days_to_earnings": 96,
-        "surge_pct": 248.7,
+        "revenue_yoy_pct": 3.0,
+        "financial_news_mentions": 0,
+        "surge_pct": 11.6,
         "trends": {
           "US": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 54.97,
-            "recent_avg": 69.43,
-            "surge_pct": 26.3,
-            "peak_date": "2026-11-28",
-            "peak_age_days": 7,
+            "granularity": "weekly",
+            "baseline_avg": 57.37,
+            "recent_avg": 55.5,
+            "window_avg": 50.6,
+            "surge_pct": -3.3,
+            "window_lift_pct": -11.8,
+            "peak_date": "2026-05-10",
+            "peak_age_days": 196,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           },
           "GB": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 13.15,
-            "recent_avg": 45.86,
-            "surge_pct": 248.7,
-            "peak_date": "2026-10-01",
-            "peak_age_days": 65,
+            "granularity": "weekly",
+            "baseline_avg": 64.51,
+            "recent_avg": 72.0,
+            "window_avg": 66.4,
+            "surge_pct": 11.6,
+            "window_lift_pct": 2.9,
+            "peak_date": "2025-11-23",
+            "peak_age_days": 364,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           }
         },
         "breakout_geos": [],
         "velocity_sources": {
           "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL"
-        }
+          "youtube": "FAIL",
+          "consumer_news": "FAIL",
+          "reddit": "FAIL"
+        },
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -1408,35 +897,82 @@
           }
         },
         {
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +3.0% YoY (Q ending 2026-09-30), no guidance cuts.",
+          "evidence": {
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 258342000.0,
+              "prior_revenue": 250905000.0,
+              "yoy_pct": 3.0,
+              "filed": "2026-11-05"
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Information parity (Wall St silence)",
+          "status": "PASS",
+          "summary": "0 financial-press/analyst mentions linking product to stock.",
+          "evidence": {
+            "outlet_articles": [],
+            "analyst_notes": [],
+            "distinct_outlets": 0,
+            "mainstream_stories": 0,
+            "total": 0
+          }
+        },
+        {
           "name": "Multi-channel velocity",
           "status": "FAIL",
-          "summary": "Search surge [US 26.3%, GB 248.7%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "Search surge [US -3.3%, GB 11.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Best surge 11.6% is under +300%.",
           "evidence": {
             "trends": {
               "US": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 54.97,
-                "recent_avg": 69.43,
-                "surge_pct": 26.3,
-                "peak_date": "2026-11-28",
-                "peak_age_days": 7,
+                "granularity": "weekly",
+                "baseline_avg": 57.37,
+                "recent_avg": 55.5,
+                "window_avg": 50.6,
+                "surge_pct": -3.3,
+                "window_lift_pct": -11.8,
+                "peak_date": "2026-05-10",
+                "peak_age_days": 196,
                 "building_in_window": true,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               },
               "GB": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 13.15,
-                "recent_avg": 45.86,
-                "surge_pct": 248.7,
-                "peak_date": "2026-10-01",
-                "peak_age_days": 65,
+                "granularity": "weekly",
+                "baseline_avg": 64.51,
+                "recent_avg": 72.0,
+                "window_avg": 66.4,
+                "surge_pct": 11.6,
+                "window_lift_pct": 2.9,
+                "peak_date": "2025-11-23",
+                "peak_age_days": 364,
                 "building_in_window": true,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               }
+            },
+            "youtube": {
+              "status": "FAIL",
+              "window_count": 203,
+              "recent_count": 70,
+              "velocity_ratio": 0.6
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 1,
+              "velocity_ratio": 0.0
             },
             "reddit": {
               "status": "FAIL",
@@ -1446,14 +982,6 @@
               "uk_subreddit_posts": 0,
               "via": [],
               "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 1,
-              "velocity_ratio": 0.0
             }
           }
         }
@@ -1485,40 +1013,9 @@
         "market_cap_fmt": "$3.53B",
         "next_earnings": "2027-02-17",
         "days_to_earnings": 74,
-        "surge_pct": 148.8,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 48.02,
-            "recent_avg": 30.86,
-            "surge_pct": -35.7,
-            "peak_date": "2026-09-08",
-            "peak_age_days": 88,
-            "building_in_window": false,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 10.05,
-            "recent_avg": 25.0,
-            "surge_pct": 148.8,
-            "peak_date": "2026-11-05",
-            "peak_age_days": 30,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [],
-        "velocity_sources": {
-          "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "PASS"
-        }
+        "revenue_yoy_pct": 33.7,
+        "financial_news_mentions": 9,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -1549,53 +1046,92 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
-          "status": "FAIL",
-          "summary": "Search surge [US -35.7%, GB 148.8%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +33.7% YoY (Q ending 2026-09-30), no guidance cuts.",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 48.02,
-                "recent_avg": 30.86,
-                "surge_pct": -35.7,
-                "peak_date": "2026-09-08",
-                "peak_age_days": 88,
-                "building_in_window": false,
-                "last_point": "2026-12-05"
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerIncludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 243825000.0,
+              "prior_revenue": 182313000.0,
+              "yoy_pct": 33.7,
+              "filed": "2026-10-22"
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Information parity (Wall St silence)",
+          "status": "FAIL",
+          "summary": "Wall St already knows: 9 mainstream story(ies), 0 analyst note(s).",
+          "evidence": {
+            "outlet_articles": [
+              {
+                "title": "Strong Category Growth and Rising Household Penetration Boosted The Vita Coco Company (COCO) - Yahoo Finance",
+                "source": "Yahoo Finance",
+                "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQZUpUdVRPU2xwdEJjLUY2ME1VRmRBc3dDNmVDUjEzYXZxWE03OG5JRzJXTGdIYXg0TWF2RWtuV05Wd0VQclIwTElQNGtzXzh2LVNyV2J5TFV5aFFsUUxWY2ZMam15MGJTVlRvSUxEVjg1eVpjNmZUbmZ5RTU0NEo5REtOeU9ucTlPR0ViSUxTYmh2WDhfblJtMUI2Sk9rZERBRXBwOW50Zw?oc=5",
+                "date": "2026-11-12"
               },
-              "GB": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 10.05,
-                "recent_avg": 25.0,
-                "surge_pct": 148.8,
-                "peak_date": "2026-11-05",
-                "peak_age_days": 30,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+              {
+                "title": "Wall Street Bulls Look Optimistic About Vita Coco Company (COCO): Should You Buy? - Yahoo Finance",
+                "source": "Yahoo Finance",
+                "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPYXhybTN4eW1sVmlfcWg2enhuU2EtQV8yYlVyd0JLMGVTM20zNzZnSFVSNF9LYXl3cnZNa0dNZnNxY2JHT3R6SUg5X1JHWEVGTjl5TUVPVUR6aDM4eDJYVkxUS3BVeExQNGd5cmplRFUyb3dkMFQ1OER0bnFMZ29iNUt0c2pYaUV1YTJHcDVLVXVxREowZW50QjhCYlNEbFE?oc=5",
+                "date": "2026-11-25"
+              },
+              {
+                "title": "The Vita Coco Company, Inc. (COCO) Stock Forecasts - Yahoo Finance",
+                "source": "Yahoo Finance",
+                "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOQVZVZ1lmQ2Jrd2NVcUFZeEw0QTZoWktJdml2LUVyMm5ZdHhpVDljajZIdHpzUFVEUVdlYWNYTG9YX09RdHU5Z1dqamptUHRadWVyWmdNMXlvMnBUNXd2NTZ1RUNMdmlPNmFROVh1T0pOZGlJWHZnWUxtRkMwZF9NNmJJb2hYS2huVnBIYTlPdw?oc=5",
+                "date": "2026-11-11"
+              },
+              {
+                "title": "The Vita Coco Co Inc (85E.DU) Seasonal returns chart - Yahoo Finance UK",
+                "source": "Yahoo Finance UK",
+                "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBXTThNdjNrWmVYS0dna1ZucTRZR1h0T3V4RHB4dW5hOFNvZDFMTEZ6SUpVdjZpODFOUTJYRXZfQk90S2RlSGMwMExjZW9zMEdhcV9MMmNma0Z0bjBxUEMwRzVpRWo?oc=5",
+                "date": "2026-12-02"
+              },
+              {
+                "title": "Vita Coco Community Foundation and the Philippine Government Partner to Plant Coconut Seedlings: Securing the Future of Coconut Farming - Yahoo Finance",
+                "source": "Yahoo Finance",
+                "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNV0J2dG90bWJfNHFjcUZFcVJTb28wb0R3blNmUGlZOTJGVXhnWFFuNGtzMTJRbkpMSklCSGtpc09IVlpac0pXZGQ1Y2hFUV80VVRabGplU05WR0VrYVNGMDRpakl6WVhlM0RRRzNOT0pKMFN1SWRTQWYxemYwcjE4SmhXV0lGWG1EQ1E1X1M0aWhhZkNrNHpBRE90SHcyRVZrUFZjMGFWR3VlUQ?oc=5",
+                "date": "2026-12-01"
+              },
+              {
+                "title": "Share Price Pullback Creates Compelling Buying Opportunity to Initiate Vita Coco (COCO)",
+                "source": "Yahoo Finance feed",
+                "url": "https://finance.yahoo.com/markets/stocks/articles/share-price-pullback-creates-compelling-152053665.html",
+                "date": null
+              },
+              {
+                "title": "Wall Street Bulls Look Optimistic About Vita Coco Company (COCO): Should You Buy?",
+                "source": "Yahoo Finance feed",
+                "url": "https://finance.yahoo.com/markets/stocks/articles/wall-street-bulls-look-optimistic-133004668.html",
+                "date": null
+              },
+              {
+                "title": "Strong Category Growth and Rising Household Penetration Boosted The Vita Coco Company (COCO)",
+                "source": "Yahoo Finance feed",
+                "url": "https://finance.yahoo.com/markets/stocks/articles/strong-category-growth-rising-household-163352409.html",
+                "date": null
+              },
+              {
+                "title": "Vita Coco (COCO) Stock Slips As Q3 Earnings Face Valuation Heat",
+                "source": "Yahoo Finance feed",
+                "url": "https://finance.yahoo.com/markets/stocks/articles/vita-coco-coco-stock-slips-191024313.html",
+                "date": null
+              },
+              {
+                "title": "Vita Coco ups guidance again",
+                "source": "Yahoo Finance feed",
+                "url": "https://www.just-drinks.com/news/vita-coco-ups-guidance-again/",
+                "date": null
               }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "PASS",
-              "articles_30d": 16,
-              "velocity_ratio": 4.95
-            }
+            ],
+            "analyst_notes": [],
+            "distinct_outlets": 3,
+            "mainstream_stories": 9,
+            "total": 10
           }
         }
       ]
@@ -1623,7 +1159,11 @@
         "price": 0.87,
         "price_date": "2026-12-04",
         "market_cap": 63013416.0,
-        "market_cap_fmt": "$63M"
+        "market_cap_fmt": "$63M",
+        "next_earnings": "2027-02-24",
+        "revenue_yoy_pct": 18.4,
+        "financial_news_mentions": 14,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -1672,40 +1212,51 @@
         "market_cap_fmt": "$295M",
         "next_earnings": "2027-03-18",
         "days_to_earnings": 103,
-        "surge_pct": 173.1,
+        "revenue_yoy_pct": 18.6,
+        "financial_news_mentions": 0,
+        "surge_pct": -59.3,
         "trends": {
           "US": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 13.23,
-            "recent_avg": 36.14,
-            "surge_pct": 173.1,
-            "peak_date": "2026-10-11",
-            "peak_age_days": 55,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
+            "granularity": "weekly",
+            "baseline_avg": 24.55,
+            "recent_avg": 10.0,
+            "window_avg": 11.8,
+            "surge_pct": -59.3,
+            "window_lift_pct": -51.9,
+            "peak_date": "2026-04-12",
+            "peak_age_days": 224,
+            "building_in_window": false,
+            "last_point": "2026-11-22"
           },
           "GB": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 0.0,
+            "granularity": "weekly",
+            "baseline_avg": 1.96,
             "recent_avg": 0.0,
+            "window_avg": 0.0,
             "surge_pct": -100.0,
-            "peak_date": "2026-11-25",
-            "peak_age_days": 10,
+            "window_lift_pct": -100.0,
+            "peak_date": "2026-05-10",
+            "peak_age_days": 196,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           }
         },
         "breakout_geos": [],
         "velocity_sources": {
           "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL"
-        }
+          "youtube": "FAIL",
+          "consumer_news": "FAIL",
+          "reddit": "FAIL"
+        },
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -1736,35 +1287,82 @@
           }
         },
         {
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +18.6% YoY (Q ending 2026-09-30), no guidance cuts.",
+          "evidence": {
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 67797000.0,
+              "prior_revenue": 57143000.0,
+              "yoy_pct": 18.6,
+              "filed": "2026-11-12"
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Information parity (Wall St silence)",
+          "status": "PASS",
+          "summary": "0 financial-press/analyst mentions linking product to stock.",
+          "evidence": {
+            "outlet_articles": [],
+            "analyst_notes": [],
+            "distinct_outlets": 0,
+            "mainstream_stories": 0,
+            "total": 0
+          }
+        },
+        {
           "name": "Multi-channel velocity",
           "status": "FAIL",
-          "summary": "Search surge [US 173.1%, GB -100.0%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "Search surge [US -59.3%, GB -100.0%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Best surge -59.3% is under +300%.",
           "evidence": {
             "trends": {
               "US": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 13.23,
-                "recent_avg": 36.14,
-                "surge_pct": 173.1,
-                "peak_date": "2026-10-11",
-                "peak_age_days": 55,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+                "granularity": "weekly",
+                "baseline_avg": 24.55,
+                "recent_avg": 10.0,
+                "window_avg": 11.8,
+                "surge_pct": -59.3,
+                "window_lift_pct": -51.9,
+                "peak_date": "2026-04-12",
+                "peak_age_days": 224,
+                "building_in_window": false,
+                "last_point": "2026-11-22"
               },
               "GB": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 0.0,
+                "granularity": "weekly",
+                "baseline_avg": 1.96,
                 "recent_avg": 0.0,
+                "window_avg": 0.0,
                 "surge_pct": -100.0,
-                "peak_date": "2026-11-25",
-                "peak_age_days": 10,
+                "window_lift_pct": -100.0,
+                "peak_date": "2026-05-10",
+                "peak_age_days": 196,
                 "building_in_window": true,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               }
+            },
+            "youtube": {
+              "status": "FAIL",
+              "window_count": 62,
+              "recent_count": 26,
+              "velocity_ratio": 0.83
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 1,
+              "velocity_ratio": 0.0
             },
             "reddit": {
               "status": "FAIL",
@@ -1774,14 +1372,6 @@
               "uk_subreddit_posts": 0,
               "via": [],
               "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 1,
-              "velocity_ratio": 0.0
             }
           }
         }
@@ -1813,33 +1403,9 @@
         "market_cap_fmt": "$388M",
         "next_earnings": "2027-02-25",
         "days_to_earnings": 82,
-        "surge_pct": 122.3,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 16.83,
-            "recent_avg": 37.43,
-            "surge_pct": 122.3,
-            "peak_date": "2026-11-09",
-            "peak_age_days": 26,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "ok": false,
-            "reason": "only 0 daily points"
-          }
-        },
-        "breakout_geos": [],
-        "velocity_sources": {
-          "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL"
-        }
+        "revenue_yoy_pct": -8.4,
+        "financial_news_mentions": 0,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -1870,46 +1436,35 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
+          "name": "Fundamental health",
           "status": "FAIL",
-          "summary": "Search surge [US 122.3%, GB n/a%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "revenue -8.4% YoY (falling knife); 3 guidance-cut headline(s).",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 16.83,
-                "recent_avg": 37.43,
-                "surge_pct": 122.3,
-                "peak_date": "2026-11-09",
-                "peak_age_days": 26,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-27",
+              "revenue": 182164000.0,
+              "prior_revenue": 198936000.0,
+              "yoy_pct": -8.4,
+              "filed": "2026-11-03"
+            },
+            "guidance_cut_headlines": [
+              {
+                "title": "Vital Farms cuts its 2026 outlook, withdraws 2030 targets - WATTPoultry.com",
+                "source": "WATTPoultry.com",
+                "date": "2026-11-04"
               },
-              "GB": {
-                "status": "FAIL",
-                "ok": false,
-                "reason": "only 0 daily points"
+              {
+                "title": "Earnings call transcript: Vital Farms Q3 2026 misses estimates, cuts outlook - Investing.com",
+                "source": "Investing.com",
+                "date": "2026-11-03"
+              },
+              {
+                "title": "2026 Outlook Revision: Vital Farms cuts forecast to $730 million; withdraws $2 billion 2030 target - inkl",
+                "source": "inkl",
+                "date": "2026-12-02"
               }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 0,
-              "velocity_ratio": 0.0
-            }
+            ]
           }
         }
       ]
@@ -1940,43 +1495,9 @@
         "market_cap_fmt": "$192M",
         "next_earnings": "2027-03-01",
         "days_to_earnings": 86,
-        "surge_pct": 12214.3,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 38.27,
-            "recent_avg": 43.29,
-            "surge_pct": 13.1,
-            "peak_date": "2026-11-11",
-            "peak_age_days": 24,
-            "building_in_window": false,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "PASS",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 0.0,
-            "recent_avg": 61.57,
-            "surge_pct": 12214.3,
-            "peak_date": "2026-12-02",
-            "peak_age_days": 3,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [
-          "GB"
-        ],
-        "velocity_sources": {
-          "google_trends": "PASS",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL",
-          "scarcity": "FAIL"
-        }
+        "revenue_yoy_pct": 7.3,
+        "financial_news_mentions": 8,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -2007,57 +1528,80 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
-          "status": "FAIL",
-          "summary": "Search surge [US 13.1%, GB 12214.3%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +7.3% YoY (Q ending 2026-09-30), no guidance cuts.",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 38.27,
-                "recent_avg": 43.29,
-                "surge_pct": 13.1,
-                "peak_date": "2026-11-11",
-                "peak_age_days": 24,
-                "building_in_window": false,
-                "last_point": "2026-12-05"
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 108038000.0,
+              "prior_revenue": 100712000.0,
+              "yoy_pct": 7.3,
+              "filed": "2026-11-02"
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Information parity (Wall St silence)",
+          "status": "FAIL",
+          "summary": "Wall St already knows: 8 mainstream story(ies), 0 analyst note(s).",
+          "evidence": {
+            "outlet_articles": [
+              {
+                "title": "Black Rifle Coffee (BRCC) Stock Fair Value Moves Lower After Analyst Target Cuts - Yahoo Finance Singapore",
+                "source": "Yahoo Finance Singapore",
+                "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNMFlHUTZXUzVRZmpHM2haSWFPQ0pFc1AyZzRGZUEtX0RGVTltRTktWUMwOGJPM3lmalRTTHlHS1pJYUNkU0lueUxVVmd2S2s2OHdHZHFoN0tJa2poN280b2tMbE9rR2lzUkc0aXBRcHhOOVk5aXlaU0Q4cUtRRWFkdHFjdVk?oc=5",
+                "date": "2026-11-20"
               },
-              "GB": {
-                "status": "PASS",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 0.0,
-                "recent_avg": 61.57,
-                "surge_pct": 12214.3,
-                "peak_date": "2026-12-02",
-                "peak_age_days": 3,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+              {
+                "title": "Black Rifle Coffee (BRCC) Stock Fair Value Moves Lower After Analyst Target Cuts",
+                "source": "Yahoo Finance feed",
+                "url": "https://finance.yahoo.com/markets/stocks/articles/black-rifle-coffee-brcc-stock-161125371.html",
+                "date": null
+              },
+              {
+                "title": "He grew a self-funded startup into a public coffee company",
+                "source": "Yahoo Finance feed",
+                "url": "https://finance.yahoo.com/video/he-grew-a-self-funded-startup-into-a-public-coffee-company-215817641.html",
+                "date": null
+              },
+              {
+                "title": "Green Beret Evan Hafer sold his gear to start Black Rifle Coffee",
+                "source": "Yahoo Finance feed",
+                "url": "https://finance.yahoo.com/video/green-beret-evan-hafer-sold-110000123.html",
+                "date": null
+              },
+              {
+                "title": "Black Rifle Coffee (BRCC) Stock Sinks After Q3 Results Show Wider Loss",
+                "source": "Yahoo Finance feed",
+                "url": "https://finance.yahoo.com/markets/stocks/articles/black-rifle-coffee-brcc-stock-043702367.html",
+                "date": null
+              },
+              {
+                "title": "BRC Q3 Earnings Call Highlights",
+                "source": "Yahoo Finance feed",
+                "url": "https://www.marketbeat.com/instant-alerts/transcript-brc-q3-earnings-call-highlights-2026-11-03/?utm_source=yahoofinance&utm_medium=yahoofinance",
+                "date": null
+              },
+              {
+                "title": "BRC Q2 Earnings Call Highlights",
+                "source": "Yahoo Finance feed",
+                "url": "https://www.marketbeat.com/instant-alerts/brc-q2-earnings-call-highlights-2026-08-04/?utm_source=yahoofinance&utm_medium=yahoofinance",
+                "date": null
+              },
+              {
+                "title": "Why BRC (Black Rifle Coffee) Stock Skyrocketed Higher Today",
+                "source": "Yahoo Finance feed",
+                "url": "https://www.fool.com/investing/2026/05/05/why-brc-black-rifle-coffee-stock-skyrocketed-highe/",
+                "date": null
               }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 16,
-              "velocity_ratio": 0.08
-            },
-            "scarcity": {
-              "status": "FAIL",
-              "proof": "No stockouts or 50%+ resale markup proven."
-            }
+            ],
+            "analyst_notes": [],
+            "distinct_outlets": 2,
+            "mainstream_stories": 8,
+            "total": 8
           }
         }
       ]
@@ -2088,40 +1632,9 @@
         "market_cap_fmt": "$837M",
         "next_earnings": "2027-01-07",
         "days_to_earnings": 33,
-        "surge_pct": 256.5,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 66.5,
-            "recent_avg": 75.0,
-            "surge_pct": 12.8,
-            "peak_date": "2026-11-27",
-            "peak_age_days": 8,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 13.58,
-            "recent_avg": 48.43,
-            "surge_pct": 256.5,
-            "peak_date": "2026-11-15",
-            "peak_age_days": 20,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [],
-        "velocity_sources": {
-          "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL"
-        }
+        "revenue_yoy_pct": 2.1,
+        "financial_news_mentions": 0,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -2152,53 +1665,30 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
+          "name": "Fundamental health",
           "status": "FAIL",
-          "summary": "Search surge [US 12.8%, GB 256.5%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "2 guidance-cut headline(s).",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 66.5,
-                "recent_avg": 75.0,
-                "surge_pct": 12.8,
-                "peak_date": "2026-11-27",
-                "peak_age_days": 8,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-08-31",
+              "revenue": 440926000.0,
+              "prior_revenue": 431781000.0,
+              "yoy_pct": 2.1,
+              "filed": "2026-10-08"
+            },
+            "guidance_cut_headlines": [
+              {
+                "title": "EXEC: Helen of Troy Cuts Home & Outdoor Sales Outlook on Hydro Flask Weakness - SGB Media Online",
+                "source": "SGB Media Online",
+                "date": "2026-10-08"
               },
-              "GB": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 13.58,
-                "recent_avg": 48.43,
-                "surge_pct": 256.5,
-                "peak_date": "2026-11-15",
-                "peak_age_days": 20,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+              {
+                "title": "Helen of Troy Lowered Annual Sales Outlook - Wisevoter",
+                "source": "Wisevoter",
+                "date": "2026-10-08"
               }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 7,
-              "velocity_ratio": 0.0
-            }
+            ]
           }
         }
       ]
@@ -2229,40 +1719,9 @@
         "market_cap_fmt": "$837M",
         "next_earnings": "2027-01-07",
         "days_to_earnings": 33,
-        "surge_pct": 851.4,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 67.18,
-            "recent_avg": 75.86,
-            "surge_pct": 12.9,
-            "peak_date": "2026-10-03",
-            "peak_age_days": 63,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 1.67,
-            "recent_avg": 15.86,
-            "surge_pct": 851.4,
-            "peak_date": "2026-10-05",
-            "peak_age_days": 61,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [],
-        "velocity_sources": {
-          "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "PASS"
-        }
+        "revenue_yoy_pct": 2.1,
+        "financial_news_mentions": 0,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -2293,53 +1752,30 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
+          "name": "Fundamental health",
           "status": "FAIL",
-          "summary": "Search surge [US 12.9%, GB 851.4%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "2 guidance-cut headline(s).",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 67.18,
-                "recent_avg": 75.86,
-                "surge_pct": 12.9,
-                "peak_date": "2026-10-03",
-                "peak_age_days": 63,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-08-31",
+              "revenue": 440926000.0,
+              "prior_revenue": 431781000.0,
+              "yoy_pct": 2.1,
+              "filed": "2026-10-08"
+            },
+            "guidance_cut_headlines": [
+              {
+                "title": "EXEC: Helen of Troy Cuts Home & Outdoor Sales Outlook on Hydro Flask Weakness - SGB Media Online",
+                "source": "SGB Media Online",
+                "date": "2026-10-08"
               },
-              "GB": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 1.67,
-                "recent_avg": 15.86,
-                "surge_pct": 851.4,
-                "peak_date": "2026-10-05",
-                "peak_age_days": 61,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+              {
+                "title": "Helen of Troy Lowered Annual Sales Outlook - Wisevoter",
+                "source": "Wisevoter",
+                "date": "2026-10-08"
               }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "PASS",
-              "articles_30d": 8,
-              "velocity_ratio": 1.9
-            }
+            ]
           }
         }
       ]
@@ -2370,40 +1806,9 @@
         "market_cap_fmt": "$837M",
         "next_earnings": "2027-01-07",
         "days_to_earnings": 33,
-        "surge_pct": 31.7,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 46.53,
-            "recent_avg": 55.71,
-            "surge_pct": 19.7,
-            "peak_date": "2026-11-27",
-            "peak_age_days": 8,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 44.57,
-            "recent_avg": 58.71,
-            "surge_pct": 31.7,
-            "peak_date": "2026-09-27",
-            "peak_age_days": 69,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [],
-        "velocity_sources": {
-          "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL"
-        }
+        "revenue_yoy_pct": 2.1,
+        "financial_news_mentions": 0,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -2434,53 +1839,30 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
+          "name": "Fundamental health",
           "status": "FAIL",
-          "summary": "Search surge [US 19.7%, GB 31.7%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "2 guidance-cut headline(s).",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 46.53,
-                "recent_avg": 55.71,
-                "surge_pct": 19.7,
-                "peak_date": "2026-11-27",
-                "peak_age_days": 8,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-08-31",
+              "revenue": 440926000.0,
+              "prior_revenue": 431781000.0,
+              "yoy_pct": 2.1,
+              "filed": "2026-10-08"
+            },
+            "guidance_cut_headlines": [
+              {
+                "title": "EXEC: Helen of Troy Cuts Home & Outdoor Sales Outlook on Hydro Flask Weakness - SGB Media Online",
+                "source": "SGB Media Online",
+                "date": "2026-10-08"
               },
-              "GB": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 44.57,
-                "recent_avg": 58.71,
-                "surge_pct": 31.7,
-                "peak_date": "2026-09-27",
-                "peak_age_days": 69,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+              {
+                "title": "Helen of Troy Lowered Annual Sales Outlook - Wisevoter",
+                "source": "Wisevoter",
+                "date": "2026-10-08"
               }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 0,
-              "velocity_ratio": 0.0
-            }
+            ]
           }
         }
       ]
@@ -2509,7 +1891,10 @@
         "price_date": null,
         "market_cap": 1391282176.0,
         "market_cap_fmt": "$1.39B",
-        "next_earnings": null
+        "next_earnings": null,
+        "revenue_yoy_pct": 2.5,
+        "financial_news_mentions": 0,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -2563,7 +1948,10 @@
         "market_cap": 178994800.0,
         "market_cap_fmt": "$179M",
         "next_earnings": "2026-12-10",
-        "days_to_earnings": 5
+        "days_to_earnings": 5,
+        "revenue_yoy_pct": 0.4,
+        "financial_news_mentions": 0,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -2621,40 +2009,9 @@
         "market_cap_fmt": "$170M",
         "next_earnings": "2027-03-04",
         "days_to_earnings": 89,
-        "surge_pct": 13.2,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 14.77,
-            "recent_avg": 16.71,
-            "surge_pct": 13.2,
-            "peak_date": "2026-11-26",
-            "peak_age_days": 9,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 1.67,
-            "recent_avg": 1.57,
-            "surge_pct": -5.7,
-            "peak_date": "2026-10-10",
-            "peak_age_days": 56,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [],
-        "velocity_sources": {
-          "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL"
-        }
+        "revenue_yoy_pct": -40.4,
+        "financial_news_mentions": 0,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -2685,53 +2042,21 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
+          "name": "Fundamental health",
           "status": "FAIL",
-          "summary": "Search surge [US 13.2%, GB -5.7%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "revenue -40.4% YoY (falling knife).",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 14.77,
-                "recent_avg": 16.71,
-                "surge_pct": 13.2,
-                "peak_date": "2026-11-26",
-                "peak_age_days": 9,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              },
-              "GB": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 1.67,
-                "recent_avg": 1.57,
-                "surge_pct": -5.7,
-                "peak_date": "2026-10-10",
-                "peak_age_days": 56,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              }
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 74682000.0,
+              "prior_revenue": 125396000.0,
+              "yoy_pct": -40.4,
+              "filed": "2026-11-05"
             },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 1,
-              "velocity_ratio": 0.0
-            }
+            "guidance_cut_headlines": [],
+            "six_month_return_pct": -4.8,
+            "surge_pct": null
           }
         }
       ]
@@ -2762,43 +2087,9 @@
         "market_cap_fmt": "$170M",
         "next_earnings": "2027-03-04",
         "days_to_earnings": 89,
-        "surge_pct": 697.5,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 4.08,
-            "recent_avg": 9.0,
-            "surge_pct": 120.4,
-            "peak_date": "2026-11-26",
-            "peak_age_days": 9,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "PASS",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 5.75,
-            "recent_avg": 45.86,
-            "surge_pct": 697.5,
-            "peak_date": "2026-11-15",
-            "peak_age_days": 20,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [
-          "GB"
-        ],
-        "velocity_sources": {
-          "google_trends": "PASS",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL",
-          "scarcity": "FAIL"
-        }
+        "revenue_yoy_pct": -40.4,
+        "financial_news_mentions": 2,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -2829,57 +2120,21 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
+          "name": "Fundamental health",
           "status": "FAIL",
-          "summary": "Search surge [US 120.4%, GB 697.5%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "revenue -40.4% YoY (falling knife).",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 4.08,
-                "recent_avg": 9.0,
-                "surge_pct": 120.4,
-                "peak_date": "2026-11-26",
-                "peak_age_days": 9,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              },
-              "GB": {
-                "status": "PASS",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 5.75,
-                "recent_avg": 45.86,
-                "surge_pct": 697.5,
-                "peak_date": "2026-11-15",
-                "peak_age_days": 20,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              }
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 74682000.0,
+              "prior_revenue": 125396000.0,
+              "yoy_pct": -40.4,
+              "filed": "2026-11-05"
             },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 2,
-              "velocity_ratio": 1.14
-            },
-            "scarcity": {
-              "status": "FAIL",
-              "proof": "No stockouts or 50%+ resale markup proven."
-            }
+            "guidance_cut_headlines": [],
+            "six_month_return_pct": -4.8,
+            "surge_pct": null
           }
         }
       ]
@@ -2910,44 +2165,51 @@
         "market_cap_fmt": "$2.18B",
         "next_earnings": "2027-02-02",
         "days_to_earnings": 59,
-        "surge_pct": 344.4,
+        "revenue_yoy_pct": 7.2,
+        "financial_news_mentions": 0,
+        "surge_pct": 127.9,
         "trends": {
           "US": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 22.98,
-            "recent_avg": 43.86,
-            "surge_pct": 90.8,
-            "peak_date": "2026-09-22",
-            "peak_age_days": 74,
+            "granularity": "weekly",
+            "baseline_avg": 49.29,
+            "recent_avg": 51.0,
+            "window_avg": 39.6,
+            "surge_pct": 3.5,
+            "window_lift_pct": -19.7,
+            "peak_date": "2026-04-12",
+            "peak_age_days": 224,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           },
           "GB": {
-            "status": "PASS",
+            "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 7.68,
-            "recent_avg": 34.14,
-            "surge_pct": 344.4,
-            "peak_date": "2026-11-16",
-            "peak_age_days": 19,
+            "granularity": "weekly",
+            "baseline_avg": 30.49,
+            "recent_avg": 69.5,
+            "window_avg": 48.4,
+            "surge_pct": 127.9,
+            "window_lift_pct": 58.7,
+            "peak_date": "2025-11-23",
+            "peak_age_days": 364,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           }
         },
-        "breakout_geos": [
-          "GB"
-        ],
+        "breakout_geos": [],
         "velocity_sources": {
-          "google_trends": "PASS",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "PASS"
+          "google_trends": "FAIL",
+          "youtube": "FAIL",
+          "consumer_news": "PASS",
+          "reddit": "FAIL"
         },
-        "revenue_yoy_pct": 7.2,
-        "scarcity_proof": null
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -2978,56 +2240,6 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
-          "status": "PASS",
-          "summary": "Search surge [US 90.8%, GB 344.4%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
-          "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 22.98,
-                "recent_avg": 43.86,
-                "surge_pct": 90.8,
-                "peak_date": "2026-09-22",
-                "peak_age_days": 74,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              },
-              "GB": {
-                "status": "PASS",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 7.68,
-                "recent_avg": 34.14,
-                "surge_pct": 344.4,
-                "peak_date": "2026-11-16",
-                "peak_age_days": 19,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "PASS",
-              "articles_30d": 15,
-              "velocity_ratio": 3.14
-            }
-          }
-        },
-        {
           "name": "Fundamental health",
           "status": "PASS",
           "summary": "Revenue +7.2% YoY (FY ending 2026-10-03), no guidance cuts.",
@@ -3044,13 +2256,76 @@
           }
         },
         {
-          "name": "Scarcity / resale proof",
-          "status": "FAIL",
-          "summary": "No stockouts or 50%+ resale markup proven.",
+          "name": "Information parity (Wall St silence)",
+          "status": "PASS",
+          "summary": "0 financial-press/analyst mentions linking product to stock.",
           "evidence": {
-            "resale": "eBay unavailable (set EBAY_CLIENT_ID/SECRET)",
-            "stockout_reports": [],
-            "_proof": null
+            "outlet_articles": [],
+            "analyst_notes": [],
+            "distinct_outlets": 0,
+            "mainstream_stories": 0,
+            "total": 0
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 3.5%, GB 127.9%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Best surge 127.9% is under +300%.",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "route": null,
+                "breakout": false,
+                "ok": true,
+                "granularity": "weekly",
+                "baseline_avg": 49.29,
+                "recent_avg": 51.0,
+                "window_avg": 39.6,
+                "surge_pct": 3.5,
+                "window_lift_pct": -19.7,
+                "peak_date": "2026-04-12",
+                "peak_age_days": 224,
+                "building_in_window": true,
+                "last_point": "2026-11-22"
+              },
+              "GB": {
+                "status": "FAIL",
+                "route": null,
+                "breakout": false,
+                "ok": true,
+                "granularity": "weekly",
+                "baseline_avg": 30.49,
+                "recent_avg": 69.5,
+                "window_avg": 48.4,
+                "surge_pct": 127.9,
+                "window_lift_pct": 58.7,
+                "peak_date": "2025-11-23",
+                "peak_age_days": 364,
+                "building_in_window": true,
+                "last_point": "2026-11-22"
+              }
+            },
+            "youtube": {
+              "status": "FAIL",
+              "window_count": 4415,
+              "recent_count": 1985,
+              "velocity_ratio": 0.93
+            },
+            "consumer_news": {
+              "status": "PASS",
+              "articles_30d": 15,
+              "velocity_ratio": 3.14
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            }
           }
         }
       ]
@@ -3081,43 +2356,51 @@
         "market_cap_fmt": "$1.32B",
         "next_earnings": "2027-02-11",
         "days_to_earnings": 68,
-        "surge_pct": 13757.1,
+        "revenue_yoy_pct": 6.1,
+        "financial_news_mentions": 0,
+        "surge_pct": -2.1,
         "trends": {
           "US": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 25.5,
-            "recent_avg": 44.0,
-            "surge_pct": 72.5,
-            "peak_date": "2026-09-19",
-            "peak_age_days": 77,
+            "granularity": "weekly",
+            "baseline_avg": 27.55,
+            "recent_avg": 17.5,
+            "window_avg": 13.8,
+            "surge_pct": -36.5,
+            "window_lift_pct": -49.9,
+            "peak_date": "2026-04-12",
+            "peak_age_days": 224,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           },
           "GB": {
-            "status": "PASS",
+            "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 0.0,
-            "recent_avg": 69.29,
-            "surge_pct": 13757.1,
-            "peak_date": "2026-11-27",
-            "peak_age_days": 8,
+            "granularity": "weekly",
+            "baseline_avg": 48.51,
+            "recent_avg": 47.5,
+            "window_avg": 45.6,
+            "surge_pct": -2.1,
+            "window_lift_pct": -6.0,
+            "peak_date": "2025-12-21",
+            "peak_age_days": 336,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           }
         },
-        "breakout_geos": [
-          "GB"
-        ],
+        "breakout_geos": [],
         "velocity_sources": {
-          "google_trends": "PASS",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
+          "google_trends": "FAIL",
+          "youtube": "FAIL",
           "consumer_news": "FAIL",
-          "scarcity": "FAIL"
-        }
+          "reddit": "FAIL"
+        },
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -3148,35 +2431,82 @@
           }
         },
         {
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +6.1% YoY (Q ending 2026-09-30), no guidance cuts.",
+          "evidence": {
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 367025000.0,
+              "prior_revenue": 345763000.0,
+              "yoy_pct": 6.1,
+              "filed": "2026-11-05"
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Information parity (Wall St silence)",
+          "status": "PASS",
+          "summary": "0 financial-press/analyst mentions linking product to stock.",
+          "evidence": {
+            "outlet_articles": [],
+            "analyst_notes": [],
+            "distinct_outlets": 0,
+            "mainstream_stories": 0,
+            "total": 0
+          }
+        },
+        {
           "name": "Multi-channel velocity",
           "status": "FAIL",
-          "summary": "Search surge [US 72.5%, GB 13757.1%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "Search surge [US -36.5%, GB -2.1%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Best surge -2.1% is under +300%.",
           "evidence": {
             "trends": {
               "US": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 25.5,
-                "recent_avg": 44.0,
-                "surge_pct": 72.5,
-                "peak_date": "2026-09-19",
-                "peak_age_days": 77,
+                "granularity": "weekly",
+                "baseline_avg": 27.55,
+                "recent_avg": 17.5,
+                "window_avg": 13.8,
+                "surge_pct": -36.5,
+                "window_lift_pct": -49.9,
+                "peak_date": "2026-04-12",
+                "peak_age_days": 224,
                 "building_in_window": true,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               },
               "GB": {
-                "status": "PASS",
+                "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 0.0,
-                "recent_avg": 69.29,
-                "surge_pct": 13757.1,
-                "peak_date": "2026-11-27",
-                "peak_age_days": 8,
+                "granularity": "weekly",
+                "baseline_avg": 48.51,
+                "recent_avg": 47.5,
+                "window_avg": 45.6,
+                "surge_pct": -2.1,
+                "window_lift_pct": -6.0,
+                "peak_date": "2025-12-21",
+                "peak_age_days": 336,
                 "building_in_window": true,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               }
+            },
+            "youtube": {
+              "status": "FAIL",
+              "window_count": 315571,
+              "recent_count": 132501,
+              "velocity_ratio": 0.83
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 1,
+              "velocity_ratio": 0.0
             },
             "reddit": {
               "status": "FAIL",
@@ -3186,18 +2516,6 @@
               "uk_subreddit_posts": 0,
               "via": [],
               "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 1,
-              "velocity_ratio": 0.0
-            },
-            "scarcity": {
-              "status": "FAIL",
-              "proof": "No stockouts or 50%+ resale markup proven."
             }
           }
         }
@@ -3229,43 +2547,9 @@
         "market_cap_fmt": "$236M",
         "next_earnings": "2027-03-11",
         "days_to_earnings": 96,
-        "surge_pct": 9128.6,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 15.18,
-            "recent_avg": 23.71,
-            "surge_pct": 56.2,
-            "peak_date": "2026-11-11",
-            "peak_age_days": 24,
-            "building_in_window": false,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "PASS",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 0.0,
-            "recent_avg": 46.14,
-            "surge_pct": 9128.6,
-            "peak_date": "2026-11-22",
-            "peak_age_days": 13,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [
-          "GB"
-        ],
-        "velocity_sources": {
-          "google_trends": "PASS",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "PASS"
-        },
-        "revenue_yoy_pct": -7.2
+        "revenue_yoy_pct": -7.2,
+        "financial_news_mentions": 26,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -3293,56 +2577,6 @@
           "evidence": {
             "next_earnings": "2027-03-11",
             "days": 96
-          }
-        },
-        {
-          "name": "Multi-channel velocity",
-          "status": "PASS",
-          "summary": "Search surge [US 56.2%, GB 9128.6%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
-          "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 15.18,
-                "recent_avg": 23.71,
-                "surge_pct": 56.2,
-                "peak_date": "2026-11-11",
-                "peak_age_days": 24,
-                "building_in_window": false,
-                "last_point": "2026-12-05"
-              },
-              "GB": {
-                "status": "PASS",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 0.0,
-                "recent_avg": 46.14,
-                "surge_pct": 9128.6,
-                "peak_date": "2026-11-22",
-                "peak_age_days": 13,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "PASS",
-              "articles_30d": 85,
-              "velocity_ratio": 2.21
-            }
           }
         },
         {
@@ -3400,40 +2634,9 @@
         "market_cap_fmt": "$600M",
         "next_earnings": "2027-02-24",
         "days_to_earnings": 81,
-        "surge_pct": 328.6,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 33.4,
-            "recent_avg": 17.57,
-            "surge_pct": -47.4,
-            "peak_date": "2026-10-04",
-            "peak_age_days": 62,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 1.67,
-            "recent_avg": 7.14,
-            "surge_pct": 328.6,
-            "peak_date": "2026-09-12",
-            "peak_age_days": 84,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [],
-        "velocity_sources": {
-          "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL"
-        }
+        "revenue_yoy_pct": -2.0,
+        "financial_news_mentions": 0,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -3464,53 +2667,17 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
+          "name": "Fundamental health",
           "status": "FAIL",
-          "summary": "Search surge [US -47.4%, GB 328.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "revenue -2.0% YoY (falling knife).",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 33.4,
-                "recent_avg": 17.57,
-                "surge_pct": -47.4,
-                "peak_date": "2026-10-04",
-                "peak_age_days": 62,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              },
-              "GB": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 1.67,
-                "recent_avg": 7.14,
-                "surge_pct": 328.6,
-                "peak_date": "2026-09-12",
-                "peak_age_days": 84,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              }
+            "revenue": {
+              "source": "yfinance revenueGrowth (MRQ YoY)",
+              "yoy_pct": -2.0
             },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 0,
-              "velocity_ratio": 0.0
-            }
+            "guidance_cut_headlines": [],
+            "six_month_return_pct": 32.6,
+            "surge_pct": null
           }
         }
       ]
@@ -3538,7 +2705,10 @@
         "price": 2.02,
         "price_date": "2026-12-04",
         "market_cap": 42656796.0,
-        "market_cap_fmt": "$43M"
+        "market_cap_fmt": "$43M",
+        "next_earnings": "2027-03-31",
+        "financial_news_mentions": 0,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -3587,44 +2757,51 @@
         "market_cap_fmt": "$7.37B",
         "next_earnings": "2027-02-11",
         "days_to_earnings": 68,
-        "surge_pct": 15442.9,
+        "revenue_yoy_pct": 4.6,
+        "financial_news_mentions": 0,
+        "surge_pct": 36.3,
         "trends": {
           "US": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 22.8,
-            "recent_avg": 42.29,
-            "surge_pct": 85.5,
-            "peak_date": "2026-11-27",
-            "peak_age_days": 8,
+            "granularity": "weekly",
+            "baseline_avg": 45.49,
+            "recent_avg": 62.0,
+            "window_avg": 47.6,
+            "surge_pct": 36.3,
+            "window_lift_pct": 4.6,
+            "peak_date": "2025-11-23",
+            "peak_age_days": 364,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           },
           "GB": {
-            "status": "PASS",
+            "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 0.0,
-            "recent_avg": 77.71,
-            "surge_pct": 15442.9,
-            "peak_date": "2026-12-04",
-            "peak_age_days": 1,
+            "granularity": "weekly",
+            "baseline_avg": 12.86,
+            "recent_avg": 17.0,
+            "window_avg": 6.8,
+            "surge_pct": 32.2,
+            "window_lift_pct": -47.1,
+            "peak_date": "2026-01-11",
+            "peak_age_days": 315,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           }
         },
-        "breakout_geos": [
-          "GB"
-        ],
+        "breakout_geos": [],
         "velocity_sources": {
-          "google_trends": "PASS",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "PASS"
+          "google_trends": "FAIL",
+          "youtube": "PASS",
+          "consumer_news": "PASS",
+          "reddit": "FAIL"
         },
-        "revenue_yoy_pct": 4.6,
-        "scarcity_proof": null
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -3655,56 +2832,6 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
-          "status": "PASS",
-          "summary": "Search surge [US 85.5%, GB 15442.9%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
-          "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 22.8,
-                "recent_avg": 42.29,
-                "surge_pct": 85.5,
-                "peak_date": "2026-11-27",
-                "peak_age_days": 8,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              },
-              "GB": {
-                "status": "PASS",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 0.0,
-                "recent_avg": 77.71,
-                "surge_pct": 15442.9,
-                "peak_date": "2026-12-04",
-                "peak_age_days": 1,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
-              }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 0,
-              "subreddits": 0,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [],
-              "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "PASS",
-              "articles_30d": 22,
-              "velocity_ratio": 5.14
-            }
-          }
-        },
-        {
           "name": "Fundamental health",
           "status": "PASS",
           "summary": "Revenue +4.6% YoY (Q ending 2026-09-30), no guidance cuts.",
@@ -3721,13 +2848,76 @@
           }
         },
         {
-          "name": "Scarcity / resale proof",
-          "status": "FAIL",
-          "summary": "No stockouts or 50%+ resale markup proven.",
+          "name": "Information parity (Wall St silence)",
+          "status": "PASS",
+          "summary": "0 financial-press/analyst mentions linking product to stock.",
           "evidence": {
-            "resale": "eBay unavailable (set EBAY_CLIENT_ID/SECRET)",
-            "stockout_reports": [],
-            "_proof": null
+            "outlet_articles": [],
+            "analyst_notes": [],
+            "distinct_outlets": 0,
+            "mainstream_stories": 0,
+            "total": 0
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 36.3%, GB 32.2%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Best surge 36.3% is under +300%.",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "route": null,
+                "breakout": false,
+                "ok": true,
+                "granularity": "weekly",
+                "baseline_avg": 45.49,
+                "recent_avg": 62.0,
+                "window_avg": 47.6,
+                "surge_pct": 36.3,
+                "window_lift_pct": 4.6,
+                "peak_date": "2025-11-23",
+                "peak_age_days": 364,
+                "building_in_window": true,
+                "last_point": "2026-11-22"
+              },
+              "GB": {
+                "status": "FAIL",
+                "route": null,
+                "breakout": false,
+                "ok": true,
+                "granularity": "weekly",
+                "baseline_avg": 12.86,
+                "recent_avg": 17.0,
+                "window_avg": 6.8,
+                "surge_pct": 32.2,
+                "window_lift_pct": -47.1,
+                "peak_date": "2026-01-11",
+                "peak_age_days": 315,
+                "building_in_window": true,
+                "last_point": "2026-11-22"
+              }
+            },
+            "youtube": {
+              "status": "PASS",
+              "window_count": 35805,
+              "recent_count": 30211,
+              "velocity_ratio": 6.17
+            },
+            "consumer_news": {
+              "status": "PASS",
+              "articles_30d": 23,
+              "velocity_ratio": 5.43
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            }
           }
         }
       ]
@@ -3758,40 +2948,51 @@
         "market_cap_fmt": "$7.37B",
         "next_earnings": "2027-02-11",
         "days_to_earnings": 68,
-        "surge_pct": 179.5,
+        "revenue_yoy_pct": 4.6,
+        "financial_news_mentions": 0,
+        "surge_pct": 12.2,
         "trends": {
           "US": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 36.68,
-            "recent_avg": 52.57,
-            "surge_pct": 43.3,
-            "peak_date": "2026-11-27",
-            "peak_age_days": 8,
+            "granularity": "weekly",
+            "baseline_avg": 32.51,
+            "recent_avg": 31.5,
+            "window_avg": 26.6,
+            "surge_pct": -3.1,
+            "window_lift_pct": -18.2,
+            "peak_date": "2026-04-12",
+            "peak_age_days": 224,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           },
           "GB": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 17.53,
-            "recent_avg": 49.0,
-            "surge_pct": 179.5,
-            "peak_date": "2026-11-07",
-            "peak_age_days": 28,
+            "granularity": "weekly",
+            "baseline_avg": 59.71,
+            "recent_avg": 67.0,
+            "window_avg": 57.2,
+            "surge_pct": 12.2,
+            "window_lift_pct": -4.2,
+            "peak_date": "2026-05-24",
+            "peak_age_days": 182,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           }
         },
         "breakout_geos": [],
         "velocity_sources": {
           "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL"
-        }
+          "youtube": "FAIL",
+          "consumer_news": "FAIL",
+          "reddit": "FAIL"
+        },
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -3822,35 +3023,82 @@
           }
         },
         {
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +4.6% YoY (Q ending 2026-09-30), no guidance cuts.",
+          "evidence": {
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 1042583000.0,
+              "prior_revenue": 996301000.0,
+              "yoy_pct": 4.6,
+              "filed": "2026-10-29"
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Information parity (Wall St silence)",
+          "status": "PASS",
+          "summary": "0 financial-press/analyst mentions linking product to stock.",
+          "evidence": {
+            "outlet_articles": [],
+            "analyst_notes": [],
+            "distinct_outlets": 0,
+            "mainstream_stories": 0,
+            "total": 0
+          }
+        },
+        {
           "name": "Multi-channel velocity",
           "status": "FAIL",
-          "summary": "Search surge [US 43.3%, GB 179.5%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "Search surge [US -3.1%, GB 12.2%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Best surge 12.2% is under +300%.",
           "evidence": {
             "trends": {
               "US": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 36.68,
-                "recent_avg": 52.57,
-                "surge_pct": 43.3,
-                "peak_date": "2026-11-27",
-                "peak_age_days": 8,
+                "granularity": "weekly",
+                "baseline_avg": 32.51,
+                "recent_avg": 31.5,
+                "window_avg": 26.6,
+                "surge_pct": -3.1,
+                "window_lift_pct": -18.2,
+                "peak_date": "2026-04-12",
+                "peak_age_days": 224,
                 "building_in_window": true,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               },
               "GB": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 17.53,
-                "recent_avg": 49.0,
-                "surge_pct": 179.5,
-                "peak_date": "2026-11-07",
-                "peak_age_days": 28,
+                "granularity": "weekly",
+                "baseline_avg": 59.71,
+                "recent_avg": 67.0,
+                "window_avg": 57.2,
+                "surge_pct": 12.2,
+                "window_lift_pct": -4.2,
+                "peak_date": "2026-05-24",
+                "peak_age_days": 182,
                 "building_in_window": true,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               }
+            },
+            "youtube": {
+              "status": "FAIL",
+              "window_count": 1274,
+              "recent_count": 372,
+              "velocity_ratio": 0.47
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 3,
+              "velocity_ratio": 0.57
             },
             "reddit": {
               "status": "FAIL",
@@ -3860,14 +3108,6 @@
               "uk_subreddit_posts": 0,
               "via": [],
               "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 3,
-              "velocity_ratio": 0.57
             }
           }
         }
@@ -3899,40 +3139,51 @@
         "market_cap_fmt": "$7.31B",
         "next_earnings": "2027-02-03",
         "days_to_earnings": 60,
-        "surge_pct": 105.8,
+        "revenue_yoy_pct": 51.4,
+        "financial_news_mentions": 0,
+        "surge_pct": 30.8,
         "trends": {
           "US": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 38.15,
-            "recent_avg": 40.0,
-            "surge_pct": 4.8,
-            "peak_date": "2026-10-24",
-            "peak_age_days": 42,
+            "granularity": "weekly",
+            "baseline_avg": 22.49,
+            "recent_avg": 12.5,
+            "window_avg": 12.6,
+            "surge_pct": -44.4,
+            "window_lift_pct": -44.0,
+            "peak_date": "2026-04-05",
+            "peak_age_days": 231,
             "building_in_window": false,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           },
           "GB": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 9.3,
-            "recent_avg": 19.14,
-            "surge_pct": 105.8,
-            "peak_date": "2026-09-25",
-            "peak_age_days": 71,
+            "granularity": "weekly",
+            "baseline_avg": 50.45,
+            "recent_avg": 66.0,
+            "window_avg": 58.4,
+            "surge_pct": 30.8,
+            "window_lift_pct": 15.8,
+            "peak_date": "2026-09-20",
+            "peak_age_days": 63,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           }
         },
         "breakout_geos": [],
         "velocity_sources": {
           "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL"
-        }
+          "youtube": "FAIL",
+          "consumer_news": "FAIL",
+          "reddit": "FAIL"
+        },
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -3963,35 +3214,82 @@
           }
         },
         {
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +51.4% YoY (Q ending 2026-09-30), no guidance cuts.",
+          "evidence": {
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 520816000.0,
+              "prior_revenue": 343936000.0,
+              "yoy_pct": 51.4,
+              "filed": "2026-11-05"
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Information parity (Wall St silence)",
+          "status": "PASS",
+          "summary": "0 financial-press/analyst mentions linking product to stock.",
+          "evidence": {
+            "outlet_articles": [],
+            "analyst_notes": [],
+            "distinct_outlets": 0,
+            "mainstream_stories": 0,
+            "total": 0
+          }
+        },
+        {
           "name": "Multi-channel velocity",
           "status": "FAIL",
-          "summary": "Search surge [US 4.8%, GB 105.8%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "Search surge [US -44.4%, GB 30.8%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Best surge 30.8% is under +300%.",
           "evidence": {
             "trends": {
               "US": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 38.15,
-                "recent_avg": 40.0,
-                "surge_pct": 4.8,
-                "peak_date": "2026-10-24",
-                "peak_age_days": 42,
+                "granularity": "weekly",
+                "baseline_avg": 22.49,
+                "recent_avg": 12.5,
+                "window_avg": 12.6,
+                "surge_pct": -44.4,
+                "window_lift_pct": -44.0,
+                "peak_date": "2026-04-05",
+                "peak_age_days": 231,
                 "building_in_window": false,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               },
               "GB": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 9.3,
-                "recent_avg": 19.14,
-                "surge_pct": 105.8,
-                "peak_date": "2026-09-25",
-                "peak_age_days": 71,
+                "granularity": "weekly",
+                "baseline_avg": 50.45,
+                "recent_avg": 66.0,
+                "window_avg": 58.4,
+                "surge_pct": 30.8,
+                "window_lift_pct": 15.8,
+                "peak_date": "2026-09-20",
+                "peak_age_days": 63,
                 "building_in_window": true,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               }
+            },
+            "youtube": {
+              "status": "FAIL",
+              "window_count": 48308,
+              "recent_count": 26954,
+              "velocity_ratio": 1.44
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 0,
+              "velocity_ratio": 0.0
             },
             "reddit": {
               "status": "FAIL",
@@ -4001,14 +3299,6 @@
               "uk_subreddit_posts": 0,
               "via": [],
               "top": []
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 0,
-              "velocity_ratio": 0.0
             }
           }
         }
@@ -4040,40 +3330,51 @@
         "market_cap_fmt": "$7.31B",
         "next_earnings": "2027-02-03",
         "days_to_earnings": 60,
-        "surge_pct": 865.4,
+        "revenue_yoy_pct": 51.4,
+        "financial_news_mentions": 0,
+        "surge_pct": -2.3,
         "trends": {
           "US": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 19.67,
-            "recent_avg": 28.14,
-            "surge_pct": 43.1,
-            "peak_date": "2026-10-31",
-            "peak_age_days": 35,
+            "granularity": "weekly",
+            "baseline_avg": 30.61,
+            "recent_avg": 22.5,
+            "window_avg": 22.8,
+            "surge_pct": -26.5,
+            "window_lift_pct": -25.5,
+            "peak_date": "2026-04-12",
+            "peak_age_days": 224,
             "building_in_window": false,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           },
           "GB": {
             "status": "FAIL",
+            "route": null,
             "breakout": false,
             "ok": true,
-            "baseline_avg": 3.17,
-            "recent_avg": 30.57,
-            "surge_pct": 865.4,
-            "peak_date": "2026-11-04",
-            "peak_age_days": 31,
+            "granularity": "weekly",
+            "baseline_avg": 58.35,
+            "recent_avg": 57.0,
+            "window_avg": 42.8,
+            "surge_pct": -2.3,
+            "window_lift_pct": -26.7,
+            "peak_date": "2025-11-30",
+            "peak_age_days": 357,
             "building_in_window": true,
-            "last_point": "2026-12-05"
+            "last_point": "2026-11-22"
           }
         },
         "breakout_geos": [],
         "velocity_sources": {
           "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL"
-        }
+          "youtube": "FAIL",
+          "consumer_news": "FAIL",
+          "reddit": "FAIL"
+        },
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -4104,35 +3405,82 @@
           }
         },
         {
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +51.4% YoY (Q ending 2026-09-30), no guidance cuts.",
+          "evidence": {
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 520816000.0,
+              "prior_revenue": 343936000.0,
+              "yoy_pct": 51.4,
+              "filed": "2026-11-05"
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Information parity (Wall St silence)",
+          "status": "PASS",
+          "summary": "0 financial-press/analyst mentions linking product to stock.",
+          "evidence": {
+            "outlet_articles": [],
+            "analyst_notes": [],
+            "distinct_outlets": 0,
+            "mainstream_stories": 0,
+            "total": 0
+          }
+        },
+        {
           "name": "Multi-channel velocity",
           "status": "FAIL",
-          "summary": "Search surge [US 43.1%, GB 865.4%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "Search surge [US -26.5%, GB -2.3%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Best surge -2.3% is under +300%.",
           "evidence": {
             "trends": {
               "US": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 19.67,
-                "recent_avg": 28.14,
-                "surge_pct": 43.1,
-                "peak_date": "2026-10-31",
-                "peak_age_days": 35,
+                "granularity": "weekly",
+                "baseline_avg": 30.61,
+                "recent_avg": 22.5,
+                "window_avg": 22.8,
+                "surge_pct": -26.5,
+                "window_lift_pct": -25.5,
+                "peak_date": "2026-04-12",
+                "peak_age_days": 224,
                 "building_in_window": false,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               },
               "GB": {
                 "status": "FAIL",
+                "route": null,
                 "breakout": false,
                 "ok": true,
-                "baseline_avg": 3.17,
-                "recent_avg": 30.57,
-                "surge_pct": 865.4,
-                "peak_date": "2026-11-04",
-                "peak_age_days": 31,
+                "granularity": "weekly",
+                "baseline_avg": 58.35,
+                "recent_avg": 57.0,
+                "window_avg": 42.8,
+                "surge_pct": -2.3,
+                "window_lift_pct": -26.7,
+                "peak_date": "2025-11-30",
+                "peak_age_days": 357,
                 "building_in_window": true,
-                "last_point": "2026-12-05"
+                "last_point": "2026-11-22"
               }
+            },
+            "youtube": {
+              "status": "FAIL",
+              "window_count": 16929,
+              "recent_count": 5309,
+              "velocity_ratio": 0.52
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 0,
+              "velocity_ratio": 0.0
             },
             "reddit": {
               "status": "FAIL",
@@ -4148,14 +3496,6 @@
                 "https://www.reddit.com/r/MakeupAddiction/comments/1ydc83m/finally_feeling_pretty_in_my_makeup/",
                 "https://www.reddit.com/r/MakeupAddiction/comments/1ydmkwz/are_any_of_these_products_causing_break_outs/"
               ]
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 0,
-              "velocity_ratio": 0.0
             }
           }
         }
@@ -4184,7 +3524,11 @@
         "price": 102.56,
         "price_date": "2026-12-04",
         "market_cap": 11879112704.0,
-        "market_cap_fmt": "$11.88B"
+        "market_cap_fmt": "$11.88B",
+        "next_earnings": "2026-12-08",
+        "revenue_yoy_pct": -4.3,
+        "financial_news_mentions": 0,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -4233,40 +3577,9 @@
         "market_cap_fmt": "$2.69B",
         "next_earnings": "2027-02-18",
         "days_to_earnings": 75,
-        "surge_pct": 210.4,
-        "trends": {
-          "US": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 35.98,
-            "recent_avg": 65.71,
-            "surge_pct": 82.6,
-            "peak_date": "2026-11-27",
-            "peak_age_days": 8,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          },
-          "GB": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 19.47,
-            "recent_avg": 60.43,
-            "surge_pct": 210.4,
-            "peak_date": "2026-11-27",
-            "peak_age_days": 8,
-            "building_in_window": true,
-            "last_point": "2026-12-05"
-          }
-        },
-        "breakout_geos": [],
-        "velocity_sources": {
-          "google_trends": "FAIL",
-          "reddit": "FAIL",
-          "youtube": "NO_DATA",
-          "consumer_news": "FAIL"
-        }
+        "revenue_yoy_pct": 4.4,
+        "financial_news_mentions": 0,
+        "msrp_source": "watchlist"
       },
       "gates": [
         {
@@ -4297,57 +3610,65 @@
           }
         },
         {
-          "name": "Multi-channel velocity",
+          "name": "Fundamental health",
           "status": "FAIL",
-          "summary": "Search surge [US 82.6%, GB 210.4%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "summary": "9 guidance-cut headline(s).",
           "evidence": {
-            "trends": {
-              "US": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 35.98,
-                "recent_avg": 65.71,
-                "surge_pct": 82.6,
-                "peak_date": "2026-11-27",
-                "peak_age_days": 8,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-10-03",
+              "revenue": 509417000.0,
+              "prior_revenue": 487766000.0,
+              "yoy_pct": 4.4,
+              "filed": "2026-11-12"
+            },
+            "guidance_cut_headlines": [
+              {
+                "title": "Yeti Cuts Year Outlook on Consumer Caution - WSJ",
+                "source": "WSJ",
+                "date": "2026-11-12"
               },
-              "GB": {
-                "status": "FAIL",
-                "breakout": false,
-                "ok": true,
-                "baseline_avg": 19.47,
-                "recent_avg": 60.43,
-                "surge_pct": 210.4,
-                "peak_date": "2026-11-27",
-                "peak_age_days": 8,
-                "building_in_window": true,
-                "last_point": "2026-12-05"
+              {
+                "title": "Cautious Consumer Leads Yeti to Lower 2026 Sales Forecast - Shop Eat Surf Outdoor",
+                "source": "Shop Eat Surf Outdoor",
+                "date": "2026-11-12"
+              },
+              {
+                "title": "EXEC: Yeti Cuts FY Forecast Targets Ahead of Expected Holiday Promotional Pressures - SGB Media Online",
+                "source": "SGB Media Online",
+                "date": "2026-11-12"
+              },
+              {
+                "title": "Yeti cuts 2026 forecast in Q3 earnings as consumers stay cautious - Quartz",
+                "source": "Quartz",
+                "date": "2026-11-12"
+              },
+              {
+                "title": "YETI Cuts 2026 Outlook as Q3 Revenue Falls Short of Estimates - BigGo Finance",
+                "source": "BigGo Finance",
+                "date": "2026-11-12"
+              },
+              {
+                "title": "YETI Stock Slides After Q3 Revenue Miss: Company Cuts 2026 Sales And EPS Outlook - TradingView",
+                "source": "TradingView",
+                "date": "2026-11-12"
+              },
+              {
+                "title": "YETI cuts its 2026 sales outlook as US demand softens, even as third-quarter adjusted EPS jumps 49% - MLQ.ai",
+                "source": "MLQ.ai",
+                "date": "2026-11-12"
+              },
+              {
+                "title": "KeyBanc lowers Yeti stock price target to $49 on guidance cut By Investing.com - Investing.com India",
+                "source": "Investing.com India",
+                "date": "2026-11-13"
+              },
+              {
+                "title": "Piper Sandler cuts Yeti stock rating on sales miss and guidance - Investing.com UK",
+                "source": "Investing.com UK",
+                "date": "2026-11-13"
               }
-            },
-            "reddit": {
-              "status": "FAIL",
-              "mentions_30d": 1,
-              "subreddits": 1,
-              "velocity_ratio": "n/a (undated)",
-              "uk_subreddit_posts": 0,
-              "via": [
-                "arctic_shift"
-              ],
-              "top": [
-                "https://www.reddit.com/r/HydroHomies/comments/1yb1zfz/help_my_find_my_perfect_bottle/"
-              ]
-            },
-            "youtube": {
-              "status": "NO_DATA"
-            },
-            "consumer_news": {
-              "status": "FAIL",
-              "articles_30d": 2,
-              "velocity_ratio": 0.0
-            }
+            ]
           }
         }
       ]
