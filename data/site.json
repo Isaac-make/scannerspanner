@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T21:10:47.265244+00:00",
+ "generated": "2026-12-05T21:18:42.935423+00:00",
  "rules": {
   "cap_min": 150000000,
   "cap_max": 7500000000,
@@ -17,7 +17,7 @@
   "exit_gain": 40,
   "exit_trend_drop": 40,
   "peak_days": 30,
-  "plateau_days": 60,
+  "plateau_days": 75,
   "plateau_lift": 200,
   "serpapi_per_run": 3
  },
@@ -1612,6 +1612,110 @@
  "positions": [],
  "backtests": [
   {
+   "file": "backtests/2026-12-05-211833-halo-glow.json",
+   "timestamp": "2026-12-05T21:18:33.275828+00:00",
+   "verdict": "REJECTED",
+   "as_of": "2022-09-20",
+   "flags": [
+    "SUSTAINED_PLATEAU"
+   ],
+   "ticker": "ELF",
+   "product": "Halo Glow",
+   "company": "e.l.f. Beauty",
+   "origin": "backtest",
+   "msrp": 14.0,
+   "metrics": {
+    "price": 39.52,
+    "market_cap_fmt": "$2.07B",
+    "surge_pct": 380.6,
+    "next_earnings": "2022-11-02",
+    "scarcity_proof": null,
+    "mass_market_proof": null,
+    "financial_news_mentions": 0,
+    "revenue_yoy_pct": 26.3,
+    "breakout_geos": [
+     "GB"
+    ],
+    "return_30d_pct": 4.2,
+    "msrp_source": "watchlist"
+   },
+   "gates": [
+    {
+     "name": "Ownership & licensing",
+     "status": "PASS",
+     "summary": "e.l.f. Beauty, Inc. sells the product directly."
+    },
+    {
+     "name": "Market cap range",
+     "status": "PASS",
+     "summary": "$2.07B vs band $150M\u2013$7.50B"
+    },
+    {
+     "name": "Earnings catalyst window",
+     "status": "PASS",
+     "summary": "Earnings 2022-11-02 is 43 days out (need 14\u2013105)."
+    },
+    {
+     "name": "Fundamental health",
+     "status": "PASS",
+     "summary": "Revenue +26.3% YoY (Q ending 2022-06-30), no guidance cuts."
+    },
+    {
+     "name": "Information parity (Wall St silence)",
+     "status": "PASS",
+     "summary": "0 financial-press/analyst mentions linking product to stock."
+    },
+    {
+     "name": "Multi-channel velocity",
+     "status": "FAIL",
+     "summary": "Search surge [US n/a%, GB 380.6% plateau]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+    },
+    {
+     "name": "Scarcity / resale proof",
+     "status": "FAIL",
+     "summary": "No stockouts or 50%+ resale markup proven."
+    },
+    {
+     "name": "Mass-market volume",
+     "status": "FAIL",
+     "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts."
+    },
+    {
+     "name": "Don't-chase price guardrail",
+     "status": "PASS",
+     "summary": "Stock +4.2% over 30 days (limit +20%)."
+    }
+   ],
+   "first_issue": "Multi-channel velocity",
+   "forward": {
+    "entry_date": "2022-09-20",
+    "entry_price": 39.52,
+    "horizons": {
+     "30d": {
+      "return_pct": 1.4,
+      "peak_gain_pct": 9.7,
+      "max_drawdown_pct": -7.0,
+      "through": "2022-10-20"
+     },
+     "60d": {
+      "return_pct": 38.9,
+      "peak_gain_pct": 40.3,
+      "max_drawdown_pct": -7.0,
+      "through": "2022-11-18"
+     },
+     "90d": {
+      "return_pct": 34.0,
+      "peak_gain_pct": 44.0,
+      "max_drawdown_pct": -7.0,
+      "through": "2022-12-19"
+     }
+    },
+    "next_earnings": "2022-11-02",
+    "return_at_earnings_pct": 21.7,
+    "earnings_reaction_close_date": "2022-11-03"
+   }
+  },
+  {
    "file": "backtests/2026-12-05-211047-pop-mystery.json",
    "timestamp": "2026-12-05T21:10:47.240790+00:00",
    "verdict": "REJECTED",
@@ -1804,106 +1908,6 @@
     "next_earnings": "2026-10-29",
     "return_at_earnings_pct": 19.3,
     "earnings_reaction_close_date": "2026-10-30"
-   }
-  },
-  {
-   "file": "backtests/2026-12-05-211047-halo-glow.json",
-   "timestamp": "2026-12-05T21:10:47.107963+00:00",
-   "verdict": "REJECTED",
-   "as_of": "2022-09-20",
-   "flags": [],
-   "ticker": "ELF",
-   "product": "Halo Glow",
-   "company": "e.l.f. Beauty",
-   "origin": "backtest",
-   "msrp": 14.0,
-   "metrics": {
-    "price": 39.52,
-    "market_cap_fmt": "$2.07B",
-    "surge_pct": 380.6,
-    "next_earnings": "2022-11-02",
-    "scarcity_proof": null,
-    "mass_market_proof": null,
-    "financial_news_mentions": 0,
-    "revenue_yoy_pct": 26.3,
-    "breakout_geos": [],
-    "return_30d_pct": 4.2,
-    "msrp_source": "watchlist"
-   },
-   "gates": [
-    {
-     "name": "Ownership & licensing",
-     "status": "PASS",
-     "summary": "e.l.f. Beauty, Inc. sells the product directly."
-    },
-    {
-     "name": "Market cap range",
-     "status": "PASS",
-     "summary": "$2.07B vs band $150M\u2013$7.50B"
-    },
-    {
-     "name": "Earnings catalyst window",
-     "status": "PASS",
-     "summary": "Earnings 2022-11-02 is 43 days out (need 14\u2013105)."
-    },
-    {
-     "name": "Fundamental health",
-     "status": "PASS",
-     "summary": "Revenue +26.3% YoY (Q ending 2022-06-30), no guidance cuts."
-    },
-    {
-     "name": "Information parity (Wall St silence)",
-     "status": "PASS",
-     "summary": "0 financial-press/analyst mentions linking product to stock."
-    },
-    {
-     "name": "Multi-channel velocity",
-     "status": "FAIL",
-     "summary": "Search surge [US 243.8%, GB 380.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Peak was 63 days ago (limit 60)."
-    },
-    {
-     "name": "Scarcity / resale proof",
-     "status": "FAIL",
-     "summary": "No stockouts or 50%+ resale markup proven."
-    },
-    {
-     "name": "Mass-market volume",
-     "status": "FAIL",
-     "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts."
-    },
-    {
-     "name": "Don't-chase price guardrail",
-     "status": "PASS",
-     "summary": "Stock +4.2% over 30 days (limit +20%)."
-    }
-   ],
-   "first_issue": "Multi-channel velocity",
-   "forward": {
-    "entry_date": "2022-09-20",
-    "entry_price": 39.52,
-    "horizons": {
-     "30d": {
-      "return_pct": 1.4,
-      "peak_gain_pct": 9.7,
-      "max_drawdown_pct": -7.0,
-      "through": "2022-10-20"
-     },
-     "60d": {
-      "return_pct": 38.9,
-      "peak_gain_pct": 40.3,
-      "max_drawdown_pct": -7.0,
-      "through": "2022-11-18"
-     },
-     "90d": {
-      "return_pct": 34.0,
-      "peak_gain_pct": 44.0,
-      "max_drawdown_pct": -7.0,
-      "through": "2022-12-19"
-     }
-    },
-    "next_earnings": "2022-11-02",
-    "return_at_earnings_pct": 21.7,
-    "earnings_reaction_close_date": "2022-11-03"
    }
   },
   {

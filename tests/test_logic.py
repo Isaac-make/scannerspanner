@@ -344,7 +344,8 @@ def _m(surge, peak_age, lift, building=True):
     (_m(400, 10, 150), True, "fresh_peak"),                 # (a) fresh peak, still building
     (_m(400, 36, 250), True, "sustained_plateau"),          # (b) FNKO-style: older peak, month held 3.5x
     (_m(400, 36, 150), False, None),                        # older peak, month only 2.5x -> faded
-    (_m(400, 61, 400), False, None),                        # peak beyond 60 days
+    (_m(400, 76, 400), False, None),                        # peak beyond 75 days
+    (_m(400, 63, 400), True, "sustained_plateau"),           # ELF-style 63-day plateau
     (_m(250, 10, 300), False, None),                        # surge under +300%: never passes
     (_m(400, 10, 300, building=False), True, "sustained_plateau"),  # fresh peak but cooling, plateau holds
 ])

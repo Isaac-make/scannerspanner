@@ -229,7 +229,7 @@ def trend_passes(m: dict, vc: dict, breakout: bool = False, surge_min: float | N
     Always: recent interest > `surge_min_pct` above the 12-month baseline (or a Breakout query).
     Then EITHER
       a) fresh peak: the peak is within `max_peak_age_days` (30) and still building, OR
-      b) sustained plateau: the peak is within `plateau_max_peak_age_days` (60) AND the
+      b) sustained plateau: the peak is within `plateau_max_peak_age_days` (75) AND the
          whole last 30 days averaged >= `plateau_min_window_lift_pct` (+200% = 3x) above
          baseline, i.e. demand held a high plateau instead of crashing.
     """

@@ -17,7 +17,7 @@ velocity:
   require_all_geos: false  # false = a >300% surge in EITHER the US OR the UK passes (regional breakout)
   max_peak_age_days: 30    # route (a) fresh peak: peak inside the last 30 days and still building
   plateau_enabled: true    # route (b) sustained plateau:
-  plateau_max_peak_age_days: 60      #   peak up to 60 days ago, AND
+  plateau_max_peak_age_days: 75      #   peak up to 75 days ago, AND
   plateau_min_window_lift_pct: 200   #   last-30-day average still >= 3x (+200%) the 12-month baseline
   min_independent_sources: 2   # Trends counts as one; need >=1 of Reddit/YouTube/consumer news/scarcity
 

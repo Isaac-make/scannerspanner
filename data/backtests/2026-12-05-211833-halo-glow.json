@@ -1,9 +1,11 @@
 {
-  "timestamp": "2026-12-05T21:10:47.107963+00:00",
+  "timestamp": "2026-12-05T21:18:33.275828+00:00",
   "kind": "backtest",
   "verdict": "REJECTED",
   "as_of": "2022-09-20",
-  "flags": [],
+  "flags": [
+    "SUSTAINED_PLATEAU"
+  ],
   "candidate": {
     "product": "Halo Glow",
     "ticker": "ELF",
@@ -31,24 +33,11 @@
     "surge_pct": 380.6,
     "trends": {
       "US": {
-        "status": "FAIL",
-        "route": null,
-        "breakout": false,
-        "ok": true,
-        "granularity": "weekly",
-        "baseline_avg": 6.98,
-        "recent_avg": 24.0,
-        "window_avg": 29.4,
-        "surge_pct": 243.8,
-        "window_lift_pct": 321.2,
-        "peak_date": "2022-07-17",
-        "peak_age_days": 63,
-        "building_in_window": false,
-        "last_point": "2022-09-18"
+        "status": "DATA_UNAVAILABLE_RETRY"
       },
       "GB": {
-        "status": "FAIL",
-        "route": null,
+        "status": "PASS",
+        "route": "sustained_plateau",
         "breakout": false,
         "ok": true,
         "granularity": "weekly",
@@ -63,12 +52,15 @@
         "last_point": "2022-09-18"
       }
     },
-    "breakout_geos": [],
+    "breakout_geos": [
+      "GB"
+    ],
     "velocity_sources": {
-      "google_trends": "FAIL",
+      "google_trends": "PASS",
       "youtube": "NO_DATA",
       "consumer_news": "FAIL",
-      "reddit": "FAIL"
+      "reddit": "FAIL",
+      "scarcity": "FAIL"
     },
     "scarcity_proof": null,
     "mass_market_proof": null,
@@ -134,28 +126,15 @@
     {
       "name": "Multi-channel velocity",
       "status": "FAIL",
-      "summary": "Search surge [US 243.8%, GB 380.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Peak was 63 days ago (limit 60).",
+      "summary": "Search surge [US n/a%, GB 380.6% plateau]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
       "evidence": {
         "trends": {
           "US": {
-            "status": "FAIL",
-            "route": null,
-            "breakout": false,
-            "ok": true,
-            "granularity": "weekly",
-            "baseline_avg": 6.98,
-            "recent_avg": 24.0,
-            "window_avg": 29.4,
-            "surge_pct": 243.8,
-            "window_lift_pct": 321.2,
-            "peak_date": "2022-07-17",
-            "peak_age_days": 63,
-            "building_in_window": false,
-            "last_point": "2022-09-18"
+            "status": "DATA_UNAVAILABLE_RETRY"
           },
           "GB": {
-            "status": "FAIL",
-            "route": null,
+            "status": "PASS",
+            "route": "sustained_plateau",
             "breakout": false,
             "ok": true,
             "granularity": "weekly",
@@ -192,6 +171,10 @@
             "https://www.reddit.com/r/makeupflatlays/comments/x52cy9/this_is_how_i_know_i_watch_too_much_youtube/",
             "https://www.reddit.com/r/blenderhelp/comments/wxjxle/hi_how_to_improve_the_halo_glow_and_to_make_these/"
           ]
+        },
+        "scarcity": {
+          "status": "FAIL",
+          "proof": "No stockouts or 50%+ resale markup proven."
         }
       }
     },
