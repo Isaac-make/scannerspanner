@@ -13,6 +13,7 @@ from typing import Optional
 
 from .. import http
 from ..config import env
+from .ratelimit import RateLimited, with_backoff
 from .text import mentions_phrase
 
 log = logging.getLogger(__name__)
@@ -46,19 +47,25 @@ def _oauth_token() -> Optional[str]:
 
 
 def _get(path: str, params: dict) -> Optional[dict]:
+    """None = unavailable (e.g. 403-blocked without API keys: retrying won't help).
+    Raises RateLimited on persistent 429s so the ticker is re-checked later."""
     token = _oauth_token()
-    try:
+
+    def fetch() -> dict:
         if token:
-            resp = http.get(
-                f"https://oauth.reddit.com{path}",
-                params={**params, "raw_json": 1},
-                headers={"Authorization": f"bearer {token}"},
-            )
+            resp = http.get(f"https://oauth.reddit.com{path}", params={**params, "raw_json": 1},
+                            headers={"Authorization": f"bearer {token}"})
         else:
             resp = http.get(f"https://www.reddit.com{path}.json", params={**params, "raw_json": 1})
         return resp.json()
+
+    try:
+        return with_backoff("Reddit", fetch, attempts=3)
+    except RateLimited:
+        raise
     except Exception as exc:
-        log.warning("Reddit %s failed: %s", path, exc)
+        hint = "" if token else " (set REDDIT_CLIENT_ID/SECRET — Reddit blocks keyless cloud requests)"
+        log.warning("Reddit %s failed: %s%s", path, str(exc)[:120], hint)
         return None
     finally:
         http.polite_sleep(1.1)
@@ -103,4 +110,8 @@ def search_posts(query: str) -> Optional[list[dict]]:
 
 
 def top_posts(subreddit: str, period: str = "week", limit: int = 50) -> list[dict]:
-    return _posts(_get(f"/r/{subreddit}/top", {"t": period, "limit": limit}))
+    try:
+        return _posts(_get(f"/r/{subreddit}/top", {"t": period, "limit": limit}))
+    except RateLimited:
+        log.warning("Reddit rate-limited during discovery; skipping r/%s this run", subreddit)
+        return []

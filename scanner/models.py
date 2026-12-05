@@ -7,12 +7,15 @@ from typing import Any, Optional
 PASS = "PASS"
 FAIL = "FAIL"
 NO_DATA = "NO_DATA"  # treated as FAIL (fail-closed), but labelled so you can see why
+# A source was rate-limited (429) after backoff. Not a rejection: the candidate
+# can't pass yet, so it goes to the retry queue and is re-checked.
+DATA_UNAVAILABLE_RETRY = "DATA_UNAVAILABLE_RETRY"
 
 
 @dataclass
 class GateResult:
     name: str
-    status: str  # PASS | FAIL | NO_DATA
+    status: str  # PASS | FAIL | NO_DATA | DATA_UNAVAILABLE_RETRY
     summary: str
     evidence: dict[str, Any] = field(default_factory=dict)
 
@@ -58,16 +61,23 @@ class Evaluation:
         if not self.gates:
             return REJECTED
         failed = [g for g in self.gates if not g.passed]
+        hard = [g for g in failed if g.status != DATA_UNAVAILABLE_RETRY and g.name != PRICE_GUARDRAIL]
+        if hard:
+            return REJECTED  # proven failure: rate limits elsewhere don't matter
+        if any(g.status == DATA_UNAVAILABLE_RETRY for g in failed):
+            return DATA_UNAVAILABLE_RETRY  # nothing disproven, but couldn't finish: re-check
         if failed:
             # Everything passed except the price guardrail -> real signal, but too late.
-            if all(g.name == PRICE_GUARDRAIL for g in failed):
-                return LATE_ENTRY
-            return REJECTED
+            return LATE_ENTRY
         return CONTRARIAN_TURNAROUND if CONTRARIAN_TURNAROUND in self.flags else UNDENIABLE
 
     @property
     def alertable(self) -> bool:
         return self.verdict in ALERTABLE
+
+    @property
+    def needs_retry(self) -> bool:
+        return self.verdict == DATA_UNAVAILABLE_RETRY
 
     @property
     def undeniable(self) -> bool:

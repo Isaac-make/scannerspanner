@@ -18,10 +18,12 @@ from .sources import fundamentals
 
 SAMPLES = [
     {"label": "Crocs / HEYDUDE (Sep 2026)", "ticker": "CROX", "product": "HEYDUDE", "as_of": "2026-09-25"},
-    {"label": "e.l.f. Beauty / Halo Glow (Nov 2022)", "ticker": "ELF", "product": "Halo Glow",
-     "as_of": "2022-11-01"},
+    {"label": "e.l.f. Beauty / Halo Glow (Sep 2022)", "ticker": "ELF", "product": "Halo Glow",
+     "as_of": "2022-09-20"},
     {"label": "Lululemon / Everywhere Belt Bag (Jul 2022)", "ticker": "LULU",
      "product": "Everywhere Belt Bag", "as_of": "2022-07-15"},
+    {"label": "Funko / Pop! Mystery (Dec 2026)", "ticker": "FNKO", "product": "Pop! Mystery",
+     "as_of": "2026-12-05"},
 ]
 
 

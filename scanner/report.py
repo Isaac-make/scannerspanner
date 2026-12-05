@@ -82,7 +82,8 @@ def forward_report(fwd: dict) -> str:
                      f"{v.get('max_drawdown_pct', '—')}% | {v.get('note', '') or 'through ' + v.get('through', '')} |")
     if fwd.get("next_earnings"):
         lines.append(f"\nNext earnings after as-of: **{fwd['next_earnings']}** → return at first close after "
-                     f"report: **{fwd.get('return_at_earnings_pct')}%**")
+                     f"report: **" + (f"{fwd['return_at_earnings_pct']}%" if fwd.get("return_at_earnings_pct") is not None
+                                    else "pending") + "**")
     return "\n".join(lines) + "\n"
 
 
@@ -135,6 +136,13 @@ def write_scan(evals: list[Evaluation], monitor_reports: list[dict], new_events:
     if late:
         block.append(f"\nSuppressed as LATE_ENTRY (price already ran): "
                      f"{', '.join(f'{e.candidate.ticker}/{e.candidate.product}' for e in late)}\n")
+    retry = [e for e in evals if e.needs_retry]
+    if retry:
+        block.append(f"\n`DATA_UNAVAILABLE_RETRY` ({len(retry)}): rate-limited after backoff, NOT rejected — "
+                     f"re-checked on the next run: "
+                     f"{', '.join(f'{e.candidate.ticker}/{e.candidate.product}' for e in retry)}\n")
+    if meta.get("deferred_for_time"):
+        block.append(f"\nDeferred for time budget: {meta['deferred_for_time']}\n")
     if monitor_reports:
         block.append(f"\nPositions monitored: {len(monitor_reports)}; new exit events: {len(new_events)}"
                      + "".join(f"\n- **{e['type']}** {e['ticker']}: {e['message']}" for e in new_events) + "\n")

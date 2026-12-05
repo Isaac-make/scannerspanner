@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import date
 
 import pandas as pd
 import streamlit as st
@@ -24,10 +24,10 @@ st.caption(f"Market cap ${cfg['materiality']['min_market_cap'] / 1e6:.0f}M–"
            f"${cfg['materiality']['max_market_cap'] / 1e9:.1f}B · earnings in "
            f"{cfg['materiality']['earnings_min_days']}–{cfg['materiality']['earnings_max_days']} days · "
            f"search surge >{cfg['velocity']['surge_min_pct']}% · resale ≥{cfg['scarcity']['min_resale_markup_pct']}% "
-           "over MSRP · 0 financial-news mentions")
+           f"over MSRP · ≤{cfg['information_parity']['disqualify_at_articles'] - 1} minor financial-press mention")
 
 VERDICT_COLOR = {"UNDENIABLE": "green", "CONTRARIAN_TURNAROUND": "blue", "LATE_ENTRY": "orange",
-                 "REJECTED": "red"}
+                 "REJECTED": "red", "DATA_UNAVAILABLE_RETRY": "gray"}
 
 
 def show_eval(ev, forward=None):
@@ -100,7 +100,7 @@ with tab_bt:
         c1, c2, c3, c4 = st.columns([1, 2, 1, 1])
         bt_ticker = c1.text_input("Ticker", "CROX")
         bt_product = c2.text_input("Product", "HEYDUDE")
-        bt_date = c3.date_input("As-of date", date(2026, 9, 25), max_value=date.today() - timedelta(days=1))
+        bt_date = c3.date_input("As-of date", date(2026, 9, 25), max_value=date.today())
         bt_msrp = c4.number_input("MSRP $ (optional)", min_value=0.0, step=1.0)
         go_bt = st.form_submit_button("Run backtest")
     if go_bt:

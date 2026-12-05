@@ -151,17 +151,23 @@ def build_universe() -> list[dict]:
     return stocks
 
 
+def _band() -> list:
+    m = settings()["materiality"]
+    return [m["min_market_cap"], m["max_market_cap"], sorted(_cfg()["include_industries"])]
+
+
 def load_universe(force: bool = False) -> list[dict]:
     if CACHE.exists() and not force:
         cached = json.loads(CACHE.read_text(encoding="utf-8"))
         age = datetime.now(timezone.utc) - datetime.fromisoformat(cached["built"])
-        if age < timedelta(days=_cfg()["refresh_days"]) and cached.get("stocks"):
+        # Rebuild early if the cap band or industry list changed in settings.yaml.
+        if age < timedelta(days=_cfg()["refresh_days"]) and cached.get("stocks") and cached.get("band") == _band():
             return cached["stocks"]
     stocks = build_universe()
     if stocks:
         CACHE.parent.mkdir(parents=True, exist_ok=True)
         CACHE.write_text(json.dumps({"built": datetime.now(timezone.utc).isoformat(), "count": len(stocks),
-                                     "stocks": stocks}, indent=1), encoding="utf-8")
+                                     "band": _band(), "stocks": stocks}, indent=1), encoding="utf-8")
     elif CACHE.exists():  # network failure: fall back to stale cache rather than nothing
         return json.loads(CACHE.read_text(encoding="utf-8"))["stocks"]
     return stocks

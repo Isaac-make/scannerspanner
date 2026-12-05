@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
 from . import news, reddit
+from .ratelimit import RateLimited
 from .text import mentions_phrase
 
 STOCKOUT_RE = re.compile(
@@ -21,8 +22,10 @@ def retailers_named(text: str, retailers: list[str]) -> list[str]:
     return sorted({r for r in retailers if mentions_phrase(text, r)})
 
 
-def collect(product: str, retailers: list[str], end: Optional[date], days: int = 30) -> Optional[list[dict]]:
-    """Distinct reports: [{date, source, title, retailers, url}]. None if every source failed."""
+def collect(product: str, retailers: list[str], end: Optional[date], days: int = 30,
+            rate_limited: Optional[set] = None) -> Optional[list[dict]]:
+    """Distinct reports: [{date, source, title, retailers, url}]. None if every source failed.
+    Sources that were rate-limited are added to `rate_limited`."""
     reports: list[dict] = []
     any_ok = False
     for geo in ("US", "GB"):
@@ -42,7 +45,12 @@ def collect(product: str, retailers: list[str], end: Optional[date], days: int =
                 "url": it["link"],
             })
     if end is None:  # Reddit has no historical search
-        posts = reddit.search_posts(product)
+        try:
+            posts = reddit.search_posts(product)
+        except RateLimited:
+            posts = None
+            if rate_limited is not None:
+                rate_limited.add("reddit")
         if posts is not None:
             any_ok = True
             for p in posts:

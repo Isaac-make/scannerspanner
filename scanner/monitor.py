@@ -16,8 +16,10 @@ from typing import Any
 
 from .config import DATA_DIR, ROOT, settings
 from .context import Context, short_company
-from .gates import financial_mentions
+from .gates import financial_mentions, parity_broken
+from .models import DATA_UNAVAILABLE_RETRY
 from .sources import ebay, fundamentals, retail, trends
+from .sources.ratelimit import RateLimited
 
 log = logging.getLogger(__name__)
 
@@ -111,16 +113,19 @@ def check_position(pos: dict, ctx: Context | None = None) -> dict[str, Any]:
     # 1. Information parity reached
     lookback = max(cfg["parity_min_lookback_days"], (today - entry_date).days + 1)
     fm = financial_mentions(product, ticker, company, ctx, days=lookback)
-    out["financial_mentions"] = fm["total"] if fm else None
-    if fm and (fm["distinct_outlets"] >= cfg["parity_min_outlets"] or
-               len(fm["analyst_notes"]) >= cfg["parity_min_analyst_notes"]):
-        fire(SELL, "parity", f"Information parity reached: {fm['distinct_outlets']} financial outlet(s), "
-             f"{len(fm['analyst_notes'])} analyst note(s) now link {product} to {ticker}.",
+    out["financial_mentions"] = (fm["mainstream_stories"] + len(fm["analyst_notes"])) if fm else None
+    if fm and parity_broken(fm, cfg["parity_min_outlets"], cfg["parity_min_analyst_notes"]):
+        fire(SELL, "parity", f"Information parity reached: {fm['mainstream_stories']} mainstream financial "
+             f"story(ies), {len(fm['analyst_notes'])} analyst note(s) now link {product} to {ticker}.",
              (fm["outlet_articles"] + fm["analyst_notes"])[:5])
 
-    # 2a. Trend exhaustion (search)
+    # 2a. Trend exhaustion (search). A 429 just means "check again next run".
     for geo in settings()["velocity"]["geos"]:
-        series = trends.interest_series(product, geo, end=today, days=120)
+        try:
+            series = trends.interest_series(product, geo, end=today, days=120)
+        except RateLimited:
+            out[f"trend_{geo}"] = DATA_UNAVAILABLE_RETRY
+            continue
         if not series:
             continue
         ex = exhaustion_drop(series, since=entry_date - timedelta(days=30))

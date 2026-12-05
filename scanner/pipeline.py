@@ -1,14 +1,18 @@
 """Candidate building (universe + discovery + manual) and evaluation."""
 from __future__ import annotations
 
+import json
 import logging
+from dataclasses import asdict
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from . import gates, llm
-from .config import settings, universe
+from .config import DATA_DIR, settings, universe
 from .context import Context
-from .models import NO_DATA, Candidate, Evaluation, GateResult
+from .models import DATA_UNAVAILABLE_RETRY, FAIL, NO_DATA, Candidate, Evaluation, GateResult
 from .sources import reddit, trends
+from .sources.ratelimit import RateLimited
 from .sources.text import mentions_phrase, normalize
 
 log = logging.getLogger(__name__)
@@ -132,16 +136,90 @@ def evaluate(cand: Candidate, ctx: Context, stop_early: bool = False) -> Evaluat
     ev = Evaluation(candidate=cand, as_of=ctx.as_of.isoformat() if ctx.as_of else None)
     ev.metrics["product"] = cand.product
     ev.metrics["ticker"] = cand.ticker
+    ctx.rate_limited = set()  # per-candidate
     for gate in gates.ORDER:
         try:
             res = gate(cand, ctx, ev)
+        except RateLimited as exc:  # a 429 that escaped a gate: re-check later, never reject
+            res = GateResult(gate.__name__, DATA_UNAVAILABLE_RETRY, f"{exc} — queued for re-check.")
         except Exception as exc:  # a crashing data source must never pass a gate
             log.exception("gate %s crashed for %s", gate.__name__, cand.product)
             res = GateResult(gate.__name__, NO_DATA, f"error: {exc.__class__.__name__}: {exc}")
         ev.gates.append(res)
-        if stop_early and not res.passed:
+        # Stop at a proven failure. A rate-limited gate doesn't stop the run: the
+        # remaining gates may still reject the candidate outright, which spares a retry.
+        if stop_early and res.status in (FAIL, NO_DATA):
             break
+    if ev.needs_retry:
+        log.info("%s / %s -> DATA_UNAVAILABLE_RETRY (%s)", cand.ticker, cand.product,
+                 ", ".join(sorted(ctx.rate_limited)) or "rate-limited")
     return ev
+
+
+def run_with_retry_queue(cands: list[Candidate], deadline: float, stop_early: bool = True
+                         ) -> tuple[list[Evaluation], list[Candidate], int]:
+    """Evaluate candidates; re-check rate-limited ones in smaller, cooled-down passes.
+
+    Returns (final evaluations, candidates still rate-limited, deferred-for-time count).
+    """
+    import time
+    rq = settings()["retry_queue"]
+    results: dict[int, Evaluation] = {}
+    deferred = 0
+    for i, c in enumerate(cands):
+        if time.time() > deadline:
+            deferred += 1
+            continue
+        results[i] = evaluate(c, Context(), stop_early)
+
+    for rnd in range(rq["rounds"]):
+        pending = [i for i, ev in results.items() if ev.needs_retry][: rq["max_per_round"]]
+        if not pending or time.time() + rq["cooldown_seconds"] > deadline:
+            break
+        log.info("retry queue round %d: %d candidate(s), cooling down %ss", rnd + 1, len(pending),
+                 rq["cooldown_seconds"])
+        time.sleep(rq["cooldown_seconds"])
+        for i in pending:
+            if time.time() > deadline:
+                break
+            ev = evaluate(cands[i], Context(), stop_early)  # fresh context: no cached failures
+            ev.flags.append(f"retry_round_{rnd + 1}")
+            results[i] = ev
+    still = [cands[i] for i, ev in results.items() if ev.needs_retry]
+    return [results[i] for i in sorted(results)], still, deferred
+
+
+RETRY_QUEUE = DATA_DIR / "cache" / "retry_queue.json"
+
+
+def load_retry_queue() -> list[Candidate]:
+    """Candidates a rate limit blocked on recent runs (re-checked first)."""
+    if not RETRY_QUEUE.exists():
+        return []
+    keep_days = settings()["retry_queue"]["carry_over_days"]
+    today = datetime.now(timezone.utc).date()
+    out = []
+    for item in json.loads(RETRY_QUEUE.read_text(encoding="utf-8")):
+        if (today - date.fromisoformat(item["first_queued"])).days <= keep_days:
+            c = Candidate(**item["candidate"])
+            c.notes.append(f"retry_queue since {item['first_queued']}")
+            out.append(c)
+    return out
+
+
+def save_retry_queue(cands: list[Candidate]) -> None:
+    prior = {}
+    if RETRY_QUEUE.exists():
+        prior = {(i["candidate"]["ticker"], i["candidate"]["product"]): i["first_queued"]
+                 for i in json.loads(RETRY_QUEUE.read_text(encoding="utf-8"))}
+    today = datetime.now(timezone.utc).date().isoformat()
+    items = []
+    for c in cands:
+        d = asdict(c)
+        d["notes"] = [n for n in d["notes"] if not n.startswith("retry_queue since")]
+        items.append({"first_queued": prior.get((c.ticker, c.product), today), "candidate": d})
+    RETRY_QUEUE.parent.mkdir(parents=True, exist_ok=True)
+    RETRY_QUEUE.write_text(json.dumps(items, indent=1), encoding="utf-8")
 
 
 def dedupe(cands: list[Candidate]) -> list[Candidate]:

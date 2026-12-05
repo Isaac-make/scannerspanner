@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from .config import DATA_DIR, settings
 from .models import Candidate
 from .sources import trends
+from .sources.ratelimit import RateLimited
 
 log = logging.getLogger(__name__)
 
@@ -68,29 +69,48 @@ def sweep(stocks: list[dict], deadline: float) -> tuple[list[Candidate], dict]:
     state = _load_state()
     offset = state.get("offset", 0) % max(len(stocks), 1)
     rotation = stocks[offset:] + stocks[:offset]
-    ordered = [by_ticker[t] for t in sorted(spikes, key=lambda t: -spikes[t])] + \
-              [s for s in rotation if s["ticker"] not in spikes]
+    # Priority: brands a rate-limit blocked last run, then volume spikes, then the rotation.
+    carried = [by_ticker[t] for t in state.get("retry_tickers", []) if t in by_ticker]
+    ordered = carried + [by_ticker[t] for t in sorted(spikes, key=lambda t: -spikes[t])] + rotation
 
     # One keyword per stock per pass (its top brand term), geo by listing region.
     # Share classes (e.g. UA/UAA) share a brand; Trends rejects duplicate keywords in one request.
-    queue, seen_kw = [], set()
+    queue, seen_kw, seen_t = [], set(), set()
     for s in ordered:
-        if s.get("brands") and s["brands"][0].lower() not in seen_kw:
-            seen_kw.add(s["brands"][0].lower())
-            queue.append((s["brands"][0], s))
+        if s["ticker"] in seen_t or not s.get("brands") or s["brands"][0].lower() in seen_kw:
+            continue
+        seen_t.add(s["ticker"])
+        seen_kw.add(s["brands"][0].lower())
+        queue.append((s["brands"][0], s))
+
+    # Batches never mix regions; keep overall priority order by each batch's first position.
+    bs = cfg["trends_batch_size"]
+    batches = []
+    for geo in ("US", "GB"):
+        items = [(pos, kw, s) for pos, (kw, s) in enumerate(queue)
+                 if ("GB" if s.get("region") == "GB" else "US") == geo]
+        for j in range(0, len(items), bs):
+            chunk = items[j:j + bs]
+            batches.append((chunk[0][0], geo, [(kw, s) for _, kw, s in chunk]))
+    batches.sort(key=lambda b: b[0])
+
     hits: list[Candidate] = []
     requests_used, swept = 0, 0
-    bs = cfg["trends_batch_size"]
-    i = 0
-    while i < len(queue) and requests_used < cfg["trends_request_budget"] and time.time() < deadline:
-        geo = "GB" if queue[i][1].get("region") == "GB" else "US"
-        batch = [q for q in queue[i:i + bs * 2] if ("GB" if q[1].get("region") == "GB" else "US") == geo][:bs]
-        i += len(batch) if batch else 1
-        if not batch:
-            continue
-        series_map = trends.batch_interest([kw for kw, _ in batch], geo,
-                                           days=lb["window_days"] + lb["baseline_days"])
+    processed: set[str] = set()
+    rate_limited: list[str] = []
+    for _, geo, batch in batches:
+        if requests_used >= cfg["trends_request_budget"] or time.time() >= deadline:
+            break
         requests_used += 1
+        try:
+            series_map = trends.batch_interest([kw for kw, _ in batch], geo,
+                                               days=lb["window_days"] + lb["baseline_days"])
+        except RateLimited:
+            # Not checked != not trending: these go to the front of the next run.
+            rate_limited.extend(s["ticker"] for _, s in batch)
+            processed.update(s["ticker"] for _, s in batch)
+            continue
+        processed.update(s["ticker"] for _, s in batch)
         if series_map is None:
             continue
         for kw, stock in batch:
@@ -102,10 +122,20 @@ def sweep(stocks: list[dict], deadline: float) -> tuple[list[Candidate], dict]:
                 c.notes.append(f"topdown prescreen {geo} surge {m['surge_pct']}%"
                                + (f", volume x{spikes[stock['ticker']]}" if stock["ticker"] in spikes else ""))
                 hits.append(c)
-    rotated = sum(1 for _, s in queue[:i] if s["ticker"] not in spikes)
+    # Advance the rotation past the leading run of rotation stocks that got a request.
+    rotated = 0
+    for s in rotation:
+        if s["ticker"] in processed:
+            rotated += 1
+        elif s["ticker"] in spikes or s["ticker"] in state.get("retry_tickers", []) or not s.get("brands"):
+            rotated += 1  # handled via another lane / nothing to search
+        else:
+            break
     state["offset"] = (offset + rotated) % max(len(stocks), 1)
+    state["retry_tickers"] = list(dict.fromkeys(rate_limited))
     state["last_run"] = datetime.now(timezone.utc).isoformat()
     _save_state(state)
     stats = {"universe": len(stocks), "volume_spikes": len(spikes), "brands_swept": swept,
-             "trends_requests": requests_used, "promoted": len(hits[: cfg["max_promoted"]])}
+             "trends_requests": requests_used, "rate_limited_brands_carried": len(rate_limited),
+             "promoted": len(hits[: cfg["max_promoted"]])}
     return hits[: cfg["max_promoted"]], stats

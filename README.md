@@ -8,7 +8,7 @@ A daily GitHub Action that sweeps every consumer-facing small/mid-cap on **NASDA
 
 ## How it decides
 
-Every gate is **fail-closed**. If the scanner can't *prove* a gate (a source is down, rate-limited or not configured), the gate reports `NO_DATA` and the candidate does **not** pass. Thresholds live in [`config/settings.yaml`](config/settings.yaml).
+Every gate is **fail-closed**. If the scanner can't *prove* a gate (a source is down, rate-limited or not configured), the gate reports `NO_DATA` and the candidate does **not** pass. The one exception is a **rate limit (HTTP 429)**: that means "not checked yet", not "failed" (see *Rate limits & the retry queue* below). Thresholds live in [`config/settings.yaml`](config/settings.yaml).
 
 | # | Gate | Rule (default) | Data |
 |---|---|---|---|
@@ -16,23 +16,32 @@ Every gate is **fail-closed**. If the scanner can't *prove* a gate (a source is 
 | 2 | **Scarcity / resale proof** | eBay US+UK median ask **≥50% over MSRP**, *or* retailer product pages showing `OutOfStock/BackOrder`, *or* ≥3 sell-out reports naming major retailers | eBay Browse API, schema.org on retailer pages, News/Reddit |
 | 7.1 | **Mass-market volume** | Amazon **top-100 rank for 7+ straight days**, *or* **≥2 separate restock sell-out episodes** across ≥2 mass retailers (Amazon, Target, Walmart, Argos, Smyths…) | Keepa, News/Reddit |
 | 3 | **Ownership** | Public company that sells the product; excludes private brands and royalty-only licensors | universe map, business description |
-| 3 | **Market cap** | **$150M–$6B** | yfinance / SEC |
+| 3 | **Market cap** | **$150M–$7.5B** | yfinance / SEC |
 | 3 | **Fundamental health** | Revenue **YoY > 0** and no guidance-cut headlines in 120 days | SEC XBRL (point-in-time), yfinance, News |
 | 7.2 | ↳ **Turnaround override** | Shrinking revenue still passes as `CONTRARIAN_TURNAROUND` if the stock is **down >25% over 6 months** and search is surging **>300%** | |
 | 3 | **Earnings catalyst** | Next report **14–90 days** away | yfinance |
-| 4 | **Information parity** | **0** articles in CNBC/Bloomberg/WSJ/FT/Yahoo Finance/Reuters/Barron's/MarketWatch… or analyst notes linking product → stock in 30 days | Google News, Yahoo ticker feed |
+| 4 | **Information parity** | **≤1 minor mention** allowed. **2+ mainstream stories** (CNBC/Bloomberg/WSJ/FT/Yahoo Finance/Reuters/Barron's/MarketWatch…) **or any analyst note** linking product → stock in 30 days disqualifies (the same bar as the exit rule) | Google News, Yahoo ticker feed |
 | 7.3 | **Don't-chase guardrail** | Stock up **>20% in 30 days** → `LATE_ENTRY` (logged, never alerted) | yfinance |
 
-**Verdicts:** `UNDENIABLE` and `CONTRARIAN_TURNAROUND` send a push. `LATE_ENTRY` and `REJECTED` are logged silently.
+**Verdicts:** `UNDENIABLE` and `CONTRARIAN_TURNAROUND` send a push. `LATE_ENTRY`, `REJECTED` and `DATA_UNAVAILABLE_RETRY` are logged silently.
 
 ### Zero-noise rule
 If nothing qualifies, the Action writes `No undeniable signals today` to [`data/scan_log.md`](data/scan_log.md) and sends nothing.
+
+### Rate limits & the retry queue
+Free sources (Google Trends via pytrends, Reddit) answer HTTP 429 when hit too hard. A 429 never rejects a ticker:
+1. Every call is retried with **exponential backoff plus jitter** (about 5s → 10s → 20s → 40s).
+2. If the source still refuses, the gate is marked **`DATA_UNAVAILABLE_RETRY`** and the candidate goes into a **retry queue**. A hard failure on another gate (such as the market cap) still rejects it outright, so only open questions are retried.
+3. Later in the same run, the queue is re-checked in **smaller cooled-down rounds** (`settings.yaml → retry_queue`: 2 rounds, 90s cooldown, ≤15 per round).
+4. Anything still rate-limited is saved to `data/cache/retry_queue.json` and checked **first** on the next daily run (for up to 3 days). Top-down brand sweeps that hit a 429 are also moved to the front of the next run.
+
+`data/scan_log.md` lists each run's `DATA_UNAVAILABLE_RETRY` tickers, so a silent day is never a silent failure. Adding `SERPAPI_KEY` / Reddit keys mostly removes the problem.
 
 ---
 
 ## How the full market is covered
 
-1. **Universe** (rebuilt weekly, cached in `data/cache/universe.json`): Yahoo's equity screener is queried industry by industry for NASDAQ/NYSE/NYSE American and LSE, then kept to consumer-product industries (apparel, footwear, luxury, specialty/internet/discount retail, leisure & toys, furnishings, restaurants, packaged food, beverages, confectioners, household & personal care/beauty, consumer electronics, gaming) at **$150M–$6B in USD** (LSE caps converted from GBP). The NASDAQ.com screener is the US fallback. Edit the industry list in `settings.yaml → universe`.
+1. **Universe** (rebuilt weekly, cached in `data/cache/universe.json`): Yahoo's equity screener is queried industry by industry for NASDAQ/NYSE/NYSE American and LSE, then kept to consumer-product industries (apparel, footwear, luxury, specialty/internet/discount retail, leisure & toys, furnishings, restaurants, packaged food, beverages, confectioners, household & personal care/beauty, consumer electronics, gaming) at **$150M–$7.5B in USD** (LSE caps converted from GBP). The NASDAQ.com screener is the US fallback. Edit the industry list in `settings.yaml → universe`.
    > On 2026-12-05 this gave **~300 companies (≈240 US + ≈60 UK)**, not the 800–1,200 you might expect. Broad "Consumer Discretionary" lists are padded with airlines, shipping, homebuilders, casinos and business services, and none of those are swung by a viral product. To widen the net, add industries in `settings.yaml`.
 2. **Bottom-up (Trends → Stock):** this week's top posts in shopping subreddits (US + UK) and rising Google queries for "sold out / restock / tiktok viral / where to buy / back in stock" are matched against every company's brand names. With `ANTHROPIC_API_KEY` set, Claude extracts product names from messy titles and names the public parent.
 3. **Top-down (Stock → Trends):** bulk 4-month price/volume download for the whole universe in batches of 100 flags **unusual volume** (5-day vs 60-day avg ≥2×). Then each company's flagship brand is pre-screened on Google Trends in **5-keyword batches**. Volume-spike names go first, and the rest **rotate** through a daily request budget (≈200 brands/day, so the whole universe is covered every 1–2 days). Hits (>150% surge) go on to the full gate check.
@@ -49,8 +58,8 @@ Brand names come from `config/universe.yaml` (curated), the company name itself,
 
 | Secret | Unlocks | Cost |
 |---|---|---|
-| `NTFY_TOPIC` | Phone push via the [ntfy](https://ntfy.sh) app (pick a long random topic name) | free |
-| `WEBHOOK_URL` | Discord or Slack incoming webhook | free |
+| `NTFY_TOPIC` | **Recommended default, no signup.** Phone push via the [ntfy](https://ntfy.sh) app | free |
+| `WEBHOOK_URL` | Discord or Slack incoming webhook (optional, works alongside ntfy) | free |
 | `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` | Reddit velocity + discovery ("script" app at reddit.com/prefs/apps) | free |
 | `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET` | Resale-markup proof (developer.ebay.com production keyset) | free |
 | `YOUTUBE_API_KEY` | YouTube velocity (Google Cloud, YouTube Data API v3) | free quota |
@@ -59,7 +68,8 @@ Brand names come from `config/universe.yaml` (curated), the company name itself,
 | `ANTHROPIC_API_KEY` | Claude product extraction, parent-company mapping, monthly brand enrichment | paid |
 | `SEC_USER_AGENT` | e.g. `YourName your@email.com` — SEC asks API users to identify themselves | free |
 
-3. **Actions → Daily scan → Run workflow** once (tick *dry run*) to check everything works. After that it runs every day at 11:00 UTC.
+3. **Alerts (no account needed):** install the free **ntfy** app (iOS/Android), tap **+ Subscribe**, and enter a long random topic name such as `scannerspanner-7f3k9q2x`. Anyone who knows the name can read it, so make it unguessable. Save the same name as the `NTFY_TOPIC` secret, then run **Actions → Test notification**. Your phone should buzz within seconds.
+4. **Actions → Daily scan → Run workflow** once (tick *dry run*) to check everything works. After that it runs every day at 11:00 UTC.
 
 ---
 
@@ -68,7 +78,7 @@ Brand names come from `config/universe.yaml` (curated), the company name itself,
 ### From GitHub (phone-friendly). Results show in each run's **Summary** and are committed to `data/`
 - **Daily scan:** automatic; manual runs can force a universe rebuild or a dry run.
 - **Manual lookup:** type a product (and optionally ticker / MSRP / ASIN), and it runs through every live gate.
-- **Backtest:** tick *samples* for the three pre-loaded cases, or enter ticker + product + as-of date.
+- **Backtest:** tick *samples* for the pre-loaded cases, or enter ticker + product + as-of date.
 - **Track position:** add/remove a holding in `watchlist.json` for exit monitoring.
 
 ### Local interface
@@ -103,7 +113,7 @@ Sources with no free history are shown as *not available historically* rather th
 
 It then reports what the stock did **30 / 60 / 90 days later** (return, peak gain, max drawdown) and the **return at the first close after the next earnings report**.
 
-Pre-loaded samples: Crocs/HEYDUDE (2026-09-25), e.l.f. Beauty/Halo Glow (2022-11-01), Lululemon/Everywhere Belt Bag (2022-07-15). Lululemon's market cap is far above the $6B ceiling, so it is **expected** to be rejected at the market-cap gate. It's a useful check that the materiality rule bites.
+Pre-loaded samples: Crocs/HEYDUDE (2026-09-25), e.l.f. Beauty/Halo Glow (2022-09-20), Lululemon/Everywhere Belt Bag (2022-07-15) and Funko/Pop! Mystery (2026-12-05). The Funko date is very recent, so its 30/60/90-day forward returns show as *pending* until those dates pass. Lululemon's market cap is far above the $7.5B ceiling, so it is **expected** to be rejected at the market-cap gate. It's a useful check that the materiality rule bites.
 
 ---
 
@@ -128,8 +138,8 @@ Each event alerts **once** (state in `data/monitor_state.json`), so you aren't p
 - `data/lookup_log.md`, `data/backtest_log.md` (+ JSON per run)
 
 ## Known limits (honest list)
-- **Google Trends has no official API.** pytrends gets rate-limited from GitHub IPs, and on those days the velocity gate is `NO_DATA` (no false positives, but signals can be missed). `SERPAPI_KEY` fixes this for per-product checks.
+- **Google Trends has no official API.** pytrends gets rate-limited from GitHub IPs. Backoff and the retry queue recover most of these (`DATA_UNAVAILABLE_RETRY`, never a false pass), but heavy days can delay a signal by a run or two. `SERPAPI_KEY` fixes this for per-product checks.
 - **eBay sold/completed prices** aren't available to third-party apps any more; markup uses live asking prices of new-condition listings.
 - **TikTok/Instagram** have no usable public APIs. Their buzz shows up indirectly via Reddit, YouTube, consumer press and search.
-- **"0 mentions"** is measured on what Google News and Yahoo's feed index. Paywalled analyst notes that never surface in news can't be seen.
+- **Press-silence counts** are measured on what Google News and Yahoo's feed index. Paywalled analyst notes that never surface in news can't be seen.
 - **UK companies** often report half-yearly and have sparse earnings calendars on Yahoo, so the catalyst gate is more often `NO_DATA` for LSE names.

@@ -4,10 +4,11 @@
   python -m scanner universe                   # rebuild + preview the NASDAQ/NYSE/LSE consumer universe
   python -m scanner lookup "Product" [--ticker T --msrp 29.99 --asin B0XXXX --url https://...]
   python -m scanner --backtest --ticker CROX --product HEYDUDE --as-of-date 2026-09-25
-  python -m scanner --backtest --samples       # the three pre-loaded cases
+  python -m scanner --backtest --samples       # the pre-loaded sample cases
   python -m scanner monitor                    # exit checks only
   python -m scanner track add --ticker FNKO --product "Funko Pop" --entry-price 7.10 [--msrp 12.99]
   python -m scanner track remove --ticker FNKO
+  python -m scanner notify-test                # send a test push (ntfy / webhook)
 """
 from __future__ import annotations
 
@@ -41,11 +42,11 @@ def cmd_scan(args) -> int:
     from . import market, topdown
     from .config import settings
     from .monitor import run_monitor
-    from .pipeline import dedupe, discover, evaluate, universe_candidates
+    from .pipeline import (dedupe, discover, load_retry_queue, run_with_retry_queue, save_retry_queue,
+                           universe_candidates)
 
     started = time.time()
     deadline = started + settings()["runtime"]["max_minutes"] * 60
-    ctx = Context()
 
     # Position monitor first: exit alerts must never be starved by the scan's time budget.
     reports, events = run_monitor()
@@ -64,18 +65,17 @@ def cmd_scan(args) -> int:
         bottom_up = discover(stocks)
         # leave ~6 minutes of the budget for full gate checks
         top_down, td_stats = topdown.sweep(stocks, deadline - 6 * 60)
-    cands = dedupe(top_down + bottom_up + curated)  # fresh hits first
-    logging.info("evaluating %d candidates", len(cands))
+    carried = load_retry_queue()
+    cands = dedupe(carried + top_down + bottom_up + curated)  # yesterday's 429s, then fresh hits
+    logging.info("evaluating %d candidates (%d carried over from rate limits)", len(cands), len(carried))
 
-    evals, deferred = [], 0
-    for c in cands:
-        if time.time() > deadline:
-            deferred += 1
-            continue
-        evals.append(evaluate(c, ctx, stop_early=True))
+    evals, still_limited, deferred = run_with_retry_queue(cands, deadline, stop_early=True)
+    save_retry_queue(still_limited)
 
     meta = {"universe_stocks": market.summary(stocks), "universe": len(curated), "discovered": len(bottom_up),
-            "topdown": td_stats, "deferred_for_time": deferred, "runtime_sec": round(time.time() - started)}
+            "topdown": td_stats, "carried_from_retry_queue": len(carried),
+            "still_rate_limited": [f"{c.ticker}/{c.product}" for c in still_limited],
+            "deferred_for_time": deferred, "runtime_sec": round(time.time() - started)}
     info = report.write_scan(evals, reports, events, meta)
 
     winners = [e for e in evals if e.verdict in ALERTABLE]
@@ -115,8 +115,8 @@ def cmd_backtest(args) -> int:
             print("--backtest needs --ticker, --product and --as-of-date (or --samples)", file=sys.stderr)
             return 2
         as_of = date.fromisoformat(args.as_of_date)
-        if as_of >= datetime.now(timezone.utc).date():
-            print("--as-of-date must be in the past", file=sys.stderr)
+        if as_of > datetime.now(timezone.utc).date():
+            print("--as-of-date cannot be in the future", file=sys.stderr)
             return 2
         runs = [backtest.run(args.ticker, args.product, as_of, msrp=args.msrp, asin_us=args.asin)]
         runs[0]["label"] = f"{args.ticker} / {args.product}"
@@ -161,11 +161,14 @@ def cmd_track(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"),
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     p = argparse.ArgumentParser(prog="scanner", description="Social Arbitrage Stock Scanner")
     p.add_argument("command", nargs="?", default=None,
-                   choices=["scan", "lookup", "monitor", "track", "backtest", "universe"])
+                   choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
@@ -198,6 +201,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.action not in ("add", "remove", "list", None):
             p.error("track add|remove|list")
         return cmd_track(args)
+    if args.command == "notify-test":
+        sent = notify.test_notification()
+        print(f"sent to {sent} channel(s)" if sent else "no channel configured: set NTFY_TOPIC or WEBHOOK_URL")
+        return 0 if sent else 1
     if args.command == "universe":
         from . import market
         stocks = market.load_universe(force=True)

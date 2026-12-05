@@ -32,6 +32,8 @@ class Context:
     as_of: Optional[date] = None  # None = live
     cfg: dict[str, Any] = field(default_factory=settings)
     _cache: dict[str, Any] = field(default_factory=dict)
+    # sources that hit persistent 429s for the candidate being evaluated
+    rate_limited: set = field(default_factory=set)
 
     @property
     def live(self) -> bool:
@@ -61,7 +63,7 @@ class Context:
         retailers = sorted(set(self.cfg["scarcity"]["major_retailers"]) |
                            set(self.cfg["mass_market"]["mass_retailers"]))
         return self.memo(f"stock:{product}", lambda: stockouts.collect(
-            product, retailers, self.as_of, self.cfg["lookback"]["window_days"]))
+            product, retailers, self.as_of, self.cfg["lookback"]["window_days"], self.rate_limited))
 
     def price_return(self, ticker: str, days: int) -> Optional[float]:
         """% change from `days` calendar days before the as-of date to the as-of date."""

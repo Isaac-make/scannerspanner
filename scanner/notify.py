@@ -1,9 +1,10 @@
 """Push notifications. Silent unless there is something to say.
 
-Configure any of (GitHub repo secrets):
-  WEBHOOK_URL   Discord or Slack incoming-webhook URL (format auto-detected)
-  NTFY_TOPIC    ntfy.sh topic name -> free phone push via the ntfy app
+Configure one or both (GitHub repo secrets):
+  NTFY_TOPIC    recommended default, zero signup: install the free ntfy app,
+                subscribe to a long random topic name, save it as this secret
   NTFY_SERVER   optional, defaults to https://ntfy.sh
+  WEBHOOK_URL   Discord or Slack incoming-webhook URL (format auto-detected)
 """
 from __future__ import annotations
 
@@ -70,3 +71,10 @@ def alert_exits(events: list[dict], repo_url: str | None = None) -> int:
         body += f"\n\nPositions: {repo_url}/blob/HEAD/watchlist.json"
     title = "URGENT SELL_SIGNAL" if urgent else "Position alert"
     return _send(title, body, urgent=urgent)
+
+
+def test_notification() -> int:
+    """`python -m scanner notify-test`: prove the channels work before a real signal."""
+    return _send("Scanner test notification",
+                 "If you can read this, the daily scanner can reach you. Alerts only fire on "
+                 "UNDENIABLE / CONTRARIAN_TURNAROUND signals and position exits.")

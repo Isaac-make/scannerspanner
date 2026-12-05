@@ -6,8 +6,9 @@ import pytest
 from scanner import gates
 from scanner.config import settings
 from scanner.context import Context, short_company
-from scanner.models import (CONTRARIAN_TURNAROUND, FAIL, LATE_ENTRY, PASS, PRICE_GUARDRAIL, REJECTED,
-                            UNDENIABLE, Candidate, Evaluation, GateResult)
+from scanner.models import (CONTRARIAN_TURNAROUND, DATA_UNAVAILABLE_RETRY, FAIL, LATE_ENTRY, PASS,
+                            PRICE_GUARDRAIL, REJECTED, UNDENIABLE, Candidate, Evaluation, GateResult)
+from scanner.sources import ratelimit
 from scanner.monitor import POST, PRE, earnings_event, exhaustion_drop
 from scanner.sources.fundamentals import LICENSING_RE
 from scanner.sources.keepa import longest_top_run
@@ -138,11 +139,11 @@ class StubCtx(Context):
         return self._returns.get(days)
 
 
-def test_market_cap_band_uses_6b_ceiling():
+def test_market_cap_band_uses_7_5b_ceiling():
     cfg = settings()["materiality"]
-    assert cfg["max_market_cap"] == 6_000_000_000
+    assert cfg["max_market_cap"] == 7_500_000_000
     c = Candidate("X", "XYZ")
-    for cap, expected in [(5.9e9, PASS), (6.1e9, FAIL), (1e8, FAIL)]:
+    for cap, expected in [(6.05e9, PASS), (7.4e9, PASS), (7.6e9, FAIL), (1e8, FAIL)]:
         res = gates.market_cap(c, StubCtx({"market_cap": cap}, {}), Evaluation(c))
         assert res.status == expected, cap
 
@@ -198,3 +199,64 @@ def test_earnings_events():
     assert earnings_event(TODAY + timedelta(days=1), TODAY) == PRE
     assert earnings_event(TODAY, TODAY) == POST
     assert earnings_event(TODAY + timedelta(days=5), TODAY) is None
+
+
+# --- rate limits never reject -------------------------------------------------
+def _ev(*statuses):
+    ev = Evaluation(Candidate("X", "XYZ"))
+    ev.gates = [GateResult(name, st, "") for name, st in statuses]
+    return ev
+
+
+def test_rate_limited_gate_is_retry_not_reject():
+    assert _ev(("a", PASS), ("b", DATA_UNAVAILABLE_RETRY)).verdict == DATA_UNAVAILABLE_RETRY
+
+
+def test_hard_fail_beats_retry():
+    assert _ev(("a", FAIL), ("b", DATA_UNAVAILABLE_RETRY)).verdict == REJECTED
+
+
+def test_retry_beats_late_entry():
+    ev = _ev(("a", DATA_UNAVAILABLE_RETRY), (PRICE_GUARDRAIL, FAIL))
+    assert ev.verdict == DATA_UNAVAILABLE_RETRY and ev.needs_retry
+
+
+def test_with_backoff_retries_then_succeeds(monkeypatch):
+    monkeypatch.setattr(ratelimit.time, "sleep", lambda s: None)
+    calls = []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) < 3:
+            raise Exception("The request failed: Google returned a response with code 429")
+        return "ok"
+    assert ratelimit.with_backoff("google_trends", flaky, attempts=4) == "ok"
+    assert len(calls) == 3
+
+
+def test_with_backoff_gives_up_as_rate_limited(monkeypatch):
+    monkeypatch.setattr(ratelimit.time, "sleep", lambda s: None)
+
+    def always_429():
+        raise Exception("429 Too Many Requests")
+    with pytest.raises(ratelimit.RateLimited):
+        ratelimit.with_backoff("google_trends", always_429, attempts=3)
+
+
+def test_with_backoff_reraises_other_errors(monkeypatch):
+    monkeypatch.setattr(ratelimit.time, "sleep", lambda s: None)
+
+    def broken():
+        raise ValueError("bad payload")
+    with pytest.raises(ValueError):
+        ratelimit.with_backoff("x", broken)
+
+
+# --- information parity: <= 1 minor mention passes -----------------------------
+@pytest.mark.parametrize("stories,analyst,broken", [(0, 0, False), (1, 0, False), (2, 0, True), (0, 1, True)])
+def test_parity_rule_matches_exit_rule(stories, analyst, broken):
+    cfg = settings()["information_parity"]
+    fm = {"mainstream_stories": stories, "analyst_notes": ["note"] * analyst}
+    assert gates.parity_broken(fm, cfg["disqualify_at_articles"], cfg["disqualify_at_analyst_notes"]) is broken
+    ex = settings()["exit"]
+    assert gates.parity_broken(fm, ex["parity_min_outlets"], ex["parity_min_analyst_notes"]) is broken

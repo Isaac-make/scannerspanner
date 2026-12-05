@@ -44,7 +44,7 @@ scarcity:
 
 materiality:
   min_market_cap: 150000000      # $150M
-  max_market_cap: 6000000000     # $6B (raised from $2.5B after historical backtesting)
+  max_market_cap: 7500000000     # $7.5B (raised so mid-caps like CROX at ~$6.05B are not missed)
   require_positive_yoy_revenue: true
   guidance_cut_lookback_days: 120
   earnings_min_days: 14          # catalyst window 14–90 days (tuned via backtesting)
@@ -70,7 +70,10 @@ price_guardrail:
 
 information_parity:
   lookback_days: 30
-  max_mentions: 0
+  # Pass with <= 1 minor mention. Disqualify (same rule as the exit monitor) once there are
+  # 2+ distinct mainstream stories (syndicated copies count once) or any analyst note.
+  disqualify_at_articles: 2
+  disqualify_at_analyst_notes: 1
   outlets: [cnbc.com, bloomberg.com, wsj.com, ft.com, finance.yahoo.com,
             reuters.com, barrons.com, marketwatch.com, seekingalpha.com,
             investors.com, fool.com, thestreet.com, benzinga.com]
@@ -123,6 +126,12 @@ topdown:                         # Stock -> Trends sweep
 runtime:
   max_minutes: 18                # stop starting new evaluations after this; Action limit is 25
 
+retry_queue:                     # candidates whose sources returned 429 after backoff
+  rounds: 2                      # extra passes at the end of the run
+  cooldown_seconds: 90           # pause before each pass so rate limits can reset
+  max_per_round: 15
+  carry_over_days: 3             # unresolved tickers are re-checked first on the next runs
+
 discovery:
   use_watchlist: true
   use_reddit_hot: true
@@ -141,7 +150,7 @@ llm:
   effort: medium
 
 exit:                            # position monitor (watchlist.json)
-  parity_min_outlets: 2          # SELL when >= 2 mainstream outlets link product -> ticker
+  parity_min_outlets: 2          # SELL when >= 2 distinct mainstream stories link product -> ticker
   parity_min_analyst_notes: 1    # ... or any analyst note/upgrade does
   parity_min_lookback_days: 30
   trend_drop_pct: 40             # SELL when 14-day search avg falls > 40% from peak

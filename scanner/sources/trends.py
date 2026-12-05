@@ -3,7 +3,8 @@
 Backends (first that works wins):
   1. SerpAPI (set SERPAPI_KEY) — reliable from cloud runners.
   2. pytrends (free, unofficial) — Google often rate-limits GitHub runner IPs.
-If neither returns data the velocity gate reports NO_DATA (fail-closed).
+Rate limits (429) are retried with exponential backoff; if they persist we
+raise RateLimited and the ticker goes to the retry queue (never rejected).
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ from typing import Optional
 
 from .. import http
 from ..config import env
+from .ratelimit import RateLimited, with_backoff
 
 log = logging.getLogger(__name__)
 
@@ -35,19 +37,22 @@ def _pytrends_client():
 
 
 def _via_pytrends(keyword: str, geo: str, timeframe: str) -> Optional[Series]:
-    for attempt in range(3):
-        try:
-            client = _pytrends_client()
-            client.build_payload([keyword], timeframe=timeframe, geo=geo)
-            df = client.interest_over_time()
-            if df is None or df.empty or keyword not in df:
-                return []
-            return [(idx.date(), float(v)) for idx, v in df[keyword].items()]
-        except Exception as exc:  # 429s are common from datacenter IPs
-            wait = 8 * (attempt + 1) + random.uniform(0, 4)
-            log.warning("pytrends %s/%s failed (%s); retry in %.0fs", keyword, geo, exc, wait)
-            time.sleep(wait)
-    return None
+    """Raises RateLimited when Google keeps answering 429 (common from datacenter IPs)."""
+    def fetch() -> Series:
+        client = _pytrends_client()
+        client.build_payload([keyword], timeframe=timeframe, geo=geo)
+        df = client.interest_over_time()
+        if df is None or df.empty or keyword not in df:
+            return []
+        return [(idx.date(), float(v)) for idx, v in df[keyword].items()]
+
+    try:
+        return with_backoff(f"Google Trends ({keyword}/{geo})", fetch)
+    except RateLimited:
+        raise
+    except Exception as exc:
+        log.warning("pytrends %s/%s failed: %s", keyword, geo, exc)
+        return None
 
 
 def _via_serpapi(keyword: str, geo: str, key: str, timeframe: str) -> Optional[Series]:
@@ -79,7 +84,7 @@ def interest_series(keyword: str, geo: str, end: Optional[date] = None, days: in
     """Daily interest (0–100) for the `days` days ending on `end` (default today).
 
     In backtests `end` is the as-of date, so no data after it is ever requested.
-    None = data unavailable.
+    None = data unavailable. Raises RateLimited if Google keeps returning 429.
     """
     end = end or datetime.now(timezone.utc).date()
     timeframe = f"{(end - timedelta(days=days)).isoformat()} {end.isoformat()}"
@@ -102,21 +107,25 @@ def batch_interest(keywords: list[str], geo: str, days: int = 90) -> Optional[di
     """
     end = datetime.now(timezone.utc).date()
     timeframe = f"{(end - timedelta(days=days)).isoformat()} {end.isoformat()}"
-    keywords = list(dict.fromkeys(keywords))  # pytrends rejects duplicates
-    for attempt in range(3):
-        try:
-            client = _pytrends_client()
-            client.build_payload(keywords[:5], timeframe=timeframe, geo=geo)
-            df = client.interest_over_time()
-            http.polite_sleep(4 + random.uniform(0, 3))
-            if df is None or df.empty:
-                return {}
-            return {kw: [(idx.date(), float(v)) for idx, v in df[kw].items()] for kw in keywords if kw in df}
-        except Exception as exc:
-            wait = 10 * (attempt + 1) + random.uniform(0, 5)
-            log.warning("batch trends failed (%s); retry in %.0fs", exc, wait)
-            time.sleep(wait)
-    return None
+    keywords = list(dict.fromkeys(keywords))[:5]  # pytrends rejects duplicates
+
+    def fetch() -> dict[str, Series]:
+        client = _pytrends_client()
+        client.build_payload(keywords, timeframe=timeframe, geo=geo)
+        df = client.interest_over_time()
+        if df is None or df.empty:
+            return {}
+        return {kw: [(idx.date(), float(v)) for idx, v in df[kw].items()] for kw in keywords if kw in df}
+
+    try:
+        return with_backoff("Google Trends batch", fetch)  # raises RateLimited
+    except RateLimited:
+        raise
+    except Exception as exc:
+        log.warning("batch trends failed for %s: %s", keywords, exc)
+        return None
+    finally:
+        http.polite_sleep(4 + random.uniform(0, 3))
 
 
 def rising_queries(seed: str, geo: str) -> list[dict]:

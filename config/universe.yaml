@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
 # Brand -> public company map (the scanner's "universe").
 # Market caps, revenue, and earnings are re-checked live on every run, so it's
-# fine if a company here drifts out of the $150M–$6B band; it'll be rejected.
+# fine if a company here drifts out of the $150M–$7.5B band; it'll be rejected.
 #
 #   relationship: owner     -> company makes/sells the product (keeps the margin)
 #   relationship: licensor  -> company only collects royalties (licensing trap: excluded)
@@ -21,6 +21,7 @@ companies:
     brands: [Funko, "Funko Pop", Loungefly]
     products:
       - {name: "Funko Pop", msrp: 12.99}
+      - {name: "Pop! Mystery"}  # add msrp: to enable the resale-markup check
       - {name: "Loungefly backpack", msrp: 80.00}
 
   - ticker: JAKK
