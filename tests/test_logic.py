@@ -148,8 +148,9 @@ def test_market_cap_band_uses_7_5b_ceiling():
         assert res.status == expected, cap
 
 
-@pytest.mark.parametrize("days,expected", [(13, FAIL), (14, PASS), (60, PASS), (90, PASS), (91, FAIL)])
-def test_catalyst_window_14_to_90(days, expected):
+@pytest.mark.parametrize("days,expected", [(13, FAIL), (14, PASS), (60, PASS), (96, PASS), (105, PASS),
+                                           (106, FAIL)])
+def test_catalyst_window_14_to_105(days, expected):
     c = Candidate("X", "XYZ")
     ctx = StubCtx({"next_earnings": (TODAY + timedelta(days=days)).isoformat()}, {})
     assert gates.catalyst(c, ctx, Evaluation(c)).status == expected
@@ -260,3 +261,20 @@ def test_parity_rule_matches_exit_rule(stories, analyst, broken):
     assert gates.parity_broken(fm, cfg["disqualify_at_articles"], cfg["disqualify_at_analyst_notes"]) is broken
     ex = settings()["exit"]
     assert gates.parity_broken(fm, ex["parity_min_outlets"], ex["parity_min_analyst_notes"]) is broken
+
+
+# --- regional breakout: US OR UK -----------------------------------------------
+@pytest.mark.parametrize("statuses,ok,pending", [
+    ([FAIL, PASS], True, False),                     # UK-only surge (e.g. FNKO GB +802%) passes
+    ([PASS, FAIL], True, False),                     # US-only surge passes
+    ([FAIL, FAIL], False, False),
+    ([FAIL, DATA_UNAVAILABLE_RETRY], False, True),   # the other region is still unchecked -> retry
+])
+def test_regional_breakout_either_geo(statuses, ok, pending):
+    assert settings()["velocity"]["require_all_geos"] is False
+    assert gates.regional_breakout(statuses) == (ok, pending)
+
+
+def test_regional_breakout_strict_mode_needs_both():
+    assert gates.regional_breakout([PASS, FAIL], require_all=True) == (False, False)
+    assert gates.regional_breakout([PASS, PASS], require_all=True) == (True, False)

@@ -12,14 +12,14 @@ Every gate is **fail-closed**. If the scanner can't *prove* a gate (a source is 
 
 | # | Gate | Rule (default) | Data |
 |---|---|---|---|
-| 1 | **Multi-channel velocity** | Google Trends (US and/or UK) recent 7-day avg **>300%** above the 60-day pre-window baseline (or a *Breakout* rising query), peaking **inside the last 30 days** and still building, **plus ≥1 independent consumer source** (Reddit, YouTube, or consumer press) with accelerating 14-day velocity | Google Trends, Reddit API, YouTube API, Google News |
+| 1 | **Multi-channel velocity** | **Regional breakout:** Google Trends recent 7-day avg **>300%** above the 60-day pre-window baseline (or a *Breakout* rising query) in **either the US or the UK**, since both don't have to spike together. The peak must be **inside the last 30 days** and still building. It also needs **≥1 confirming signal**: Reddit, YouTube or consumer press with accelerating 14-day velocity, **or** eBay/retail scarcity proof | Google Trends, Reddit API, YouTube API, Google News, eBay |
 | 2 | **Scarcity / resale proof** | eBay US+UK median ask **≥50% over MSRP**, *or* retailer product pages showing `OutOfStock/BackOrder`, *or* ≥3 sell-out reports naming major retailers | eBay Browse API, schema.org on retailer pages, News/Reddit |
 | 7.1 | **Mass-market volume** | Amazon **top-100 rank for 7+ straight days**, *or* **≥2 separate restock sell-out episodes** across ≥2 mass retailers (Amazon, Target, Walmart, Argos, Smyths…) | Keepa, News/Reddit |
 | 3 | **Ownership** | Public company that sells the product; excludes private brands and royalty-only licensors | universe map, business description |
 | 3 | **Market cap** | **$150M–$7.5B** | yfinance / SEC |
 | 3 | **Fundamental health** | Revenue **YoY > 0** and no guidance-cut headlines in 120 days | SEC XBRL (point-in-time), yfinance, News |
 | 7.2 | ↳ **Turnaround override** | Shrinking revenue still passes as `CONTRARIAN_TURNAROUND` if the stock is **down >25% over 6 months** and search is surging **>300%** | |
-| 3 | **Earnings catalyst** | Next report **14–90 days** away | yfinance |
+| 3 | **Earnings catalyst** | Next report **14–105 days** away (catches breakouts right after a quarterly report) | yfinance |
 | 4 | **Information parity** | **≤1 minor mention** allowed. **2+ mainstream stories** (CNBC/Bloomberg/WSJ/FT/Yahoo Finance/Reuters/Barron's/MarketWatch…) **or any analyst note** linking product → stock in 30 days disqualifies (the same bar as the exit rule) | Google News, Yahoo ticker feed |
 | 7.3 | **Don't-chase guardrail** | Stock up **>20% in 30 days** → `LATE_ENTRY` (logged, never alerted) | yfinance |
 

@@ -14,9 +14,9 @@ velocity:
   surge_min_pct: 300       # Google Trends: recent avg must be >300% above baseline
   accept_breakout: true    # a "Breakout" rising query also satisfies the surge rule
   geos: ["US", "GB"]       # US + UK channels
-  require_all_geos: false  # true = surge must appear in BOTH US and UK
+  require_all_geos: false  # false = a >300% surge in EITHER the US OR the UK passes (regional breakout)
   max_peak_age_days: 30    # peak must sit inside the window (no stale trends)
-  min_independent_sources: 2   # Google Trends counts as one; need >=1 more
+  min_independent_sources: 2   # Trends counts as one; need >=1 of Reddit/YouTube/consumer news/scarcity
 
 reddit:
   min_posts_window: 12     # posts mentioning the product in the last 30 days
@@ -47,8 +47,8 @@ materiality:
   max_market_cap: 7500000000     # $7.5B (raised so mid-caps like CROX at ~$6.05B are not missed)
   require_positive_yoy_revenue: true
   guidance_cut_lookback_days: 120
-  earnings_min_days: 14          # catalyst window 14–90 days (tuned via backtesting)
-  earnings_max_days: 90
+  earnings_min_days: 14          # catalyst window 14–105 days (tuned via backtesting:
+  earnings_max_days: 105         #   catches breakouts right after a quarterly report)
 
 mass_market:
   # Pass if EITHER test holds (no single collector micro-drops):

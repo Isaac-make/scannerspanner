@@ -182,12 +182,8 @@ def multi_channel_velocity(c: Candidate, ctx: Context, ev: Evaluation) -> GateRe
     ev.metrics["surge_pct"] = max(surges) if surges else None
     ev.metrics["trends"] = geo_results
     statuses = [g["status"] for g in geo_results.values()]
-    if vc.get("require_all_geos"):
-        trends_ok = all(s == PASS for s in statuses)
-        trends_pending = not trends_ok and RETRY in statuses and all(s in (PASS, RETRY) for s in statuses)
-    else:
-        trends_ok = PASS in statuses
-        trends_pending = not trends_ok and RETRY in statuses
+    trends_ok, trends_pending = regional_breakout(statuses, vc.get("require_all_geos", False))
+    ev.metrics["breakout_geos"] = [g for g, r in geo_results.items() if r["status"] == PASS]
     if trends_pending:
         return GateResult(G_VELOCITY, RETRY, "Google Trends rate-limited (429) after backoff — queued for "
                           "re-check, not rejected.", {"trends": geo_results})
@@ -200,6 +196,10 @@ def multi_channel_velocity(c: Candidate, ctx: Context, ev: Evaluation) -> GateRe
                "youtube": _youtube_signal(c.product, ctx),
                "consumer_news": _consumer_news_signal(c.product, ctx)}
     sig_status = {k: (v if isinstance(v, str) else v.get("status")) for k, v in signals.items()}
+    if trends_ok and sum(1 for s in sig_status.values() if s == PASS) < vc["min_independent_sources"]:
+        sres = _scarcity_check(c, ctx)  # eBay resale / retailer stockouts also confirm demand
+        signals["scarcity"] = {"status": sres.status, "proof": sres.summary}
+        sig_status["scarcity"] = sres.status
     n_sources = sum(1 for s in sig_status.values() if s == PASS)
     ev.metrics["velocity_sources"] = sig_status
 
@@ -212,7 +212,8 @@ def multi_channel_velocity(c: Candidate, ctx: Context, ev: Evaluation) -> GateRe
                           {"trends": geo_results, **{k: v for k, v in signals.items() if k != 'google_trends'}})
     return GateResult(G_VELOCITY, PASS if ok else FAIL,
                       f"Search surge [{surge_txt}]; {n_sources} independent source(s) confirming "
-                      f"(need Trends + {vc['min_independent_sources'] - 1} more).",
+                      f"(need a US or UK surge + {vc['min_independent_sources'] - 1} more: Reddit, YouTube, consumer "
+                      f"news or eBay/retail scarcity).",
                       {"trends": geo_results, **{k: v for k, v in signals.items() if k != 'google_trends'}})
 
 
@@ -275,7 +276,26 @@ def fundamental_health(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult
 # ---------------------------------------------------------------------------
 # 2. Scarcity / resale proof
 # ---------------------------------------------------------------------------
+def regional_breakout(statuses: list[str], require_all: bool = False) -> tuple[bool, bool]:
+    """(passed, pending). Default: a surge in EITHER the US OR the UK is enough."""
+    if require_all:
+        ok = bool(statuses) and all(s == PASS for s in statuses)
+        return ok, not ok and RETRY in statuses and all(s in (PASS, RETRY) for s in statuses)
+    ok = PASS in statuses
+    return ok, not ok and RETRY in statuses
+
+
 def scarcity(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
+    res = _scarcity_check(c, ctx)
+    ev.metrics["scarcity_proof"] = res.evidence.get("_proof")
+    return res
+
+
+def _scarcity_check(c: Candidate, ctx: Context) -> GateResult:
+    return ctx.memo(f"scarcity:{c.product}:{c.msrp}", lambda: _scarcity_eval(c, ctx))
+
+
+def _scarcity_eval(c: Candidate, ctx: Context) -> GateResult:
     sc = ctx.cfg["scarcity"]
     proofs, evidence, any_data = [], {}, False
 
@@ -310,7 +330,7 @@ def scarcity(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
                 rets = sorted({x for r in named for x in r["retailers"]})
                 proofs.append(f"{len(named)} sell-out reports naming {', '.join(rets[:5])}")
 
-    ev.metrics["scarcity_proof"] = "; ".join(proofs) if proofs else None
+    evidence["_proof"] = "; ".join(proofs) if proofs else None
     if proofs:
         return GateResult(G_SCARCITY, PASS, "; ".join(proofs), evidence)
     if "reddit" in ctx.rate_limited:
