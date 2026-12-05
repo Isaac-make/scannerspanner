@@ -61,15 +61,26 @@ def build() -> Path:
             continue
         evs = d.get("evaluations", [])
         verdicts = [e.get("verdict") for e in evs]
-        history.append({"date": p.stem, "timestamp": d.get("timestamp"), "candidates": len(evs),
-                        "alerts": sum(v in ("UNDENIABLE", "CONTRARIAN_TURNAROUND") for v in verdicts),
-                        "late": verdicts.count("LATE_ENTRY"), "retry": verdicts.count("DATA_UNAVAILABLE_RETRY"),
+        ranked = d.get("ranked") or []
+        alert_min = settings()["rank"]["alert_min_score"]
+        if d.get("mode") == "rank":  # tag ranker run
+            row = {"candidates": len(d.get("scored", [])), "top_score": ranked[0]["score"] if ranked else None,
+                   "alerts": sum(r["score"] >= alert_min and not {"LATE", "NO_PRICE_DATA"} & set(r.get("flags") or [])
+                                 for r in ranked),
+                   "late": sum("LATE" in (r.get("flags") or []) for r in ranked),
+                   "retry": sum(c.get("DATA_MISSING", 0) for c in ((d.get("meta") or {}).get("source_status") or {}).values())}
+        else:  # older 9-gate screener run
+            row = {"candidates": len(evs), "top_score": None,
+                   "alerts": sum(v in ("UNDENIABLE", "CONTRARIAN_TURNAROUND") for v in verdicts),
+                   "late": verdicts.count("LATE_ENTRY"), "retry": verdicts.count("DATA_UNAVAILABLE_RETRY")}
+        history.append({"date": p.stem, "timestamp": d.get("timestamp"), "mode": d.get("mode", "gates"), **row,
                         "exit_events": len(d.get("exit_events", [])),
                         "runtime_sec": (d.get("meta") or {}).get("runtime_sec")})
         if latest is None:
-            latest = {"date": p.stem, "timestamp": d.get("timestamp"), "meta": d.get("meta", {}),
-                      "evaluations": [compact(e) for e in evs], "positions": d.get("positions", []),
-                      "exit_events": d.get("exit_events", [])}
+            latest = {"date": p.stem, "timestamp": d.get("timestamp"), "mode": d.get("mode", "gates"),
+                      "meta": d.get("meta", {}), "evaluations": [compact(e) for e in evs],
+                      "ranked": [_compact_ranked(r) for r in ranked],
+                      "positions": d.get("positions", []), "exit_events": d.get("exit_events", [])}
 
     signals = []
     if (DATA_DIR / "signals.csv").exists():
@@ -95,7 +106,12 @@ def build() -> Path:
                   "resale_min": cfg["scarcity"]["min_resale_markup_pct"],
                   "parity_articles": ip["disqualify_at_articles"],
                   "max_30d_gain": cfg["price_guardrail"]["max_30d_gain_pct"],
-                  "exit_gain": cfg["exit"]["parabolic_gain_pct"], "exit_trend_drop": cfg["exit"]["trend_drop_pct"],
+                  "exit_trim": cfg["exit"]["trim_gain_pct"], "exit_trim_fraction": cfg["exit"]["trim_fraction"],
+                  "exit_stop_warn": cfg["exit"]["stop_warn_pct"], "exit_stop_loss": cfg["exit"]["stop_loss_pct"],
+                  "exit_trend_drop": cfg["exit"]["trend_drop_pct"],
+                  "rank_weights": cfg["rank"]["weights"], "rank_top_n": cfg["rank"]["top_n"],
+                  "rank_late": cfg["rank"]["late_move_pct"], "rank_alert": cfg["rank"]["alert_min_score"],
+                  "rank_prior_years": cfg["rank"]["seasonal_prior_years"], "rank_recent_weeks": cfg["rank"]["recent_weeks"],
                   "peak_days": v["max_peak_age_days"], "plateau_days": v["plateau_max_peak_age_days"],
                   "plateau_lift": v["plateau_min_window_lift_pct"],
                   "serpapi_per_run": cfg["serpapi"]["max_calls_per_run"]},
@@ -103,11 +119,36 @@ def build() -> Path:
         "universe": {"built": uni.get("built"), "count": uni.get("count"),
                      "by_region": _regions(uni.get("stocks", []))} if uni else None,
         "latest": latest, "history": history, "signals": signals, "positions": positions,
-        "backtests": _logged("backtest"), "lookups": _logged("lookup"),
+        "backtests": _logged("backtest"), "lookups": _logged("lookup"), "dossiers": _dossiers(),
     }
     SITE.parent.mkdir(parents=True, exist_ok=True)
     SITE.write_text(json.dumps(data, indent=1, default=str), encoding="utf-8")
     return SITE
+
+
+def _compact_ranked(r: dict) -> dict:
+    """Ranked tag without bulky evidence (top posts, per-year series)."""
+    def src(x: dict) -> dict:
+        return {k: v for k, v in x.items() if k not in ("top", "examples", "geos", "via")}
+    return {"rank": r.get("rank"), "tag": r["tag"], "type": r["type"], "score": r["score"], "coverage": r["coverage"],
+            "flags": r.get("flags", []), "primary_ticker": r.get("primary_ticker"), "tickers": r["tickers"],
+            "components": r["components"], "sources": {k: src(v) for k, v in r["sources"].items()},
+            "search_geos": {g: {k: v for k, v in m.items() if k in ("ratio", "yoy_ratio", "years_used", "reason", "note")}
+                            for g, m in (r["sources"]["google_trends"].get("geos") or {}).items()}}
+
+
+def _dossiers(limit: int = 40) -> list[dict]:
+    out = []
+    for p in sorted((DATA_DIR / "dossiers").glob("*.json"), reverse=True)[:limit]:
+        d = _read(p)
+        if d:
+            out.append({"file": f"dossiers/{p.name}", "generated": d.get("generated"), "tag": d.get("tag"),
+                        "ticker": d.get("ticker"), "score": (d.get("anomaly") or {}).get("score"),
+                        "coverage": (d.get("anomaly") or {}).get("coverage"), "flags": d.get("flags", []),
+                        "earnings": d.get("earnings"), "move_30d_pct": d.get("move_30d_pct"),
+                        "verdict": (d.get("gates") or {}).get("verdict"),
+                        "sources": {k: v.get("status") for k, v in ((d.get("anomaly") or {}).get("sources") or {}).items()}})
+    return out
 
 
 def _serpapi_usage() -> dict:

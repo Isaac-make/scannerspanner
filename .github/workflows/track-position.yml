@@ -23,6 +23,11 @@ on:
       msrp:
         description: Product MSRP in USD (enables the resale-collapse exit)
         required: false
+      thesis:
+        description: growth, or turnaround (weak revenue -> full exit 48h before earnings)
+        type: choice
+        options: [growth, turnaround]
+        default: growth
 
 permissions:
   contents: write
@@ -41,6 +46,7 @@ jobs:
       IN_PRICE: ${{ inputs.entry_price }}
       IN_DATE: ${{ inputs.entry_date }}
       IN_MSRP: ${{ inputs.msrp }}
+      IN_THESIS: ${{ inputs.thesis }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -53,6 +59,7 @@ jobs:
           if [ -n "$IN_PRICE" ]; then set -- "$@" --entry-price "$IN_PRICE"; fi
           if [ -n "$IN_DATE" ]; then set -- "$@" --entry-date "$IN_DATE"; fi
           if [ -n "$IN_MSRP" ]; then set -- "$@" --msrp "$IN_MSRP"; fi
+          if [ "$IN_ACTION" = "add" ] && [ -n "$IN_THESIS" ]; then set -- "$@" --thesis "$IN_THESIS"; fi
           python -m scanner "$@" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: ./.github/actions/commit-data
         with:

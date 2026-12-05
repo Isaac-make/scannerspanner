@@ -176,3 +176,77 @@ def write_lookup(ev: Evaluation, kind: str = "lookup", forward: dict | None = No
     from .site import safe_build
     safe_build()
     return path
+
+
+# ---------------------------------------------------------------------------
+# Tag ranker runs (the daily scan)
+# ---------------------------------------------------------------------------
+RANK_CSV = ["date", "rank", "tag", "type", "score", "coverage", "primary_ticker", "exposure", "move_30d_pct",
+            "flags", "search", "reddit", "youtube", "retail", "finance_press"]
+
+
+def ranked_table(ranked: list[dict]) -> str:
+    if not ranked:
+        return "_No tags scored on this run._\n"
+    out = ["| # | Tag | Score | Coverage | Tickers | Flags | Search | Social | Retail | Consensus |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for r in ranked:
+        c = r["components"]
+        tick = ", ".join(f"{t['ticker']} ({t['exposure']}"
+                         + (f", {t['move_30d_pct']:+.1f}%" if t.get("move_30d_pct") is not None else "") + ")"
+                         for t in r["tickers"])
+        out.append(f"| {r['rank']} | {r['tag']} | **{r['score']}** | {r['coverage']:.0%} | {tick} | "
+                   f"{' '.join(r.get('flags') or []) or '—'} | "
+                   + " | ".join(f"{c[k]['status']} {c[k]['points']}" for k in ("search", "social", "retail", "consensus"))
+                   + " |")
+    return "\n".join(out) + "\n"
+
+
+def status_table(counts: dict) -> str:
+    out = ["| Source | SIGNAL | WEAK | DATA_MISSING | NOT_CHECKED | Why missing |", "|---|---|---|---|---|---|"]
+    for s, c in counts.items():
+        why = ", ".join(f"{k} ×{v}" for k, v in c.get("missing_reasons", {}).items()) or "—"
+        out.append(f"| {s} | {c['SIGNAL']} | {c['WEAK']} | {c['DATA_MISSING']} | {c['NOT_CHECKED']} | {why} |")
+    return "\n".join(out) + "\n"
+
+
+def write_rank(result: dict, monitor_reports: list[dict], new_events: list[dict], meta: dict) -> dict:
+    ts = _now()
+    run_path = DATA_DIR / "runs" / f"{ts:%Y-%m-%d}.json"
+    run_path.parent.mkdir(parents=True, exist_ok=True)
+    meta = {**meta, "source_status": result["source_status"], "tags_total": result["tags_total"],
+            "tags_search_checked": result["tags_search_checked"],
+            "tags_fully_checked": result["tags_fully_checked"]}
+    run_path.write_text(json.dumps({"timestamp": ts.isoformat(), "mode": "rank", "meta": meta,
+                                    "ranked": result["ranked"], "scored": result["scored"],
+                                    "positions": monitor_reports, "exit_events": new_events},
+                                   indent=2, default=_json_default), encoding="utf-8")
+    block = [f"## {ts:%Y-%m-%d %H:%M} UTC — tag ranking\n\n", ranked_table(result["ranked"]),
+             f"\n{result['tags_search_checked']}/{result['tags_total']} tags search-checked, "
+             f"{result['tags_fully_checked']} fully checked.\n\n", status_table(result["source_status"])]
+    if monitor_reports:
+        block.append(f"\nPositions monitored: {len(monitor_reports)}; new exit events: {len(new_events)}"
+                     + "".join(f"\n- **{e['type']}** {e['ticker']}: {e['message']}" for e in new_events) + "\n")
+    block.append(f"\n[full detail](runs/{run_path.name})\n\n---\n\n")
+    _prepend(DATA_DIR / "scan_log.md", "# Scan log (newest first)\n\n", "".join(block))
+
+    rows = []
+    for r in result["ranked"]:
+        prim = next(t for t in r["tickers"] if t["ticker"] == r["primary_ticker"])
+        rows.append({"date": ts.date().isoformat(), "rank": r["rank"], "tag": r["tag"], "type": r["type"],
+                     "score": r["score"], "coverage": r["coverage"], "primary_ticker": prim["ticker"],
+                     "exposure": prim["exposure"], "move_30d_pct": prim.get("move_30d_pct"),
+                     "flags": " ".join(r.get("flags") or []),
+                     "search": r["sources"]["google_trends"]["status"], "reddit": r["sources"]["reddit"]["status"],
+                     "youtube": r["sources"]["youtube"]["status"], "retail": r["sources"]["retail"]["status"],
+                     "finance_press": r["sources"]["finance_press"]["status"]})
+    path = DATA_DIR / "rankings.csv"
+    new = not path.exists()
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=RANK_CSV)
+        if new:
+            w.writeheader()
+        w.writerows(rows)
+    from .site import safe_build
+    safe_build()
+    return {"run_file": str(run_path), "ranked": len(result["ranked"])}

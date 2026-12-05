@@ -1,0 +1,363 @@
+# ---------------------------------------------------------------------------
+# Consumer tags -> tickers. The daily run ranks TAGS (not tickers) by how
+# anomalous their demand looks, then lists the tickers each tag maps to.
+#
+#   type:     sku | habit | ingredient | venue
+#   role:     owner | licensor | supplier | retailer
+#   exposure: high | medium | diluted   (how much of the company the tag can move)
+#   exposure_basis: brand_count -> seeded automatically (1 brand = high,
+#                   2-3 = medium, 4+ = diluted). Replace with your own judgement
+#                   and delete the basis line when you have revenue-mix evidence.
+#
+# Seeded from config/universe.yaml by `python -m scanner tags-seed` (products,
+# or brands when a company lists no products). Seeding makes NO claim that any
+# tag is in demand; the ranker measures that every day.
+#
+# Add habit / ingredient / venue tags by hand, e.g.
+#   - tag: "cold plunge"
+#     type: habit
+#     tickers:
+#       - {ticker: XXXX, role: supplier, exposure: medium}
+# ---------------------------------------------------------------------------
+
+tags:
+- tag: Funko Pop
+  type: sku
+  tickers:
+  - ticker: FNKO
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+  msrp: 12.99
+- tag: Pop! Mystery
+  type: sku
+  tickers:
+  - ticker: FNKO
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+- tag: Loungefly backpack
+  type: sku
+  tickers:
+  - ticker: FNKO
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+  msrp: 80.0
+- tag: JAKKS
+  type: sku
+  tickers:
+  - ticker: JAKK
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+- tag: Vita Coco
+  type: sku
+  tickers:
+  - ticker: COCO
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+  msrp: 2.99
+- tag: Zevia
+  type: sku
+  tickers:
+  - ticker: ZVIA
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+  msrp: 7.49
+- tag: Lifeway kefir
+  type: sku
+  tickers:
+  - ticker: LWAY
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+  msrp: 4.99
+- tag: Vital Farms eggs
+  type: sku
+  tickers:
+  - ticker: VITL
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+  msrp: 7.99
+- tag: Black Rifle Coffee
+  type: sku
+  tickers:
+  - ticker: BRCC
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+  msrp: 14.99
+- tag: Mama's Creations
+  type: sku
+  tickers:
+  - ticker: MAMA
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+- tag: MamaMancini's
+  type: sku
+  tickers:
+  - ticker: MAMA
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+- tag: Hydro Flask
+  type: sku
+  tickers:
+  - ticker: HELE
+    role: owner
+    exposure: diluted
+    exposure_basis: brand_count
+  msrp: 44.95
+- tag: Drybar
+  type: sku
+  tickers:
+  - ticker: HELE
+    role: owner
+    exposure: diluted
+    exposure_basis: brand_count
+  msrp: 155.0
+- tag: Osprey backpack
+  type: sku
+  tickers:
+  - ticker: HELE
+    role: owner
+    exposure: diluted
+    exposure_basis: brand_count
+  msrp: 160.0
+- tag: Olaplex No. 3
+  type: sku
+  tickers:
+  - ticker: OLPX
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+  msrp: 30.0
+- tag: Honest Company
+  type: sku
+  tickers:
+  - ticker: HNST
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+- tag: Honest Beauty
+  type: sku
+  tickers:
+  - ticker: HNST
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+- tag: Sactionals
+  type: sku
+  tickers:
+  - ticker: LOVE
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+  msrp: 2500.0
+- tag: Traeger grill
+  type: sku
+  tickers:
+  - ticker: COOK
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+  msrp: 799.0
+- tag: MEATER
+  type: sku
+  tickers:
+  - ticker: COOK
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+  msrp: 99.95
+- tag: Sonos Ace
+  type: sku
+  tickers:
+  - ticker: SONO
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+  msrp: 449.0
+- tag: GoPro
+  type: sku
+  tickers:
+  - ticker: GPRO
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+- tag: Turtle Beach
+  type: sku
+  tickers:
+  - ticker: TBCH
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+- tag: PDP
+  type: sku
+  tickers:
+  - ticker: TBCH
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+- tag: Elgato Stream Deck
+  type: sku
+  tickers:
+  - ticker: CRSR
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+  msrp: 149.99
+- tag: Build-A-Bear
+  type: sku
+  tickers:
+  - ticker: BBW
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+  msrp: 30.0
+- tag: FIGS scrubs
+  type: sku
+  tickers:
+  - ticker: FIGS
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+- tag: IL MAKIAGE foundation
+  type: sku
+  tickers:
+  - ticker: ODD
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+  msrp: 48.0
+- tag: Black Diamond
+  type: sku
+  tickers:
+  - ticker: CLAR
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+- tag: Rhino-Rack
+  type: sku
+  tickers:
+  - ticker: CLAR
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+- tag: Fossil
+  type: sku
+  tickers:
+  - ticker: FOSL
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+- tag: Skagen
+  type: sku
+  tickers:
+  - ticker: FOSL
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+- tag: Vera Bradley
+  type: sku
+  tickers:
+  - ticker: VRA
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+- tag: Sow Good freeze dried candy
+  type: sku
+  tickers:
+  - ticker: SOWG
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+  msrp: 8.99
+- tag: Nature's Sunshine
+  type: sku
+  tickers:
+  - ticker: NATR
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+- tag: Beyond Meat
+  type: sku
+  tickers:
+  - ticker: BYND
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+- tag: HEYDUDE
+  type: sku
+  tickers:
+  - ticker: CROX
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+  msrp: 64.99
+- tag: Crocs clogs
+  type: sku
+  tickers:
+  - ticker: CROX
+    role: owner
+    exposure: medium
+    exposure_basis: brand_count
+  msrp: 49.99
+- tag: Halo Glow
+  type: sku
+  tickers:
+  - ticker: ELF
+    role: owner
+    exposure: diluted
+    exposure_basis: brand_count
+  msrp: 14.0
+- tag: Power Grip Primer
+  type: sku
+  tickers:
+  - ticker: ELF
+    role: owner
+    exposure: diluted
+    exposure_basis: brand_count
+  msrp: 10.0
+- tag: Everywhere Belt Bag
+  type: sku
+  tickers:
+  - ticker: LULU
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+  msrp: 38.0
+- tag: YETI Rambler
+  type: sku
+  tickers:
+  - ticker: YETI
+    role: owner
+    exposure: high
+    exposure_basis: brand_count
+  msrp: 35.0
+- tag: Halston
+  type: sku
+  tickers:
+  - ticker: XELB
+    role: licensor
+    exposure: medium
+    exposure_basis: brand_count
+- tag: Judith Ripka
+  type: sku
+  tickers:
+  - ticker: XELB
+    role: licensor
+    exposure: medium
+    exposure_basis: brand_count
+- tag: C Wonder
+  type: sku
+  tickers:
+  - ticker: XELB
+    role: licensor
+    exposure: medium
+    exposure_basis: brand_count

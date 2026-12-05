@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T21:18:42.935423+00:00",
+ "generated": "2026-12-05T22:24:56.852651+00:00",
  "rules": {
   "cap_min": 150000000,
   "cap_max": 7500000000,
@@ -14,8 +14,22 @@
   "resale_min": 50,
   "parity_articles": 2,
   "max_30d_gain": 20,
-  "exit_gain": 40,
+  "exit_trim": 40,
+  "exit_trim_fraction": 0.5,
+  "exit_stop_warn": -15,
+  "exit_stop_loss": -20,
   "exit_trend_drop": 40,
+  "rank_weights": {
+   "search": 40,
+   "social": 25,
+   "retail": 20,
+   "consensus": 15
+  },
+  "rank_top_n": 10,
+  "rank_late": 30,
+  "rank_alert": 70,
+  "rank_prior_years": 4,
+  "rank_recent_weeks": 4,
   "peak_days": 30,
   "plateau_days": 75,
   "plateau_lift": 200,
@@ -37,6 +51,7 @@
  "latest": {
   "date": "2026-12-05",
   "timestamp": "2026-12-05T20:35:56.468024+00:00",
+  "mode": "gates",
   "meta": {
    "universe_stocks": {
     "total": 316,
@@ -1593,6 +1608,7 @@
     "first_issue": "Multi-channel velocity"
    }
   ],
+  "ranked": [],
   "positions": [],
   "exit_events": []
  },
@@ -1600,7 +1616,9 @@
   {
    "date": "2026-12-05",
    "timestamp": "2026-12-05T20:35:56.468024+00:00",
+   "mode": "gates",
    "candidates": 33,
+   "top_score": null,
    "alerts": 0,
    "late": 0,
    "retry": 0,
@@ -2013,5 +2031,6 @@
    }
   }
  ],
- "lookups": []
+ "lookups": [],
+ "dossiers": []
 }

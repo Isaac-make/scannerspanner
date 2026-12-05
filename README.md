@@ -1,12 +1,62 @@
 # scannerspanner: Social Arbitrage Stock Scanner
 
-A daily GitHub Action that sweeps every consumer-facing small/mid-cap on **NASDAQ, NYSE and the London Stock Exchange (Main + AIM)**. It pings you **only** when a viral consumer product is surging, scarce and material to the company, and Wall Street hasn't noticed yet. It also watches the positions you hold and sends urgent exit signals.
+A daily GitHub Action (11:00 UTC) that ranks **consumer tags** (products, habits, ingredients, venues) by how anomalous their demand looks, lists the tickers each tag maps to, and pings you via ntfy only when a tag scores high and the stock hasn't already run. A **manual verifier** builds a full evidence dossier for any tag + ticker before you act. It also watches the positions you hold and sends stop, trim and exit alerts.
 
 > **Not investment advice.** This is a research filter. Free data sources are imperfect, and "passes every gate" is not the same as "will go up". Do your own work before you trade.
 
 ---
 
-## How it decides
+## The daily ranking (tag-first)
+
+Tags live in [`config/tags.yaml`](config/tags.yaml). Each maps to one or more tickers with a **role** (owner, licensor, supplier, retailer) and an **exposure** (high, medium, diluted: how much of the company the tag can move). The file was seeded from `config/universe.yaml` (every listed product, or each brand when a company lists none). Seeded exposure is only a brand-count heuristic (1 brand = high, 2–3 = medium, 4+ = diluted), marked `exposure_basis: brand_count`. Seeding makes no claim that any tag is in demand. Add `habit`, `ingredient` and `venue` tags by hand.
+
+Every tag gets a **0–100 score** each day (weights in `rank.weights`):
+
+| Part | Points | What it measures |
+|---|---|---|
+| Search | 40 | Google Trends: the last **4 complete weeks** vs the **same weeks in each of the 4 previous years** (5-year weekly pull, each year weighted equally, so a normal Christmas bump isn't an anomaly). The unfinished current week is dropped. Best of US / UK; 8× the seasonal norm earns full points |
+| Social | 25 | Reddit mentions (keyless mirrors) and YouTube uploads in 30 days, plus whether they're accelerating (best of the two) |
+| Retail friction | 20 | Sell-out / restock reports naming retailers, and sold-out retailer pages when a tag lists `retailer_urls` |
+| Consensus lag | 15 | How little finance press / analyst coverage links the tag to its main ticker. Scaled by the search/social evidence, so silence about a dead tag earns nothing |
+
+The **top 10** go to the run file, the job summary, `data/scan_log.md`, `data/rankings.csv` and the website. Tickers already **up more than 30% in 30 days** are flagged `LATE`; tickers with no price data are flagged `NO_PRICE_DATA`. A push goes out only for tags scoring **≥ 70** that are neither.
+
+### Missing data is not weak demand
+Every source on every tag reports one status, and the run records the counts per source (`meta.source_status` in `data/runs/<date>.json`, the *Source status* table on the website):
+
+| Status | Meaning |
+|---|---|
+| `SIGNAL` | Data came back and shows an anomaly |
+| `WEAK` | Data came back and shows little or nothing |
+| `DATA_MISSING` | No data: not configured, request failed or rate-limited (the reason is counted too) |
+| `NOT_CHECKED` | Skipped for the time budget |
+
+A missing source adds 0 points and lowers the tag's **coverage** figure, so "35/100 with 40% coverage" reads differently from "35/100 with 100% coverage".
+
+### Time budget
+- Positions are checked first.
+- Stage 1 searches every tag for up to 5 minutes, starting where yesterday's run stopped.
+- Google Trends is skipped for the rest of the run after 3 rate-limits.
+- Stage 2 adds social, retail and consensus data until the 8-minute soft budget. It works through search `SIGNAL` tags first, then tags whose search data is missing, then the rest.
+- The 18-minute hard budget and 25-minute job timeout stay as backstops.
+
+Every HTTP call is capped at a 5-second connect and 20-second read timeout, with 2 transport retries and no obeying of `Retry-After`. 429 backoff is capped at 3 tries and 30 seconds.
+
+Fundamentals (name, market cap, revenue YoY, earnings calendar) are cached for a week in `data/cache/fundamentals.json`.
+
+### Verify a tag (manual)
+Run **Actions → Verify tag** (or `python -m scanner verify --tag "Halo Glow" --ticker ELF`). The dossier holds:
+- the tag mapping;
+- every source with its status;
+- live fundamentals;
+- the 30-day move and `LATE` flag;
+- the full gate check below.
+
+A yfinance earnings date within ±4 days of the 14-day line is flagged **`PROVISIONAL_CHECK_IR`**: yfinance often shows estimates, so confirm the date on the company's investor-relations page. Dossiers are saved to `data/dossiers/`.
+
+---
+
+## Gate check (used by Verify a tag, manual lookups and backtests)
 
 Every gate is **fail-closed**. If the scanner can't *prove* a gate (a source is down, rate-limited or not configured), the gate reports `NO_DATA` and the candidate does **not** pass. The one exception is a **rate limit (HTTP 429)**: that means "not checked yet", not "failed" (see *Rate limits & the retry queue* below). Thresholds live in [`config/settings.yaml`](config/settings.yaml).
 
@@ -105,10 +155,11 @@ One-time setup: **Settings → Pages → Build and deployment → Source: Deploy
 ## Everything you can run
 
 ### From GitHub (phone-friendly). Results show in each run's **Summary** and are committed to `data/`
-- **Daily scan:** automatic; manual runs can force a universe rebuild or a dry run.
+- **Daily scan:** automatic tag ranking; manual runs can be a dry run (no pushes).
+- **Verify tag:** enter a tag + ticker to get the full evidence dossier.
 - **Manual lookup:** type a product (and optionally ticker / MSRP / ASIN), and it runs through every live gate.
 - **Backtest:** tick *samples* for the pre-loaded cases, or enter ticker + product + as-of date.
-- **Track position:** add/remove a holding in `watchlist.json` for exit monitoring.
+- **Track position:** add/remove a holding in `watchlist.json` for exit monitoring. Choose thesis `turnaround` for weak-revenue names (full exit 48h before earnings).
 
 ### Local interface
 ```bash
@@ -119,7 +170,9 @@ Tabs: **Manual lookup**, **Backtest** (with a one-click **Run Sample Backtests**
 
 ### CLI
 ```bash
-python -m scanner scan --dry-run                         # full daily run, no pushes
+python -m scanner scan --dry-run                         # full daily run (tag ranking), no pushes
+python -m scanner verify --tag "Halo Glow" --ticker ELF  # evidence dossier
+python -m scanner tags-seed                              # print tags seeded from universe.yaml
 python -m scanner lookup "HEYDUDE Wally" --msrp 64.99    # manual check
 python -m scanner --backtest --ticker CROX --product HEYDUDE --as-of-date 2026-09-25
 python -m scanner --backtest --samples
@@ -152,17 +205,23 @@ Pre-loaded samples: Crocs/HEYDUDE (2026-09-25), e.l.f. Beauty/Halo Glow (2022-09
 |---|---|
 | `SELL_SIGNAL` (parity) | ≥2 mainstream financial outlets **or** any analyst note/upgrade link the product to the ticker since entry |
 | `SELL_SIGNAL` (exhaustion) | 14-day Google Trends average is **>40% below its peak**, **or** eBay resale falls to/below MSRP **while** tracked retailer pages show back in stock |
-| `PRE_EARNINGS_ALERT` | Earnings within 48 hours |
-| `POST_EARNINGS_EXIT` | Earnings morning (the 11:00 UTC run lands before the US open) |
-| `SELL_SIGNAL` (parabolic) | Price **≥ +40%** from your entry |
+| `STOP_WARNING` | Price **≤ −15%** from entry |
+| `STOP_LOSS` (urgent) | Price **≤ −20%** from entry: exit what's left |
+| `TRIM` | Price **≥ +40%** from entry: sell **50%** once. The remaining fraction is kept in `data/monitor_state.json` and shown on the website |
+| `EXIT_T48` (urgent) | Earnings within 48h **and** a weak-revenue turnaround (thesis `turnaround`, or revenue YoY ≤ 0): full exit before the print |
+| `PRE_EARNINGS_ALERT` | Earnings within 48h with growing revenue: reminder only, no forced exit |
+| `POST_EARNINGS_EXIT` | Earnings-day reminder (name kept for compatibility; it is not an exit order) |
 
 Each event alerts **once** (state in `data/monitor_state.json`), so you aren't pinged about the same trigger every day.
 
 ---
 
 ## Files written to the repo
-- `data/scan_log.md`: one entry per day, newest first (signals table or `No undeniable signals today`)
-- `data/signals.csv`: every alert/LATE_ENTRY with Ticker, Price, Market Cap, Viral Product, 30-Day Surge, Scarcity/Resale Proof, Next Earnings, Financial News Mentions
+- `data/scan_log.md`: one entry per day, newest first (top-10 tag table + source-status counts)
+- `data/rankings.csv`: the daily top 10 (rank, tag, score, coverage, primary ticker, exposure, 30-day move, flags, per-source status)
+- `data/dossiers/`: verifier dossiers (JSON + Markdown)
+- `data/cache/fundamentals.json`, `data/cache/rank_state.json`: weekly fundamentals cache, ranker rotation point
+- `data/signals.csv`: (gate-check era) every alert/LATE_ENTRY with Ticker, Price, Market Cap, Viral Product, 30-Day Surge, Scarcity/Resale Proof, Next Earnings, Financial News Mentions
 - `data/runs/YYYY-MM-DD.json`: full evidence for every candidate and gate
 - `data/lookup_log.md`, `data/backtest_log.md` (+ JSON per run)
 

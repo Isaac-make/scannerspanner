@@ -1,0 +1,45 @@
+name: Verify tag
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Consumer tag (e.g. "Halo Glow"); ideally one listed in config/tags.yaml
+        required: true
+      ticker:
+        description: Ticker to check it against (e.g. ELF)
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scanner-data
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+      EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+      KEEPA_API_KEY: ${{ secrets.KEEPA_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      IN_TAG: ${{ inputs.tag }}
+      IN_TICKER: ${{ inputs.ticker }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Build the evidence dossier (appears in the job summary)
+        run: python -m scanner verify --tag "$IN_TAG" --ticker "$IN_TICKER"
+      - uses: ./.github/actions/commit-data
+        with:
+          message: "verify: run ${{ github.run_id }}"

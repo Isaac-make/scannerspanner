@@ -32,17 +32,29 @@ def is_rate_limit(exc: BaseException) -> bool:
     return "429" in text or "too many requests" in text or "toomanyrequests" in text or "too many 429" in text
 
 
-def backoff_delay(attempt: int, base: float = 5.0, cap: float = 60.0) -> float:
-    """5s, 10s, 20s, 40s ... (capped) plus up to 30% jitter."""
+# Hard caps so one stubborn source can't eat the run: at most MAX_ATTEMPTS tries and
+# MAX_TOTAL_WAIT seconds of sleeping per call, whatever the caller asks for.
+MAX_ATTEMPTS = 3
+MAX_DELAY = 20.0
+MAX_TOTAL_WAIT = 30.0
+
+
+def backoff_delay(attempt: int, base: float = 5.0, cap: float = MAX_DELAY) -> float:
+    """5s, 10s, 20s ... (capped) plus up to 30% jitter."""
     d = min(cap, base * (2 ** attempt))
     return d + random.uniform(0, d * 0.3)
 
 
-def with_backoff(source: str, fn: Callable[[], T], attempts: int = 4, base: float = 5.0) -> T:
+def with_backoff(source: str, fn: Callable[[], T], attempts: int = MAX_ATTEMPTS, base: float = 5.0,
+                 max_wait: float = MAX_TOTAL_WAIT) -> T:
     """Run fn; retry rate-limit errors with exponential backoff, re-raise others.
 
-    Raises RateLimited if every attempt was rate-limited.
+    `attempts` is capped at MAX_ATTEMPTS and the total sleep at `max_wait` (itself capped at
+    MAX_TOTAL_WAIT). Raises RateLimited if every attempt was rate-limited or the wait budget ran out.
     """
+    attempts = max(1, min(attempts, MAX_ATTEMPTS))
+    max_wait = min(max_wait, MAX_TOTAL_WAIT)
+    waited = 0.0
     last: BaseException | None = None
     for attempt in range(attempts):
         try:
@@ -52,8 +64,11 @@ def with_backoff(source: str, fn: Callable[[], T], attempts: int = 4, base: floa
                 raise
             last = exc
             if attempt < attempts - 1:
-                wait = backoff_delay(attempt, base)
+                wait = min(backoff_delay(attempt, base), max_wait - waited)
+                if wait <= 0:
+                    break
                 log.warning("%s rate-limited (attempt %d/%d); backing off %.0fs", source, attempt + 1,
                             attempts, wait)
                 time.sleep(wait)
+                waited += wait
     raise RateLimited(source, str(last)[:120])

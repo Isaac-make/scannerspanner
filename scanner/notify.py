@@ -61,15 +61,38 @@ def alert_signals(evals: list[Evaluation], repo_url: str | None = None) -> int:
     return _send(f"Social arbitrage: {len(evals)} signal(s)", "\n\n".join(lines))
 
 
+def ranked_to_alert(ranked: list[dict], min_score: float) -> list[dict]:
+    """Pure: tags worth a push. LATE (price already ran) and NO_PRICE_DATA tags are never pushed."""
+    blocked = {"LATE", "NO_PRICE_DATA"}
+    return [r for r in ranked if r["score"] >= min_score and not blocked & set(r.get("flags") or [])]
+
+
+def alert_ranked(ranked: list[dict], min_score: float, repo_url: str | None = None) -> int:
+    hits = ranked_to_alert(ranked, min_score)
+    if not hits:
+        return 0  # Zero-noise rule
+    lines = []
+    for r in hits:
+        tick = ", ".join(f"{t['ticker']} ({t['exposure']})" for t in r["tickers"])
+        lines.append(f"#{r['rank']} {r['tag']} [{r['type']}] score {r['score']}/100 "
+                     f"(coverage {r['coverage']:.0%})\n  Tickers: {tick}\n  Verify before acting: run the "
+                     "Verify tag workflow for this tag + ticker.")
+    if repo_url:
+        lines.append(f"Log: {repo_url}/blob/HEAD/data/scan_log.md")
+    return _send(f"Demand anomaly: {len(hits)} tag(s)", "\n\n".join(lines))
+
+
 def alert_exits(events: list[dict], repo_url: str | None = None) -> int:
+    from .monitor import URGENT
     if not events:
         return 0
-    urgent = any(e["type"] == "SELL_SIGNAL" for e in events)
+    urgent = any(e["type"] in URGENT for e in events)
     body = "\n\n".join(f"{e['type']}: {e['ticker']} ({e['product']}) @ ${e.get('price')} "
                        f"[{e.get('gain_pct')}% vs entry]\n  {e['message']}" for e in events)
     if repo_url:
         body += f"\n\nPositions: {repo_url}/blob/HEAD/watchlist.json"
-    title = "URGENT SELL_SIGNAL" if urgent else "Position alert"
+    kinds = sorted({e["type"] for e in events if e["type"] in URGENT})
+    title = f"URGENT {' / '.join(kinds)}" if urgent else "Position alert"
     return _send(title, body, urgent=urgent)
 
 
@@ -77,4 +100,4 @@ def test_notification() -> int:
     """`python -m scanner notify-test`: prove the channels work before a real signal."""
     return _send("Scanner test notification",
                  "If you can read this, the daily scanner can reach you. Alerts only fire on "
-                 "UNDENIABLE / CONTRARIAN_TURNAROUND signals and position exits.")
+                 "high-scoring demand anomalies and position exits.")

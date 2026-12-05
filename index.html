@@ -165,6 +165,7 @@ body.sheet-open { overflow: hidden; }
     <div class="side-foot">
       <div class="cap">Run on GitHub</div>
       <a id="lnk-scan" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Run a scan</a>
+      <a id="lnk-verify" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg>Verify a tag</a>
       <a id="lnk-lookup" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Check a product</a>
       <a id="lnk-backtest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Backtest</a>
       <a id="lnk-track" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Track a position</a>
@@ -206,6 +207,7 @@ const GH = `https://github.com/${REPO}`;
 const wf = f => `${GH}/actions/workflows/${f}`;
 document.getElementById("lnk-scan").href = wf("daily-scan.yml");
 document.getElementById("lnk-lookup").href = wf("manual-lookup.yml");
+document.getElementById("lnk-verify").href = wf("verify.yml");
 document.getElementById("lnk-backtest").href = wf("backtest.yml");
 document.getElementById("lnk-track").href = wf("track-position.yml");
 
@@ -275,6 +277,7 @@ const empty = (t, s, btn = "") => `<div class="card empty"><b>${t}</b>${s}${btn 
 
 const R = {
   today() {
+    if (D.latest && D.latest.mode === "rank") return R.ranked();
     const L = D.latest, h = D.history || [];
     if (!L) return head("Today", "Daily scan of every consumer stock on NASDAQ, NYSE and the LSE.") +
       empty("No scan has run yet", "The daily scan runs at 11:00 UTC. You can also start one by hand.",
@@ -304,6 +307,32 @@ const R = {
       <div class="section-head"><h3>Candidates checked</h3><span class="hint">Tap one to see each gate · bars: green pass, red fail, amber retry</span></div>
       ${SRC.today.length ? `<div class="tiles">${SRC.today.map((e, i) => tile(e, i, "today")).join("")}</div>` : empty("No candidates", "Nothing reached the gates on this run.")}`;
   },
+  ranked() {
+    const L = D.latest, meta = L.meta || {}, rk = L.ranked || [], st = meta.source_status || {};
+    const r = D.rules, hits = rk.filter(x => x.score >= r.rank_alert && !(x.flags || []).some(f => f === "LATE" || f === "NO_PRICE_DATA"));
+    const sc = { SIGNAL: "up", WEAK: "flat", DATA_MISSING: "warn", NOT_CHECKED: "flat" };
+    const chip = (s, txt) => `<span class="badge ${sc[s] || "flat"}" title="${esc(s)}">${esc(txt ?? s)}</span>`;
+    const rows = rk.map(x => {
+      const c = x.components || {};
+      const tick = (x.tickers || []).map(t => `<b>${esc(t.ticker)}</b> <span class="hint">${esc(t.exposure)}${t.move_30d_pct != null ? ` · ${pct(t.move_30d_pct)}` : ""}</span>${t.late ? ' <span class="badge warn">LATE</span>' : ""}${t.move_30d_pct == null ? ' <span class="badge warn">no price</span>' : ""}`).join("<br>");
+      return `<tr><td>${x.rank}</td><td><b>${esc(x.tag)}</b><br><span class="hint">${esc(x.type)}</span></td>
+        <td><b>${x.score}</b><div class="hint">${Math.round(100 * x.coverage)}% data</div></td><td>${tick}</td>
+        ${["search", "social", "retail", "consensus"].map(k => `<td>${chip((c[k] || {}).status, `${(c[k] || {}).points ?? 0}`)}</td>`).join("")}</tr>`;
+    }).join("");
+    const srcRows = Object.entries(st).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${v.SIGNAL}</td><td>${v.WEAK}</td><td>${v.DATA_MISSING}</td><td>${v.NOT_CHECKED}</td>
+      <td class="hint">${Object.entries(v.missing_reasons || {}).map(([w, n]) => `${esc(w)} ×${n}`).join(", ") || "—"}</td></tr>`).join("");
+    return head("Today", `Tag ranking ${fdate(L.timestamp)} · ${ago(L.timestamp)}`) +
+      `<section class="hero ${hits.length ? "win" : ""}"><div>
+        <div class="label">${hits.length ? `Score ${r.rank_alert}+ and not late` : "Zero-noise rule"}</div>
+        <div class="big">${hits.length ? `${hits.length} tag${hits.length > 1 ? "s" : ""} worth verifying` : (rk[0] ? `Top tag: ${esc(rk[0].tag)} (${rk[0].score})` : "No tags scored")}</div>
+        <div class="chips"><span class="chip">${meta.tags_search_checked ?? "—"}/${meta.tags_total ?? "—"} tags searched</span><span class="chip">${meta.tags_fully_checked ?? "—"} fully checked</span>
+          ${meta.runtime_sec ? `<span class="chip">${Math.round(meta.runtime_sec / 60)} min run</span>` : ""}
+          <a class="chip" href="${GH}/blob/HEAD/data/scan_log.md" target="_blank" rel="noopener">Scan log ↗</a></div></div></section>
+      <div class="section-head"><h3>Top ${rk.length} tags</h3><span class="hint">Points per part: search ${r.rank_weights.search} · social ${r.rank_weights.social} · retail ${r.rank_weights.retail} · consensus lag ${r.rank_weights.consensus}. Amber = data missing (not weak demand).</span></div>
+      ${rk.length ? `<div class="card"><div class="tscroll"><table><tr><th>#</th><th>Tag</th><th>Score</th><th>Tickers</th><th>Search</th><th>Social</th><th>Retail</th><th>Consensus</th></tr>${rows}</table></div></div>` : empty("No tags scored", "Check the source status below.")}
+      <div class="section-head"><h3>Source status</h3><span class="hint">DATA_MISSING is counted apart from weak demand</span></div>
+      <div class="card"><div class="tscroll"><table><tr><th>Source</th><th>Signal</th><th>Weak</th><th>Missing</th><th>Not checked</th><th>Why missing</th></tr>${srcRows}</table></div></div>`;
+  },
   backtestsPreview() {
     if (!(D.backtests || []).length) return "";
     SRC.bt = D.backtests;
@@ -327,8 +356,9 @@ const R = {
         <div class="tile-top"><span class="tile-name">${esc(x.ticker)}</span><span class="badge ${l.gain_pct == null ? "flat" : l.gain_pct >= 0 ? "up" : "down"}">${pct(l.gain_pct)}</span></div>
         <div class="tile-val">${money(l.price ?? x.entry_price)}</div>
         <div class="tile-note">${esc(x.product)} · entry ${money(x.entry_price)} on ${fdate(x.entry_date)}</div>
-        <div class="tile-note">Next earnings ${l.next_earnings ? fdate(l.next_earnings) : "—"} · press mentions ${esc(l.financial_mentions ?? "—")}</div></div>`; }).join("")}</div>`
-        : empty("No positions tracked", "Add one and the daily run watches it for press coverage, a fading trend, earnings dates and a +40% move."));
+        <div class="tile-note">Next earnings ${l.next_earnings ? fdate(l.next_earnings) : "—"} · press mentions ${esc(l.financial_mentions ?? "—")}</div>
+        <div class="tile-note">Held: ${l.remaining_fraction != null ? Math.round(100 * l.remaining_fraction) + "%" : "100%"}${l.weak_revenue ? " · weak-revenue turnaround" : ""}</div></div>`; }).join("")}</div>`
+        : empty("No positions tracked", `Add one and the daily run watches it: stop alerts at ${D.rules.exit_stop_warn}% and ${D.rules.exit_stop_loss}%, a ${Math.round(100 * D.rules.exit_trim_fraction)}% trim at +${D.rules.exit_trim}%, press coverage, a fading trend, and a full exit 48h before earnings only for weak-revenue turnarounds.`));
   },
   backtests() {
     SRC.bt = D.backtests || [];
@@ -338,7 +368,16 @@ const R = {
   },
   lookups() {
     SRC.lk = D.lookups || [];
-    return head("Lookups", "Products you checked by hand against today's live gates.",
+    const ds = D.dossiers || [];
+    const dos = ds.length ? `<div class="section-head"><h3>Verifier dossiers</h3><span class="hint">One tag + ticker, all evidence in one place</span></div>
+      <div class="card" style="margin-bottom:16px"><div class="tscroll"><table><tr><th>When</th><th>Tag</th><th>Ticker</th><th>Score</th><th>Earnings</th><th>Flags</th><th>Gates</th></tr>
+      ${ds.map(d => `<tr><td><a href="${GH}/blob/HEAD/data/${esc(d.file.replace(/\.json$/, ".md"))}" target="_blank" rel="noopener">${fdate(d.generated)}</a></td><td><b>${esc(d.tag)}</b></td><td>${esc(d.ticker)}</td>
+        <td>${d.score ?? "—"} <span class="hint">${d.coverage != null ? Math.round(100 * d.coverage) + "% data" : ""}</span></td>
+        <td>${d.earnings && d.earnings.date ? `${fdate(d.earnings.date)} <span class="hint">(${d.earnings.days} d)</span>` : "—"}</td>
+        <td>${(d.flags || []).map(f => `<span class="badge warn">${esc(f)}</span>`).join(" ") || "—"}</td><td>${badge(d.verdict)}</td></tr>`).join("")}</table></div></div>` : "";
+    return head("Lookups", "Tags you verified by hand, and products checked against the original gates.",
+      `<a class="btn primary" href="${wf("verify.yml")}" target="_blank" rel="noopener">Verify a tag on GitHub</a>`) + dos +
+      ((b) => `<div class="section-head"><h3>Product lookups</h3>${b}</div>`)(
       `<a class="btn primary" href="${wf("manual-lookup.yml")}" target="_blank" rel="noopener">Check a product on GitHub</a>`) +
       (SRC.lk.length ? `<div class="tiles">${SRC.lk.map((e, i) => tile(e, i, "lk")).join("")}</div>` : empty("No lookups yet", "Type any product into the lookup workflow and it runs through every gate."));
   },
@@ -353,6 +392,18 @@ const R = {
   },
   rules() {
     const r = D.rules, u = D.universe;
+    const W = r.rank_weights;
+    const rankRows = [
+      ["Tags, not tickers", `Every tag in config/tags.yaml (a product, habit, ingredient or venue) gets a 0–100 score each day; the top ${r.rank_top_n} are listed with the tickers they map to and how exposed each company is (high, medium or diluted).`],
+      ["Search (" + W.search + " pts)", `Google searches over the last ${r.rank_recent_weeks} complete weeks against the same weeks in each of the previous ${r.rank_prior_years} years (5-year history). The unfinished current week is dropped. 8× the seasonal norm earns full points.`],
+      ["Social (" + W.social + " pts)", "Reddit mentions and YouTube uploads in the last 30 days, and whether they are speeding up."],
+      ["Retail friction (" + W.retail + " pts)", "Sell-out and restock reports naming retailers, plus sold-out retailer pages when a tag lists them."],
+      ["Consensus lag (" + W.consensus + " pts)", "How little finance press and analyst coverage links the tag to the stock. It counts only as far as there is real demand, so silence about a dead tag earns nothing."],
+      ["Missing is not weak", "A source that couldn't be reached is DATA_MISSING: it adds no points, shows amber, and lowers the coverage figure. It is never counted as weak demand."],
+      ["Late", `A ticker already up more than ${r.rank_late}% in 30 days is flagged LATE and never pushed.`],
+      ["Alerts", `A push goes out for tags scoring ${r.rank_alert}+ that aren't late. Then run Verify a tag for the full evidence before acting.`],
+      ["Exit rules", `Stop warning at ${r.exit_stop_warn}%, stop loss at ${r.exit_stop_loss}%, sell ${Math.round(100 * r.exit_trim_fraction)}% at +${r.exit_trim}%, sell signals when Wall Street catches on or searches fall ${r.exit_trend_drop}%+ from peak, and a full exit 48h before earnings only for weak-revenue turnarounds.`],
+    ];
     const rows = [
       ["Regional breakout", `Google searches up more than ${r.surge_min}% on the 12-month baseline in ${r.require_all_geos ? "both the US and the UK" : "either the US or the UK"}. Either the peak is within ${r.peak_days} days and still building, or it's a sustained plateau: peak within ${r.plateau_days} days and the whole last month still ${(r.plateau_lift / 100 + 1).toFixed(0)}× the baseline. Plus at least one more signal: Reddit, YouTube, consumer news or eBay/retail scarcity.`],
       ["Market cap", `${capfmt(r.cap_min)} to ${capfmt(r.cap_max)}, public, the company owns the product (no licensing or royalty traps).`],
@@ -364,7 +415,9 @@ const R = {
       ["Don't chase", `If the stock already rose more than ${r.max_30d_gain}% in 30 days, it's logged as Late entry and no alert is sent.`],
       ["Exit rules", `Sell signals for tracked positions: Wall Street catches on, searches fall ${r.exit_trend_drop}%+ from peak, resale falls to retail price, a +${r.exit_gain}% move, or the morning of earnings.`],
     ];
-    return head("Rules", "Every gate must pass. Missing data never passes, and rate-limited data is retried rather than rejected.") +
+    return head("Rules", "How the daily tag ranking and the position exits work.") +
+      `<div class="card">${rankRows.map(([t, s], i) => `<div class="rule"><span class="n">${i + 1}</span><div><b>${t}</b><span>${s}</span></div></div>`).join("")}</div>` +
+      `<div class="section-head"><h3>Gate check used by Verify a tag</h3></div>` +
       `<div class="card">${rows.map(([t, s], i) => `<div class="rule"><span class="n">${i + 1}</span><div><b>${t}</b><span>${s}</span></div></div>`).join("")}</div>` +
       (D.serpapi ? `<p class="hint" style="margin-top:14px">SerpApi credits: ${D.serpapi.calls} of ${D.serpapi.monthly_cap} used in ${esc(D.serpapi.month)} · at most ${r.serpapi_per_run} per run, only for candidates that already passed the cheap checks.</p>` : "") +
       (u ? `<p class="hint" style="margin-top:14px">Universe: ${u.count} consumer stocks (${Object.entries(u.by_region || {}).map(([k, v]) => `${v} ${k}`).join(", ")}), rebuilt ${fdate(u.built)}.</p>` : "") +

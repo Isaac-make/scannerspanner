@@ -136,7 +136,26 @@ topdown:                         # Stock -> Trends sweep
   max_promoted: 30
 
 runtime:
-  max_minutes: 18                # stop starting new evaluations after this; Action limit is 25
+  max_minutes: 18                # hard budget: nothing new starts after this; Action limit is 25
+
+rank:                            # daily tag-first anomaly ranker (config/tags.yaml)
+  top_n: 10                      # tags listed in each run
+  seasonal_prior_years: 4        # 5-year weekly Trends pull: last weeks vs the same weeks in 4 prior years
+  recent_weeks: 4                # complete weeks that count as "now" (the in-progress week is dropped)
+  weights: {search: 40, social: 25, retail: 20, consensus: 15}   # sums to the 0-100 score
+  late_move_pct: 30              # LATE flag: stock already up > 30% in 30 days
+  alert_min_score: 70            # ntfy push for non-LATE tags at or above this score
+  stage1_budget_minutes: 5       # search pass over every tag (rotates its start point daily)
+  soft_budget_minutes: 8         # stop starting social/retail/consensus checks after this (measured full run: ~10.5 min at 10)
+  trends_breaker_after: 3        # stop calling Google Trends for the run after this many 429s
+  max_tags_per_run: 60
+
+fundamentals:
+  cache_days: 7                  # data/cache/fundamentals.json: name, cap, revenue YoY, earnings calendar
+
+verify:                          # manual verifier (python -m scanner verify / verify.yml)
+  provisional_center_days: 14    # yfinance earnings dates within +/- band of 14 days are flagged
+  provisional_band_days: 4       #   PROVISIONAL_CHECK_IR: confirm on the company's IR page
 
 retry_queue:                     # candidates whose sources returned 429 after backoff
   rounds: 2                      # extra passes at the end of the run
@@ -166,4 +185,8 @@ exit:                            # position monitor (watchlist.json)
   parity_min_analyst_notes: 1    # ... or any analyst note/upgrade does
   parity_min_lookback_days: 30
   trend_drop_pct: 40             # SELL when 14-day search avg falls > 40% from peak
-  parabolic_gain_pct: 40         # SELL when price >= entry + 40%
+  stop_warn_pct: -15             # STOP_WARNING when price <= entry - 15%
+  stop_loss_pct: -20             # STOP_LOSS (urgent) when price <= entry - 20%
+  trim_gain_pct: 40              # TRIM: sell trim_fraction of the position at entry + 40% (once)
+  trim_fraction: 0.5
+  t48_exit_weak_revenue_only: true   # full exit 48h before earnings only for weak-revenue turnarounds

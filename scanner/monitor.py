@@ -1,9 +1,13 @@
 """Exit monitor for positions you hold (watchlist.json at the repo root).
 
 Fires, once per event (state kept in data/monitor_state.json):
-  SELL_SIGNAL         information parity reached / trend exhaustion / +40% parabolic move
-  PRE_EARNINGS_ALERT  earnings within 48 hours
-  POST_EARNINGS_EXIT  earnings day
+  SELL_SIGNAL         information parity reached / trend exhaustion / resale collapse
+  STOP_WARNING        price <= entry - 15%
+  STOP_LOSS           price <= entry - 20% (urgent)
+  TRIM                price >= entry + 40%: sell 50% once; the remaining fraction is kept in state
+  EXIT_T48            earnings within 48h AND weak revenue (turnaround thesis): full exit
+  PRE_EARNINGS_ALERT  earnings within 48h, healthy revenue: reminder only, no exit
+  POST_EARNINGS_EXIT  earnings-day reminder (name kept for compatibility; not an exit order)
 """
 from __future__ import annotations
 
@@ -18,7 +22,7 @@ from .config import DATA_DIR, ROOT, settings
 from .context import Context, short_company
 from .gates import financial_mentions, parity_broken
 from .models import DATA_UNAVAILABLE_RETRY
-from .sources import ebay, fundamentals, retail, trends
+from .sources import ebay, fundamentals, fundcache, retail, trends
 from .sources.ratelimit import RateLimited
 
 log = logging.getLogger(__name__)
@@ -29,6 +33,11 @@ STATE = DATA_DIR / "monitor_state.json"
 SELL = "SELL_SIGNAL"
 PRE = "PRE_EARNINGS_ALERT"
 POST = "POST_EARNINGS_EXIT"
+STOP_WARN = "STOP_WARNING"
+STOP_LOSS = "STOP_LOSS"
+TRIM = "TRIM"
+EXIT_T48 = "EXIT_T48"
+URGENT = {SELL, STOP_LOSS, EXIT_T48}
 
 
 # ---------------------------------------------------------------------------
@@ -92,7 +101,49 @@ def earnings_event(next_earn: date | None, today: date) -> str | None:
 # ---------------------------------------------------------------------------
 # Checks
 # ---------------------------------------------------------------------------
-def check_position(pos: dict, ctx: Context | None = None) -> dict[str, Any]:
+def weak_revenue(pos: dict, revenue_yoy_pct: float | None) -> bool:
+    """Turnaround thesis: flagged on the position, or revenue not growing year on year."""
+    return pos.get("thesis") == "turnaround" or (revenue_yoy_pct is not None and revenue_yoy_pct <= 0)
+
+
+def position_rules(gain_pct: float | None, days_to_earnings: int | None, weak_rev: bool, held: dict,
+                   cfg: dict) -> tuple[list[tuple[str, str, str]], dict]:
+    """Pure: price and earnings exit rules for one position.
+
+    `held` is the persisted partial-exit state ({"remaining": 1.0} = full position). It is never
+    mutated. Returns ([(type, key, message)], new_state).
+    """
+    state = {"remaining": 1.0, **(held or {})}
+    events: list[tuple[str, str, str]] = []
+    if gain_pct is not None:
+        if gain_pct <= cfg["stop_loss_pct"]:
+            events.append((STOP_LOSS, f"stop:{cfg['stop_loss_pct']}",
+                           f"Stop loss: {gain_pct:+.1f}% vs entry (limit {cfg['stop_loss_pct']}%). "
+                           f"Exit the remaining {state['remaining']:.0%}."))
+        elif gain_pct <= cfg["stop_warn_pct"]:
+            events.append((STOP_WARN, f"stop:{cfg['stop_warn_pct']}",
+                           f"Stop warning: {gain_pct:+.1f}% vs entry. The stop loss triggers at "
+                           f"{cfg['stop_loss_pct']}%."))
+        if gain_pct >= cfg["trim_gain_pct"] and not state.get("trimmed"):
+            frac = float(cfg["trim_fraction"])
+            remaining = round(state["remaining"] * (1 - frac), 4)
+            state = {**state, "trimmed": True, "trim_gain_pct": gain_pct, "remaining": remaining}
+            events.append((TRIM, "trim", f"Trim: {gain_pct:+.1f}% vs entry (target +{cfg['trim_gain_pct']}%). "
+                           f"Sell {frac:.0%} of the position; {remaining:.0%} stays on."))
+    if days_to_earnings is not None:
+        if 1 <= days_to_earnings <= 2:
+            if weak_rev or not cfg.get("t48_exit_weak_revenue_only", True):
+                events.append((EXIT_T48, "t48", "Earnings within 48h on a weak-revenue turnaround: exit the "
+                               "full remaining position before the print."))
+            else:
+                events.append((PRE, "pre", "Earnings within 48h. Revenue is growing, so there is no forced "
+                               "exit: hold unless another exit rule fires."))
+        elif days_to_earnings == 0:
+            events.append((POST, "post", "Earnings today. Reminder only: review the print against the thesis."))
+    return events, state
+
+
+def check_position(pos: dict, ctx: Context | None = None, held: dict | None = None) -> dict[str, Any]:
     cfg = settings()["exit"]
     ctx = ctx or Context()
     today = ctx.day
@@ -148,38 +199,46 @@ def check_position(pos: dict, ctx: Context | None = None) -> dict[str, Any]:
             fire(SELL, "resale_collapse", f"Resale ${rm['median_price']} is at/below ${msrp} MSRP and "
                  "retailers are back in stock.", {"resale": rm, "pages": pages})
 
-    # 3. Earnings window
+    # 3. Stops / trim / earnings. The earnings date is fetched live: T-48h timing matters more
+    #    than the weekly cache. Revenue (weak-turnaround test) comes from the weekly cache.
     nxt = fundamentals.next_earnings(ticker, today - timedelta(days=1))
     out["next_earnings"] = nxt.isoformat() if nxt else None
-    ev = earnings_event(nxt, today)
-    if ev == PRE:
-        fire(PRE, f"pre:{nxt}", f"{ticker} reports earnings {nxt} (within 48h). Decide: lock in profits "
-             f"before the print? Position {gain:+.1f}%." if gain is not None else f"{ticker} reports {nxt}.")
-    elif ev == POST:
-        fire(POST, f"post:{nxt}", f"{ticker} reports earnings today ({nxt}). Exit reminder: the surge is "
-             "now in the official numbers.")
-
-    # 4. Parabolic move
-    if gain is not None and gain >= cfg["parabolic_gain_pct"]:
-        fire(SELL, "parabolic", f"Parabolic: {ticker} is {gain:+.1f}% from your ${entry_price} entry "
-             f"(target +{cfg['parabolic_gain_pct']}%) with {out['financial_mentions']} financial-news mentions.")
+    rev = (fundcache.get(ticker) or {}).get("revenue_yoy_pct")
+    out["revenue_yoy_pct"] = rev
+    out["weak_revenue"] = weak_revenue(pos, rev)
+    events, new_state = position_rules(gain, (nxt - today).days if nxt else None, out["weak_revenue"],
+                                       held or {}, cfg)
+    for kind, key, message in events:
+        fire(kind, f"{key}:{nxt}" if kind in (PRE, POST, EXIT_T48) else key, f"{ticker}: {message}")
+    out["position_state"] = new_state
+    out["remaining_fraction"] = new_state["remaining"]
     return out
+
+
+def migrate_state(v: dict) -> dict:
+    """Old monitor_state.json entries were a flat {event_key: date} map."""
+    if isinstance(v, dict) and "events" in v and "position" in v:
+        return v
+    return {"events": dict(v or {}), "position": {"remaining": 1.0}}
 
 
 def run_monitor(positions: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
     """Returns (all position reports, NEW events not alerted before)."""
     positions = load_positions() if positions is None else positions
-    state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    raw = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    state = {k: migrate_state(v) for k, v in raw.items()}
     reports, new_events = [], []
     for pos in positions:
+        pkey = f"{pos['ticker'].upper()}|{pos['product']}"
+        entry = state.setdefault(pkey, {"events": {}, "position": {"remaining": 1.0}})
         try:
-            rep = check_position(pos)
+            rep = check_position(pos, held=entry["position"])
+            entry["position"] = rep["position_state"]
         except Exception as exc:
             log.exception("monitor failed for %s", pos)
             rep = {"ticker": pos.get("ticker"), "product": pos.get("product"), "error": str(exc), "events": []}
         reports.append(rep)
-        pkey = f"{rep['ticker']}|{rep['product']}"
-        seen = state.setdefault(pkey, {})
+        seen = entry["events"]
         for e in rep["events"]:
             if e["key"] not in seen:
                 seen[e["key"]] = datetime.now(timezone.utc).date().isoformat()

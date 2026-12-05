@@ -37,7 +37,7 @@ def _pytrends_client():
         from pytrends.request import TrendReq  # imported lazily
 
         # retries=0: pytrends' own retry path breaks on urllib3 v2; we retry ourselves.
-        _pytrends = TrendReq(hl="en-US", tz=0, timeout=(10, 25), retries=0)
+        _pytrends = TrendReq(hl="en-US", tz=0, timeout=http.bounded_timeout(None), retries=0)
     return _pytrends
 
 

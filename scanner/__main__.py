@@ -1,6 +1,8 @@
 """CLI.
 
-  python -m scanner scan                       # full-market daily scan + position monitor (the Action)
+  python -m scanner scan                       # daily: position monitor + tag anomaly ranking (the Action)
+  python -m scanner verify --tag "Halo Glow" --ticker ELF   # evidence dossier for one tag + ticker
+  python -m scanner tags-seed                  # print tags seeded from config/universe.yaml
   python -m scanner universe                   # rebuild + preview the NASDAQ/NYSE/LSE consumer universe
   python -m scanner lookup "Product" [--ticker T --msrp 29.99 --asin B0XXXX --url https://...]
   python -m scanner --backtest --ticker CROX --product HEYDUDE --as-of-date 2026-09-25
@@ -18,6 +20,7 @@ import logging
 import os
 import sys
 from datetime import date, datetime, timezone
+from pathlib import Path
 
 from . import notify, report
 from .context import Context
@@ -39,61 +42,56 @@ def _repo_url() -> str | None:
 
 
 def cmd_scan(args) -> int:
+    """Daily run: position monitor first, then the tag-first anomaly ranker."""
     import time
-    from . import market, topdown
+    from . import rank
     from .config import settings
     from .monitor import run_monitor
-    from .pipeline import (dedupe, discover, load_retry_queue, run_with_retry_queue, save_retry_queue,
-                           universe_candidates)
     from .sources import serpapi
 
     started = time.time()
-    deadline = started + settings()["runtime"]["max_minutes"] * 60
+    rc = settings()["rank"]
+    hard_deadline = started + settings()["runtime"]["max_minutes"] * 60
+    soft_deadline = min(hard_deadline, started + rc["soft_budget_minutes"] * 60)
 
-    # Position monitor first: exit alerts must never be starved by the scan's time budget.
+    # Position monitor first: exit alerts must never be starved by the ranker's time budget.
     reports, events = run_monitor()
 
-    stocks = market.load_universe(force=args.refresh_universe)
-    if args.enrich_brands:
-        market.enrich_brands_with_llm(stocks)
-        for s in stocks:
-            s["brands"] = market.brand_terms(s)
-    logging.info("universe: %s", market.summary(stocks))
-
-    curated = universe_candidates()
-    if args.no_discovery:
-        bottom_up, top_down, td_stats = [], [], {}
-    else:
-        bottom_up = discover(stocks)
-        # leave ~6 minutes of the budget for full gate checks
-        top_down, td_stats = topdown.sweep(stocks, deadline - 6 * 60)
-    carried = load_retry_queue()
-    cands = dedupe(carried + top_down + bottom_up + curated)  # yesterday's 429s, then fresh hits
-    logging.info("evaluating %d candidates (%d carried over from rate limits)", len(cands), len(carried))
-
-    evals, still_limited, deferred = run_with_retry_queue(cands, deadline, stop_early=True)
-    save_retry_queue(still_limited)
-
-    meta = {"universe_stocks": market.summary(stocks), "universe": len(curated), "discovered": len(bottom_up),
-            "topdown": td_stats, "carried_from_retry_queue": len(carried),
-            "still_rate_limited": [f"{c.ticker}/{c.product}" for c in still_limited],
-            "deferred_for_time": deferred, "runtime_sec": round(time.time() - started),
+    result = rank.run(soft_deadline, hard_deadline)
+    meta = {"runtime_sec": round(time.time() - started),
+            "soft_budget_minutes": rc["soft_budget_minutes"], "hard_budget_minutes": settings()["runtime"]["max_minutes"],
             "serpapi_credits_this_run": serpapi.run_calls(), "serpapi_credits_this_month": serpapi.usage()["calls"]}
-    info = report.write_scan(evals, reports, events, meta)
+    info = report.write_rank(result, reports, events, meta)
 
-    winners = [e for e in evals if e.verdict in ALERTABLE]
-    if winners:
-        _summary("## Signals\n\n" + report.table(winners) + "\n" + "\n".join(report.gate_report(e) for e in winners))
-        if not args.dry_run:
-            notify.alert_signals(winners, _repo_url())
-    else:
-        _summary(f"**{report.NO_SIGNAL}.** ({len(evals)} candidates from {len(stocks)} stocks "
-                 "— see data/scan_log.md)")
+    _summary("## Top tags\n\n" + report.ranked_table(result["ranked"]) + "\n### Source status\n\n"
+             + report.status_table(result["source_status"]))
+    if not args.dry_run:
+        notify.alert_ranked(result["ranked"], rc["alert_min_score"], _repo_url())
     if events:
         _summary("## Exit events\n\n" + "\n".join(f"- **{e['type']}** {e['ticker']}: {e['message']}" for e in events))
         if not args.dry_run:
             notify.alert_exits(events, _repo_url())
     logging.info("scan done in %ss: %s", meta["runtime_sec"], info)
+    return 0
+
+
+def cmd_verify(args) -> int:
+    from . import verify
+    if not (args.tag and args.ticker):
+        print("verify needs --tag and --ticker", file=sys.stderr)
+        return 2
+    dossier = verify.build(args.tag, args.ticker)
+    jp, _ = verify.save(dossier)
+    _summary(verify.markdown(dossier) + f"\nSaved: `{Path(jp).name}`\n")
+    return 0
+
+
+def cmd_tags_seed(args) -> int:
+    """Print tags seeded from universe.yaml (does not overwrite config/tags.yaml)."""
+    import yaml
+    from .config import universe
+    from .tags import seed_from_universe
+    print(yaml.safe_dump({"tags": seed_from_universe(universe())}, sort_keys=False, allow_unicode=True, width=110))
     return 0
 
 
@@ -155,6 +153,8 @@ def cmd_track(args) -> int:
             pos["msrp"] = float(args.msrp)
         if args.url:
             pos["retailer_urls"] = args.url
+        if args.thesis:
+            pos["thesis"] = args.thesis
         upsert_position(pos)
     elif args.action == "remove":
         remove_position(args.ticker, args.product)
@@ -173,11 +173,15 @@ def main(argv: list[str] | None = None) -> int:
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     p = argparse.ArgumentParser(prog="scanner", description="Social Arbitrage Stock Scanner")
     p.add_argument("command", nargs="?", default=None,
-                   choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site"])
+                   choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site",
+                            "verify", "tags-seed"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
     p.add_argument("--ticker")
+    p.add_argument("--tag", help="verify: consumer tag from config/tags.yaml (or any search term)")
+    p.add_argument("--thesis", choices=["growth", "turnaround"],
+                   help="track add: turnaround = full exit 48h before earnings")
     p.add_argument("--product")
     p.add_argument("--as-of-date", dest="as_of_date")
     p.add_argument("--msrp", type=float)
@@ -201,6 +205,10 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_lookup(args)
     if args.command == "monitor":
         return cmd_monitor(args)
+    if args.command == "verify":
+        return cmd_verify(args)
+    if args.command == "tags-seed":
+        return cmd_tags_seed(args)
     if args.command == "track":
         args.action = args.arg
         if args.action not in ("add", "remove", "list", None):
