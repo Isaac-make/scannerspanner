@@ -1,0 +1,4358 @@
+{
+  "timestamp": "2026-12-05T20:35:56.468024+00:00",
+  "meta": {
+    "universe_stocks": {
+      "total": 316,
+      "US": 255,
+      "GB": 61
+    },
+    "universe": 26,
+    "discovered": 3,
+    "topdown": {
+      "universe": 316,
+      "volume_spikes": 21,
+      "brands_swept": 200,
+      "trends_requests": 40,
+      "rate_limited_brands_carried": 0,
+      "promoted": 6
+    },
+    "carried_from_retry_queue": 0,
+    "still_rate_limited": [],
+    "deferred_for_time": 0,
+    "runtime_sec": 1009
+  },
+  "evaluations": [
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Macy's",
+        "ticker": "M",
+        "company": "Macy's, Inc.",
+        "relationship": "owner",
+        "msrp": null,
+        "msrp_source": "none",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "topdown",
+        "notes": [
+          "topdown prescreen US surge 157.1%, volume x2.44"
+        ]
+      },
+      "metrics": {
+        "product": "Macy's",
+        "ticker": "M",
+        "price": 20.38,
+        "price_date": "2026-12-04",
+        "market_cap": 5281348096.0,
+        "market_cap_fmt": "$5.28B",
+        "next_earnings": "2027-03-17",
+        "days_to_earnings": 102,
+        "surge_pct": 423.5,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 3.83,
+            "recent_avg": 9.86,
+            "surge_pct": 157.1,
+            "peak_date": "2026-11-28",
+            "peak_age_days": 7,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 2.78,
+            "recent_avg": 14.57,
+            "surge_pct": 423.5,
+            "peak_date": "2026-11-28",
+            "peak_age_days": 7,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [
+          "GB"
+        ],
+        "velocity_sources": {
+          "google_trends": "PASS",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "PASS"
+        },
+        "revenue_yoy_pct": -0.3
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Macy's, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Department Stores"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$5.28B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 5281348096.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-03-17 is 102 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-03-17",
+            "days": 102
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "PASS",
+          "summary": "Search surge [US 157.1%, GB 423.5%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 3.83,
+                "recent_avg": 9.86,
+                "surge_pct": 157.1,
+                "peak_date": "2026-11-28",
+                "peak_age_days": 7,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 2.78,
+                "recent_avg": 14.57,
+                "surge_pct": 423.5,
+                "peak_date": "2026-11-28",
+                "peak_age_days": 7,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "PASS",
+              "articles_30d": 130,
+              "velocity_ratio": 15.37
+            }
+          }
+        },
+        {
+          "name": "Fundamental health",
+          "status": "FAIL",
+          "summary": "revenue -0.3% YoY (falling knife).",
+          "evidence": {
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-10-31",
+              "revenue": 4700000000.0,
+              "prior_revenue": 4713000000.0,
+              "yoy_pct": -0.3,
+              "filed": "2026-12-02"
+            },
+            "guidance_cut_headlines": [],
+            "six_month_return_pct": -8.0,
+            "surge_pct": 423.5
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Gildan Activewear",
+        "ticker": "GIL",
+        "company": "Gildan Activewear Inc.",
+        "relationship": "owner",
+        "msrp": null,
+        "msrp_source": "none",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "topdown",
+        "notes": [
+          "topdown prescreen US surge 328.6%"
+        ]
+      },
+      "metrics": {
+        "product": "Gildan Activewear",
+        "ticker": "GIL",
+        "price": 34.78,
+        "price_date": "2026-12-04",
+        "market_cap": 6441364480.0,
+        "market_cap_fmt": "$6.44B",
+        "next_earnings": "2027-02-17",
+        "days_to_earnings": 74,
+        "surge_pct": 12614.3,
+        "trends": {
+          "US": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 0.0,
+            "recent_avg": 63.57,
+            "surge_pct": 12614.3,
+            "peak_date": "2026-12-02",
+            "peak_age_days": 3,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "ok": false,
+            "reason": "only 0 daily points"
+          }
+        },
+        "breakout_geos": [
+          "US"
+        ],
+        "velocity_sources": {
+          "google_trends": "PASS",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL",
+          "scarcity": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Gildan Activewear Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Apparel Manufacturing"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$6.44B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 6441364480.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-17 is 74 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-17",
+            "days": 74
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 12614.3%, GB n/a%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 0.0,
+                "recent_avg": 63.57,
+                "surge_pct": 12614.3,
+                "peak_date": "2026-12-02",
+                "peak_age_days": 3,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "ok": false,
+                "reason": "only 0 daily points"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 66,
+              "velocity_ratio": 1.14
+            },
+            "scarcity": {
+              "status": "FAIL",
+              "proof": "No stockouts or 50%+ resale markup proven."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Suja Life",
+        "ticker": "SUJA",
+        "company": "Suja Life, Inc.",
+        "relationship": "owner",
+        "msrp": null,
+        "msrp_source": "none",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "topdown",
+        "notes": [
+          "topdown prescreen US surge 300.0%"
+        ]
+      },
+      "metrics": {
+        "product": "Suja Life",
+        "ticker": "SUJA",
+        "price": 6.0,
+        "price_date": "2026-12-04",
+        "market_cap": 231750080.0,
+        "market_cap_fmt": "$232M",
+        "next_earnings": "2027-03-02",
+        "days_to_earnings": 87,
+        "surge_pct": 13785.7,
+        "trends": {
+          "US": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 0.0,
+            "recent_avg": 69.43,
+            "surge_pct": 13785.7,
+            "peak_date": "2026-11-24",
+            "peak_age_days": 11,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "ok": false,
+            "reason": "only 0 daily points"
+          }
+        },
+        "breakout_geos": [
+          "US"
+        ],
+        "velocity_sources": {
+          "google_trends": "PASS",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL",
+          "scarcity": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Suja Life, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Beverages - Non-Alcoholic"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$232M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 231750080.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-03-02 is 87 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-03-02",
+            "days": 87
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 13785.7%, GB n/a%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 0.0,
+                "recent_avg": 69.43,
+                "surge_pct": 13785.7,
+                "peak_date": "2026-11-24",
+                "peak_age_days": 11,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "ok": false,
+                "reason": "only 0 daily points"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 15,
+              "velocity_ratio": 0.29
+            },
+            "scarcity": {
+              "status": "FAIL",
+              "proof": "No stockouts or 50%+ resale markup proven."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Molson Coors Beverage",
+        "ticker": "TAP",
+        "company": "Molson Coors Beverage Company",
+        "relationship": "owner",
+        "msrp": null,
+        "msrp_source": "none",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "topdown",
+        "notes": [
+          "topdown prescreen US surge 242.9%"
+        ]
+      },
+      "metrics": {
+        "product": "Molson Coors Beverage",
+        "ticker": "TAP",
+        "price": 39.43,
+        "price_date": "2026-12-04",
+        "market_cap": 7308492288.0,
+        "market_cap_fmt": "$7.31B",
+        "next_earnings": "2027-02-17",
+        "days_to_earnings": 74,
+        "surge_pct": 8700.0,
+        "trends": {
+          "US": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 0.0,
+            "recent_avg": 44.0,
+            "surge_pct": 8700.0,
+            "peak_date": "2026-12-03",
+            "peak_age_days": 2,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 0.0,
+            "recent_avg": 14.29,
+            "surge_pct": 2757.1,
+            "peak_date": "2026-12-02",
+            "peak_age_days": 3,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [
+          "US",
+          "GB"
+        ],
+        "velocity_sources": {
+          "google_trends": "PASS",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL",
+          "scarcity": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Molson Coors Beverage Company sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Beverages - Brewers"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$7.31B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 7308492288.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-17 is 74 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-17",
+            "days": 74
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 8700.0%, GB 2757.1%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 0.0,
+                "recent_avg": 44.0,
+                "surge_pct": 8700.0,
+                "peak_date": "2026-12-03",
+                "peak_age_days": 2,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 0.0,
+                "recent_avg": 14.29,
+                "surge_pct": 2757.1,
+                "peak_date": "2026-12-02",
+                "peak_age_days": 3,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 12,
+              "velocity_ratio": 0.23
+            },
+            "scarcity": {
+              "status": "FAIL",
+              "proof": "No stockouts or 50%+ resale markup proven."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Westrock Coffee",
+        "ticker": "WEST",
+        "company": "Westrock Coffee Company",
+        "relationship": "owner",
+        "msrp": null,
+        "msrp_source": "none",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "topdown",
+        "notes": [
+          "topdown prescreen US surge 985.7%"
+        ]
+      },
+      "metrics": {
+        "product": "Westrock Coffee",
+        "ticker": "WEST",
+        "price": 8.68,
+        "price_date": "2026-12-04",
+        "market_cap": 868645760.0,
+        "market_cap_fmt": "$869M",
+        "next_earnings": "2027-03-11",
+        "days_to_earnings": 96,
+        "surge_pct": 12785.7,
+        "trends": {
+          "US": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 0.0,
+            "recent_avg": 64.43,
+            "surge_pct": 12785.7,
+            "peak_date": "2026-12-03",
+            "peak_age_days": 2,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "ok": false,
+            "reason": "only 0 daily points"
+          }
+        },
+        "breakout_geos": [
+          "US"
+        ],
+        "velocity_sources": {
+          "google_trends": "PASS",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL",
+          "scarcity": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Westrock Coffee Company sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Packaged Foods"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$869M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 868645760.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-03-11",
+            "days": 96
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 12785.7%, GB n/a%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 0.0,
+                "recent_avg": 64.43,
+                "surge_pct": 12785.7,
+                "peak_date": "2026-12-03",
+                "peak_age_days": 2,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "ok": false,
+                "reason": "only 0 daily points"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 23,
+              "velocity_ratio": 1.25
+            },
+            "scarcity": {
+              "status": "FAIL",
+              "proof": "No stockouts or 50%+ resale markup proven."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "B&G Foods",
+        "ticker": "BGS",
+        "company": "B&G Foods, Inc.",
+        "relationship": "owner",
+        "msrp": null,
+        "msrp_source": "none",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "topdown",
+        "notes": [
+          "topdown prescreen US surge 357.1%"
+        ]
+      },
+      "metrics": {
+        "product": "B&G Foods",
+        "ticker": "BGS",
+        "price": 4.1,
+        "price_date": "2026-12-04",
+        "market_cap": 332677184.0,
+        "market_cap_fmt": "$333M",
+        "next_earnings": "2027-03-02",
+        "days_to_earnings": 87,
+        "surge_pct": 13328.6,
+        "trends": {
+          "US": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 0.0,
+            "recent_avg": 67.14,
+            "surge_pct": 13328.6,
+            "peak_date": "2026-11-23",
+            "peak_age_days": 12,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "ok": false,
+            "reason": "only 0 daily points"
+          }
+        },
+        "breakout_geos": [
+          "US"
+        ],
+        "velocity_sources": {
+          "google_trends": "PASS",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL",
+          "scarcity": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "B&G Foods, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Packaged Foods"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$333M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 332677184.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-03-02 is 87 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-03-02",
+            "days": 87
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 13328.6%, GB n/a%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 0.0,
+                "recent_avg": 67.14,
+                "surge_pct": 13328.6,
+                "peak_date": "2026-11-23",
+                "peak_age_days": 12,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "ok": false,
+                "reason": "only 0 daily points"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 21,
+              "velocity_ratio": 0.36
+            },
+            "scarcity": {
+              "status": "FAIL",
+              "proof": "No stockouts or 50%+ resale markup proven."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Post",
+        "ticker": "POST",
+        "company": "Post Holdings, Inc.",
+        "relationship": "owner",
+        "msrp": null,
+        "msrp_source": "none",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "bottomup",
+        "notes": [
+          "seen in: [r/CasualUK] Someone said they deserve their own post."
+        ]
+      },
+      "metrics": {
+        "product": "Post",
+        "ticker": "POST",
+        "price": 81.55,
+        "price_date": "2026-12-04",
+        "market_cap": 3507136256.0,
+        "market_cap_fmt": "$3.51B",
+        "next_earnings": "2027-02-04",
+        "days_to_earnings": 61,
+        "surge_pct": 8.6,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 79.38,
+            "recent_avg": 79.0,
+            "surge_pct": -0.5,
+            "peak_date": "2026-10-12",
+            "peak_age_days": 54,
+            "building_in_window": false,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 79.43,
+            "recent_avg": 86.29,
+            "surge_pct": 8.6,
+            "peak_date": "2026-12-05",
+            "peak_age_days": 0,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "PASS",
+          "youtube": "NO_DATA",
+          "consumer_news": "PASS"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Post Holdings, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Packaged Foods"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$3.51B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 3507136256.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-04 is 61 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-04",
+            "days": 61
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US -0.5%, GB 8.6%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 79.38,
+                "recent_avg": 79.0,
+                "surge_pct": -0.5,
+                "peak_date": "2026-10-12",
+                "peak_age_days": 54,
+                "building_in_window": false,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 79.43,
+                "recent_avg": 86.29,
+                "surge_pct": 8.6,
+                "peak_date": "2026-12-05",
+                "peak_age_days": 0,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "PASS",
+              "mentions_30d": 79,
+              "subreddits": 16,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 12,
+              "via": [
+                "arctic_shift"
+              ],
+              "top": [
+                "https://www.reddit.com/r/CasualUK/comments/1yd3zzn/someone_said_they_deserve_their_own_post/",
+                "https://www.reddit.com/r/CasualUK/comments/1yd8phn/christmas_on_a_budget/",
+                "https://www.reddit.com/r/Costco/comments/1yak5n9/costco_makes_an_appearance_in_the_last_of_us_hbo/"
+              ]
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "PASS",
+              "articles_30d": 169,
+              "velocity_ratio": 2.57
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Funko Pop",
+        "ticker": "FNKO",
+        "company": "Funko",
+        "relationship": "owner",
+        "msrp": 12.99,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Funko Pop",
+        "ticker": "FNKO",
+        "price": 5.93,
+        "price_date": "2026-12-04",
+        "market_cap": 334158624.0,
+        "market_cap_fmt": "$334M",
+        "next_earnings": "2027-03-11",
+        "days_to_earnings": 96,
+        "surge_pct": 72.6,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 49.57,
+            "recent_avg": 77.29,
+            "surge_pct": 55.9,
+            "peak_date": "2026-11-27",
+            "peak_age_days": 8,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 49.98,
+            "recent_avg": 86.29,
+            "surge_pct": 72.6,
+            "peak_date": "2026-11-29",
+            "peak_age_days": 6,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "PASS",
+          "youtube": "NO_DATA",
+          "consumer_news": "PASS"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Funko, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Leisure"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$334M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 334158624.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-03-11",
+            "days": 96
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 55.9%, GB 72.6%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 49.57,
+                "recent_avg": 77.29,
+                "surge_pct": 55.9,
+                "peak_date": "2026-11-27",
+                "peak_age_days": 8,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 49.98,
+                "recent_avg": 86.29,
+                "surge_pct": 72.6,
+                "peak_date": "2026-11-29",
+                "peak_age_days": 6,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "PASS",
+              "mentions_30d": 38,
+              "subreddits": 2,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [
+                "arctic_shift"
+              ],
+              "top": [
+                "https://www.reddit.com/r/funkopop/comments/1ycopry/waited_in_line_for_14_hours_to_be_at_the_very/",
+                "https://www.reddit.com/r/funkopop/comments/1yapkpe/my_funko_pop_collection/",
+                "https://www.reddit.com/r/toys/comments/1ybsqpg/am_i_the_only_one_who_collects_toys_without_a/"
+              ]
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "PASS",
+              "articles_30d": 14,
+              "velocity_ratio": 1.52
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Pop! Mystery",
+        "ticker": "FNKO",
+        "company": "Funko",
+        "relationship": "owner",
+        "msrp": null,
+        "msrp_source": "none",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Pop! Mystery",
+        "ticker": "FNKO",
+        "price": 5.93,
+        "price_date": "2026-12-04",
+        "market_cap": 334158624.0,
+        "market_cap_fmt": "$334M",
+        "next_earnings": "2027-03-11",
+        "days_to_earnings": 96,
+        "surge_pct": 770.6,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 24.77,
+            "recent_avg": 30.86,
+            "surge_pct": 24.6,
+            "peak_date": "2026-09-19",
+            "peak_age_days": 77,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 3.18,
+            "recent_avg": 27.71,
+            "surge_pct": 770.6,
+            "peak_date": "2026-10-30",
+            "peak_age_days": 36,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Funko, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Leisure"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$334M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 334158624.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-03-11",
+            "days": 96
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 24.6%, GB 770.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 24.77,
+                "recent_avg": 30.86,
+                "surge_pct": 24.6,
+                "peak_date": "2026-09-19",
+                "peak_age_days": 77,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 3.18,
+                "recent_avg": 27.71,
+                "surge_pct": 770.6,
+                "peak_date": "2026-10-30",
+                "peak_age_days": 36,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 3,
+              "velocity_ratio": 0.57
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Loungefly backpack",
+        "ticker": "FNKO",
+        "company": "Funko",
+        "relationship": "owner",
+        "msrp": 80.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Loungefly backpack",
+        "ticker": "FNKO",
+        "price": 5.93,
+        "price_date": "2026-12-04",
+        "market_cap": 334158624.0,
+        "market_cap_fmt": "$334M",
+        "next_earnings": "2027-03-11",
+        "days_to_earnings": 96,
+        "surge_pct": 248.7,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 54.97,
+            "recent_avg": 69.43,
+            "surge_pct": 26.3,
+            "peak_date": "2026-11-28",
+            "peak_age_days": 7,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 13.15,
+            "recent_avg": 45.86,
+            "surge_pct": 248.7,
+            "peak_date": "2026-10-01",
+            "peak_age_days": 65,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Funko, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Leisure"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$334M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 334158624.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-03-11",
+            "days": 96
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 26.3%, GB 248.7%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 54.97,
+                "recent_avg": 69.43,
+                "surge_pct": 26.3,
+                "peak_date": "2026-11-28",
+                "peak_age_days": 7,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 13.15,
+                "recent_avg": 45.86,
+                "surge_pct": 248.7,
+                "peak_date": "2026-10-01",
+                "peak_age_days": 65,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 1,
+              "velocity_ratio": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Vita Coco",
+        "ticker": "COCO",
+        "company": "The Vita Coco Company",
+        "relationship": "owner",
+        "msrp": 2.99,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Vita Coco",
+        "ticker": "COCO",
+        "price": 61.83,
+        "price_date": "2026-12-04",
+        "market_cap": 3528258560.0,
+        "market_cap_fmt": "$3.53B",
+        "next_earnings": "2027-02-17",
+        "days_to_earnings": 74,
+        "surge_pct": 148.8,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 48.02,
+            "recent_avg": 30.86,
+            "surge_pct": -35.7,
+            "peak_date": "2026-09-08",
+            "peak_age_days": 88,
+            "building_in_window": false,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 10.05,
+            "recent_avg": 25.0,
+            "surge_pct": 148.8,
+            "peak_date": "2026-11-05",
+            "peak_age_days": 30,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "PASS"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "The Vita Coco Company, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Beverages - Non-Alcoholic"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$3.53B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 3528258560.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-17 is 74 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-17",
+            "days": 74
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US -35.7%, GB 148.8%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 48.02,
+                "recent_avg": 30.86,
+                "surge_pct": -35.7,
+                "peak_date": "2026-09-08",
+                "peak_age_days": 88,
+                "building_in_window": false,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 10.05,
+                "recent_avg": 25.0,
+                "surge_pct": 148.8,
+                "peak_date": "2026-11-05",
+                "peak_age_days": 30,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "PASS",
+              "articles_30d": 16,
+              "velocity_ratio": 4.95
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Zevia",
+        "ticker": "ZVIA",
+        "company": "Zevia",
+        "relationship": "owner",
+        "msrp": 7.49,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Zevia",
+        "ticker": "ZVIA",
+        "price": 0.87,
+        "price_date": "2026-12-04",
+        "market_cap": 63013416.0,
+        "market_cap_fmt": "$63M"
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Zevia PBC sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Beverages - Non-Alcoholic"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "FAIL",
+          "summary": "$63M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 63013416.0,
+            "source": "yfinance"
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Lifeway kefir",
+        "ticker": "LWAY",
+        "company": "Lifeway Foods",
+        "relationship": "owner",
+        "msrp": 4.99,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Lifeway kefir",
+        "ticker": "LWAY",
+        "price": 19.5,
+        "price_date": "2026-12-04",
+        "market_cap": 294611776.0,
+        "market_cap_fmt": "$295M",
+        "next_earnings": "2027-03-18",
+        "days_to_earnings": 103,
+        "surge_pct": 173.1,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 13.23,
+            "recent_avg": 36.14,
+            "surge_pct": 173.1,
+            "peak_date": "2026-10-11",
+            "peak_age_days": 55,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 0.0,
+            "recent_avg": 0.0,
+            "surge_pct": -100.0,
+            "peak_date": "2026-11-25",
+            "peak_age_days": 10,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Lifeway Foods, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Packaged Foods"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$295M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 294611776.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-03-18 is 103 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-03-18",
+            "days": 103
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 173.1%, GB -100.0%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 13.23,
+                "recent_avg": 36.14,
+                "surge_pct": 173.1,
+                "peak_date": "2026-10-11",
+                "peak_age_days": 55,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 0.0,
+                "recent_avg": 0.0,
+                "surge_pct": -100.0,
+                "peak_date": "2026-11-25",
+                "peak_age_days": 10,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 1,
+              "velocity_ratio": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Vital Farms eggs",
+        "ticker": "VITL",
+        "company": "Vital Farms",
+        "relationship": "owner",
+        "msrp": 7.99,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Vital Farms eggs",
+        "ticker": "VITL",
+        "price": 9.04,
+        "price_date": "2026-12-04",
+        "market_cap": 388141504.0,
+        "market_cap_fmt": "$388M",
+        "next_earnings": "2027-02-25",
+        "days_to_earnings": 82,
+        "surge_pct": 122.3,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 16.83,
+            "recent_avg": 37.43,
+            "surge_pct": 122.3,
+            "peak_date": "2026-11-09",
+            "peak_age_days": 26,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "ok": false,
+            "reason": "only 0 daily points"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Vital Farms, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Farm Products"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$388M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 388141504.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-25 is 82 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-25",
+            "days": 82
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 122.3%, GB n/a%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 16.83,
+                "recent_avg": 37.43,
+                "surge_pct": 122.3,
+                "peak_date": "2026-11-09",
+                "peak_age_days": 26,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "ok": false,
+                "reason": "only 0 daily points"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 0,
+              "velocity_ratio": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Black Rifle Coffee",
+        "ticker": "BRCC",
+        "company": "BRC Inc. (Black Rifle Coffee)",
+        "relationship": "owner",
+        "msrp": 14.99,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Black Rifle Coffee",
+        "ticker": "BRCC",
+        "price": 7.66,
+        "price_date": "2026-12-04",
+        "market_cap": 192282512.0,
+        "market_cap_fmt": "$192M",
+        "next_earnings": "2027-03-01",
+        "days_to_earnings": 86,
+        "surge_pct": 12214.3,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 38.27,
+            "recent_avg": 43.29,
+            "surge_pct": 13.1,
+            "peak_date": "2026-11-11",
+            "peak_age_days": 24,
+            "building_in_window": false,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 0.0,
+            "recent_avg": 61.57,
+            "surge_pct": 12214.3,
+            "peak_date": "2026-12-02",
+            "peak_age_days": 3,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [
+          "GB"
+        ],
+        "velocity_sources": {
+          "google_trends": "PASS",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL",
+          "scarcity": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "BRC Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Packaged Foods"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$192M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 192282512.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-03-01 is 86 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-03-01",
+            "days": 86
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 13.1%, GB 12214.3%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 38.27,
+                "recent_avg": 43.29,
+                "surge_pct": 13.1,
+                "peak_date": "2026-11-11",
+                "peak_age_days": 24,
+                "building_in_window": false,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 0.0,
+                "recent_avg": 61.57,
+                "surge_pct": 12214.3,
+                "peak_date": "2026-12-02",
+                "peak_age_days": 3,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 16,
+              "velocity_ratio": 0.08
+            },
+            "scarcity": {
+              "status": "FAIL",
+              "proof": "No stockouts or 50%+ resale markup proven."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Hydro Flask",
+        "ticker": "HELE",
+        "company": "Helen of Troy",
+        "relationship": "owner",
+        "msrp": 44.95,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Hydro Flask",
+        "ticker": "HELE",
+        "price": 35.79,
+        "price_date": "2026-12-04",
+        "market_cap": 837150912.0,
+        "market_cap_fmt": "$837M",
+        "next_earnings": "2027-01-07",
+        "days_to_earnings": 33,
+        "surge_pct": 256.5,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 66.5,
+            "recent_avg": 75.0,
+            "surge_pct": 12.8,
+            "peak_date": "2026-11-27",
+            "peak_age_days": 8,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 13.58,
+            "recent_avg": 48.43,
+            "surge_pct": 256.5,
+            "peak_date": "2026-11-15",
+            "peak_age_days": 20,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Helen of Troy Limited sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Household & Personal Products"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$837M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 837150912.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-01-07 is 33 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-01-07",
+            "days": 33
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 12.8%, GB 256.5%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 66.5,
+                "recent_avg": 75.0,
+                "surge_pct": 12.8,
+                "peak_date": "2026-11-27",
+                "peak_age_days": 8,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 13.58,
+                "recent_avg": 48.43,
+                "surge_pct": 256.5,
+                "peak_date": "2026-11-15",
+                "peak_age_days": 20,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 7,
+              "velocity_ratio": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Drybar",
+        "ticker": "HELE",
+        "company": "Helen of Troy",
+        "relationship": "owner",
+        "msrp": 155.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Drybar",
+        "ticker": "HELE",
+        "price": 35.79,
+        "price_date": "2026-12-04",
+        "market_cap": 837150912.0,
+        "market_cap_fmt": "$837M",
+        "next_earnings": "2027-01-07",
+        "days_to_earnings": 33,
+        "surge_pct": 851.4,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 67.18,
+            "recent_avg": 75.86,
+            "surge_pct": 12.9,
+            "peak_date": "2026-10-03",
+            "peak_age_days": 63,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 1.67,
+            "recent_avg": 15.86,
+            "surge_pct": 851.4,
+            "peak_date": "2026-10-05",
+            "peak_age_days": 61,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "PASS"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Helen of Troy Limited sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Household & Personal Products"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$837M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 837150912.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-01-07 is 33 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-01-07",
+            "days": 33
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 12.9%, GB 851.4%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 67.18,
+                "recent_avg": 75.86,
+                "surge_pct": 12.9,
+                "peak_date": "2026-10-03",
+                "peak_age_days": 63,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 1.67,
+                "recent_avg": 15.86,
+                "surge_pct": 851.4,
+                "peak_date": "2026-10-05",
+                "peak_age_days": 61,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "PASS",
+              "articles_30d": 8,
+              "velocity_ratio": 1.9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Osprey backpack",
+        "ticker": "HELE",
+        "company": "Helen of Troy",
+        "relationship": "owner",
+        "msrp": 160.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Osprey backpack",
+        "ticker": "HELE",
+        "price": 35.79,
+        "price_date": "2026-12-04",
+        "market_cap": 837150912.0,
+        "market_cap_fmt": "$837M",
+        "next_earnings": "2027-01-07",
+        "days_to_earnings": 33,
+        "surge_pct": 31.7,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 46.53,
+            "recent_avg": 55.71,
+            "surge_pct": 19.7,
+            "peak_date": "2026-11-27",
+            "peak_age_days": 8,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 44.57,
+            "recent_avg": 58.71,
+            "surge_pct": 31.7,
+            "peak_date": "2026-09-27",
+            "peak_age_days": 69,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Helen of Troy Limited sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Household & Personal Products"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$837M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 837150912.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-01-07 is 33 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-01-07",
+            "days": 33
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 19.7%, GB 31.7%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 46.53,
+                "recent_avg": 55.71,
+                "surge_pct": 19.7,
+                "peak_date": "2026-11-27",
+                "peak_age_days": 8,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 44.57,
+                "recent_avg": 58.71,
+                "surge_pct": 31.7,
+                "peak_date": "2026-09-27",
+                "peak_age_days": 69,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 0,
+              "velocity_ratio": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Olaplex No. 3",
+        "ticker": "OLPX",
+        "company": "Olaplex",
+        "relationship": "owner",
+        "msrp": 30.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Olaplex No. 3",
+        "ticker": "OLPX",
+        "price": null,
+        "price_date": null,
+        "market_cap": 1391282176.0,
+        "market_cap_fmt": "$1.39B",
+        "next_earnings": null
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Olaplex Holdings Inc sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Specialty Retail"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$1.39B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 1391282176.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "NO_DATA",
+          "summary": "Next earnings date unknown.",
+          "evidence": {}
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Sactionals",
+        "ticker": "LOVE",
+        "company": "The Lovesac Company",
+        "relationship": "owner",
+        "msrp": 2500.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Sactionals",
+        "ticker": "LOVE",
+        "price": 12.41,
+        "price_date": "2026-12-04",
+        "market_cap": 178994800.0,
+        "market_cap_fmt": "$179M",
+        "next_earnings": "2026-12-10",
+        "days_to_earnings": 5
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "The Lovesac Company sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Furnishings, Fixtures & Appliances"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$179M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 178994800.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "FAIL",
+          "summary": "Earnings 2026-12-10 is 5 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2026-12-10",
+            "days": 5
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Traeger grill",
+        "ticker": "COOK",
+        "company": "Traeger",
+        "relationship": "owner",
+        "msrp": 799.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Traeger grill",
+        "ticker": "COOK",
+        "price": 60.67,
+        "price_date": "2026-12-04",
+        "market_cap": 170025184.0,
+        "market_cap_fmt": "$170M",
+        "next_earnings": "2027-03-04",
+        "days_to_earnings": 89,
+        "surge_pct": 13.2,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 14.77,
+            "recent_avg": 16.71,
+            "surge_pct": 13.2,
+            "peak_date": "2026-11-26",
+            "peak_age_days": 9,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 1.67,
+            "recent_avg": 1.57,
+            "surge_pct": -5.7,
+            "peak_date": "2026-10-10",
+            "peak_age_days": 56,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Traeger, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Furnishings, Fixtures & Appliances"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$170M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 170025184.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-03-04 is 89 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-03-04",
+            "days": 89
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 13.2%, GB -5.7%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 14.77,
+                "recent_avg": 16.71,
+                "surge_pct": 13.2,
+                "peak_date": "2026-11-26",
+                "peak_age_days": 9,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 1.67,
+                "recent_avg": 1.57,
+                "surge_pct": -5.7,
+                "peak_date": "2026-10-10",
+                "peak_age_days": 56,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 1,
+              "velocity_ratio": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "MEATER",
+        "ticker": "COOK",
+        "company": "Traeger",
+        "relationship": "owner",
+        "msrp": 99.95,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "MEATER",
+        "ticker": "COOK",
+        "price": 60.67,
+        "price_date": "2026-12-04",
+        "market_cap": 170025184.0,
+        "market_cap_fmt": "$170M",
+        "next_earnings": "2027-03-04",
+        "days_to_earnings": 89,
+        "surge_pct": 697.5,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 4.08,
+            "recent_avg": 9.0,
+            "surge_pct": 120.4,
+            "peak_date": "2026-11-26",
+            "peak_age_days": 9,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 5.75,
+            "recent_avg": 45.86,
+            "surge_pct": 697.5,
+            "peak_date": "2026-11-15",
+            "peak_age_days": 20,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [
+          "GB"
+        ],
+        "velocity_sources": {
+          "google_trends": "PASS",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL",
+          "scarcity": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Traeger, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Furnishings, Fixtures & Appliances"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$170M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 170025184.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-03-04 is 89 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-03-04",
+            "days": 89
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 120.4%, GB 697.5%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 4.08,
+                "recent_avg": 9.0,
+                "surge_pct": 120.4,
+                "peak_date": "2026-11-26",
+                "peak_age_days": 9,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 5.75,
+                "recent_avg": 45.86,
+                "surge_pct": 697.5,
+                "peak_date": "2026-11-15",
+                "peak_age_days": 20,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 2,
+              "velocity_ratio": 1.14
+            },
+            "scarcity": {
+              "status": "FAIL",
+              "proof": "No stockouts or 50%+ resale markup proven."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Sonos Ace",
+        "ticker": "SONO",
+        "company": "Sonos",
+        "relationship": "owner",
+        "msrp": 449.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Sonos Ace",
+        "ticker": "SONO",
+        "price": 18.49,
+        "price_date": "2026-12-04",
+        "market_cap": 2175172864.0,
+        "market_cap_fmt": "$2.18B",
+        "next_earnings": "2027-02-02",
+        "days_to_earnings": 59,
+        "surge_pct": 344.4,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 22.98,
+            "recent_avg": 43.86,
+            "surge_pct": 90.8,
+            "peak_date": "2026-09-22",
+            "peak_age_days": 74,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 7.68,
+            "recent_avg": 34.14,
+            "surge_pct": 344.4,
+            "peak_date": "2026-11-16",
+            "peak_age_days": 19,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [
+          "GB"
+        ],
+        "velocity_sources": {
+          "google_trends": "PASS",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "PASS"
+        },
+        "revenue_yoy_pct": 7.2,
+        "scarcity_proof": null
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Sonos, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Consumer Electronics"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$2.18B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 2175172864.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-02 is 59 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-02",
+            "days": 59
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "PASS",
+          "summary": "Search surge [US 90.8%, GB 344.4%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 22.98,
+                "recent_avg": 43.86,
+                "surge_pct": 90.8,
+                "peak_date": "2026-09-22",
+                "peak_age_days": 74,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 7.68,
+                "recent_avg": 34.14,
+                "surge_pct": 344.4,
+                "peak_date": "2026-11-16",
+                "peak_age_days": 19,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "PASS",
+              "articles_30d": 15,
+              "velocity_ratio": 3.14
+            }
+          }
+        },
+        {
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +7.2% YoY (FY ending 2026-10-03), no guidance cuts.",
+          "evidence": {
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "FY ending 2026-10-03",
+              "revenue": 1546890000.0,
+              "prior_revenue": 1443276000.0,
+              "yoy_pct": 7.2,
+              "filed": "2026-11-18"
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Scarcity / resale proof",
+          "status": "FAIL",
+          "summary": "No stockouts or 50%+ resale markup proven.",
+          "evidence": {
+            "resale": "eBay unavailable (set EBAY_CLIENT_ID/SECRET)",
+            "stockout_reports": [],
+            "_proof": null
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Elgato Stream Deck",
+        "ticker": "CRSR",
+        "company": "Corsair Gaming",
+        "relationship": "owner",
+        "msrp": 149.99,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Elgato Stream Deck",
+        "ticker": "CRSR",
+        "price": 12.12,
+        "price_date": "2026-12-04",
+        "market_cap": 1324133632.0,
+        "market_cap_fmt": "$1.32B",
+        "next_earnings": "2027-02-11",
+        "days_to_earnings": 68,
+        "surge_pct": 13757.1,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 25.5,
+            "recent_avg": 44.0,
+            "surge_pct": 72.5,
+            "peak_date": "2026-09-19",
+            "peak_age_days": 77,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 0.0,
+            "recent_avg": 69.29,
+            "surge_pct": 13757.1,
+            "peak_date": "2026-11-27",
+            "peak_age_days": 8,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [
+          "GB"
+        ],
+        "velocity_sources": {
+          "google_trends": "PASS",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL",
+          "scarcity": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Corsair Gaming, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Computer Hardware"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$1.32B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 1324133632.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-11 is 68 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-11",
+            "days": 68
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 72.5%, GB 13757.1%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 25.5,
+                "recent_avg": 44.0,
+                "surge_pct": 72.5,
+                "peak_date": "2026-09-19",
+                "peak_age_days": 77,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 0.0,
+                "recent_avg": 69.29,
+                "surge_pct": 13757.1,
+                "peak_date": "2026-11-27",
+                "peak_age_days": 8,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 1,
+              "velocity_ratio": 0.0
+            },
+            "scarcity": {
+              "status": "FAIL",
+              "proof": "No stockouts or 50%+ resale markup proven."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Build-A-Bear",
+        "ticker": "BBW",
+        "company": "Build-A-Bear Workshop",
+        "relationship": "owner",
+        "msrp": 30.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Build-A-Bear",
+        "ticker": "BBW",
+        "price": 19.13,
+        "price_date": "2026-12-04",
+        "market_cap": 235668864.0,
+        "market_cap_fmt": "$236M",
+        "next_earnings": "2027-03-11",
+        "days_to_earnings": 96,
+        "surge_pct": 9128.6,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 15.18,
+            "recent_avg": 23.71,
+            "surge_pct": 56.2,
+            "peak_date": "2026-11-11",
+            "peak_age_days": 24,
+            "building_in_window": false,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 0.0,
+            "recent_avg": 46.14,
+            "surge_pct": 9128.6,
+            "peak_date": "2026-11-22",
+            "peak_age_days": 13,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [
+          "GB"
+        ],
+        "velocity_sources": {
+          "google_trends": "PASS",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "PASS"
+        },
+        "revenue_yoy_pct": -7.2
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Build-A-Bear Workshop, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Specialty Retail"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$236M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 235668864.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-03-11",
+            "days": 96
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "PASS",
+          "summary": "Search surge [US 56.2%, GB 9128.6%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 15.18,
+                "recent_avg": 23.71,
+                "surge_pct": 56.2,
+                "peak_date": "2026-11-11",
+                "peak_age_days": 24,
+                "building_in_window": false,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 0.0,
+                "recent_avg": 46.14,
+                "surge_pct": 9128.6,
+                "peak_date": "2026-11-22",
+                "peak_age_days": 13,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "PASS",
+              "articles_30d": 85,
+              "velocity_ratio": 2.21
+            }
+          }
+        },
+        {
+          "name": "Fundamental health",
+          "status": "FAIL",
+          "summary": "revenue -7.2% YoY (falling knife); 2 guidance-cut headline(s).",
+          "evidence": {
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-08-01",
+              "revenue": 115291000.0,
+              "prior_revenue": 124247000.0,
+              "yoy_pct": -7.2,
+              "filed": "2026-09-10"
+            },
+            "guidance_cut_headlines": [
+              {
+                "title": "Build-A-Bear Workshop cuts FY26 outlook as Q3 sales fall 8.3% - scanx.trade",
+                "source": "scanx.trade",
+                "date": "2026-12-03"
+              },
+              {
+                "title": "Build-A-Bear Workshop Inc (BBW) (Q3 2026) Earnings Call Highlights: Revenue Miss, Traffic Weakness and Lowered Guidance Overshadow Global Expansion - GuruFocus",
+                "source": "GuruFocus",
+                "date": "2026-12-03"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "IL MAKIAGE foundation",
+        "ticker": "ODD",
+        "company": "Oddity Tech",
+        "relationship": "owner",
+        "msrp": 48.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "IL MAKIAGE foundation",
+        "ticker": "ODD",
+        "price": 13.01,
+        "price_date": "2026-12-04",
+        "market_cap": 600080448.0,
+        "market_cap_fmt": "$600M",
+        "next_earnings": "2027-02-24",
+        "days_to_earnings": 81,
+        "surge_pct": 328.6,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 33.4,
+            "recent_avg": 17.57,
+            "surge_pct": -47.4,
+            "peak_date": "2026-10-04",
+            "peak_age_days": 62,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 1.67,
+            "recent_avg": 7.14,
+            "surge_pct": 328.6,
+            "peak_date": "2026-09-12",
+            "peak_age_days": 84,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Oddity Tech Ltd. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Household & Personal Products"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$600M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 600080448.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-24 is 81 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-24",
+            "days": 81
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US -47.4%, GB 328.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 33.4,
+                "recent_avg": 17.57,
+                "surge_pct": -47.4,
+                "peak_date": "2026-10-04",
+                "peak_age_days": 62,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 1.67,
+                "recent_avg": 7.14,
+                "surge_pct": 328.6,
+                "peak_date": "2026-09-12",
+                "peak_age_days": 84,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 0,
+              "velocity_ratio": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Sow Good freeze dried candy",
+        "ticker": "SOWG",
+        "company": "Sow Good",
+        "relationship": "owner",
+        "msrp": 8.99,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Sow Good freeze dried candy",
+        "ticker": "SOWG",
+        "price": 2.02,
+        "price_date": "2026-12-04",
+        "market_cap": 42656796.0,
+        "market_cap_fmt": "$43M"
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Sow Good Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Confectioners"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "FAIL",
+          "summary": "$43M vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 42656796.0,
+            "source": "yfinance"
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "HEYDUDE",
+        "ticker": "CROX",
+        "company": "Crocs",
+        "relationship": "owner",
+        "msrp": 64.99,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "HEYDUDE",
+        "ticker": "CROX",
+        "price": 161.09,
+        "price_date": "2026-12-04",
+        "market_cap": 7365846528.0,
+        "market_cap_fmt": "$7.37B",
+        "next_earnings": "2027-02-11",
+        "days_to_earnings": 68,
+        "surge_pct": 15442.9,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 22.8,
+            "recent_avg": 42.29,
+            "surge_pct": 85.5,
+            "peak_date": "2026-11-27",
+            "peak_age_days": 8,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 0.0,
+            "recent_avg": 77.71,
+            "surge_pct": 15442.9,
+            "peak_date": "2026-12-04",
+            "peak_age_days": 1,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [
+          "GB"
+        ],
+        "velocity_sources": {
+          "google_trends": "PASS",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "PASS"
+        },
+        "revenue_yoy_pct": 4.6,
+        "scarcity_proof": null
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Crocs, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Footwear & Accessories"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$7.37B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 7365846528.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-11 is 68 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-11",
+            "days": 68
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "PASS",
+          "summary": "Search surge [US 85.5%, GB 15442.9%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 22.8,
+                "recent_avg": 42.29,
+                "surge_pct": 85.5,
+                "peak_date": "2026-11-27",
+                "peak_age_days": 8,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "PASS",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 0.0,
+                "recent_avg": 77.71,
+                "surge_pct": 15442.9,
+                "peak_date": "2026-12-04",
+                "peak_age_days": 1,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "PASS",
+              "articles_30d": 22,
+              "velocity_ratio": 5.14
+            }
+          }
+        },
+        {
+          "name": "Fundamental health",
+          "status": "PASS",
+          "summary": "Revenue +4.6% YoY (Q ending 2026-09-30), no guidance cuts.",
+          "evidence": {
+            "revenue": {
+              "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+              "period": "Q ending 2026-09-30",
+              "revenue": 1042583000.0,
+              "prior_revenue": 996301000.0,
+              "yoy_pct": 4.6,
+              "filed": "2026-10-29"
+            },
+            "guidance_cut_headlines": []
+          }
+        },
+        {
+          "name": "Scarcity / resale proof",
+          "status": "FAIL",
+          "summary": "No stockouts or 50%+ resale markup proven.",
+          "evidence": {
+            "resale": "eBay unavailable (set EBAY_CLIENT_ID/SECRET)",
+            "stockout_reports": [],
+            "_proof": null
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Crocs clogs",
+        "ticker": "CROX",
+        "company": "Crocs",
+        "relationship": "owner",
+        "msrp": 49.99,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Crocs clogs",
+        "ticker": "CROX",
+        "price": 161.09,
+        "price_date": "2026-12-04",
+        "market_cap": 7365846528.0,
+        "market_cap_fmt": "$7.37B",
+        "next_earnings": "2027-02-11",
+        "days_to_earnings": 68,
+        "surge_pct": 179.5,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 36.68,
+            "recent_avg": 52.57,
+            "surge_pct": 43.3,
+            "peak_date": "2026-11-27",
+            "peak_age_days": 8,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 17.53,
+            "recent_avg": 49.0,
+            "surge_pct": 179.5,
+            "peak_date": "2026-11-07",
+            "peak_age_days": 28,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "Crocs, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Footwear & Accessories"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$7.37B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 7365846528.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-11 is 68 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-11",
+            "days": 68
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 43.3%, GB 179.5%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 36.68,
+                "recent_avg": 52.57,
+                "surge_pct": 43.3,
+                "peak_date": "2026-11-27",
+                "peak_age_days": 8,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 17.53,
+                "recent_avg": 49.0,
+                "surge_pct": 179.5,
+                "peak_date": "2026-11-07",
+                "peak_age_days": 28,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 3,
+              "velocity_ratio": 0.57
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Halo Glow",
+        "ticker": "ELF",
+        "company": "e.l.f. Beauty",
+        "relationship": "owner",
+        "msrp": 14.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Halo Glow",
+        "ticker": "ELF",
+        "price": 123.65,
+        "price_date": "2026-12-04",
+        "market_cap": 7313605120.0,
+        "market_cap_fmt": "$7.31B",
+        "next_earnings": "2027-02-03",
+        "days_to_earnings": 60,
+        "surge_pct": 105.8,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 38.15,
+            "recent_avg": 40.0,
+            "surge_pct": 4.8,
+            "peak_date": "2026-10-24",
+            "peak_age_days": 42,
+            "building_in_window": false,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 9.3,
+            "recent_avg": 19.14,
+            "surge_pct": 105.8,
+            "peak_date": "2026-09-25",
+            "peak_age_days": 71,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "e.l.f. Beauty, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Household & Personal Products"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$7.31B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 7313605120.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-03 is 60 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-03",
+            "days": 60
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 4.8%, GB 105.8%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 38.15,
+                "recent_avg": 40.0,
+                "surge_pct": 4.8,
+                "peak_date": "2026-10-24",
+                "peak_age_days": 42,
+                "building_in_window": false,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 9.3,
+                "recent_avg": 19.14,
+                "surge_pct": 105.8,
+                "peak_date": "2026-09-25",
+                "peak_age_days": 71,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 0,
+              "subreddits": 0,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [],
+              "top": []
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 0,
+              "velocity_ratio": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Power Grip Primer",
+        "ticker": "ELF",
+        "company": "e.l.f. Beauty",
+        "relationship": "owner",
+        "msrp": 10.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Power Grip Primer",
+        "ticker": "ELF",
+        "price": 123.65,
+        "price_date": "2026-12-04",
+        "market_cap": 7313605120.0,
+        "market_cap_fmt": "$7.31B",
+        "next_earnings": "2027-02-03",
+        "days_to_earnings": 60,
+        "surge_pct": 865.4,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 19.67,
+            "recent_avg": 28.14,
+            "surge_pct": 43.1,
+            "peak_date": "2026-10-31",
+            "peak_age_days": 35,
+            "building_in_window": false,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 3.17,
+            "recent_avg": 30.57,
+            "surge_pct": 865.4,
+            "peak_date": "2026-11-04",
+            "peak_age_days": 31,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "e.l.f. Beauty, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Household & Personal Products"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$7.31B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 7313605120.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-03 is 60 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-03",
+            "days": 60
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 43.1%, GB 865.4%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 19.67,
+                "recent_avg": 28.14,
+                "surge_pct": 43.1,
+                "peak_date": "2026-10-31",
+                "peak_age_days": 35,
+                "building_in_window": false,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 3.17,
+                "recent_avg": 30.57,
+                "surge_pct": 865.4,
+                "peak_date": "2026-11-04",
+                "peak_age_days": 31,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 3,
+              "subreddits": 1,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [
+                "arctic_shift"
+              ],
+              "top": [
+                "https://www.reddit.com/r/MakeupAddiction/comments/1yd0gl5/in_her_cheetah_print_bodysuit/",
+                "https://www.reddit.com/r/MakeupAddiction/comments/1ydc83m/finally_feeling_pretty_in_my_makeup/",
+                "https://www.reddit.com/r/MakeupAddiction/comments/1ydmkwz/are_any_of_these_products_causing_break_outs/"
+              ]
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 0,
+              "velocity_ratio": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "Everywhere Belt Bag",
+        "ticker": "LULU",
+        "company": "Lululemon Athletica",
+        "relationship": "owner",
+        "msrp": 38.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "Everywhere Belt Bag",
+        "ticker": "LULU",
+        "price": 102.56,
+        "price_date": "2026-12-04",
+        "market_cap": 11879112704.0,
+        "market_cap_fmt": "$11.88B"
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "lululemon athletica inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Apparel Retail"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "FAIL",
+          "summary": "$11.88B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 11879112704.0,
+            "source": "yfinance"
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "REJECTED",
+      "as_of": null,
+      "flags": [],
+      "candidate": {
+        "product": "YETI Rambler",
+        "ticker": "YETI",
+        "company": "YETI Holdings",
+        "relationship": "owner",
+        "msrp": 35.0,
+        "msrp_source": "watchlist",
+        "retailer_urls": [],
+        "asin_us": null,
+        "asin_uk": null,
+        "origin": "watchlist",
+        "notes": []
+      },
+      "metrics": {
+        "product": "YETI Rambler",
+        "ticker": "YETI",
+        "price": 37.02,
+        "price_date": "2026-12-04",
+        "market_cap": 2692513280.0,
+        "market_cap_fmt": "$2.69B",
+        "next_earnings": "2027-02-18",
+        "days_to_earnings": 75,
+        "surge_pct": 210.4,
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 35.98,
+            "recent_avg": 65.71,
+            "surge_pct": 82.6,
+            "peak_date": "2026-11-27",
+            "peak_age_days": 8,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 19.47,
+            "recent_avg": 60.43,
+            "surge_pct": 210.4,
+            "peak_date": "2026-11-27",
+            "peak_age_days": 8,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "breakout_geos": [],
+        "velocity_sources": {
+          "google_trends": "FAIL",
+          "reddit": "FAIL",
+          "youtube": "NO_DATA",
+          "consumer_news": "FAIL"
+        }
+      },
+      "gates": [
+        {
+          "name": "Ownership & licensing",
+          "status": "PASS",
+          "summary": "YETI Holdings, Inc. sells the product directly.",
+          "evidence": {
+            "relationship": "owner",
+            "industry": "Leisure"
+          }
+        },
+        {
+          "name": "Market cap range",
+          "status": "PASS",
+          "summary": "$2.69B vs band $150M\u2013$7.50B",
+          "evidence": {
+            "market_cap": 2692513280.0,
+            "source": "yfinance"
+          }
+        },
+        {
+          "name": "Earnings catalyst window",
+          "status": "PASS",
+          "summary": "Earnings 2027-02-18 is 75 days out (need 14\u2013105).",
+          "evidence": {
+            "next_earnings": "2027-02-18",
+            "days": 75
+          }
+        },
+        {
+          "name": "Multi-channel velocity",
+          "status": "FAIL",
+          "summary": "Search surge [US 82.6%, GB 210.4%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+          "evidence": {
+            "trends": {
+              "US": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 35.98,
+                "recent_avg": 65.71,
+                "surge_pct": 82.6,
+                "peak_date": "2026-11-27",
+                "peak_age_days": 8,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              },
+              "GB": {
+                "status": "FAIL",
+                "breakout": false,
+                "ok": true,
+                "baseline_avg": 19.47,
+                "recent_avg": 60.43,
+                "surge_pct": 210.4,
+                "peak_date": "2026-11-27",
+                "peak_age_days": 8,
+                "building_in_window": true,
+                "last_point": "2026-12-05"
+              }
+            },
+            "reddit": {
+              "status": "FAIL",
+              "mentions_30d": 1,
+              "subreddits": 1,
+              "velocity_ratio": "n/a (undated)",
+              "uk_subreddit_posts": 0,
+              "via": [
+                "arctic_shift"
+              ],
+              "top": [
+                "https://www.reddit.com/r/HydroHomies/comments/1yb1zfz/help_my_find_my_perfect_bottle/"
+              ]
+            },
+            "youtube": {
+              "status": "NO_DATA"
+            },
+            "consumer_news": {
+              "status": "FAIL",
+              "articles_30d": 2,
+              "velocity_ratio": 0.0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "positions": [],
+  "exit_events": []
+}

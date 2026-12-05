@@ -8,6 +8,7 @@
   python -m scanner monitor                    # exit checks only
   python -m scanner track add --ticker FNKO --product "Funko Pop" --entry-price 7.10 [--msrp 12.99]
   python -m scanner track remove --ticker FNKO
+  python -m scanner site                       # rebuild data/site.json for the web dashboard
   python -m scanner notify-test                # send a test push (ntfy / webhook)
 """
 from __future__ import annotations
@@ -157,6 +158,8 @@ def cmd_track(args) -> int:
         remove_position(args.ticker, args.product)
     for p in load_positions():
         print(f"{p['ticker']:6} {p['product']:30} entry ${p['entry_price']} on {p.get('entry_date')}")
+    from .site import safe_build
+    safe_build()
     return 0
 
 
@@ -168,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     p = argparse.ArgumentParser(prog="scanner", description="Social Arbitrage Stock Scanner")
     p.add_argument("command", nargs="?", default=None,
-                   choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test"])
+                   choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
@@ -201,6 +204,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.action not in ("add", "remove", "list", None):
             p.error("track add|remove|list")
         return cmd_track(args)
+    if args.command == "site":
+        from .site import build
+        print(f"wrote {build()}")
+        return 0
     if args.command == "notify-test":
         sent = notify.test_notification()
         print(f"sent to {sent} channel(s)" if sent else "no channel configured: set NTFY_TOPIC or WEBHOOK_URL")

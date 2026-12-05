@@ -1,0 +1,198 @@
+{
+  "timestamp": "2026-12-05T20:19:06.404309+00:00",
+  "kind": "backtest",
+  "verdict": "REJECTED",
+  "as_of": "2026-12-05",
+  "flags": [],
+  "candidate": {
+    "product": "Pop! Mystery",
+    "ticker": "FNKO",
+    "company": "Funko",
+    "relationship": "owner",
+    "msrp": null,
+    "msrp_source": "none",
+    "retailer_urls": [],
+    "asin_us": null,
+    "asin_uk": null,
+    "origin": "backtest",
+    "notes": []
+  },
+  "metrics": {
+    "product": "Pop! Mystery",
+    "ticker": "FNKO",
+    "price": 5.93,
+    "price_date": "2026-12-04",
+    "market_cap": 334158642.9,
+    "market_cap_fmt": "$334M",
+    "next_earnings": "2027-03-11",
+    "days_to_earnings": 96,
+    "surge_pct": 779.6,
+    "trends": {
+      "US": {
+        "status": "NO_DATA"
+      },
+      "GB": {
+        "status": "FAIL",
+        "breakout": false,
+        "ok": true,
+        "baseline_avg": 3.18,
+        "recent_avg": 28.0,
+        "surge_pct": 779.6,
+        "peak_date": "2026-10-30",
+        "peak_age_days": 36,
+        "building_in_window": true,
+        "last_point": "2026-12-05"
+      }
+    },
+    "breakout_geos": [],
+    "velocity_sources": {
+      "google_trends": "FAIL",
+      "reddit": "NO_DATA",
+      "youtube": "NO_DATA",
+      "consumer_news": "FAIL"
+    },
+    "revenue_yoy_pct": 3.0,
+    "scarcity_proof": null,
+    "mass_market_proof": null,
+    "financial_news_mentions": 0,
+    "return_30d_pct": -3.3
+  },
+  "gates": [
+    {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Funko, Inc. sells the product directly.",
+      "evidence": {
+        "relationship": "owner",
+        "industry": "Leisure"
+      }
+    },
+    {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$334M vs band $150M\u2013$7.50B",
+      "evidence": {
+        "market_cap": 334158642.9,
+        "source": "price x shares (yfinance history)"
+      }
+    },
+    {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105).",
+      "evidence": {
+        "next_earnings": "2027-03-11",
+        "days": 96
+      }
+    },
+    {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US n/a%, GB 779.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+      "evidence": {
+        "trends": {
+          "US": {
+            "status": "NO_DATA"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 3.18,
+            "recent_avg": 28.0,
+            "surge_pct": 779.6,
+            "peak_date": "2026-10-30",
+            "peak_age_days": 36,
+            "building_in_window": true,
+            "last_point": "2026-12-05"
+          }
+        },
+        "reddit": {
+          "status": "NO_DATA"
+        },
+        "youtube": {
+          "status": "NO_DATA"
+        },
+        "consumer_news": {
+          "status": "FAIL",
+          "articles_30d": 3,
+          "velocity_ratio": 0.57
+        }
+      }
+    },
+    {
+      "name": "Fundamental health",
+      "status": "PASS",
+      "summary": "Revenue +3.0% YoY (Q ending 2026-09-30), no guidance cuts.",
+      "evidence": {
+        "revenue": {
+          "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+          "period": "Q ending 2026-09-30",
+          "revenue": 258342000.0,
+          "prior_revenue": 250905000.0,
+          "yoy_pct": 3.0,
+          "filed": "2026-11-05"
+        },
+        "guidance_cut_headlines": []
+      }
+    },
+    {
+      "name": "Scarcity / resale proof",
+      "status": "FAIL",
+      "summary": "No stockouts or 50%+ resale markup proven.",
+      "evidence": {
+        "resale": "not available historically",
+        "stockout_reports": [],
+        "_proof": null
+      }
+    },
+    {
+      "name": "Mass-market volume",
+      "status": "FAIL",
+      "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts.",
+      "evidence": {
+        "restock_episodes": []
+      }
+    },
+    {
+      "name": "Information parity (Wall St silence)",
+      "status": "PASS",
+      "summary": "0 financial-press/analyst mentions linking product to stock.",
+      "evidence": {
+        "outlet_articles": [],
+        "analyst_notes": [],
+        "distinct_outlets": 0,
+        "mainstream_stories": 0,
+        "total": 0
+      }
+    },
+    {
+      "name": "Don't-chase price guardrail",
+      "status": "PASS",
+      "summary": "Stock -3.3% over 30 days (limit +20%).",
+      "evidence": {
+        "return_30d_pct": -3.3
+      }
+    }
+  ],
+  "forward": {
+    "entry_date": "2026-12-04",
+    "entry_price": 5.93,
+    "horizons": {
+      "30d": {
+        "status": "pending",
+        "note": "2027-01-04 is in the future; partial data to 2026-12-04"
+      },
+      "60d": {
+        "status": "pending",
+        "note": "2027-02-03 is in the future; partial data to 2026-12-04"
+      },
+      "90d": {
+        "status": "pending",
+        "note": "2027-03-05 is in the future; partial data to 2026-12-04"
+      }
+    },
+    "next_earnings": "2027-03-11",
+    "return_at_earnings_pct": null
+  }
+}

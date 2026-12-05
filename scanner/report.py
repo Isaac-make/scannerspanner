@@ -149,6 +149,8 @@ def write_scan(evals: list[Evaluation], monitor_reports: list[dict], new_events:
     block.append(f"\n[full detail](runs/{run_path.name})\n\n---\n\n")
     _prepend(DATA_DIR / "scan_log.md", "# Scan log (newest first)\n\n", "".join(block))
     _append_csv(DATA_DIR / "signals.csv", [row(e) for e in alert + late])
+    from .site import safe_build
+    safe_build()
     return {"run_file": str(run_path), "alerts": len(alert), "late": len(late)}
 
 
@@ -171,4 +173,6 @@ def write_lookup(ev: Evaluation, kind: str = "lookup", forward: dict | None = No
     header = (f"# {kind.title()} log (newest first)\n\n| When | Product | Ticker | As of | Verdict | First failed gate "
               f"| 90d return | Detail |\n|---|---|---|---|---|---|---|---|\n")
     _prepend(DATA_DIR / f"{kind}_log.md", header, line)
+    from .site import safe_build
+    safe_build()
     return path

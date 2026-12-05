@@ -1,0 +1,242 @@
+{
+  "timestamp": "2026-12-05T20:19:06.351245+00:00",
+  "kind": "backtest",
+  "verdict": "REJECTED",
+  "as_of": "2022-07-15",
+  "flags": [],
+  "candidate": {
+    "product": "Everywhere Belt Bag",
+    "ticker": "LULU",
+    "company": "Lululemon Athletica",
+    "relationship": "owner",
+    "msrp": 38.0,
+    "msrp_source": "watchlist",
+    "retailer_urls": [],
+    "asin_us": null,
+    "asin_uk": null,
+    "origin": "backtest",
+    "notes": []
+  },
+  "metrics": {
+    "product": "Everywhere Belt Bag",
+    "ticker": "LULU",
+    "price": 286.41,
+    "price_date": "2022-07-15",
+    "market_cap": 35067981685.950005,
+    "market_cap_fmt": "$35.07B",
+    "next_earnings": "2022-09-01",
+    "days_to_earnings": 48,
+    "surge_pct": 639.8,
+    "trends": {
+      "US": {
+        "status": "PASS",
+        "breakout": false,
+        "ok": true,
+        "baseline_avg": 11.2,
+        "recent_avg": 82.86,
+        "surge_pct": 639.8,
+        "peak_date": "2022-07-10",
+        "peak_age_days": 5,
+        "building_in_window": true,
+        "last_point": "2022-07-15"
+      },
+      "GB": {
+        "status": "FAIL",
+        "breakout": false,
+        "ok": true,
+        "baseline_avg": 3.15,
+        "recent_avg": 0.0,
+        "surge_pct": -100.0,
+        "peak_date": "2022-05-23",
+        "peak_age_days": 53,
+        "building_in_window": true,
+        "last_point": "2022-07-15"
+      }
+    },
+    "breakout_geos": [
+      "US"
+    ],
+    "velocity_sources": {
+      "google_trends": "PASS",
+      "reddit": "FAIL",
+      "youtube": "NO_DATA",
+      "consumer_news": "FAIL",
+      "scarcity": "FAIL"
+    },
+    "revenue_yoy_pct": 31.6,
+    "scarcity_proof": null,
+    "mass_market_proof": null,
+    "financial_news_mentions": 0,
+    "return_30d_pct": 0.2
+  },
+  "gates": [
+    {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "lululemon athletica inc. sells the product directly.",
+      "evidence": {
+        "relationship": "owner",
+        "industry": "Apparel Retail"
+      }
+    },
+    {
+      "name": "Market cap range",
+      "status": "FAIL",
+      "summary": "$35.07B vs band $150M\u2013$7.50B",
+      "evidence": {
+        "market_cap": 35067981685.950005,
+        "source": "price x shares (SEC)"
+      }
+    },
+    {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2022-09-01 is 48 days out (need 14\u2013105).",
+      "evidence": {
+        "next_earnings": "2022-09-01",
+        "days": 48
+      }
+    },
+    {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 639.8%, GB -100.0%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+      "evidence": {
+        "trends": {
+          "US": {
+            "status": "PASS",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 11.2,
+            "recent_avg": 82.86,
+            "surge_pct": 639.8,
+            "peak_date": "2022-07-10",
+            "peak_age_days": 5,
+            "building_in_window": true,
+            "last_point": "2022-07-15"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 3.15,
+            "recent_avg": 0.0,
+            "surge_pct": -100.0,
+            "peak_date": "2022-05-23",
+            "peak_age_days": 53,
+            "building_in_window": true,
+            "last_point": "2022-07-15"
+          }
+        },
+        "reddit": {
+          "status": "FAIL",
+          "mentions_30d": 129,
+          "subreddits": 7,
+          "velocity_ratio": 0.7,
+          "uk_subreddit_posts": 0,
+          "via": [
+            "pullpush"
+          ],
+          "top": [
+            "https://www.reddit.com/r/lululemon/comments/vnlr5h/hgw_featuring_hokas_and_sunray_yellow_everywhere/",
+            "https://www.reddit.com/r/lululemon/comments/vijbul/my_everywhere_belt_bag_collection_original/",
+            "https://www.reddit.com/r/lululemon/comments/vveu2a/pastel_blue_cropped_define_4_unsure_of_if_i/"
+          ]
+        },
+        "youtube": {
+          "status": "NO_DATA"
+        },
+        "consumer_news": {
+          "status": "FAIL",
+          "articles_30d": 1,
+          "velocity_ratio": "new"
+        },
+        "scarcity": {
+          "status": "FAIL",
+          "proof": "No stockouts or 50%+ resale markup proven."
+        }
+      }
+    },
+    {
+      "name": "Fundamental health",
+      "status": "PASS",
+      "summary": "Revenue +31.6% YoY (Q ending 2022-05-01), no guidance cuts.",
+      "evidence": {
+        "revenue": {
+          "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+          "period": "Q ending 2022-05-01",
+          "revenue": 1613463000.0,
+          "prior_revenue": 1226465000.0,
+          "yoy_pct": 31.6,
+          "filed": "2022-06-02"
+        },
+        "guidance_cut_headlines": []
+      }
+    },
+    {
+      "name": "Scarcity / resale proof",
+      "status": "FAIL",
+      "summary": "No stockouts or 50%+ resale markup proven.",
+      "evidence": {
+        "resale": "not available historically",
+        "stockout_reports": [],
+        "_proof": null
+      }
+    },
+    {
+      "name": "Mass-market volume",
+      "status": "FAIL",
+      "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts.",
+      "evidence": {
+        "restock_episodes": []
+      }
+    },
+    {
+      "name": "Information parity (Wall St silence)",
+      "status": "PASS",
+      "summary": "0 financial-press/analyst mentions linking product to stock.",
+      "evidence": {
+        "outlet_articles": [],
+        "analyst_notes": [],
+        "distinct_outlets": 0,
+        "mainstream_stories": 0,
+        "total": 0
+      }
+    },
+    {
+      "name": "Don't-chase price guardrail",
+      "status": "PASS",
+      "summary": "Stock +0.2% over 30 days (limit +20%).",
+      "evidence": {
+        "return_30d_pct": 0.2
+      }
+    }
+  ],
+  "forward": {
+    "entry_date": "2022-07-15",
+    "entry_price": 286.41,
+    "horizons": {
+      "30d": {
+        "return_pct": 12.3,
+        "peak_gain_pct": 14.8,
+        "max_drawdown_pct": -1.7,
+        "through": "2022-08-12"
+      },
+      "60d": {
+        "return_pct": 17.8,
+        "peak_gain_pct": 24.2,
+        "max_drawdown_pct": -1.7,
+        "through": "2022-09-13"
+      },
+      "90d": {
+        "return_pct": 2.8,
+        "peak_gain_pct": 24.2,
+        "max_drawdown_pct": -3.1,
+        "through": "2022-10-13"
+      }
+    },
+    "next_earnings": "2022-09-01",
+    "return_at_earnings_pct": 9.7,
+    "earnings_reaction_close_date": "2022-09-02"
+  }
+}

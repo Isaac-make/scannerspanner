@@ -1,0 +1,183 @@
+{
+  "timestamp": "2026-12-05T20:19:06.240246+00:00",
+  "kind": "backtest",
+  "verdict": "REJECTED",
+  "as_of": "2026-09-25",
+  "flags": [],
+  "candidate": {
+    "product": "HEYDUDE",
+    "ticker": "CROX",
+    "company": "Crocs",
+    "relationship": "owner",
+    "msrp": 64.99,
+    "msrp_source": "watchlist",
+    "retailer_urls": [],
+    "asin_us": null,
+    "asin_uk": null,
+    "origin": "backtest",
+    "notes": []
+  },
+  "metrics": {
+    "product": "HEYDUDE",
+    "ticker": "CROX",
+    "price": 126.14,
+    "price_date": "2026-09-25",
+    "market_cap": 6047791760.5,
+    "market_cap_fmt": "$6.05B",
+    "next_earnings": "2026-10-29",
+    "days_to_earnings": 34,
+    "surge_pct": null,
+    "trends": {
+      "US": {
+        "status": "DATA_UNAVAILABLE_RETRY"
+      },
+      "GB": {
+        "status": "FAIL",
+        "ok": false,
+        "reason": "only 0 daily points"
+      }
+    },
+    "breakout_geos": [],
+    "revenue_yoy_pct": 2.6,
+    "scarcity_proof": null,
+    "mass_market_proof": null,
+    "financial_news_mentions": 1,
+    "return_30d_pct": 2.0
+  },
+  "gates": [
+    {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Crocs, Inc. sells the product directly.",
+      "evidence": {
+        "relationship": "owner",
+        "industry": "Footwear & Accessories"
+      }
+    },
+    {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$6.05B vs band $150M\u2013$7.50B",
+      "evidence": {
+        "market_cap": 6047791760.5,
+        "source": "price x shares (SEC)"
+      }
+    },
+    {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2026-10-29 is 34 days out (need 14\u2013105).",
+      "evidence": {
+        "next_earnings": "2026-10-29",
+        "days": 34
+      }
+    },
+    {
+      "name": "Multi-channel velocity",
+      "status": "DATA_UNAVAILABLE_RETRY",
+      "summary": "Google Trends rate-limited (429) after backoff \u2014 queued for re-check, not rejected.",
+      "evidence": {
+        "trends": {
+          "US": {
+            "status": "DATA_UNAVAILABLE_RETRY"
+          },
+          "GB": {
+            "status": "FAIL",
+            "ok": false,
+            "reason": "only 0 daily points"
+          }
+        }
+      }
+    },
+    {
+      "name": "Fundamental health",
+      "status": "PASS",
+      "summary": "Revenue +2.6% YoY (Q ending 2026-06-30), no guidance cuts.",
+      "evidence": {
+        "revenue": {
+          "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+          "period": "Q ending 2026-06-30",
+          "revenue": 1179468000.0,
+          "prior_revenue": 1149373000.0,
+          "yoy_pct": 2.6,
+          "filed": "2026-07-30"
+        },
+        "guidance_cut_headlines": []
+      }
+    },
+    {
+      "name": "Scarcity / resale proof",
+      "status": "FAIL",
+      "summary": "No stockouts or 50%+ resale markup proven.",
+      "evidence": {
+        "resale": "not available historically",
+        "stockout_reports": [],
+        "_proof": null
+      }
+    },
+    {
+      "name": "Mass-market volume",
+      "status": "FAIL",
+      "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts.",
+      "evidence": {
+        "restock_episodes": []
+      }
+    },
+    {
+      "name": "Information parity (Wall St silence)",
+      "status": "PASS",
+      "summary": "Effectively silent: 1 minor mention, 0 analyst notes (disqualify at 2+).",
+      "evidence": {
+        "outlet_articles": [
+          {
+            "title": "Crocs Touts Product Innovation, HEYDUDE Reset and Wholesale Demand Green Shoots - Yahoo Finance",
+            "source": "Yahoo Finance",
+            "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOd2tDTDFpX0tfand5ZERXWUo5YXVvbXdOdU9LZUF3Z0wydVZUZVJyZDlVc0JGeWJWSEs3MU50VnExb0pSRFJzdkVCN1pES0FHUm9scVlJZDNKNWF2N0VkVEtpVVI4bDJDcTdYek1vdTNOakxjMkJHRklhSkdCSFhTQlczd0JJYk5qc2lzQW9OZTF4XzZoMFVJTkV5TmxuYkh5dldtMzJB?oc=5",
+            "date": "2026-09-20"
+          }
+        ],
+        "analyst_notes": [],
+        "distinct_outlets": 1,
+        "mainstream_stories": 1,
+        "total": 1
+      }
+    },
+    {
+      "name": "Don't-chase price guardrail",
+      "status": "PASS",
+      "summary": "Stock +2.0% over 30 days (limit +20%).",
+      "evidence": {
+        "return_30d_pct": 2.0
+      }
+    }
+  ],
+  "forward": {
+    "entry_date": "2026-09-25",
+    "entry_price": 126.14,
+    "horizons": {
+      "30d": {
+        "return_pct": -5.5,
+        "peak_gain_pct": 0.9,
+        "max_drawdown_pct": -9.6,
+        "through": "2026-10-23"
+      },
+      "60d": {
+        "return_pct": 26.2,
+        "peak_gain_pct": 30.2,
+        "max_drawdown_pct": -9.6,
+        "through": "2026-11-24"
+      },
+      "90d": {
+        "status": "pending",
+        "note": "2026-12-24 is in the future; partial data to 2026-12-04",
+        "return_pct": 27.7,
+        "peak_gain_pct": 33.2,
+        "max_drawdown_pct": -9.6,
+        "through": "2026-12-04"
+      }
+    },
+    "next_earnings": "2026-10-29",
+    "return_at_earnings_pct": 19.3,
+    "earnings_reaction_close_date": "2026-10-30"
+  }
+}

@@ -102,25 +102,35 @@ def catalyst(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
 # 1. Multi-channel velocity
 # ---------------------------------------------------------------------------
 def _reddit_signal(product: str, ctx: Context) -> dict:
-    if not ctx.live:
-        return {"status": "unavailable_historically"}
+    """Lightweight, keyless Reddit check (SerpApi site:reddit.com / PullPush / Arctic Shift)."""
     try:
-        posts = reddit.search_posts(product)
+        posts = ctx.reddit_posts(product)
     except RateLimited:
         ctx.rate_limited.add("reddit")
-        return {"status": RETRY, "detail": "Reddit 429 after backoff"}
+        return {"status": RETRY, "detail": "Reddit mirrors rate-limited after backoff"}
     if posts is None:
         return {"status": NO_DATA}
-    cfg = ctx.cfg["reddit"]
-    v = velocity([p["created"] for p in posts], now=ctx.end_dt)
+    return reddit_verdict(posts, ctx.cfg["reddit"], ctx.end_dt, ctx.cfg["discovery"]["uk_subreddits"])
+
+
+def reddit_verdict(posts: list[dict], cfg: dict, now, uk_subs: list[str]) -> dict:
+    """Pure: enough mentions across enough communities, and (when dates are known) accelerating."""
     subs = {p["subreddit"].lower() for p in posts}
-    uk = {s.lower() for s in ctx.cfg["discovery"]["uk_subreddits"]}
-    score = sum(p["score"] for p in posts)
-    ok = (v["window_count"] >= cfg["min_posts_window"] and len(subs) >= cfg["min_subreddits"]
-          and v["_ratio_value"] >= cfg["min_velocity_ratio"] and score >= cfg["min_total_score"])
-    return {"status": PASS if ok else FAIL, "posts_30d": v["window_count"], "velocity_ratio": v["velocity_ratio"],
-            "subreddits": len(subs), "uk_subreddit_posts": sum(1 for p in posts if p["subreddit"].lower() in uk),
-            "total_score": score, "top": [p["url"] for p in sorted(posts, key=lambda p: -p["score"])[:3]]}
+    # Velocity needs posts sampled evenly over the whole window. Arctic Shift only covers each
+    # subreddit's newest posts (hours to days), which would fake "acceleration", and Google
+    # results can be undated, so velocity is judged only on full-window, dated sources.
+    dated = [p["created"] for p in posts if p["created"] is not None and p.get("source") != "arctic_shift"]
+    v = velocity(dated, now=now) if dated else None
+    judge_velocity = v is not None and len(dated) >= max(3, len(posts) // 2)
+    count = v["window_count"] + (len(posts) - len(dated)) if v else len(posts)
+    ok = (count >= cfg["min_mentions"] and len(subs) >= cfg["min_subreddits"]
+          and (not judge_velocity or v["_ratio_value"] >= cfg["min_velocity_ratio"]))
+    uk = {s.lower() for s in uk_subs}
+    return {"status": PASS if ok else FAIL, "mentions_30d": count, "subreddits": len(subs),
+            "velocity_ratio": v["velocity_ratio"] if judge_velocity else "n/a (undated)",
+            "uk_subreddit_posts": sum(1 for p in posts if p["subreddit"].lower() in uk),
+            "via": sorted({p["source"] for p in posts}),
+            "top": [p["url"] for p in sorted(posts, key=lambda p: -(p["score"] or 0))[:3]]}
 
 
 def _youtube_signal(product: str, ctx: Context) -> dict:

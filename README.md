@@ -12,7 +12,7 @@ Every gate is **fail-closed**. If the scanner can't *prove* a gate (a source is 
 
 | # | Gate | Rule (default) | Data |
 |---|---|---|---|
-| 1 | **Multi-channel velocity** | **Regional breakout:** Google Trends recent 7-day avg **>300%** above the 60-day pre-window baseline (or a *Breakout* rising query) in **either the US or the UK**, since both don't have to spike together. The peak must be **inside the last 30 days** and still building. It also needs **≥1 confirming signal**: Reddit, YouTube or consumer press with accelerating 14-day velocity, **or** eBay/retail scarcity proof | Google Trends, Reddit API, YouTube API, Google News, eBay |
+| 1 | **Multi-channel velocity** | **Regional breakout:** Google Trends recent 7-day avg **>300%** above the 60-day pre-window baseline (or a *Breakout* rising query) in **either the US or the UK**, since both don't have to spike together. The peak must be **inside the last 30 days** and still building. It also needs **≥1 confirming signal**: Reddit mentions (≥5 posts across ≥2 subreddits, accelerating when dated), YouTube or consumer press with accelerating 14-day velocity, **or** eBay/retail scarcity proof | Google Trends, Reddit mirrors (no keys), YouTube API, Google News, eBay |
 | 2 | **Scarcity / resale proof** | eBay US+UK median ask **≥50% over MSRP**, *or* retailer product pages showing `OutOfStock/BackOrder`, *or* ≥3 sell-out reports naming major retailers | eBay Browse API, schema.org on retailer pages, News/Reddit |
 | 7.1 | **Mass-market volume** | Amazon **top-100 rank for 7+ straight days**, *or* **≥2 separate restock sell-out episodes** across ≥2 mass retailers (Amazon, Target, Walmart, Argos, Smyths…) | Keepa, News/Reddit |
 | 3 | **Ownership** | Public company that sells the product; excludes private brands and royalty-only licensors | universe map, business description |
@@ -29,13 +29,13 @@ Every gate is **fail-closed**. If the scanner can't *prove* a gate (a source is 
 If nothing qualifies, the Action writes `No undeniable signals today` to [`data/scan_log.md`](data/scan_log.md) and sends nothing.
 
 ### Rate limits & the retry queue
-Free sources (Google Trends via pytrends, Reddit) answer HTTP 429 when hit too hard. A 429 never rejects a ticker:
+Free sources (Google Trends via pytrends, the Reddit mirrors) answer HTTP 429 (Arctic Shift sends a 422 "slow down", which is handled the same way) when hit too hard. A 429 never rejects a ticker:
 1. Every call is retried with **exponential backoff plus jitter** (about 5s → 10s → 20s → 40s).
 2. If the source still refuses, the gate is marked **`DATA_UNAVAILABLE_RETRY`** and the candidate goes into a **retry queue**. A hard failure on another gate (such as the market cap) still rejects it outright, so only open questions are retried.
 3. Later in the same run, the queue is re-checked in **smaller cooled-down rounds** (`settings.yaml → retry_queue`: 2 rounds, 90s cooldown, ≤15 per round).
 4. Anything still rate-limited is saved to `data/cache/retry_queue.json` and checked **first** on the next daily run (for up to 3 days). Top-down brand sweeps that hit a 429 are also moved to the front of the next run.
 
-`data/scan_log.md` lists each run's `DATA_UNAVAILABLE_RETRY` tickers, so a silent day is never a silent failure. Adding `SERPAPI_KEY` / Reddit keys mostly removes the problem.
+`data/scan_log.md` lists each run's `DATA_UNAVAILABLE_RETRY` tickers, so a silent day is never a silent failure. Adding `SERPAPI_KEY` mostly removes the problem.
 
 ---
 
@@ -43,7 +43,7 @@ Free sources (Google Trends via pytrends, Reddit) answer HTTP 429 when hit too h
 
 1. **Universe** (rebuilt weekly, cached in `data/cache/universe.json`): Yahoo's equity screener is queried industry by industry for NASDAQ/NYSE/NYSE American and LSE, then kept to consumer-product industries (apparel, footwear, luxury, specialty/internet/discount retail, leisure & toys, furnishings, restaurants, packaged food, beverages, confectioners, household & personal care/beauty, consumer electronics, gaming) at **$150M–$7.5B in USD** (LSE caps converted from GBP). The NASDAQ.com screener is the US fallback. Edit the industry list in `settings.yaml → universe`.
    > On 2026-12-05 this gave **~300 companies (≈240 US + ≈60 UK)**, not the 800–1,200 you might expect. Broad "Consumer Discretionary" lists are padded with airlines, shipping, homebuilders, casinos and business services, and none of those are swung by a viral product. To widen the net, add industries in `settings.yaml`.
-2. **Bottom-up (Trends → Stock):** this week's top posts in shopping subreddits (US + UK) and rising Google queries for "sold out / restock / tiktok viral / where to buy / back in stock" are matched against every company's brand names. With `ANTHROPIC_API_KEY` set, Claude extracts product names from messy titles and names the public parent.
+2. **Bottom-up (Trends → Stock):** this week's top posts in shopping subreddits (US + UK, via Arctic Shift) and rising Google queries for "sold out / restock / tiktok viral / where to buy / back in stock" are matched against every company's brand names. With `ANTHROPIC_API_KEY` set, Claude extracts product names from messy titles and names the public parent.
 3. **Top-down (Stock → Trends):** bulk 4-month price/volume download for the whole universe in batches of 100 flags **unusual volume** (5-day vs 60-day avg ≥2×). Then each company's flagship brand is pre-screened on Google Trends in **5-keyword batches**. Volume-spike names go first, and the rest **rotate** through a daily request budget (≈200 brands/day, so the whole universe is covered every 1–2 days). Hits (>150% surge) go on to the full gate check.
 4. **Time budget:** exit monitoring runs first, discovery stops 6 minutes before the 18-minute budget, and candidates left over are logged as deferred. The job timeout is 25 minutes.
 
@@ -60,10 +60,9 @@ Brand names come from `config/universe.yaml` (curated), the company name itself,
 |---|---|---|
 | `NTFY_TOPIC` | **Recommended default, no signup.** Phone push via the [ntfy](https://ntfy.sh) app | free |
 | `WEBHOOK_URL` | Discord or Slack incoming webhook (optional, works alongside ntfy) | free |
-| `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` | Reddit velocity + discovery ("script" app at reddit.com/prefs/apps) | free |
 | `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET` | Resale-markup proof (developer.ebay.com production keyset) | free |
 | `YOUTUBE_API_KEY` | YouTube velocity (Google Cloud, YouTube Data API v3) | free quota |
-| `SERPAPI_KEY` | Reliable Google Trends from cloud runners (pytrends is often rate-limited on GitHub IPs) | paid |
+| `SERPAPI_KEY` | Reliable Google Trends from cloud runners (pytrends is often rate-limited on GitHub IPs), plus live Reddit mentions across all of Reddit (`site:reddit.com "product"`) | free tier / paid |
 | `KEEPA_API_KEY` | Amazon bestseller-rank history (mass-market gate, works in backtests) | paid |
 | `ANTHROPIC_API_KEY` | Claude product extraction, parent-company mapping, monthly brand enrichment | paid |
 | `SEC_USER_AGENT` | e.g. `YourName your@email.com` — SEC asks API users to identify themselves | free |
@@ -72,6 +71,24 @@ Brand names come from `config/universe.yaml` (curated), the company name itself,
 4. **Actions → Daily scan → Run workflow** once (tick *dry run*) to check everything works. After that it runs every day at 11:00 UTC.
 
 ---
+
+## Reddit without API keys
+
+Reddit stopped handing out self-service API keys in 2026 and blocks keyless requests from cloud IPs, so the scanner never calls Reddit directly. Reddit mentions come from whichever source covers the 30-day window, in this order:
+
+| Source | Key | Covers | Used for |
+|---|---|---|---|
+| SerpApi Google search `site:reddit.com "<product>"` | `SERPAPI_KEY` | all of Reddit, live | live product mentions |
+| [PullPush](https://pullpush.io) full-text search | none | all of Reddit, but the index lags a few weeks | **backtests** (and live if it catches up) |
+| [Arctic Shift](https://arctic-shift.photon-reddit.com) | none | fresh posts, one subreddit at a time | newest posts in the shopping subreddits, matched locally; discovery |
+
+Without `SERPAPI_KEY`, live Reddit coverage is limited to the subreddits in `settings.yaml → discovery`. Reddit is one *lightweight* confirming signal next to YouTube, consumer news and retail scarcity, and never the only proof.
+
+## Website (GitHub Pages)
+
+A phone-friendly dashboard lives at **https://isaac-make.github.io/scannerspanner/** (`index.html`). It has tabs for Today, Signals, Positions, Backtests, Lookups, History and Rules. Tap any tile to see each gate's result and, for backtests, what the stock did next. Every scan, lookup, backtest and track action rewrites `data/site.json`, which is the only file the page reads, so the site updates by itself after each Action run.
+
+One-time setup: **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)` → Save.**
 
 ## Everything you can run
 
@@ -109,7 +126,7 @@ python -m scanner universe                               # rebuild + preview the
 - Revenue and share counts come from SEC XBRL facts **filtered by the date they were filed**. Market cap = as-of close × shares known then.
 - Earnings window, 6-month and 30-day returns are all measured from the as-of date.
 
-Sources with no free history are shown as *not available historically* rather than faked: live eBay asks, Reddit search, and retailer pages. Scarcity and mass-market gates therefore rely on dated news sell-out reports (and Keepa, if configured).
+Sources with no free history are shown as *not available historically* rather than faked: live eBay asks and retailer pages. Reddit **is** available in backtests, through PullPush's archive. Scarcity and mass-market gates therefore rely on dated news sell-out reports (and Keepa, if configured).
 
 It then reports what the stock did **30 / 60 / 90 days later** (return, peak gain, max drawdown) and the **return at the first close after the next earnings report**.
 

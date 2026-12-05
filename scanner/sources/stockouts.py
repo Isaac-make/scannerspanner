@@ -1,5 +1,5 @@
 """Collect "sold out / out of stock / restock" reports for a product from
-Google News (US + UK, works historically) and Reddit (live only)."""
+Google News (US + UK) and Reddit mirrors (both work historically)."""
 from __future__ import annotations
 
 import re
@@ -23,7 +23,7 @@ def retailers_named(text: str, retailers: list[str]) -> list[str]:
 
 
 def collect(product: str, retailers: list[str], end: Optional[date], days: int = 30,
-            rate_limited: Optional[set] = None) -> Optional[list[dict]]:
+            rate_limited: Optional[set] = None, reddit_posts=None) -> Optional[list[dict]]:
     """Distinct reports: [{date, source, title, retailers, url}]. None if every source failed.
     Sources that were rate-limited are added to `rate_limited`."""
     reports: list[dict] = []
@@ -44,25 +44,25 @@ def collect(product: str, retailers: list[str], end: Optional[date], days: int =
                 "retailers": retailers_named(text, retailers),
                 "url": it["link"],
             })
-    if end is None:  # Reddit has no historical search
-        try:
-            posts = reddit.search_posts(product)
-        except RateLimited:
-            posts = None
-            if rate_limited is not None:
-                rate_limited.add("reddit")
-        if posts is not None:
-            any_ok = True
-            for p in posts:
-                text = f"{p['title']} {p['text']}"
-                if STOCKOUT_RE.search(text):
-                    reports.append({
-                        "date": p["created"].date().isoformat(),
-                        "source": f"r/{p['subreddit']}",
-                        "title": p["title"][:200],
-                        "retailers": retailers_named(text, retailers),
-                        "url": p["url"],
-                    })
+    try:
+        posts = reddit_posts() if reddit_posts else reddit.search_posts(product, end, days)
+    except RateLimited:
+        posts = None
+        if rate_limited is not None:
+            rate_limited.add("reddit")
+    if posts is not None:
+        any_ok = True
+        for p in posts:
+            text = f"{p['title']} {p['text']}"
+            if STOCKOUT_RE.search(text):
+                when = p["created"] or datetime.combine(end or date.today(), datetime.min.time())
+                reports.append({
+                    "date": when.date().isoformat(),
+                    "source": f"r/{p['subreddit']}",
+                    "title": p["title"][:200],
+                    "retailers": retailers_named(text, retailers),
+                    "url": p["url"],
+                })
     if not any_ok:
         return None
     seen, unique = set(), []

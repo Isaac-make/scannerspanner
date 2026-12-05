@@ -278,3 +278,54 @@ def test_regional_breakout_either_geo(statuses, ok, pending):
 def test_regional_breakout_strict_mode_needs_both():
     assert gates.regional_breakout([PASS, FAIL], require_all=True) == (False, False)
     assert gates.regional_breakout([PASS, PASS], require_all=True) == (True, False)
+
+
+# --- keyless Reddit -------------------------------------------------------------
+def _rp(sub, days_ago, now):
+    return {"title": "Pop! Mystery sold out", "text": "", "subreddit": sub, "score": 5, "source": "test",
+            "url": "u", "created": None if days_ago is None else now - timedelta(days=days_ago)}
+
+
+def test_reddit_verdict_needs_mentions_and_spread():
+    now = datetime(2026, 12, 5, tzinfo=timezone.utc)
+    cfg = settings()["reddit"]
+    accelerating = [_rp(s, d, now) for s, d in [("funkopop", 1), ("funkopop", 2), ("toys", 3), ("Target", 5),
+                                                ("funkopop", 6), ("toys", 20)]]
+    assert gates.reddit_verdict(accelerating, cfg, now, [])["status"] == PASS
+    one_sub = [_rp("funkopop", d, now) for d in (1, 2, 3, 4, 5, 6)]
+    assert gates.reddit_verdict(one_sub, cfg, now, [])["status"] == FAIL
+    too_few = accelerating[:3]
+    assert gates.reddit_verdict(too_few, cfg, now, [])["status"] == FAIL
+
+
+def test_reddit_verdict_fading_fails_but_undated_skips_velocity():
+    now = datetime(2026, 12, 5, tzinfo=timezone.utc)
+    cfg = settings()["reddit"]
+    fading = [_rp(s, d, now) for s, d in [("a", 16), ("b", 17), ("a", 18), ("b", 20), ("a", 25), ("b", 2)]]
+    assert gates.reddit_verdict(fading, cfg, now, [])["status"] == FAIL
+    undated = [_rp(s, None, now) for s in ("a", "b", "a", "c", "b")]   # Google results without dates
+    r = gates.reddit_verdict(undated, cfg, now, [])
+    assert r["status"] == PASS and r["velocity_ratio"] == "n/a (undated)"
+
+
+def test_arctic_shift_posts_never_fake_acceleration():
+    now = datetime(2026, 12, 5, tzinfo=timezone.utc)
+    posts = [dict(_rp(s, 0.5, now), source="arctic_shift") for s in ("a", "b", "a", "c", "b")]
+    r = gates.reddit_verdict(posts, settings()["reddit"], now, [])
+    assert r["velocity_ratio"] == "n/a (undated)" and r["mentions_30d"] == 5
+
+
+def test_parse_google_dates():
+    from scanner.sources.reddit import parse_google_date
+    now = datetime(2026, 12, 5, 12, tzinfo=timezone.utc)
+    assert parse_google_date("3 days ago", now) == now - timedelta(days=3)
+    assert parse_google_date("2 weeks ago", now) == now - timedelta(weeks=2)
+    assert parse_google_date("Nov 12, 2026", now).date() == date(2026, 11, 12)
+    assert parse_google_date(None, now) is None and parse_google_date("recently", now) is None
+
+
+def test_no_reddit_api_keys_anywhere():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    for f in list((root / "scanner").rglob("*.py")) + list((root / ".github").rglob("*.yml")):
+        assert "REDDIT_CLIENT" not in f.read_text(encoding="utf-8"), f

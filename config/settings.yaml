@@ -18,11 +18,12 @@ velocity:
   max_peak_age_days: 30    # peak must sit inside the window (no stale trends)
   min_independent_sources: 2   # Trends counts as one; need >=1 of Reddit/YouTube/consumer news/scarcity
 
-reddit:
-  min_posts_window: 12     # posts mentioning the product in the last 30 days
-  min_subreddits: 3        # spread across distinct communities
-  min_velocity_ratio: 2.0  # posts/day last 14d vs posts/day days 15–30
-  min_total_score: 300     # summed upvotes across matching posts
+reddit:   # no Reddit API keys: SerpApi site:reddit.com (live) / PullPush (backtests) / Arctic Shift (shopping subs)
+  min_mentions: 5          # posts mentioning the product in the last 30 days
+  min_subreddits: 2        # spread across distinct communities
+  min_velocity_ratio: 1.5  # posts/day last 14d vs days 15-30 (only judged when most posts are dated)
+  arctic_pages_per_subreddit: 2   # x100 newest posts per shopping subreddit, fetched once per run
+  request_spacing_seconds: 1.5    # be polite to the free mirrors
 
 youtube:
   min_videos_window: 10    # videos published in the last 30 days
@@ -137,12 +138,12 @@ discovery:
   use_reddit_hot: true
   use_trends_rising: true
   max_dynamic_candidates: 25
-  shopping_subreddits: [TikTokMadeMeBuyIt, shutupandtakemymoney, BuyItForLife,
+  # Read via Arctic Shift (no keys). TikTokMadeMeBuyIt / BeautyGuruChatterUK return no posts there.
+  shopping_subreddits: [shutupandtakemymoney, BuyItForLife,
                         MakeupAddiction, SkincareAddiction, SkincareAddictionUK,
                         BeautyGuruChatter, Sneakers, funkopop, toys, Costco, Target,
                         walmart, CasualUK, AskUK, snackexchange, HydroHomies, lego]
-  uk_subreddits: [SkincareAddictionUK, CasualUK, AskUK, unitedkingdom, UKFrugal,
-                  BeautyGuruChatterUK]
+  uk_subreddits: [SkincareAddictionUK, CasualUK, AskUK, unitedkingdom, UKFrugal]
   rising_seed_terms: ["sold out", "restock", "tiktok viral", "where to buy", "back in stock"]
 
 llm:

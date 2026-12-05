@@ -1,0 +1,3887 @@
+{
+ "built": "2026-12-05T19:44:07.701869+00:00",
+ "count": 316,
+ "band": [
+  150000000,
+  7500000000,
+  [
+   "Apparel Manufacturing",
+   "Apparel Retail",
+   "Beverages - Brewers",
+   "Beverages - Non-Alcoholic",
+   "Beverages - Wineries & Distilleries",
+   "Confectioners",
+   "Consumer Electronics",
+   "Department Stores",
+   "Discount Stores",
+   "Electronic Gaming & Multimedia",
+   "Farm Products",
+   "Food Distribution",
+   "Footwear & Accessories",
+   "Furnishings, Fixtures & Appliances",
+   "Grocery Stores",
+   "Home Improvement Retail",
+   "Household & Personal Products",
+   "Internet Retail",
+   "Leisure",
+   "Luxury Goods",
+   "Packaged Foods",
+   "Recreational Vehicles",
+   "Restaurants",
+   "Specialty Retail",
+   "Tobacco"
+  ]
+ ],
+ "stocks": [
+  {
+   "ticker": "GIL",
+   "name": "Gildan Activewear Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 6441364480.0,
+   "brands": [
+    "Gildan Activewear"
+   ]
+  },
+  {
+   "ticker": "KTB",
+   "name": "Kontoor Brands, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 4480368128.0,
+   "brands": [
+    "Kontoor"
+   ]
+  },
+  {
+   "ticker": "PVH",
+   "name": "PVH Corp.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 4274299648.0,
+   "brands": [
+    "PVH"
+   ]
+  },
+  {
+   "ticker": "COLM",
+   "name": "Columbia Sportswear Company",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 3804835072.0,
+   "brands": [
+    "Columbia Sportswear"
+   ]
+  },
+  {
+   "ticker": "FIGS",
+   "name": "FIGS, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 3688418560.0,
+   "brands": [
+    "FIGS scrubs",
+    "FIGS"
+   ]
+  },
+  {
+   "ticker": "ZGN",
+   "name": "Ermenegildo Zegna N.V.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 3686473472.0,
+   "brands": [
+    "Ermenegildo Zegna"
+   ]
+  },
+  {
+   "ticker": "UAA",
+   "name": "Under Armour, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 2061818624.0,
+   "brands": [
+    "Under Armour"
+   ]
+  },
+  {
+   "ticker": "UA",
+   "name": "Under Armour, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 1975909376.0,
+   "brands": [
+    "Under Armour"
+   ]
+  },
+  {
+   "ticker": "GIII",
+   "name": "G-III Apparel Group, Ltd.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 1285437696.0,
+   "brands": [
+    "G-III Apparel"
+   ]
+  },
+  {
+   "ticker": "GOOS",
+   "name": "Canada Goose Holdings Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 731262464.0,
+   "brands": [
+    "Canada Goose"
+   ]
+  },
+  {
+   "ticker": "OXM",
+   "name": "Oxford Industries, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 343601600.0,
+   "brands": [
+    "Oxford Industries"
+   ]
+  },
+  {
+   "ticker": "JXG",
+   "name": "JX Luxventure Group Inc.",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 327011520.0,
+   "brands": [
+    "JX Luxventure"
+   ]
+  },
+  {
+   "ticker": "SGC",
+   "name": "Superior Group of Companies, Inc.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Manufacturing",
+   "market_cap_usd": 213962672.0,
+   "brands": [
+    "Superior Group of Companies"
+   ]
+  },
+  {
+   "ticker": "VSXY",
+   "name": "Victorias Secret & Co.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 6063567872.0,
+   "brands": [
+    "Victorias Secret &"
+   ]
+  },
+  {
+   "ticker": "URBN",
+   "name": "Urban Outfitters, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 6018545664.0,
+   "brands": [
+    "Urban Outfitters"
+   ]
+  },
+  {
+   "ticker": "BOOT",
+   "name": "Boot Barn Holdings, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 4156722944.0,
+   "brands": [
+    "Boot Barn"
+   ]
+  },
+  {
+   "ticker": "AEO",
+   "name": "American Eagle Outfitters, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 3510661376.0,
+   "brands": [
+    "American Eagle Outfitters"
+   ]
+  },
+  {
+   "ticker": "BKE",
+   "name": "The Buckle, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 2103764096.0,
+   "brands": [
+    "Buckle"
+   ]
+  },
+  {
+   "ticker": "CRI",
+   "name": "Carter's, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 1282402944.0,
+   "brands": [
+    "Carter's"
+   ]
+  },
+  {
+   "ticker": "REF",
+   "name": "Reformation Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 1075243648.0,
+   "brands": [
+    "Reformation"
+   ]
+  },
+  {
+   "ticker": "CAL",
+   "name": "Caleres, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 315030432.0,
+   "brands": [
+    "Caleres"
+   ]
+  },
+  {
+   "ticker": "GCO",
+   "name": "Genesco Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 312485984.0,
+   "brands": [
+    "Genesco"
+   ]
+  },
+  {
+   "ticker": "CTRN",
+   "name": "Citi Trends, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 302972128.0,
+   "brands": [
+    "Citi Trends"
+   ]
+  },
+  {
+   "ticker": "SFIX",
+   "name": "Stitch Fix, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 287055840.0,
+   "brands": [
+    "Stitch Fix"
+   ]
+  },
+  {
+   "ticker": "SHOE",
+   "name": "Shoe Station Group Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 282439872.0,
+   "brands": [
+    "Shoe Station"
+   ]
+  },
+  {
+   "ticker": "JILL",
+   "name": "J.Jill, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 278086272.0,
+   "brands": [
+    "J.Jill"
+   ]
+  },
+  {
+   "ticker": "ZUMZ",
+   "name": "Zumiez Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 196631312.0,
+   "brands": [
+    "Zumiez"
+   ]
+  },
+  {
+   "ticker": "LE",
+   "name": "Lands' End, Inc.",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 188014576.0,
+   "brands": [
+    "Lands' End"
+   ]
+  },
+  {
+   "ticker": "CURV",
+   "name": "Torrid Holdings Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 161670688.0,
+   "brands": [
+    "Torrid"
+   ]
+  },
+  {
+   "ticker": "DLTH",
+   "name": "Duluth Holdings Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 157720752.0,
+   "brands": [
+    "Duluth"
+   ]
+  },
+  {
+   "ticker": "CROX",
+   "name": "Crocs, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Footwear & Accessories",
+   "market_cap_usd": 7365846528.0,
+   "brands": [
+    "Crocs",
+    "HEYDUDE",
+    "Jibbitz",
+    "Crocs clogs"
+   ]
+  },
+  {
+   "ticker": "BIRK",
+   "name": "Birkenstock Holding plc",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Footwear & Accessories",
+   "market_cap_usd": 5495399936.0,
+   "brands": [
+    "Birkenstock Holding"
+   ]
+  },
+  {
+   "ticker": "SHOO",
+   "name": "Steven Madden, Ltd.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Footwear & Accessories",
+   "market_cap_usd": 2532394240.0,
+   "brands": [
+    "Steven Madden"
+   ]
+  },
+  {
+   "ticker": "WWW",
+   "name": "Wolverine World Wide, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Footwear & Accessories",
+   "market_cap_usd": 2066125568.0,
+   "brands": [
+    "Wolverine World Wide"
+   ]
+  },
+  {
+   "ticker": "FOSL",
+   "name": "Fossil Group, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Footwear & Accessories",
+   "market_cap_usd": 557400960.0,
+   "brands": [
+    "Fossil",
+    "Skagen"
+   ]
+  },
+  {
+   "ticker": "WEYS",
+   "name": "Weyco Group, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Footwear & Accessories",
+   "market_cap_usd": 472066432.0,
+   "brands": [
+    "Weyco"
+   ]
+  },
+  {
+   "ticker": "RCKY",
+   "name": "Rocky Brands, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Footwear & Accessories",
+   "market_cap_usd": 381885184.0,
+   "brands": [
+    "Rocky"
+   ]
+  },
+  {
+   "ticker": "DBI",
+   "name": "Designer Brands Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Footwear & Accessories",
+   "market_cap_usd": 214718288.0,
+   "brands": [
+    "Designer"
+   ]
+  },
+  {
+   "ticker": "VRA",
+   "name": "Vera Bradley, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Footwear & Accessories",
+   "market_cap_usd": 151476144.0,
+   "brands": [
+    "Vera Bradley"
+   ]
+  },
+  {
+   "ticker": "SIG",
+   "name": "Signet Jewelers Limited",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Luxury Goods",
+   "market_cap_usd": 3797362944.0,
+   "brands": [
+    "Signet Jewelers"
+   ]
+  },
+  {
+   "ticker": "CPRI",
+   "name": "Capri Holdings Limited",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Luxury Goods",
+   "market_cap_usd": 1794150912.0,
+   "brands": [
+    "Capri"
+   ]
+  },
+  {
+   "ticker": "REAL",
+   "name": "The RealReal, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Luxury Goods",
+   "market_cap_usd": 1475355136.0,
+   "brands": [
+    "RealReal"
+   ]
+  },
+  {
+   "ticker": "LUXE",
+   "name": "LuxExperience B.V.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Luxury Goods",
+   "market_cap_usd": 1468245120.0,
+   "brands": [
+    "LuxExperience B.V."
+   ]
+  },
+  {
+   "ticker": "MOV",
+   "name": "Movado Group, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Luxury Goods",
+   "market_cap_usd": 633732736.0,
+   "brands": [
+    "Movado"
+   ]
+  },
+  {
+   "ticker": "ELA",
+   "name": "Envela Corporation",
+   "exchange": "ASE",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Luxury Goods",
+   "market_cap_usd": 282007872.0,
+   "brands": [
+    "Envela"
+   ]
+  },
+  {
+   "ticker": "M",
+   "name": "Macy's, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Department Stores",
+   "market_cap_usd": 5281348096.0,
+   "brands": [
+    "Macy's"
+   ]
+  },
+  {
+   "ticker": "PLBL",
+   "name": "Polibeli Group Ltd",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Department Stores",
+   "market_cap_usd": 3073990912.0,
+   "brands": [
+    "Polibeli"
+   ]
+  },
+  {
+   "ticker": "KSS",
+   "name": "Kohl's Corporation",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Department Stores",
+   "market_cap_usd": 2969424640.0,
+   "brands": [
+    "Kohl's"
+   ]
+  },
+  {
+   "ticker": "ETSY",
+   "name": "Etsy, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 6963711488.0,
+   "brands": [
+    "Etsy"
+   ]
+  },
+  {
+   "ticker": "GLBE",
+   "name": "Global-E Online Ltd.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 6278621184.0,
+   "brands": [
+    "Global-E Online"
+   ]
+  },
+  {
+   "ticker": "VIPS",
+   "name": "Vipshop Holdings Limited",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 5595840000.0,
+   "brands": [
+    "Vipshop"
+   ]
+  },
+  {
+   "ticker": "PTRN",
+   "name": "Pattern Group Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 4016407040.0,
+   "brands": [
+    "Pattern"
+   ]
+  },
+  {
+   "ticker": "RVLV",
+   "name": "Revolve Group, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 1353661184.0,
+   "brands": [
+    "Revolve"
+   ]
+  },
+  {
+   "ticker": "HEPS",
+   "name": "D-Market Elektronik Hizmetler ve Ticaret A.S.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 1110212992.0,
+   "brands": [
+    "D-Market Elektronik Hizmetler ve Ticaret A.S."
+   ]
+  },
+  {
+   "ticker": "LQDT",
+   "name": "Liquidity Services, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 1070318080.0,
+   "brands": [
+    "Liquidity Services"
+   ]
+  },
+  {
+   "ticker": "RERE",
+   "name": "ATRenew Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 870459136.0,
+   "brands": [
+    "ATRenew"
+   ]
+  },
+  {
+   "ticker": "JMIA",
+   "name": "Jumia Technologies AG",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 577263680.0,
+   "brands": [
+    "Jumia Technologies AG"
+   ]
+  },
+  {
+   "ticker": "ZKH",
+   "name": "ZKH Group Limited",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 367884256.0,
+   "brands": [
+    "ZKH"
+   ]
+  },
+  {
+   "ticker": "NEGG",
+   "name": "Newegg Commerce, Inc.",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 207969296.0,
+   "brands": [
+    "Newegg Commerce"
+   ]
+  },
+  {
+   "ticker": "TDUP",
+   "name": "ThredUp Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 175701536.0,
+   "brands": [
+    "ThredUp"
+   ]
+  },
+  {
+   "ticker": "BZUN",
+   "name": "Baozun Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 170783408.0,
+   "brands": [
+    "Baozun"
+   ]
+  },
+  {
+   "ticker": "ASO",
+   "name": "Academy Sports and Outdoors, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 4091301632.0,
+   "brands": [
+    "Academy Sports and Outdoors"
+   ]
+  },
+  {
+   "ticker": "BBWI",
+   "name": "Bath & Body Works, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 3576671488.0,
+   "brands": [
+    "Bath & Body Works"
+   ]
+  },
+  {
+   "ticker": "MNSO",
+   "name": "MINISO Group Holding Limited",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 2743066368.0,
+   "brands": [
+    "MINISO Group Holding"
+   ]
+  },
+  {
+   "ticker": "BOBS",
+   "name": "Bob's Discount Furniture, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 2726605056.0,
+   "brands": [
+    "Bob's Discount Furniture"
+   ]
+  },
+  {
+   "ticker": "RH",
+   "name": "RH",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 1852988416.0,
+   "brands": []
+  },
+  {
+   "ticker": "ARHS",
+   "name": "Arhaus, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 1658542720.0,
+   "brands": [
+    "Arhaus"
+   ]
+  },
+  {
+   "ticker": "SBH",
+   "name": "Sally Beauty Holdings, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 1647655680.0,
+   "brands": [
+    "Sally Beauty"
+   ]
+  },
+  {
+   "ticker": "SVV",
+   "name": "Savers Value Village, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 1500832256.0,
+   "brands": [
+    "Savers Value Village"
+   ]
+  },
+  {
+   "ticker": "EYE",
+   "name": "National Vision Holdings, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 1460635776.0,
+   "brands": [
+    "National Vision"
+   ]
+  },
+  {
+   "ticker": "HZO",
+   "name": "MarineMax, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 1189466112.0,
+   "brands": [
+    "MarineMax"
+   ]
+  },
+  {
+   "ticker": "WINA",
+   "name": "Winmark Corporation",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 891898688.0,
+   "brands": [
+    "Winmark"
+   ]
+  },
+  {
+   "ticker": "WOOF",
+   "name": "Petco Health and Wellness Company, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 693134848.0,
+   "brands": [
+    "Petco Health and Wellness"
+   ]
+  },
+  {
+   "ticker": "BWMX",
+   "name": "Betterware de M\u00e9xico, S.A.P.I. de C.V.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 564617792.0,
+   "brands": [
+    "Betterware de M\u00e9xico, S.A.P.I. de C.V."
+   ]
+  },
+  {
+   "ticker": "QVCG",
+   "name": "QVC Group, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 472999008.0,
+   "brands": [
+    "QVC"
+   ]
+  },
+  {
+   "ticker": "BNED",
+   "name": "Barnes & Noble Education, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 443711744.0,
+   "brands": [
+    "Barnes & Noble Education"
+   ]
+  },
+  {
+   "ticker": "ARKO",
+   "name": "Arko Corp.",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 398222720.0,
+   "brands": [
+    "Arko"
+   ]
+  },
+  {
+   "ticker": "CHPT",
+   "name": "ChargePoint Holdings, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 279518496.0,
+   "brands": [
+    "ChargePoint"
+   ]
+  },
+  {
+   "ticker": "BBW",
+   "name": "Build-A-Bear Workshop, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 235668864.0,
+   "brands": [
+    "Build-A-Bear",
+    "Build-A-Bear Workshop"
+   ]
+  },
+  {
+   "ticker": "EVGO",
+   "name": "EVgo, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 469247680.0,
+   "brands": [
+    "EVgo"
+   ]
+  },
+  {
+   "ticker": "FND",
+   "name": "Floor & Decor Holdings, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Home Improvement Retail",
+   "market_cap_usd": 4985522176.0,
+   "brands": [
+    "Floor & Decor"
+   ]
+  },
+  {
+   "ticker": "HVT",
+   "name": "Haverty Furniture Companies, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Home Improvement Retail",
+   "market_cap_usd": 373251232.0,
+   "brands": [
+    "Haverty Furniture Companies"
+   ]
+  },
+  {
+   "ticker": "HVT-A",
+   "name": "Haverty Furniture Companies, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Home Improvement Retail",
+   "market_cap_usd": 371641696.0,
+   "brands": [
+    "Haverty Furniture Companies"
+   ]
+  },
+  {
+   "ticker": "ALH",
+   "name": "Alliance Laundry Holdings Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 5150921216.0,
+   "brands": [
+    "Alliance Laundry"
+   ]
+  },
+  {
+   "ticker": "HNI",
+   "name": "HNI Corporation",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 3635347968.0,
+   "brands": [
+    "HNI"
+   ]
+  },
+  {
+   "ticker": "TILE",
+   "name": "Interface, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 1811466368.0,
+   "brands": [
+    "Interface"
+   ]
+  },
+  {
+   "ticker": "WHR",
+   "name": "Whirlpool Corporation",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 1602003712.0,
+   "brands": [
+    "Whirlpool"
+   ]
+  },
+  {
+   "ticker": "MBC",
+   "name": "MasterBrand, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 1384119296.0,
+   "brands": [
+    "MasterBrand"
+   ]
+  },
+  {
+   "ticker": "MLKN",
+   "name": "MillerKnoll, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 1316828032.0,
+   "brands": [
+    "MillerKnoll"
+   ]
+  },
+  {
+   "ticker": "LZB",
+   "name": "La-Z-Boy Incorporated",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 1055094592.0,
+   "brands": [
+    "La-Z-Boy"
+   ]
+  },
+  {
+   "ticker": "HBB",
+   "name": "Hamilton Beach Brands Holding Company",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 421719904.0,
+   "brands": [
+    "Hamilton Beach Brands Holding"
+   ]
+  },
+  {
+   "ticker": "ATER",
+   "name": "Aterian, Inc.",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 377110688.0,
+   "brands": [
+    "Aterian"
+   ]
+  },
+  {
+   "ticker": "ETD",
+   "name": "Ethan Allen Interiors Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 362187456.0,
+   "brands": [
+    "Ethan Allen Interiors"
+   ]
+  },
+  {
+   "ticker": "FLXS",
+   "name": "Flexsteel Industries, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 278269504.0,
+   "brands": [
+    "Flexsteel Industries"
+   ]
+  },
+  {
+   "ticker": "LOVE",
+   "name": "The Lovesac Company",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 178994800.0,
+   "brands": [
+    "Lovesac",
+    "Sactionals"
+   ]
+  },
+  {
+   "ticker": "COOK",
+   "name": "Traeger, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 170025184.0,
+   "brands": [
+    "Traeger",
+    "MEATER",
+    "Traeger grill"
+   ]
+  },
+  {
+   "ticker": "BSET",
+   "name": "Bassett Furniture Industries, Incorporated",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 168268976.0,
+   "brands": [
+    "Bassett Furniture Industries"
+   ]
+  },
+  {
+   "ticker": "LCUT",
+   "name": "Lifetime Brands, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 165258272.0,
+   "brands": [
+    "Lifetime"
+   ]
+  },
+  {
+   "ticker": "HOFT",
+   "name": "Hooker Furnishings Corporation",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 150759984.0,
+   "brands": [
+    "Hooker Furnishings"
+   ]
+  },
+  {
+   "ticker": "GOLF",
+   "name": "Acushnet Holdings Corp.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 4870413824.0,
+   "brands": [
+    "Acushnet"
+   ]
+  },
+  {
+   "ticker": "PLNT",
+   "name": "Planet Fitness, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 4166894336.0,
+   "brands": [
+    "Planet Fitness"
+   ]
+  },
+  {
+   "ticker": "MAT",
+   "name": "Mattel, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 3928480000.0,
+   "brands": [
+    "Mattel"
+   ]
+  },
+  {
+   "ticker": "OSW",
+   "name": "OneSpaWorld Holdings Limited",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 3287445248.0,
+   "brands": [
+    "OneSpaWorld"
+   ]
+  },
+  {
+   "ticker": "CALY",
+   "name": "Callaway Golf Company",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 3191707648.0,
+   "brands": [
+    "Callaway Golf"
+   ]
+  },
+  {
+   "ticker": "YETI",
+   "name": "YETI Holdings, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 2692513280.0,
+   "brands": [
+    "YETI",
+    "YETI Rambler"
+   ]
+  },
+  {
+   "ticker": "PTON",
+   "name": "Peloton Interactive, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 2643892992.0,
+   "brands": [
+    "Peloton Interactive"
+   ]
+  },
+  {
+   "ticker": "PRKS",
+   "name": "United Parks & Resorts Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 1732520960.0,
+   "brands": [
+    "United Parks & Resorts"
+   ]
+  },
+  {
+   "ticker": "FUN",
+   "name": "Six Flags Entertainment Corporation",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 1237948928.0,
+   "brands": [
+    "Six Flags Entertainment"
+   ]
+  },
+  {
+   "ticker": "TRON",
+   "name": "Tron Inc.",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 711648128.0,
+   "brands": [
+    "Tron"
+   ]
+  },
+  {
+   "ticker": "LUCK",
+   "name": "Lucky Strike Entertainment Corporation",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 530312832.0,
+   "brands": [
+    "Lucky Strike Entertainment"
+   ]
+  },
+  {
+   "ticker": "JOUT",
+   "name": "Johnson Outdoors Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 476510592.0,
+   "brands": [
+    "Johnson Outdoors"
+   ]
+  },
+  {
+   "ticker": "JAKK",
+   "name": "JAKKS Pacific, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 371609120.0,
+   "brands": [
+    "JAKKS",
+    "JAKKS Pacific"
+   ]
+  },
+  {
+   "ticker": "FNKO",
+   "name": "Funko, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 334158624.0,
+   "brands": [
+    "Funko",
+    "Funko Pop",
+    "Loungefly",
+    "Pop! Mystery",
+    "Loungefly backpack"
+   ]
+  },
+  {
+   "ticker": "ESCA",
+   "name": "Escalade, Incorporated",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 295640800.0,
+   "brands": [
+    "Escalade"
+   ]
+  },
+  {
+   "ticker": "AOUT",
+   "name": "American Outdoor Brands, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 243989632.0,
+   "brands": [
+    "American Outdoor"
+   ]
+  },
+  {
+   "ticker": "XPOF",
+   "name": "Xponential Fitness, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 200236224.0,
+   "brands": [
+    "Xponential Fitness"
+   ]
+  },
+  {
+   "ticker": "CLAR",
+   "name": "Clarus Corporation",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 180720096.0,
+   "brands": [
+    "Black Diamond",
+    "Rhino-Rack",
+    "Clarus"
+   ]
+  },
+  {
+   "ticker": "BC",
+   "name": "Brunswick Corporation",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Recreational Vehicles",
+   "market_cap_usd": 4785091584.0,
+   "brands": [
+    "Brunswick"
+   ]
+  },
+  {
+   "ticker": "DOO",
+   "name": "BRP Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Recreational Vehicles",
+   "market_cap_usd": 3872014848.0,
+   "brands": [
+    "BRP"
+   ]
+  },
+  {
+   "ticker": "THO",
+   "name": "THOR Industries, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Recreational Vehicles",
+   "market_cap_usd": 3849191168.0,
+   "brands": [
+    "THOR Industries"
+   ]
+  },
+  {
+   "ticker": "PII",
+   "name": "Polaris Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Recreational Vehicles",
+   "market_cap_usd": 3545918720.0,
+   "brands": [
+    "Polaris"
+   ]
+  },
+  {
+   "ticker": "HOG",
+   "name": "Harley-Davidson, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Recreational Vehicles",
+   "market_cap_usd": 3439799552.0,
+   "brands": [
+    "Harley-Davidson"
+   ]
+  },
+  {
+   "ticker": "PATK",
+   "name": "Patrick Industries, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Recreational Vehicles",
+   "market_cap_usd": 2755747072.0,
+   "brands": [
+    "Patrick Industries"
+   ]
+  },
+  {
+   "ticker": "LCII",
+   "name": "LCI Industries",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Recreational Vehicles",
+   "market_cap_usd": 2547419392.0,
+   "brands": [
+    "LCI Industries"
+   ]
+  },
+  {
+   "ticker": "WGO",
+   "name": "Winnebago Industries, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Recreational Vehicles",
+   "market_cap_usd": 879062208.0,
+   "brands": [
+    "Winnebago Industries"
+   ]
+  },
+  {
+   "ticker": "MCFT",
+   "name": "MasterCraft Boat Holdings, Inc.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Recreational Vehicles",
+   "market_cap_usd": 535067808.0,
+   "brands": [
+    "MasterCraft Boat"
+   ]
+  },
+  {
+   "ticker": "MBUU",
+   "name": "Malibu Boats, Inc.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Recreational Vehicles",
+   "market_cap_usd": 398962208.0,
+   "brands": [
+    "Malibu Boats"
+   ]
+  },
+  {
+   "ticker": "LVWR",
+   "name": "LiveWire Group, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Recreational Vehicles",
+   "market_cap_usd": 377961120.0,
+   "brands": [
+    "LiveWire"
+   ]
+  },
+  {
+   "ticker": "CAVA",
+   "name": "CAVA Group, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 6997754880.0,
+   "brands": [
+    "CAVA"
+   ]
+  },
+  {
+   "ticker": "JMKE",
+   "name": "Jersey Mike's Subs Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 6343248896.0,
+   "brands": [
+    "Jersey Mike's Subs"
+   ]
+  },
+  {
+   "ticker": "CAKE",
+   "name": "The Cheesecake Factory Incorporated",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 5410807808.0,
+   "brands": [
+    "Cheesecake Factory"
+   ]
+  },
+  {
+   "ticker": "BROS",
+   "name": "Dutch Bros Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 4877934592.0,
+   "brands": [
+    "Dutch Bros"
+   ]
+  },
+  {
+   "ticker": "WING",
+   "name": "Wingstop Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 4290897408.0,
+   "brands": [
+    "Wingstop"
+   ]
+  },
+  {
+   "ticker": "SHAK",
+   "name": "Shake Shack Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 3185241344.0,
+   "brands": [
+    "Shake Shack"
+   ]
+  },
+  {
+   "ticker": "CHA",
+   "name": "Chagee Holdings Limited",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 2527614208.0,
+   "brands": [
+    "Chagee"
+   ]
+  },
+  {
+   "ticker": "WEN",
+   "name": "The Wendy's Company",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 1856968576.0,
+   "brands": [
+    "Wendy's"
+   ]
+  },
+  {
+   "ticker": "CBRL",
+   "name": "Cracker Barrel Old Country Store, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 1682971904.0,
+   "brands": [
+    "Cracker Barrel Old Country Store"
+   ]
+  },
+  {
+   "ticker": "SG",
+   "name": "Sweetgreen, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 1647503360.0,
+   "brands": [
+    "Sweetgreen"
+   ]
+  },
+  {
+   "ticker": "ARCO",
+   "name": "Arcos Dorados Holdings Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 1464108160.0,
+   "brands": [
+    "Arcos Dorados"
+   ]
+  },
+  {
+   "ticker": "BJRI",
+   "name": "BJ's Restaurants, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 1460720640.0,
+   "brands": [
+    "BJ's Restaurants"
+   ]
+  },
+  {
+   "ticker": "BH",
+   "name": "Biglari Holdings Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 1347952768.0,
+   "brands": [
+    "Biglari"
+   ]
+  },
+  {
+   "ticker": "BH-A",
+   "name": "Biglari Holdings Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 1340776320.0,
+   "brands": [
+    "Biglari"
+   ]
+  },
+  {
+   "ticker": "BLMN",
+   "name": "Bloomin' Brands, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 979292352.0,
+   "brands": [
+    "Bloomin'"
+   ]
+  },
+  {
+   "ticker": "FWRG",
+   "name": "First Watch Restaurant Group, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 851208896.0,
+   "brands": [
+    "First Watch Restaurant"
+   ]
+  },
+  {
+   "ticker": "CNNE",
+   "name": "Cannae Holdings, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 679419968.0,
+   "brands": [
+    "Cannae"
+   ]
+  },
+  {
+   "ticker": "PZZA",
+   "name": "Papa John's International, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 620487808.0,
+   "brands": [
+    "Papa John's"
+   ]
+  },
+  {
+   "ticker": "HDL",
+   "name": "Super Hi International Holding Ltd.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 570126656.0,
+   "brands": [
+    "Super Hi International Holding"
+   ]
+  },
+  {
+   "ticker": "LOCO",
+   "name": "El Pollo Loco Holdings, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 471406208.0,
+   "brands": [
+    "El Pollo Loco"
+   ]
+  },
+  {
+   "ticker": "DIN",
+   "name": "Dine Brands Global, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 470531584.0,
+   "brands": [
+    "Dine Brands Global"
+   ]
+  },
+  {
+   "ticker": "PTLO",
+   "name": "Portillo's Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 469346112.0,
+   "brands": [
+    "Portillo's"
+   ]
+  },
+  {
+   "ticker": "BRCB",
+   "name": "Black Rock Coffee Bar, Inc.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 289038336.0,
+   "brands": [
+    "Black Rock Coffee Bar"
+   ]
+  },
+  {
+   "ticker": "KRUS",
+   "name": "Kura Sushi USA, Inc.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 284032320.0,
+   "brands": [
+    "Kura Sushi USA"
+   ]
+  },
+  {
+   "ticker": "JACK",
+   "name": "Jack in the Box Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 275223392.0,
+   "brands": [
+    "Jack in the Box"
+   ]
+  },
+  {
+   "ticker": "RICK",
+   "name": "RCI Hospitality Holdings, Inc.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 205595808.0,
+   "brands": [
+    "RCI Hospitality"
+   ]
+  },
+  {
+   "ticker": "AKO-B",
+   "name": "Embotelladora Andina S.A.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Non - Alcoholic",
+   "market_cap_usd": 4519874560.0,
+   "brands": [
+    "Embotelladora Andina"
+   ]
+  },
+  {
+   "ticker": "FIZZ",
+   "name": "National Beverage Corp.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Non - Alcoholic",
+   "market_cap_usd": 3667722240.0,
+   "brands": [
+    "National Beverage"
+   ]
+  },
+  {
+   "ticker": "AKO-A",
+   "name": "Embotelladora Andina S.A.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Non - Alcoholic",
+   "market_cap_usd": 3628520448.0,
+   "brands": [
+    "Embotelladora Andina"
+   ]
+  },
+  {
+   "ticker": "COCO",
+   "name": "The Vita Coco Company, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Non - Alcoholic",
+   "market_cap_usd": 3528258560.0,
+   "brands": [
+    "Vita Coco",
+    "Runa"
+   ]
+  },
+  {
+   "ticker": "SUJA",
+   "name": "Suja Life, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Non - Alcoholic",
+   "market_cap_usd": 231750080.0,
+   "brands": [
+    "Suja Life"
+   ]
+  },
+  {
+   "ticker": "TAP",
+   "name": "Molson Coors Beverage Company",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Brewers",
+   "market_cap_usd": 7308492288.0,
+   "brands": [
+    "Molson Coors Beverage"
+   ]
+  },
+  {
+   "ticker": "SAM",
+   "name": "The Boston Beer Company, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Brewers",
+   "market_cap_usd": 2208246528.0,
+   "brands": [
+    "Boston Beer"
+   ]
+  },
+  {
+   "ticker": "AGCC",
+   "name": "Agencia Comercial Spirits Ltd",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Wineries & Distilleries",
+   "market_cap_usd": 460810624.0,
+   "brands": [
+    "Agencia Comercial Spirits"
+   ]
+  },
+  {
+   "ticker": "CASK",
+   "name": "Sempreon, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Wineries & Distilleries",
+   "market_cap_usd": 356245632.0,
+   "brands": [
+    "Sempreon"
+   ]
+  },
+  {
+   "ticker": "SNDL",
+   "name": "SNDL Inc.",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Wineries & Distilleries",
+   "market_cap_usd": 331515680.0,
+   "brands": [
+    "SNDL"
+   ]
+  },
+  {
+   "ticker": "TR",
+   "name": "Tootsie Roll Industries, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Confectioners",
+   "market_cap_usd": 2748502272.0,
+   "brands": [
+    "Tootsie Roll Industries"
+   ]
+  },
+  {
+   "ticker": "LW",
+   "name": "Lamb Weston Holdings, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 7245873664.0,
+   "brands": [
+    "Lamb Weston"
+   ]
+  },
+  {
+   "ticker": "PPC",
+   "name": "Pilgrim's Pride Corporation",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 7200507392.0,
+   "brands": [
+    "Pilgrim's Pride"
+   ]
+  },
+  {
+   "ticker": "CPB",
+   "name": "The Campbell's Company",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 6992591360.0,
+   "brands": [
+    "Campbell's"
+   ]
+  },
+  {
+   "ticker": "CAG",
+   "name": "Conagra Brands, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 6927241216.0,
+   "brands": [
+    "Conagra"
+   ]
+  },
+  {
+   "ticker": "INGR",
+   "name": "Ingredion Incorporated",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 5533001728.0,
+   "brands": [
+    "Ingredion"
+   ]
+  },
+  {
+   "ticker": "POST",
+   "name": "Post Holdings, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 3507136256.0,
+   "brands": [
+    "Post"
+   ]
+  },
+  {
+   "ticker": "MZTI",
+   "name": "The Marzetti Company",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 3217280256.0,
+   "brands": [
+    "Marzetti"
+   ]
+  },
+  {
+   "ticker": "FRPT",
+   "name": "Freshpet, Inc.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 3181166336.0,
+   "brands": [
+    "Freshpet"
+   ]
+  },
+  {
+   "ticker": "CENT",
+   "name": "Central Garden & Pet Company",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 2214591232.0,
+   "brands": [
+    "Central Garden & Pet"
+   ]
+  },
+  {
+   "ticker": "CENTA",
+   "name": "Central Garden & Pet Company",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 1963089792.0,
+   "brands": [
+    "Central Garden & Pet"
+   ]
+  },
+  {
+   "ticker": "BRBR",
+   "name": "BellRing Brands, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 1952988160.0,
+   "brands": [
+    "BellRing"
+   ]
+  },
+  {
+   "ticker": "HLF",
+   "name": "Herbalife Ltd.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 1920641792.0,
+   "brands": [
+    "Herbalife"
+   ]
+  },
+  {
+   "ticker": "JJSF",
+   "name": "J&J Snack Foods Corp.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 1738827776.0,
+   "brands": [
+    "J&J Snack Foods"
+   ]
+  },
+  {
+   "ticker": "NOMD",
+   "name": "Nomad Foods Limited",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 1680727680.0,
+   "brands": [
+    "Nomad Foods"
+   ]
+  },
+  {
+   "ticker": "SENEB",
+   "name": "Seneca Foods Corporation",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 1252130176.0,
+   "brands": [
+    "Seneca Foods"
+   ]
+  },
+  {
+   "ticker": "SENEA",
+   "name": "Seneca Foods Corporation",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 1240621056.0,
+   "brands": [
+    "Seneca Foods"
+   ]
+  },
+  {
+   "ticker": "SMPL",
+   "name": "The Simply Good Foods Company",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 1112701824.0,
+   "brands": [
+    "Simply Good Foods"
+   ]
+  },
+  {
+   "ticker": "FLO",
+   "name": "Flowers Foods, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 960728960.0,
+   "brands": [
+    "Flowers Foods"
+   ]
+  },
+  {
+   "ticker": "WEST",
+   "name": "Westrock Coffee Company",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 868645760.0,
+   "brands": [
+    "Westrock Coffee"
+   ]
+  },
+  {
+   "ticker": "JBSS",
+   "name": "John B. Sanfilippo & Son, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 695995968.0,
+   "brands": [
+    "John B. Sanfilippo & Son"
+   ]
+  },
+  {
+   "ticker": "MAMA",
+   "name": "Mama's Creations, Inc.",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 536066720.0,
+   "brands": [
+    "Mama's Creations",
+    "MamaMancini's"
+   ]
+  },
+  {
+   "ticker": "OFRM",
+   "name": "Once Upon A Farm, PBC",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 531539680.0,
+   "brands": [
+    "Once Upon A Farm, PBC"
+   ]
+  },
+  {
+   "ticker": "OTLY",
+   "name": "Oatly Group AB (publ)",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 459541088.0,
+   "brands": [
+    "Oatly Group AB"
+   ]
+  },
+  {
+   "ticker": "BGS",
+   "name": "B&G Foods, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 332677184.0,
+   "brands": [
+    "B&G Foods"
+   ]
+  },
+  {
+   "ticker": "LWAY",
+   "name": "Lifeway Foods, Inc.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 294611776.0,
+   "brands": [
+    "Lifeway",
+    "Lifeway kefir",
+    "Lifeway Foods"
+   ]
+  },
+  {
+   "ticker": "USNA",
+   "name": "USANA Health Sciences, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 253295904.0,
+   "brands": [
+    "USANA Health Sciences"
+   ]
+  },
+  {
+   "ticker": "COOT",
+   "name": "Australian Oilseeds Holdings Limited",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 252384224.0,
+   "brands": [
+    "Australian Oilseeds"
+   ]
+  },
+  {
+   "ticker": "PRE",
+   "name": "Prenetics Global Limited",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 206265552.0,
+   "brands": [
+    "Prenetics Global"
+   ]
+  },
+  {
+   "ticker": "BRCC",
+   "name": "BRC Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 192282512.0,
+   "brands": [
+    "Black Rifle Coffee",
+    "BRC"
+   ]
+  },
+  {
+   "ticker": "NATR",
+   "name": "Nature's Sunshine Products, Inc.",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 179179552.0,
+   "brands": [
+    "Nature's Sunshine",
+    "Nature's Sunshine Products"
+   ]
+  },
+  {
+   "ticker": "NAGE",
+   "name": "Niagen Bioscience, Inc.",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 163937584.0,
+   "brands": [
+    "Niagen Bioscience"
+   ]
+  },
+  {
+   "ticker": "ELF",
+   "name": "e.l.f. Beauty, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 7313605120.0,
+   "brands": [
+    "e.l.f.",
+    "elf cosmetics",
+    "Naturium",
+    "Well People",
+    "Keys Soulcare",
+    "Halo Glow"
+   ]
+  },
+  {
+   "ticker": "IPAR",
+   "name": "Interparfums, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 4519091712.0,
+   "brands": [
+    "Interparfums"
+   ]
+  },
+  {
+   "ticker": "COTY",
+   "name": "Coty Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 3939603456.0,
+   "brands": [
+    "Coty"
+   ]
+  },
+  {
+   "ticker": "NWL",
+   "name": "Newell Brands Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 2756219904.0,
+   "brands": [
+    "Newell"
+   ]
+  },
+  {
+   "ticker": "SPB",
+   "name": "Spectrum Brands Holdings, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 1758557568.0,
+   "brands": [
+    "Spectrum"
+   ]
+  },
+  {
+   "ticker": "EPC",
+   "name": "Edgewell Personal Care Company",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 1326899968.0,
+   "brands": [
+    "Edgewell Personal Care"
+   ]
+  },
+  {
+   "ticker": "HELE",
+   "name": "Helen of Troy Limited",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 837150912.0,
+   "brands": [
+    "Hydro Flask",
+    "OXO",
+    "Osprey",
+    "Drybar",
+    "Curlsmith",
+    "Revlon hair tools"
+   ]
+  },
+  {
+   "ticker": "ODD",
+   "name": "Oddity Tech Ltd.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 600080448.0,
+   "brands": [
+    "IL MAKIAGE",
+    "SpoiledChild",
+    "IL MAKIAGE foundation",
+    "Oddity Tech"
+   ]
+  },
+  {
+   "ticker": "HNST",
+   "name": "The Honest Company, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 507243968.0,
+   "brands": [
+    "Honest Company",
+    "Honest Beauty",
+    "Honest"
+   ]
+  },
+  {
+   "ticker": "MAGN",
+   "name": "Magnera Corporation",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 489354496.0,
+   "brands": [
+    "Magnera"
+   ]
+  },
+  {
+   "ticker": "ACU",
+   "name": "Acme United Corporation",
+   "exchange": "ASE",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 266394400.0,
+   "brands": [
+    "Acme United"
+   ]
+  },
+  {
+   "ticker": "YSG",
+   "name": "Yatsen Holding Limited",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 219774960.0,
+   "brands": [
+    "Yatsen Holding"
+   ]
+  },
+  {
+   "ticker": "NUS",
+   "name": "Nu Skin Enterprises, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 186436944.0,
+   "brands": [
+    "Nu Skin Enterprises"
+   ]
+  },
+  {
+   "ticker": "OLLI",
+   "name": "Ollie's Bargain Outlet Holdings, Inc.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Discount Stores",
+   "market_cap_usd": 5574321152.0,
+   "brands": [
+    "Ollie's Bargain Outlet"
+   ]
+  },
+  {
+   "ticker": "PSMT",
+   "name": "PriceSmart, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Discount Stores",
+   "market_cap_usd": 5387387904.0,
+   "brands": [
+    "PriceSmart"
+   ]
+  },
+  {
+   "ticker": "ACI",
+   "name": "Albertsons Companies, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Grocery Stores",
+   "market_cap_usd": 5833981952.0,
+   "brands": [
+    "Albertsons Companies"
+   ]
+  },
+  {
+   "ticker": "SFM",
+   "name": "Sprouts Farmers Market, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Grocery Stores",
+   "market_cap_usd": 4748135936.0,
+   "brands": [
+    "Sprouts Farmers Market"
+   ]
+  },
+  {
+   "ticker": "WMK",
+   "name": "Weis Markets, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Grocery Stores",
+   "market_cap_usd": 1809819776.0,
+   "brands": [
+    "Weis Markets"
+   ]
+  },
+  {
+   "ticker": "IMKTA",
+   "name": "Ingles Markets, Incorporated",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Grocery Stores",
+   "market_cap_usd": 1369304448.0,
+   "brands": [
+    "Ingles Markets"
+   ]
+  },
+  {
+   "ticker": "GO",
+   "name": "Grocery Outlet Holding Corp.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Grocery Stores",
+   "market_cap_usd": 1085857152.0,
+   "brands": [
+    "Grocery Outlet Holding"
+   ]
+  },
+  {
+   "ticker": "YSWY",
+   "name": "Yesway, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Grocery Stores",
+   "market_cap_usd": 729742080.0,
+   "brands": [
+    "Yesway"
+   ]
+  },
+  {
+   "ticker": "NGVC",
+   "name": "Natural Grocers by Vitamin Cottage, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Grocery Stores",
+   "market_cap_usd": 632154944.0,
+   "brands": [
+    "Natural Grocers by Vitamin Cottage"
+   ]
+  },
+  {
+   "ticker": "DNUT",
+   "name": "Krispy Kreme, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Grocery Stores",
+   "market_cap_usd": 559537472.0,
+   "brands": [
+    "Krispy Kreme"
+   ]
+  },
+  {
+   "ticker": "VLGEA",
+   "name": "Village Super Market, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Grocery Stores",
+   "market_cap_usd": 523383808.0,
+   "brands": [
+    "Village Super Market"
+   ]
+  },
+  {
+   "ticker": "DDL",
+   "name": "Dingdong (Cayman) Limited",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Grocery Stores",
+   "market_cap_usd": 345478272.0,
+   "brands": [
+    "Dingdong"
+   ]
+  },
+  {
+   "ticker": "CHEF",
+   "name": "The Chefs' Warehouse, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Food Distribution",
+   "market_cap_usd": 4704858624.0,
+   "brands": [
+    "Chefs' Warehouse"
+   ]
+  },
+  {
+   "ticker": "UNFI",
+   "name": "United Natural Foods, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Food Distribution",
+   "market_cap_usd": 3049498880.0,
+   "brands": [
+    "United Natural Foods"
+   ]
+  },
+  {
+   "ticker": "ANDE",
+   "name": "The Andersons, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Food Distribution",
+   "market_cap_usd": 1487884160.0,
+   "brands": [
+    "Andersons"
+   ]
+  },
+  {
+   "ticker": "AVO",
+   "name": "Mission Produce, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Food Distribution",
+   "market_cap_usd": 1007424768.0,
+   "brands": [
+    "Mission Produce"
+   ]
+  },
+  {
+   "ticker": "CALM",
+   "name": "Cal-Maine Foods, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Farm Products",
+   "market_cap_usd": 3176321536.0,
+   "brands": [
+    "Cal-Maine Foods"
+   ]
+  },
+  {
+   "ticker": "DOLE",
+   "name": "Dole plc",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Farm Products",
+   "market_cap_usd": 1204936832.0,
+   "brands": [
+    "Dole"
+   ]
+  },
+  {
+   "ticker": "AGRO",
+   "name": "Adecoagro S.A.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Farm Products",
+   "market_cap_usd": 1181673344.0,
+   "brands": [
+    "Adecoagro"
+   ]
+  },
+  {
+   "ticker": "DMC",
+   "name": "Del Monte Corporation",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Farm Products",
+   "market_cap_usd": 1180577536.0,
+   "brands": [
+    "Del Monte"
+   ]
+  },
+  {
+   "ticker": "VITL",
+   "name": "Vital Farms, Inc.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Farm Products",
+   "market_cap_usd": 388141504.0,
+   "brands": [
+    "Vital Farms",
+    "Vital Farms eggs"
+   ]
+  },
+  {
+   "ticker": "AFRI",
+   "name": "Forafric Global PLC",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Farm Products",
+   "market_cap_usd": 350259968.0,
+   "brands": [
+    "Forafric Global"
+   ]
+  },
+  {
+   "ticker": "VFF",
+   "name": "Village Farms International, Inc.",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Farm Products",
+   "market_cap_usd": 298459232.0,
+   "brands": [
+    "Village Farms"
+   ]
+  },
+  {
+   "ticker": "ALCO",
+   "name": "Alico, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Farm Products",
+   "market_cap_usd": 280531872.0,
+   "brands": [
+    "Alico"
+   ]
+  },
+  {
+   "ticker": "LMNR",
+   "name": "Limoneira Company",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Farm Products",
+   "market_cap_usd": 184765152.0,
+   "brands": [
+    "Limoneira"
+   ]
+  },
+  {
+   "ticker": "RLX",
+   "name": "RLX Technology Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Tobacco",
+   "market_cap_usd": 1870049536.0,
+   "brands": [
+    "RLX Technology"
+   ]
+  },
+  {
+   "ticker": "TPB",
+   "name": "Turning Point Brands, Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Tobacco",
+   "market_cap_usd": 1053136832.0,
+   "brands": [
+    "Turning Point"
+   ]
+  },
+  {
+   "ticker": "AIIR",
+   "name": "AIR Global PLC",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Tobacco",
+   "market_cap_usd": 1017024704.0,
+   "brands": [
+    "AIR Global"
+   ]
+  },
+  {
+   "ticker": "UVV",
+   "name": "Universal Corporation",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Consumer Defensive",
+   "industry": "Tobacco",
+   "market_cap_usd": 903853248.0,
+   "brands": [
+    "Universal"
+   ]
+  },
+  {
+   "ticker": "LPL",
+   "name": "LG Display Co., Ltd.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Technology",
+   "industry": "Consumer Electronics",
+   "market_cap_usd": 2470000128.0,
+   "brands": [
+    "LG Display"
+   ]
+  },
+  {
+   "ticker": "SONO",
+   "name": "Sonos, Inc.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Technology",
+   "industry": "Consumer Electronics",
+   "market_cap_usd": 2175172864.0,
+   "brands": [
+    "Sonos",
+    "Sonos Ace"
+   ]
+  },
+  {
+   "ticker": "TBCH",
+   "name": "Turtle Beach Corporation",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Technology",
+   "industry": "Consumer Electronics",
+   "market_cap_usd": 282200480.0,
+   "brands": [
+    "Turtle Beach",
+    "PDP"
+   ]
+  },
+  {
+   "ticker": "DDI",
+   "name": "DoubleDown Interactive Co., Ltd.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Communication Services",
+   "industry": "Electronic Gaming & Multimedia",
+   "market_cap_usd": 775511296.0,
+   "brands": [
+    "DoubleDown Interactive"
+   ]
+  },
+  {
+   "ticker": "PLTK",
+   "name": "Playtika Holding Corp.",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Communication Services",
+   "industry": "Electronic Gaming & Multimedia",
+   "market_cap_usd": 738562432.0,
+   "brands": [
+    "Playtika Holding"
+   ]
+  },
+  {
+   "ticker": "GRVY",
+   "name": "Gravity Co., Ltd.",
+   "exchange": "NGM",
+   "region": "US",
+   "sector": "Communication Services",
+   "industry": "Electronic Gaming & Multimedia",
+   "market_cap_usd": 482114656.0,
+   "brands": [
+    "Gravity"
+   ]
+  },
+  {
+   "ticker": "SOHU",
+   "name": "Sohu.com Limited",
+   "exchange": "NMS",
+   "region": "US",
+   "sector": "Communication Services",
+   "industry": "Electronic Gaming & Multimedia",
+   "market_cap_usd": 355974336.0,
+   "brands": [
+    "Sohu.com"
+   ]
+  },
+  {
+   "ticker": "FIRY",
+   "name": "Firy Inc.",
+   "exchange": "NYQ",
+   "region": "US",
+   "sector": "Communication Services",
+   "industry": "Electronic Gaming & Multimedia",
+   "market_cap_usd": 298516608.0,
+   "brands": [
+    "Firy"
+   ]
+  },
+  {
+   "ticker": "GCL",
+   "name": "GCL Global Holdings Ltd",
+   "exchange": "NCM",
+   "region": "US",
+   "sector": "Communication Services",
+   "industry": "Electronic Gaming & Multimedia",
+   "market_cap_usd": 204813936.0,
+   "brands": [
+    "GCL Global"
+   ]
+  },
+  {
+   "ticker": "JD.L",
+   "name": "JD Sports Fashion Plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 5056140644.00885,
+   "brands": [
+    "JD Sports Fashion"
+   ]
+  },
+  {
+   "ticker": "DEBS.L",
+   "name": "boohoo group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Apparel Retail",
+   "market_cap_usd": 535376553.2926254,
+   "brands": [
+    "boohoo"
+   ]
+  },
+  {
+   "ticker": "DOCS.L",
+   "name": "Dr. Martens plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Footwear & Accessories",
+   "market_cap_usd": 605129631.4009933,
+   "brands": [
+    "Dr. Martens"
+   ]
+  },
+  {
+   "ticker": "MUL.L",
+   "name": "Mulberry Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Footwear & Accessories",
+   "market_cap_usd": 195582808.98447037,
+   "brands": [
+    "Mulberry"
+   ]
+  },
+  {
+   "ticker": "BRBY.L",
+   "name": "Burberry Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Luxury Goods",
+   "market_cap_usd": 5423363851.29364,
+   "brands": [
+    "Burberry"
+   ]
+  },
+  {
+   "ticker": "WOSG.L",
+   "name": "Watches of Switzerland Group PLC",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Luxury Goods",
+   "market_cap_usd": 2224827861.942108,
+   "brands": [
+    "Watches of Switzerland"
+   ]
+  },
+  {
+   "ticker": "RFX.L",
+   "name": "Ramsdens Holdings PLC",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Luxury Goods",
+   "market_cap_usd": 267667738.82545853,
+   "brands": [
+    "Ramsdens"
+   ]
+  },
+  {
+   "ticker": "THG.L",
+   "name": "THG Plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 747310226.7984161,
+   "brands": [
+    "THG"
+   ]
+  },
+  {
+   "ticker": "ASC.L",
+   "name": "ASOS Plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 718811199.751297,
+   "brands": [
+    "ASOS"
+   ]
+  },
+  {
+   "ticker": "0HLU.L",
+   "name": "Baozun Inc.",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Internet Retail",
+   "market_cap_usd": 214199845.70222473,
+   "brands": [
+    "Baozun"
+   ]
+  },
+  {
+   "ticker": "FRAS.L",
+   "name": "Frasers Group Plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 5086874849.81366,
+   "brands": [
+    "Frasers"
+   ]
+  },
+  {
+   "ticker": "DNLM.L",
+   "name": "Dunelm Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 2228667729.102539,
+   "brands": [
+    "Dunelm"
+   ]
+  },
+  {
+   "ticker": "CURY.L",
+   "name": "Currys plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 1839251726.0176392,
+   "brands": [
+    "Currys"
+   ]
+  },
+  {
+   "ticker": "PETS.L",
+   "name": "Pets at Home Group Plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 1585718592.6453247,
+   "brands": [
+    "Pets at Home"
+   ]
+  },
+  {
+   "ticker": "MOON.L",
+   "name": "Moonpig Group PLC",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 974785304.9953156,
+   "brands": [
+    "Moonpig"
+   ]
+  },
+  {
+   "ticker": "HFD.L",
+   "name": "Halfords Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 725909568.5250702,
+   "brands": [
+    "Halfords"
+   ]
+  },
+  {
+   "ticker": "SMWH.L",
+   "name": "WH Smith PLC",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 673216864.0400772,
+   "brands": [
+    "WH Smith"
+   ]
+  },
+  {
+   "ticker": "AO.L",
+   "name": "AO World plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 554908394.3398819,
+   "brands": [
+    "AO World"
+   ]
+  },
+  {
+   "ticker": "DFS.L",
+   "name": "DFS Furniture plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 333532136.14463806,
+   "brands": [
+    "DFS Furniture"
+   ]
+  },
+  {
+   "ticker": "CARD.L",
+   "name": "Card Factory plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Specialty Retail",
+   "market_cap_usd": 323691221.45698166,
+   "brands": [
+    "Card Factory"
+   ]
+  },
+  {
+   "ticker": "WIX.L",
+   "name": "Wickes Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Home Improvement Retail",
+   "market_cap_usd": 646749089.7112579,
+   "brands": [
+    "Wickes"
+   ]
+  },
+  {
+   "ticker": "VIC.L",
+   "name": "Victorian Plumbing Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Home Improvement Retail",
+   "market_cap_usd": 342359768.6890602,
+   "brands": [
+    "Victorian Plumbing"
+   ]
+  },
+  {
+   "ticker": "HWDN.L",
+   "name": "Howden Joinery Group Plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 5502483337.446838,
+   "brands": [
+    "Howden Joinery"
+   ]
+  },
+  {
+   "ticker": "LIKE.L",
+   "name": "Likewise Group Plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Furnishings, Fixtures & Appliances",
+   "market_cap_usd": 203699397.27659225,
+   "brands": [
+    "Likewise"
+   ]
+  },
+  {
+   "ticker": "GAW.L",
+   "name": "Games Workshop Group PLC",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 7108530970.512939,
+   "brands": [
+    "Games Workshop"
+   ]
+  },
+  {
+   "ticker": "BOWL.L",
+   "name": "Hollywood Bowl Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 548704727.725502,
+   "brands": [
+    "Hollywood Bowl"
+   ]
+  },
+  {
+   "ticker": "GYM.L",
+   "name": "The Gym Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 407150971.5148773,
+   "brands": [
+    "Gym"
+   ]
+  },
+  {
+   "ticker": "TUNE.L",
+   "name": "Focusrite plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Leisure",
+   "market_cap_usd": 190481255.7748375,
+   "brands": [
+    "Focusrite"
+   ]
+  },
+  {
+   "ticker": "GRG.L",
+   "name": "Greggs plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 2979625389.9035645,
+   "brands": [
+    "Greggs"
+   ]
+  },
+  {
+   "ticker": "MAB.L",
+   "name": "Mitchells & Butlers plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 2289506646.1303406,
+   "brands": [
+    "Mitchells & Butlers"
+   ]
+  },
+  {
+   "ticker": "SSPG.L",
+   "name": "SSP Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 1734456229.647461,
+   "brands": [
+    "SSP"
+   ]
+  },
+  {
+   "ticker": "JDW.L",
+   "name": "J D Wetherspoon plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 1200164114.7864838,
+   "brands": [
+    "J D Wetherspoon"
+   ]
+  },
+  {
+   "ticker": "DOM.L",
+   "name": "Domino's Pizza Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 1125790815.3063202,
+   "brands": [
+    "Domino's Pizza"
+   ]
+  },
+  {
+   "ticker": "YNGA.L",
+   "name": "Young & Co.'s Brewery, P.L.C.",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 781235304.6246643,
+   "brands": [
+    "Young & Co.'s Brewery, P.L.C."
+   ]
+  },
+  {
+   "ticker": "YNGN.L",
+   "name": "Young & Co.'s Brewery, P.L.C.",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 602137914.0060196,
+   "brands": [
+    "Young & Co.'s Brewery, P.L.C."
+   ]
+  },
+  {
+   "ticker": "FSTA.L",
+   "name": "Fuller, Smith & Turner P.L.C.",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 592734786.8269348,
+   "brands": [
+    "Fuller, Smith & Turner P.L.C."
+   ]
+  },
+  {
+   "ticker": "MARS.L",
+   "name": "Marston's PLC",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Cyclical",
+   "industry": "Restaurants",
+   "market_cap_usd": 393486889.61203,
+   "brands": [
+    "Marston's"
+   ]
+  },
+  {
+   "ticker": "FEVR.L",
+   "name": "Fevertree Drinks PLC",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Non - Alcoholic",
+   "market_cap_usd": 1381633478.496872,
+   "brands": [
+    "Fevertree Drinks"
+   ]
+  },
+  {
+   "ticker": "BAG.L",
+   "name": "A.G. BARR p.l.c.",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Non - Alcoholic",
+   "market_cap_usd": 840831413.8022308,
+   "brands": [
+    "A.G. BARR p.l.c."
+   ]
+  },
+  {
+   "ticker": "NICL.L",
+   "name": "Nichols plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Non - Alcoholic",
+   "market_cap_usd": 533499769.88147736,
+   "brands": [
+    "Nichols"
+   ]
+  },
+  {
+   "ticker": "CCR.L",
+   "name": "C&C Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Beverages - Brewers",
+   "market_cap_usd": 544584840.8621521,
+   "brands": [
+    "C&C"
+   ]
+  },
+  {
+   "ticker": "CWK.L",
+   "name": "Cranswick plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 3621689947.8948975,
+   "brands": [
+    "Cranswick"
+   ]
+  },
+  {
+   "ticker": "TATE.L",
+   "name": "Tate & Lyle plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 3219131399.085205,
+   "brands": [
+    "Tate & Lyle"
+   ]
+  },
+  {
+   "ticker": "GNC.L",
+   "name": "Greencore Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 3183935133.8744507,
+   "brands": [
+    "Greencore"
+   ]
+  },
+  {
+   "ticker": "PFD.L",
+   "name": "Premier Foods plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 2117543928.5142517,
+   "brands": [
+    "Premier Foods"
+   ]
+  },
+  {
+   "ticker": "PRN.L",
+   "name": "Princes Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 1240552507.0713654,
+   "brands": [
+    "Princes"
+   ]
+  },
+  {
+   "ticker": "APN.L",
+   "name": "Applied Nutrition Plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 980538301.2862244,
+   "brands": [
+    "Applied Nutrition"
+   ]
+  },
+  {
+   "ticker": "HFG.L",
+   "name": "Hilton Food Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 842507382.9650269,
+   "brands": [
+    "Hilton Food"
+   ]
+  },
+  {
+   "ticker": "GLB.L",
+   "name": "Glanbia plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Packaged Foods",
+   "market_cap_usd": 5937961814.086792,
+   "brands": [
+    "Glanbia"
+   ]
+  },
+  {
+   "ticker": "TBTG.L",
+   "name": "The Beauty Tech Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 674983448.5579147,
+   "brands": [
+    "Beauty Tech"
+   ]
+  },
+  {
+   "ticker": "PZC.L",
+   "name": "PZ Cussons plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 518830206.0582657,
+   "brands": [
+    "PZ Cussons"
+   ]
+  },
+  {
+   "ticker": "MCB.L",
+   "name": "McBride plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 291165972.45677185,
+   "brands": [
+    "McBride"
+   ]
+  },
+  {
+   "ticker": "W7L.L",
+   "name": "Warpaint London PLC",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Household & Personal Products",
+   "market_cap_usd": 172971259.46430779,
+   "brands": [
+    "Warpaint London"
+   ]
+  },
+  {
+   "ticker": "BME.L",
+   "name": "B&M European Value Retail plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Discount Stores",
+   "market_cap_usd": 4684827132.62085,
+   "brands": [
+    "B&M European Value Retail"
+   ]
+  },
+  {
+   "ticker": "OCDO.L",
+   "name": "Ocado Group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Grocery Stores",
+   "market_cap_usd": 3306765409.3685303,
+   "brands": [
+    "Ocado"
+   ]
+  },
+  {
+   "ticker": "MPE.L",
+   "name": "M.P. Evans Group PLC",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Farm Products",
+   "market_cap_usd": 1293586056.4014435,
+   "brands": [
+    "M.P. Evans"
+   ]
+  },
+  {
+   "ticker": "AEP.L",
+   "name": "AEP Plantations Plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Farm Products",
+   "market_cap_usd": 746343331.0869293,
+   "brands": [
+    "AEP Plantations"
+   ]
+  },
+  {
+   "ticker": "CAM.L",
+   "name": "Camellia Plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Consumer Defensive",
+   "industry": "Farm Products",
+   "market_cap_usd": 174526211.07361603,
+   "brands": [
+    "Camellia"
+   ]
+  },
+  {
+   "ticker": "EVPL.L",
+   "name": "everplay group plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Communication Services",
+   "industry": "Electronic Gaming & Multimedia",
+   "market_cap_usd": 695943228.2769241,
+   "brands": [
+    "everplay"
+   ]
+  },
+  {
+   "ticker": "WVIA.L",
+   "name": "Winvia Entertainment Plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Communication Services",
+   "industry": "Electronic Gaming & Multimedia",
+   "market_cap_usd": 378246374.36907196,
+   "brands": [
+    "Winvia Entertainment"
+   ]
+  },
+  {
+   "ticker": "FDEV.L",
+   "name": "Frontier Developments plc",
+   "exchange": "LSE",
+   "region": "GB",
+   "sector": "Communication Services",
+   "industry": "Electronic Gaming & Multimedia",
+   "market_cap_usd": 222569152.91722107,
+   "brands": [
+    "Frontier Developments"
+   ]
+  },
+  {
+   "ticker": "ZVIA",
+   "name": "Zevia",
+   "exchange": "?",
+   "region": "US",
+   "sector": "",
+   "industry": "",
+   "market_cap_usd": null,
+   "curated_only": true,
+   "brands": [
+    "Zevia"
+   ]
+  },
+  {
+   "ticker": "OLPX",
+   "name": "Olaplex",
+   "exchange": "?",
+   "region": "US",
+   "sector": "",
+   "industry": "",
+   "market_cap_usd": null,
+   "curated_only": true,
+   "brands": [
+    "Olaplex",
+    "Olaplex No. 3"
+   ]
+  },
+  {
+   "ticker": "GPRO",
+   "name": "GoPro",
+   "exchange": "?",
+   "region": "US",
+   "sector": "",
+   "industry": "",
+   "market_cap_usd": null,
+   "curated_only": true,
+   "brands": [
+    "GoPro"
+   ]
+  },
+  {
+   "ticker": "CRSR",
+   "name": "Corsair Gaming",
+   "exchange": "?",
+   "region": "US",
+   "sector": "",
+   "industry": "",
+   "market_cap_usd": null,
+   "curated_only": true,
+   "brands": [
+    "Corsair",
+    "Elgato",
+    "SCUF",
+    "Elgato Stream Deck",
+    "Corsair Gaming"
+   ]
+  },
+  {
+   "ticker": "SOWG",
+   "name": "Sow Good",
+   "exchange": "?",
+   "region": "US",
+   "sector": "",
+   "industry": "",
+   "market_cap_usd": null,
+   "curated_only": true,
+   "brands": [
+    "Sow Good freeze dried candy",
+    "Sow Good"
+   ]
+  },
+  {
+   "ticker": "BYND",
+   "name": "Beyond Meat",
+   "exchange": "?",
+   "region": "US",
+   "sector": "",
+   "industry": "",
+   "market_cap_usd": null,
+   "curated_only": true,
+   "brands": [
+    "Beyond Meat"
+   ]
+  },
+  {
+   "ticker": "LULU",
+   "name": "Lululemon Athletica",
+   "exchange": "?",
+   "region": "US",
+   "sector": "",
+   "industry": "",
+   "market_cap_usd": null,
+   "curated_only": true,
+   "brands": [
+    "Lululemon",
+    "Everywhere Belt Bag",
+    "Lululemon Athletica"
+   ]
+  },
+  {
+   "ticker": "XELB",
+   "name": "Xcel Brands",
+   "exchange": "?",
+   "region": "US",
+   "sector": "",
+   "industry": "",
+   "market_cap_usd": null,
+   "curated_only": true,
+   "brands": [
+    "Halston",
+    "Judith Ripka",
+    "C Wonder",
+    "Xcel"
+   ]
+  }
+ ]
+}

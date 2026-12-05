@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scanner Spanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Same shell as the household budget site: left sidebar on desktop (top bar + pill tabs on phones),
+   white rounded cards on a pale blue-grey page, one blue accent, tap-a-tile sheets for detail. */
+:root {
+  color-scheme: light;
+  --bg: #f3f5fb; --surface: #fff; --surface-2: #f4f6fc; --line: #e7eaf3;
+  --fg: #0f1733; --muted: #6b7391;
+  --blue: #4256f4; --blue-2: #6070ff; --blue-soft: #eef0ff;
+  --green: #0f9a58; --green-dim: #e2f6eb; --red: #e0434a; --red-dim: #fdeced;
+  --amber: #b97400; --amber-dim: #fff3d6;
+  --shadow: 0 1px 2px rgba(16,24,64,.04), 0 6px 20px rgba(16,24,64,.05);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+a { color: var(--blue); }
+
+.shell { display: grid; grid-template-columns: 244px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: #fafbfe; border-right: 1px solid var(--line); padding: 22px 14px; display: flex; flex-direction: column; gap: 22px; }
+.brand { white-space: nowrap; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; letter-spacing: -.01em; padding: 0 8px; }
+.brand .logo { width: 36px; height: 36px; border-radius: 11px; background: linear-gradient(135deg, var(--blue-2), var(--blue)); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 14px rgba(66,86,244,.3); flex: none; }
+.brand .logo svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+nav.tabs { display: flex; flex-direction: column; gap: 4px; }
+nav.tabs a, .side-foot a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; color: #3b4261; text-decoration: none; font-weight: 500; font-size: .95rem; }
+nav.tabs svg, .side-foot svg { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: #7a82a0; }
+nav.tabs a:hover, .side-foot a:hover { background: #eef0f8; color: var(--fg); }
+nav.tabs a[aria-current="page"] { background: #fff; color: var(--fg); font-weight: 700; box-shadow: var(--shadow); }
+nav.tabs a[aria-current="page"] svg { color: var(--blue); }
+nav.tabs .count { margin-left: auto; font-size: .75rem; font-weight: 700; color: var(--muted); }
+.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 2px; }
+.side-foot .cap { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 0 12px 4px; }
+.main-col { min-width: 0; }
+header.top { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; padding: 18px 28px 0; }
+main { padding: 14px 28px 60px; max-width: 1280px; }
+.status { display: inline-flex; align-items: center; gap: 7px; font-size: .82rem; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.status.ok i { background: var(--green); } .status.bad i { background: var(--red); }
+@media (max-width: 900px) {
+  .shell { display: block; min-height: 0; }
+  .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px; border-right: none; border-bottom: 1px solid var(--line); }
+  .side-foot { display: none; }
+  nav.tabs { order: 3; flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 6px; margin: 0 -16px; padding: 0 16px; width: calc(100% + 32px); }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs a { white-space: nowrap; padding: 8px 14px; border-radius: 999px; background: #eef0f8; font-size: .9rem; }
+  nav.tabs svg, nav.tabs .count { display: none; }
+  nav.tabs a[aria-current="page"] { background: var(--blue); color: #fff; box-shadow: none; }
+  header.top { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; padding: 0; }
+  main { padding: 14px 16px 60px; }
+}
+
+h2 { font-weight: 800; font-size: 1.65rem; letter-spacing: -.025em; margin: 0; line-height: 1.2; text-wrap: balance; }
+h3 { font-weight: 700; font-size: 1.02rem; margin: 0 0 14px; letter-spacing: -.01em; }
+.sub { color: var(--muted); font-size: .92rem; margin: 4px 0 0; }
+.view-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 28px 0 12px; }
+.section-head h3 { margin: 0; font-size: 1.15rem; }
+.hint { font-size: .84rem; color: var(--muted); }
+.pos { color: var(--green); } .neg { color: var(--red); }
+
+.grid { display: grid; gap: 16px; }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .g2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 420px) { .grid.g4 { gap: 10px; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; min-width: 0; box-shadow: var(--shadow); }
+.kpi .label { font-weight: 600; font-size: .95rem; }
+.kpi .value { font-weight: 800; font-size: 2rem; letter-spacing: -.03em; line-height: 1.1; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.kpi .note { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+@media (max-width: 420px) { .card { padding: 16px; } .kpi .value { font-size: 1.55rem; } .kpi .label { font-size: .85rem; } }
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex: none; }
+.badge.up { background: var(--green-dim); color: var(--green); }
+.badge.down { background: var(--red-dim); color: var(--red); }
+.badge.warn { background: var(--amber-dim); color: var(--amber); }
+.badge.flat { background: #eef0f7; color: var(--muted); }
+.badge.blue { background: var(--blue-soft); color: var(--blue); }
+
+.hero { position: relative; overflow: hidden; border-radius: 24px; padding: 24px 26px; color: #fff; background: radial-gradient(120% 140% at 100% 0%, #7584ff 0%, rgba(117,132,255,0) 55%), linear-gradient(135deg, #4a5cf6, #3443dc); box-shadow: 0 14px 30px rgba(66,86,244,.28); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: end; margin-bottom: 16px; }
+.hero.win { background: radial-gradient(120% 140% at 100% 0%, #3fd18b 0%, rgba(63,209,139,0) 55%), linear-gradient(135deg, #12a865, #0b7f4b); box-shadow: 0 14px 30px rgba(15,154,88,.28); }
+.hero .label { font-weight: 600; opacity: .85; }
+.hero .big { font-size: 2.5rem; font-weight: 800; letter-spacing: -.035em; line-height: 1.08; margin-top: 6px; }
+.hero .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.hero .chip { background: rgba(255,255,255,.16); border-radius: 999px; padding: 5px 12px; font-size: .84rem; font-weight: 600; color: #fff; text-decoration: none; }
+.hero a.chip:hover { background: rgba(255,255,255,.26); }
+.bars { display: flex; align-items: flex-end; justify-content: flex-end; gap: 4px; height: 96px; }
+.bars span { flex: 1; min-width: 4px; max-width: 18px; background: rgba(255,255,255,.35); border-radius: 4px 4px 2px 2px; position: relative; }
+.bars span.hit { background: #fff; }
+.bars-cap { font-size: .78rem; opacity: .8; margin-top: 6px; text-align: right; }
+@media (max-width: 720px) { .hero { grid-template-columns: minmax(0, 1fr); padding: 20px; } .hero .big { font-size: 1.9rem; } .bars { height: 60px; } }
+
+.tiles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.tile { text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 14px; box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0; transition: transform .12s, box-shadow .12s, border-color .12s; }
+.tile:hover { border-color: #cfd5f7; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(16,24,64,.05), 0 12px 28px rgba(16,24,64,.08); }
+.tile-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.tile-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-val { font-weight: 800; font-size: 1.35rem; letter-spacing: -.025em; margin-top: 6px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-note { font-size: .83rem; color: var(--muted); }
+.pips { display: flex; gap: 4px; margin-top: 10px; }
+.pips i { flex: 1; height: 6px; border-radius: 3px; background: #e3e6f1; }
+.pips i.PASS { background: var(--green); } .pips i.FAIL { background: var(--red); }
+.pips i.NO_DATA { background: #c3c8db; } .pips i.DATA_UNAVAILABLE_RETRY { background: var(--amber); }
+@media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tile { padding: 13px 12px 12px; border-radius: 16px; } .tile-val { font-size: 1.12rem; } }
+
+.empty { text-align: center; padding: 34px 20px; color: var(--muted); }
+.empty b { display: block; color: var(--fg); font-size: 1.05rem; margin-bottom: 4px; }
+
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th { text-align: left; font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; padding: 0 10px 8px; }
+td { padding: 10px; border-top: 1px solid var(--line); vertical-align: top; font-variant-numeric: tabular-nums; }
+.tscroll { overflow-x: auto; margin: 0 -6px; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); }
+
+.gate { display: flex; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.gate:first-child { border-top: none; }
+.gate .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 800; flex: none; }
+.gate .ic.PASS { background: var(--green-dim); color: var(--green); }
+.gate .ic.FAIL { background: var(--red-dim); color: var(--red); }
+.gate .ic.NO_DATA { background: #eef0f7; color: var(--muted); }
+.gate .ic.DATA_UNAVAILABLE_RETRY { background: var(--amber-dim); color: var(--amber); }
+.gate b { display: block; font-size: .92rem; }
+.gate span { font-size: .86rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.sheet-bg { position: fixed; inset: 0; z-index: 40; background: rgba(15,23,51,.38); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.sheet { background: #fff; border-radius: 24px; width: min(620px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; padding: 22px; box-shadow: 0 30px 80px rgba(15,23,51,.28); overscroll-behavior: contain; animation: pop .16s ease-out; }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.sheet-head h3 { margin: 0; font-size: 1.25rem; }
+.sheet .close { border: none; background: #eef0f7; width: 38px; height: 38px; border-radius: 50%; font-size: 1.3rem; line-height: 1; padding: 0; flex: none; color: var(--fg); cursor: pointer; }
+.sheet-sec { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+.fact { background: var(--surface-2); border-radius: 14px; padding: 10px 12px; }
+.fact small { display: block; color: var(--muted); font-size: .76rem; font-weight: 600; }
+.fact b { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .sheet-bg { align-items: flex-end; padding: 0; } .sheet { border-radius: 24px 24px 0 0; max-height: 92vh; padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px)); animation: up .2s ease-out; } }
+@keyframes pop { from { transform: scale(.97); opacity: 0; } }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+body.sheet-open { overflow: hidden; }
+
+.btn { font: inherit; font-weight: 600; font-size: .9rem; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--fg); padding: 9px 16px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: #c9cfe6; background: #fafbff; }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(66,86,244,.25); }
+.btn.primary:hover { background: #3647e6; }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.rule { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.rule:first-of-type { border-top: none; }
+.rule .n { width: 30px; height: 30px; border-radius: 10px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-weight: 800; font-size: .85rem; flex: none; }
+.rule b { display: block; } .rule span { color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg></span>Scanner Spanner</div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="side-foot">
+      <div class="cap">Run on GitHub</div>
+      <a id="lnk-scan" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Run a scan</a>
+      <a id="lnk-lookup" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Check a product</a>
+      <a id="lnk-backtest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Backtest</a>
+      <a id="lnk-track" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Track a position</a>
+    </div>
+  </aside>
+  <div class="main-col">
+    <header class="top"><span class="status" id="status"><i></i>Loading…</span></header>
+    <main id="main"><div class="card empty">Loading…</div></main>
+  </div>
+</div>
+<div id="sheet-root"></div>
+
+<script>
+"use strict";
+const VIEWS = [
+  ["today", "Today", '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],
+  ["signals", "Signals", '<path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/>'],
+  ["positions", "Positions", '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'],
+  ["backtests", "Backtests", '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'],
+  ["lookups", "Lookups", '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'],
+  ["history", "History", '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'],
+  ["rules", "Rules", '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'],
+];
+const VERDICT = {
+  UNDENIABLE: ["up", "Undeniable"], CONTRARIAN_TURNAROUND: ["blue", "Turnaround"],
+  LATE_ENTRY: ["warn", "Late entry"], REJECTED: ["flat", "Rejected"],
+  DATA_UNAVAILABLE_RETRY: ["warn", "Retry queued"],
+};
+const ICON = { PASS: "✓", FAIL: "✕", NO_DATA: "?", DATA_UNAVAILABLE_RETRY: "↻" };
+let D = null;
+
+// Repo for "Run on GitHub" links: <owner>.github.io/<repo>/, else the default.
+const REPO = (() => {
+  const h = location.hostname.match(/^([^.]+)\.github\.io$/);
+  const seg = location.pathname.split("/").filter(Boolean)[0];
+  return h && seg ? `${h[1]}/${seg}` : "Isaac-make/scannerspanner";
+})();
+const GH = `https://github.com/${REPO}`;
+const wf = f => `${GH}/actions/workflows/${f}`;
+document.getElementById("lnk-scan").href = wf("daily-scan.yml");
+document.getElementById("lnk-lookup").href = wf("manual-lookup.yml");
+document.getElementById("lnk-backtest").href = wf("backtest.yml");
+document.getElementById("lnk-track").href = wf("track-position.yml");
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const badge = v => { const [k, t] = VERDICT[v] || ["flat", v || "—"]; return `<span class="badge ${k}">${esc(t)}</span>`; };
+const pct = (x, plus = true) => x == null || x === "" ? "—" : `${plus && +x > 0 ? "+" : ""}${(+x).toFixed(1)}%`;
+const pcls = x => x == null ? "" : +x >= 0 ? "pos" : "neg";
+const money = x => x == null || x === "" ? "—" : `$${(+x).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+const capfmt = x => x >= 1e9 ? `$${(x / 1e9).toFixed(1)}B` : `$${Math.round(x / 1e6)}M`;
+const fdate = s => { if (!s) return "—"; const d = new Date(s.length <= 10 ? s + "T12:00:00Z" : s); return isNaN(d) ? esc(s) : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); };
+const ago = s => { const m = (Date.now() - new Date(s)) / 6e4; return m < 60 ? `${Math.max(1, Math.round(m))} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+
+function tile(ev, i, src) {
+  const m = ev.metrics || {};
+  const val = ev.verdict === "REJECTED" ? (ev.first_issue || "—") : (m.surge_pct != null ? `${pct(m.surge_pct)} search` : (m.price != null ? money(m.price) : "—"));
+  return `<button class="tile" data-src="${src}" data-i="${i}">
+    <div class="tile-top"><span class="tile-name">${esc(ev.ticker || "no ticker")}</span>${badge(ev.verdict)}</div>
+    <div class="tile-val" title="${esc(val)}">${esc(val)}</div>
+    <div class="tile-note">${esc(ev.product)}${ev.as_of ? ` · as of ${fdate(ev.as_of)}` : ""}</div>
+    <div class="pips">${(ev.gates || []).map(g => `<i class="${esc(g.status)}" title="${esc(g.name)}: ${esc(g.status)}"></i>`).join("")}</div>
+  </button>`;
+}
+
+function forwardTable(fwd) {
+  if (!fwd) return "";
+  if (fwd.error) return `<p class="hint">Forward returns unavailable: ${esc(fwd.error)}</p>`;
+  const rows = Object.entries(fwd.horizons || {}).map(([h, v]) => `<tr><td><b>${esc(h)}</b></td>
+    <td class="${pcls(v.return_pct)}">${pct(v.return_pct)}</td><td class="pos">${pct(v.peak_gain_pct)}</td>
+    <td class="neg">${pct(v.max_drawdown_pct, false)}</td><td class="hint">${v.status === "pending" ? "so far, still running" : "to " + fdate(v.through)}</td></tr>`).join("");
+  const earn = fwd.next_earnings ? `<p class="hint" style="margin:10px 0 0">Next earnings ${fdate(fwd.next_earnings)} → return at first close after the report:
+    <b class="${pcls(fwd.return_at_earnings_pct)}">${fwd.return_at_earnings_pct == null ? "pending" : pct(fwd.return_at_earnings_pct)}</b></p>` : "";
+  return `<div class="sheet-sec"><h3>What happened next</h3><p class="hint" style="margin:-8px 0 10px">Entry ${fdate(fwd.entry_date)} at ${money(fwd.entry_price)}</p>
+    <div class="tscroll"><table><tr><th>After</th><th>Return</th><th>Peak</th><th>Worst dip</th><th></th></tr>${rows}</table></div>${earn}</div>`;
+}
+
+function openSheet(ev) {
+  const m = ev.metrics || {};
+  const facts = [["Price", money(m.price)], ["Market cap", m.market_cap_fmt || "—"], ["30-day search surge", pct(m.surge_pct)],
+    ["Breakout in", (m.breakout_geos || []).join(" + ") || "—"], ["Next earnings", m.next_earnings ? fdate(m.next_earnings) : "—"],
+    ["Revenue YoY", pct(m.revenue_yoy_pct)], ["Finance-press mentions", m.financial_news_mentions ?? "—"], ["MSRP", money(ev.msrp)]];
+  const proof = [m.scarcity_proof && `<b>Scarcity:</b> ${esc(m.scarcity_proof)}`, m.mass_market_proof && `<b>Mass market:</b> ${esc(m.mass_market_proof)}`].filter(Boolean);
+  document.getElementById("sheet-root").innerHTML = `<div class="sheet-bg" id="sbg"><div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head"><div><h3>${esc(ev.product)} → ${esc(ev.ticker || "no public parent")}</h3>
+      <p class="sub">${esc(ev.company || "")}${ev.as_of ? ` · backtest as of ${fdate(ev.as_of)}` : ""}${ev.origin ? ` · found via ${esc(ev.origin)}` : ""}</p></div>
+      <button class="close" aria-label="Close">×</button></div>
+    ${badge(ev.verdict)} ${(ev.flags || []).filter(f => !f.startsWith("retry_round")).map(f => `<span class="badge flat">${esc(f)}</span>`).join(" ")}
+    <div class="facts">${facts.map(([k, v]) => `<div class="fact"><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>
+    ${proof.length ? `<p style="margin:12px 0 0;font-size:.9rem">${proof.join("<br>")}</p>` : ""}
+    <div class="sheet-sec"><h3>Gate by gate</h3>${(ev.gates || []).map(g => `<div class="gate"><span class="ic ${esc(g.status)}">${ICON[g.status] || "·"}</span>
+      <div><b>${esc(g.name)}</b><span>${esc(g.summary)}</span></div></div>`).join("") || '<p class="hint">No gates ran.</p>'}</div>
+    ${forwardTable(ev.forward)}
+  </div></div>`;
+  document.body.classList.add("sheet-open");
+  const close = () => { document.getElementById("sheet-root").innerHTML = ""; document.body.classList.remove("sheet-open"); };
+  document.querySelector("#sbg .close").onclick = close;
+  document.getElementById("sbg").onclick = e => { if (e.target.id === "sbg") close(); };
+  document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
+}
+
+const SRC = {};
+function wireTiles() {
+  document.querySelectorAll("[data-src]").forEach(el => el.onclick = () => openSheet(SRC[el.dataset.src][+el.dataset.i]));
+}
+const head = (t, s, right = "") => `<div class="view-head"><div><h2>${t}</h2><p class="sub">${s}</p></div>${right}</div>`;
+const empty = (t, s, btn = "") => `<div class="card empty"><b>${t}</b>${s}${btn ? `<div style="margin-top:14px">${btn}</div>` : ""}</div>`;
+
+const R = {
+  today() {
+    const L = D.latest, h = D.history || [];
+    if (!L) return head("Today", "Daily scan of every consumer stock on NASDAQ, NYSE and the LSE.") +
+      empty("No scan has run yet", "The daily scan runs at 11:00 UTC. You can also start one by hand.",
+        `<a class="btn primary" href="${wf("daily-scan.yml")}" target="_blank" rel="noopener">Run a scan on GitHub</a>`) + R.backtestsPreview();
+    const evs = L.evaluations || [];
+    const alerts = evs.filter(e => e.verdict === "UNDENIABLE" || e.verdict === "CONTRARIAN_TURNAROUND");
+    const late = evs.filter(e => e.verdict === "LATE_ENTRY"), retry = evs.filter(e => e.verdict === "DATA_UNAVAILABLE_RETRY");
+    const meta = L.meta || {}, uni = meta.universe_stocks || {};
+    const last = h.slice(0, 30).reverse(), mx = Math.max(1, ...last.map(r => r.candidates));
+    const order = { UNDENIABLE: 0, CONTRARIAN_TURNAROUND: 1, LATE_ENTRY: 2, DATA_UNAVAILABLE_RETRY: 3, REJECTED: 4 };
+    SRC.today = [...evs].sort((a, b) => (order[a.verdict] ?? 9) - (order[b.verdict] ?? 9));
+    return head("Today", `Latest scan ${fdate(L.timestamp)} · ${ago(L.timestamp)}`) +
+      `<section class="hero ${alerts.length ? "win" : ""}"><div>
+        <div class="label">${alerts.length ? "Passed every gate" : "Zero-noise rule"}</div>
+        <div class="big">${alerts.length ? `${alerts.length} undeniable signal${alerts.length > 1 ? "s" : ""}` : "No undeniable signals today"}</div>
+        <div class="chips"><span class="chip">${uni.total ?? "—"} stocks scanned</span><span class="chip">${evs.length} candidates checked</span>
+          ${meta.runtime_sec ? `<span class="chip">${Math.round(meta.runtime_sec / 60)} min run</span>` : ""}
+          <a class="chip" href="${GH}/blob/HEAD/data/scan_log.md" target="_blank" rel="noopener">Scan log ↗</a></div></div>
+        <div><div class="bars">${last.map(r => `<span class="${r.alerts ? "hit" : ""}" style="height:${Math.max(6, 100 * r.candidates / mx)}%" title="${esc(r.date)}: ${r.candidates} candidates, ${r.alerts} signals"></span>`).join("")}</div>
+        <div class="bars-cap">Candidates per day · white = signal day</div></div></section>
+      <div class="grid g4">
+        ${kpi("Signals", alerts.length, "Undeniable or turnaround")}
+        ${kpi("Late entries", late.length, "Price already ran >20%")}
+        ${kpi("Retry queue", retry.length, (meta.still_rate_limited || []).length ? "Rate-limited, re-checked next run" : "Nothing waiting")}
+        ${kpi("Positions", (D.positions || []).length, (L.exit_events || []).length ? `${L.exit_events.length} exit alert(s)` : "No exit alerts")}
+      </div>
+      <div class="section-head"><h3>Candidates checked</h3><span class="hint">Tap one to see each gate · bars: green pass, red fail, amber retry</span></div>
+      ${SRC.today.length ? `<div class="tiles">${SRC.today.map((e, i) => tile(e, i, "today")).join("")}</div>` : empty("No candidates", "Nothing reached the gates on this run.")}`;
+  },
+  backtestsPreview() {
+    if (!(D.backtests || []).length) return "";
+    SRC.bt = D.backtests;
+    return `<div class="section-head"><h3>Recent backtests</h3><a class="hint" href="#backtests">See all</a></div>
+      <div class="tiles">${D.backtests.slice(0, 4).map((e, i) => btTile(e, i)).join("")}</div>`;
+  },
+  signals() {
+    const s = D.signals || [];
+    return head("Signals", "Every alert and late entry the scanner has logged (data/signals.csv).") + (s.length ?
+      `<div class="card"><div class="tscroll"><table><tr><th>Date</th><th>Verdict</th><th>Ticker</th><th>Price</th><th>Cap</th><th>Product</th><th>Surge</th><th>Scarcity proof</th><th>Earnings</th></tr>
+      ${s.map(r => `<tr><td>${fdate(r.date)}</td><td>${badge(r.verdict)}</td><td><b>${esc(r.ticker)}</b></td><td>${money(r.current_price)}</td>
+        <td>${esc(r.market_cap)}</td><td>${esc(r.viral_product)}</td><td>${pct(r.surge_30d_pct)}</td><td class="hint">${esc(r.scarcity_proof || "—")}</td><td>${fdate(r.next_earnings)}</td></tr>`).join("")}
+      </table></div></div>` : empty("No signals yet", "The scanner only logs a signal when every gate passes, so quiet days are normal."));
+  },
+  positions() {
+    const p = D.positions || [], ev = (D.latest || {}).exit_events || [];
+    return head("Positions", "Held stocks from watchlist.json. The daily run checks each one for exit signals.",
+      `<a class="btn primary" href="${wf("track-position.yml")}" target="_blank" rel="noopener">Add / remove on GitHub</a>`) +
+      (ev.length ? `<div class="card" style="margin-bottom:16px"><h3>Latest exit alerts</h3>${ev.map(e => `<div class="gate"><span class="ic FAIL">!</span><div><b>${esc(e.type)} · ${esc(e.ticker)}</b><span>${esc(e.message)}</span></div></div>`).join("")}</div>` : "") +
+      (p.length ? `<div class="tiles">${p.map(x => { const l = x.latest || {}; return `<div class="tile" style="cursor:default">
+        <div class="tile-top"><span class="tile-name">${esc(x.ticker)}</span><span class="badge ${l.gain_pct == null ? "flat" : l.gain_pct >= 0 ? "up" : "down"}">${pct(l.gain_pct)}</span></div>
+        <div class="tile-val">${money(l.price ?? x.entry_price)}</div>
+        <div class="tile-note">${esc(x.product)} · entry ${money(x.entry_price)} on ${fdate(x.entry_date)}</div>
+        <div class="tile-note">Next earnings ${l.next_earnings ? fdate(l.next_earnings) : "—"} · press mentions ${esc(l.financial_mentions ?? "—")}</div></div>`; }).join("")}</div>`
+        : empty("No positions tracked", "Add one and the daily run watches it for press coverage, a fading trend, earnings dates and a +40% move."));
+  },
+  backtests() {
+    SRC.bt = D.backtests || [];
+    return head("Backtests", "The same rules replayed on a past date, using only data from before it.",
+      `<a class="btn primary" href="${wf("backtest.yml")}" target="_blank" rel="noopener">Run a backtest on GitHub</a>`) +
+      (SRC.bt.length ? `<div class="tiles">${SRC.bt.map((e, i) => btTile(e, i)).join("")}</div>` : empty("No backtests yet", "Run the backtest workflow with “samples” ticked to load the preset cases."));
+  },
+  lookups() {
+    SRC.lk = D.lookups || [];
+    return head("Lookups", "Products you checked by hand against today's live gates.",
+      `<a class="btn primary" href="${wf("manual-lookup.yml")}" target="_blank" rel="noopener">Check a product on GitHub</a>`) +
+      (SRC.lk.length ? `<div class="tiles">${SRC.lk.map((e, i) => tile(e, i, "lk")).join("")}</div>` : empty("No lookups yet", "Type any product into the lookup workflow and it runs through every gate."));
+  },
+  history() {
+    const h = D.history || [];
+    return head("History", "One row per daily scan.") + (h.length ? `<div class="card"><div class="tscroll"><table>
+      <tr><th>Date</th><th>Candidates</th><th>Signals</th><th>Late</th><th>Retry</th><th>Exit alerts</th><th>Run time</th></tr>
+      ${h.map(r => `<tr><td><a href="${GH}/blob/HEAD/data/runs/${esc(r.date)}.json" target="_blank" rel="noopener">${fdate(r.date)}</a></td><td>${r.candidates}</td>
+        <td>${r.alerts ? `<span class="badge up">${r.alerts}</span>` : "0"}</td><td>${r.late}</td><td>${r.retry}</td><td>${r.exit_events}</td>
+        <td class="hint">${r.runtime_sec ? Math.round(r.runtime_sec / 60) + " min" : "—"}</td></tr>`).join("")}</table></div></div>`
+      : empty("No scans yet", "The first daily run will appear here."));
+  },
+  rules() {
+    const r = D.rules, u = D.universe;
+    const rows = [
+      ["Regional breakout", `Google searches up more than ${r.surge_min}% in ${r.require_all_geos ? "both the US and the UK" : "either the US or the UK"}, peaking within 30 days, plus at least one more signal: Reddit, YouTube, consumer news or eBay/retail scarcity.`],
+      ["Market cap", `${capfmt(r.cap_min)} to ${capfmt(r.cap_max)}, public, the company owns the product (no licensing or royalty traps).`],
+      ["Earnings catalyst", `Next earnings report ${r.earnings_min}–${r.earnings_max} days away.`],
+      ["Fundamental health", "Revenue growing year on year with no guidance cuts. A shrinking company can still pass as a Turnaround if the stock is down 25%+ over 6 months and the product is surging."],
+      ["Scarcity", `Proven stockouts, or eBay resale ${r.resale_min}%+ over retail price.`],
+      ["Mass market", "Amazon top-100 for 7+ days, or repeated sell-outs across big retailers. Rules out tiny limited drops."],
+      ["Wall Street silence", `At most one minor finance-press mention. ${r.parity_articles}+ mainstream stories or any analyst note disqualifies.`],
+      ["Don't chase", `If the stock already rose more than ${r.max_30d_gain}% in 30 days, it's logged as Late entry and no alert is sent.`],
+      ["Exit rules", `Sell signals for tracked positions: Wall Street catches on, searches fall ${r.exit_trend_drop}%+ from peak, resale falls to retail price, a +${r.exit_gain}% move, or the morning of earnings.`],
+    ];
+    return head("Rules", "Every gate must pass. Missing data never passes, and rate-limited data is retried rather than rejected.") +
+      `<div class="card">${rows.map(([t, s], i) => `<div class="rule"><span class="n">${i + 1}</span><div><b>${t}</b><span>${s}</span></div></div>`).join("")}</div>` +
+      (u ? `<p class="hint" style="margin-top:14px">Universe: ${u.count} consumer stocks (${Object.entries(u.by_region || {}).map(([k, v]) => `${v} ${k}`).join(", ")}), rebuilt ${fdate(u.built)}.</p>` : "") +
+      `<p class="hint">Thresholds live in <a href="${GH}/blob/HEAD/config/settings.yaml" target="_blank" rel="noopener">config/settings.yaml</a>.</p>`;
+  },
+};
+function kpi(label, value, note) { return `<div class="card kpi"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></div>`; }
+function btTile(ev, i) {
+  // Longest horizon that has fully happened; else the partial move so far.
+  const h = (ev.forward || {}).horizons || {};
+  const done = ["90d", "60d", "30d"].find(k => h[k] && h[k].status !== "pending" && h[k].return_pct != null);
+  const part = ["90d", "60d", "30d"].find(k => h[k] && h[k].return_pct != null);
+  const ret = done ? h[done].return_pct : part ? h[part].return_pct : null;
+  const when = done ? `${parseInt(done)} days after` : part ? `so far (to ${fdate(h[part].through)})` : "Forward returns not in yet";
+  return `<button class="tile" data-src="bt" data-i="${i}">
+    <div class="tile-top"><span class="tile-name">${esc(ev.ticker)} · ${esc(ev.product)}</span>${badge(ev.verdict)}</div>
+    <div class="tile-val ${pcls(ret)}">${ret == null ? "pending" : pct(ret)}</div>
+    <div class="tile-note">${when} · as of ${fdate(ev.as_of)}</div>
+    <div class="pips">${(ev.gates || []).map(g => `<i class="${esc(g.status)}" title="${esc(g.name)}: ${esc(g.status)}"></i>`).join("")}</div>
+  </button>`;
+}
+
+function render() {
+  const view = (location.hash.slice(1) || "today");
+  const v = VIEWS.some(x => x[0] === view) ? view : "today";
+  const counts = { signals: (D.signals || []).length, positions: (D.positions || []).length, backtests: (D.backtests || []).length, lookups: (D.lookups || []).length };
+  document.getElementById("tabs").innerHTML = VIEWS.map(([k, t, ic]) =>
+    `<a href="#${k}" ${k === v ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24">${ic}</svg>${t}${counts[k] ? `<span class="count">${counts[k]}</span>` : ""}</a>`).join("");
+  document.getElementById("main").innerHTML = R[v]();
+  wireTiles();
+  window.scrollTo(0, 0);
+}
+
+async function load() {
+  const st = document.getElementById("status");
+  try {
+    const res = await fetch(`data/site.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    D = await res.json();
+    st.className = "status ok"; st.innerHTML = `<i></i>Updated ${ago(D.generated)}`;
+    render();
+  } catch (e) {
+    st.className = "status bad"; st.innerHTML = "<i></i>No data yet";
+    document.getElementById("main").innerHTML = empty("Waiting for the first run",
+      "data/site.json appears after the first scan, lookup or backtest runs on GitHub.",
+      `<a class="btn primary" href="${wf("daily-scan.yml")}" target="_blank" rel="noopener">Run a scan</a>`);
+  }
+}
+window.addEventListener("hashchange", () => D && render());
+load();
+</script>
+</body>
+</html>

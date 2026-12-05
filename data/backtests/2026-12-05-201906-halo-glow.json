@@ -1,0 +1,235 @@
+{
+  "timestamp": "2026-12-05T20:19:06.293475+00:00",
+  "kind": "backtest",
+  "verdict": "REJECTED",
+  "as_of": "2022-09-20",
+  "flags": [],
+  "candidate": {
+    "product": "Halo Glow",
+    "ticker": "ELF",
+    "company": "e.l.f. Beauty",
+    "relationship": "owner",
+    "msrp": 14.0,
+    "msrp_source": "watchlist",
+    "retailer_urls": [],
+    "asin_us": null,
+    "asin_uk": null,
+    "origin": "backtest",
+    "notes": []
+  },
+  "metrics": {
+    "product": "Halo Glow",
+    "ticker": "ELF",
+    "price": 39.52,
+    "price_date": "2022-09-20",
+    "market_cap": 2071814066.4,
+    "market_cap_fmt": "$2.07B",
+    "next_earnings": "2022-11-02",
+    "days_to_earnings": 43,
+    "surge_pct": -12.1,
+    "trends": {
+      "US": {
+        "status": "FAIL",
+        "breakout": false,
+        "ok": true,
+        "baseline_avg": 24.67,
+        "recent_avg": 17.57,
+        "surge_pct": -28.8,
+        "peak_date": "2022-07-20",
+        "peak_age_days": 62,
+        "building_in_window": false,
+        "last_point": "2022-09-20"
+      },
+      "GB": {
+        "status": "FAIL",
+        "breakout": false,
+        "ok": true,
+        "baseline_avg": 20.15,
+        "recent_avg": 17.71,
+        "surge_pct": -12.1,
+        "peak_date": "2022-07-20",
+        "peak_age_days": 62,
+        "building_in_window": false,
+        "last_point": "2022-09-20"
+      }
+    },
+    "breakout_geos": [],
+    "velocity_sources": {
+      "google_trends": "FAIL",
+      "reddit": "FAIL",
+      "youtube": "NO_DATA",
+      "consumer_news": "FAIL"
+    },
+    "revenue_yoy_pct": 26.3,
+    "scarcity_proof": null,
+    "mass_market_proof": null,
+    "financial_news_mentions": 0,
+    "return_30d_pct": 4.2
+  },
+  "gates": [
+    {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "e.l.f. Beauty, Inc. sells the product directly.",
+      "evidence": {
+        "relationship": "owner",
+        "industry": "Household & Personal Products"
+      }
+    },
+    {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$2.07B vs band $150M\u2013$7.50B",
+      "evidence": {
+        "market_cap": 2071814066.4,
+        "source": "price x shares (SEC)"
+      }
+    },
+    {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2022-11-02 is 43 days out (need 14\u2013105).",
+      "evidence": {
+        "next_earnings": "2022-11-02",
+        "days": 43
+      }
+    },
+    {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US -28.8%, GB -12.1%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+      "evidence": {
+        "trends": {
+          "US": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 24.67,
+            "recent_avg": 17.57,
+            "surge_pct": -28.8,
+            "peak_date": "2022-07-20",
+            "peak_age_days": 62,
+            "building_in_window": false,
+            "last_point": "2022-09-20"
+          },
+          "GB": {
+            "status": "FAIL",
+            "breakout": false,
+            "ok": true,
+            "baseline_avg": 20.15,
+            "recent_avg": 17.71,
+            "surge_pct": -12.1,
+            "peak_date": "2022-07-20",
+            "peak_age_days": 62,
+            "building_in_window": false,
+            "last_point": "2022-09-20"
+          }
+        },
+        "reddit": {
+          "status": "FAIL",
+          "mentions_30d": 24,
+          "subreddits": 20,
+          "velocity_ratio": 0.47,
+          "uk_subreddit_posts": 0,
+          "via": [
+            "pullpush"
+          ],
+          "top": [
+            "https://www.reddit.com/r/drugstoreMUA/comments/wz4i3u/fotd_featuring_colourpop_all_amethyst/",
+            "https://www.reddit.com/r/makeupflatlays/comments/x52cy9/this_is_how_i_know_i_watch_too_much_youtube/",
+            "https://www.reddit.com/r/blenderhelp/comments/wxjxle/hi_how_to_improve_the_halo_glow_and_to_make_these/"
+          ]
+        },
+        "youtube": {
+          "status": "NO_DATA"
+        },
+        "consumer_news": {
+          "status": "FAIL",
+          "articles_30d": 1,
+          "velocity_ratio": 0.0
+        }
+      }
+    },
+    {
+      "name": "Fundamental health",
+      "status": "PASS",
+      "summary": "Revenue +26.3% YoY (Q ending 2022-06-30), no guidance cuts.",
+      "evidence": {
+        "revenue": {
+          "source": "SEC RevenueFromContractWithCustomerExcludingAssessedTax",
+          "period": "Q ending 2022-06-30",
+          "revenue": 122601000.0,
+          "prior_revenue": 97047000.0,
+          "yoy_pct": 26.3,
+          "filed": "2022-08-04"
+        },
+        "guidance_cut_headlines": []
+      }
+    },
+    {
+      "name": "Scarcity / resale proof",
+      "status": "FAIL",
+      "summary": "No stockouts or 50%+ resale markup proven.",
+      "evidence": {
+        "resale": "not available historically",
+        "stockout_reports": [],
+        "_proof": null
+      }
+    },
+    {
+      "name": "Mass-market volume",
+      "status": "FAIL",
+      "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts.",
+      "evidence": {
+        "restock_episodes": []
+      }
+    },
+    {
+      "name": "Information parity (Wall St silence)",
+      "status": "PASS",
+      "summary": "0 financial-press/analyst mentions linking product to stock.",
+      "evidence": {
+        "outlet_articles": [],
+        "analyst_notes": [],
+        "distinct_outlets": 0,
+        "mainstream_stories": 0,
+        "total": 0
+      }
+    },
+    {
+      "name": "Don't-chase price guardrail",
+      "status": "PASS",
+      "summary": "Stock +4.2% over 30 days (limit +20%).",
+      "evidence": {
+        "return_30d_pct": 4.2
+      }
+    }
+  ],
+  "forward": {
+    "entry_date": "2022-09-20",
+    "entry_price": 39.52,
+    "horizons": {
+      "30d": {
+        "return_pct": 1.4,
+        "peak_gain_pct": 9.7,
+        "max_drawdown_pct": -7.0,
+        "through": "2022-10-20"
+      },
+      "60d": {
+        "return_pct": 38.9,
+        "peak_gain_pct": 40.3,
+        "max_drawdown_pct": -7.0,
+        "through": "2022-11-18"
+      },
+      "90d": {
+        "return_pct": 34.0,
+        "peak_gain_pct": 44.0,
+        "max_drawdown_pct": -7.0,
+        "through": "2022-12-19"
+      }
+    },
+    "next_earnings": "2022-11-02",
+    "return_at_earnings_pct": 21.7,
+    "earnings_reaction_close_date": "2022-11-03"
+  }
+}

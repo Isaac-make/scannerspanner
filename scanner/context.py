@@ -59,11 +59,17 @@ class Context:
     def snapshot(self, ticker: str) -> dict:
         return self.memo(f"snap:{ticker}", lambda: fundamentals.snapshot(ticker, self.as_of))
 
+    def reddit_posts(self, product: str) -> Optional[list[dict]]:
+        from .sources import reddit
+        return self.memo(f"reddit:{product}", lambda: reddit.search_posts(
+            product, self.as_of, self.cfg["lookback"]["window_days"]))
+
     def stockout_reports(self, product: str) -> Optional[list[dict]]:
         retailers = sorted(set(self.cfg["scarcity"]["major_retailers"]) |
                            set(self.cfg["mass_market"]["mass_retailers"]))
         return self.memo(f"stock:{product}", lambda: stockouts.collect(
-            product, retailers, self.as_of, self.cfg["lookback"]["window_days"], self.rate_limited))
+            product, retailers, self.as_of, self.cfg["lookback"]["window_days"], self.rate_limited,
+            reddit_posts=lambda: self.reddit_posts(product)))
 
     def price_return(self, ticker: str, days: int) -> Optional[float]:
         """% change from `days` calendar days before the as-of date to the as-of date."""

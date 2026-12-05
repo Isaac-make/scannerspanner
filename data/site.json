@@ -1,0 +1,1967 @@
+{
+ "generated": "2026-12-05T20:39:06.194270+00:00",
+ "rules": {
+  "cap_min": 150000000,
+  "cap_max": 7500000000,
+  "earnings_min": 14,
+  "earnings_max": 105,
+  "surge_min": 300,
+  "geos": [
+   "US",
+   "GB"
+  ],
+  "require_all_geos": false,
+  "resale_min": 50,
+  "parity_articles": 2,
+  "max_30d_gain": 20,
+  "exit_gain": 40,
+  "exit_trend_drop": 40
+ },
+ "universe": {
+  "built": "2026-12-05T19:44:07.701869+00:00",
+  "count": 316,
+  "by_region": {
+   "US": 255,
+   "GB": 61
+  }
+ },
+ "latest": {
+  "date": "2026-12-05",
+  "timestamp": "2026-12-05T20:35:56.468024+00:00",
+  "meta": {
+   "universe_stocks": {
+    "total": 316,
+    "US": 255,
+    "GB": 61
+   },
+   "universe": 26,
+   "discovered": 3,
+   "topdown": {
+    "universe": 316,
+    "volume_spikes": 21,
+    "brands_swept": 200,
+    "trends_requests": 40,
+    "rate_limited_brands_carried": 0,
+    "promoted": 6
+   },
+   "carried_from_retry_queue": 0,
+   "still_rate_limited": [],
+   "deferred_for_time": 0,
+   "runtime_sec": 1009
+  },
+  "evaluations": [
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "M",
+    "product": "Macy's",
+    "company": "Macy's, Inc.",
+    "origin": "topdown",
+    "msrp": null,
+    "metrics": {
+     "price": 20.38,
+     "market_cap_fmt": "$5.28B",
+     "surge_pct": 423.5,
+     "next_earnings": "2027-03-17",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": -0.3,
+     "breakout_geos": [
+      "GB"
+     ],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Macy's, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$5.28B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-17 is 102 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "PASS",
+      "summary": "Search surge [US 157.1%, GB 423.5%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     },
+     {
+      "name": "Fundamental health",
+      "status": "FAIL",
+      "summary": "revenue -0.3% YoY (falling knife)."
+     }
+    ],
+    "first_issue": "Fundamental health"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "GIL",
+    "product": "Gildan Activewear",
+    "company": "Gildan Activewear Inc.",
+    "origin": "topdown",
+    "msrp": null,
+    "metrics": {
+     "price": 34.78,
+     "market_cap_fmt": "$6.44B",
+     "surge_pct": 12614.3,
+     "next_earnings": "2027-02-17",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [
+      "US"
+     ],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Gildan Activewear Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$6.44B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-17 is 74 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 12614.3%, GB n/a%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "SUJA",
+    "product": "Suja Life",
+    "company": "Suja Life, Inc.",
+    "origin": "topdown",
+    "msrp": null,
+    "metrics": {
+     "price": 6.0,
+     "market_cap_fmt": "$232M",
+     "surge_pct": 13785.7,
+     "next_earnings": "2027-03-02",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [
+      "US"
+     ],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Suja Life, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$232M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-02 is 87 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 13785.7%, GB n/a%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "TAP",
+    "product": "Molson Coors Beverage",
+    "company": "Molson Coors Beverage Company",
+    "origin": "topdown",
+    "msrp": null,
+    "metrics": {
+     "price": 39.43,
+     "market_cap_fmt": "$7.31B",
+     "surge_pct": 8700.0,
+     "next_earnings": "2027-02-17",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [
+      "US",
+      "GB"
+     ],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Molson Coors Beverage Company sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$7.31B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-17 is 74 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 8700.0%, GB 2757.1%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "WEST",
+    "product": "Westrock Coffee",
+    "company": "Westrock Coffee Company",
+    "origin": "topdown",
+    "msrp": null,
+    "metrics": {
+     "price": 8.68,
+     "market_cap_fmt": "$869M",
+     "surge_pct": 12785.7,
+     "next_earnings": "2027-03-11",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [
+      "US"
+     ],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Westrock Coffee Company sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$869M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 12785.7%, GB n/a%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "BGS",
+    "product": "B&G Foods",
+    "company": "B&G Foods, Inc.",
+    "origin": "topdown",
+    "msrp": null,
+    "metrics": {
+     "price": 4.1,
+     "market_cap_fmt": "$333M",
+     "surge_pct": 13328.6,
+     "next_earnings": "2027-03-02",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [
+      "US"
+     ],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "B&G Foods, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$333M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-02 is 87 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 13328.6%, GB n/a%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "POST",
+    "product": "Post",
+    "company": "Post Holdings, Inc.",
+    "origin": "bottomup",
+    "msrp": null,
+    "metrics": {
+     "price": 81.55,
+     "market_cap_fmt": "$3.51B",
+     "surge_pct": 8.6,
+     "next_earnings": "2027-02-04",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Post Holdings, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$3.51B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-04 is 61 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US -0.5%, GB 8.6%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "FNKO",
+    "product": "Funko Pop",
+    "company": "Funko",
+    "origin": "watchlist",
+    "msrp": 12.99,
+    "metrics": {
+     "price": 5.93,
+     "market_cap_fmt": "$334M",
+     "surge_pct": 72.6,
+     "next_earnings": "2027-03-11",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Funko, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$334M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 55.9%, GB 72.6%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "FNKO",
+    "product": "Pop! Mystery",
+    "company": "Funko",
+    "origin": "watchlist",
+    "msrp": null,
+    "metrics": {
+     "price": 5.93,
+     "market_cap_fmt": "$334M",
+     "surge_pct": 770.6,
+     "next_earnings": "2027-03-11",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Funko, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$334M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 24.6%, GB 770.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "FNKO",
+    "product": "Loungefly backpack",
+    "company": "Funko",
+    "origin": "watchlist",
+    "msrp": 80.0,
+    "metrics": {
+     "price": 5.93,
+     "market_cap_fmt": "$334M",
+     "surge_pct": 248.7,
+     "next_earnings": "2027-03-11",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Funko, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$334M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 26.3%, GB 248.7%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "COCO",
+    "product": "Vita Coco",
+    "company": "The Vita Coco Company",
+    "origin": "watchlist",
+    "msrp": 2.99,
+    "metrics": {
+     "price": 61.83,
+     "market_cap_fmt": "$3.53B",
+     "surge_pct": 148.8,
+     "next_earnings": "2027-02-17",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "The Vita Coco Company, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$3.53B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-17 is 74 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US -35.7%, GB 148.8%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "ZVIA",
+    "product": "Zevia",
+    "company": "Zevia",
+    "origin": "watchlist",
+    "msrp": 7.49,
+    "metrics": {
+     "price": 0.87,
+     "market_cap_fmt": "$63M",
+     "surge_pct": null,
+     "next_earnings": null,
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": null,
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Zevia PBC sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "FAIL",
+      "summary": "$63M vs band $150M\u2013$7.50B"
+     }
+    ],
+    "first_issue": "Market cap range"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "LWAY",
+    "product": "Lifeway kefir",
+    "company": "Lifeway Foods",
+    "origin": "watchlist",
+    "msrp": 4.99,
+    "metrics": {
+     "price": 19.5,
+     "market_cap_fmt": "$295M",
+     "surge_pct": 173.1,
+     "next_earnings": "2027-03-18",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Lifeway Foods, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$295M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-18 is 103 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 173.1%, GB -100.0%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "VITL",
+    "product": "Vital Farms eggs",
+    "company": "Vital Farms",
+    "origin": "watchlist",
+    "msrp": 7.99,
+    "metrics": {
+     "price": 9.04,
+     "market_cap_fmt": "$388M",
+     "surge_pct": 122.3,
+     "next_earnings": "2027-02-25",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Vital Farms, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$388M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-25 is 82 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 122.3%, GB n/a%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "BRCC",
+    "product": "Black Rifle Coffee",
+    "company": "BRC Inc. (Black Rifle Coffee)",
+    "origin": "watchlist",
+    "msrp": 14.99,
+    "metrics": {
+     "price": 7.66,
+     "market_cap_fmt": "$192M",
+     "surge_pct": 12214.3,
+     "next_earnings": "2027-03-01",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [
+      "GB"
+     ],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "BRC Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$192M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-01 is 86 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 13.1%, GB 12214.3%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "HELE",
+    "product": "Hydro Flask",
+    "company": "Helen of Troy",
+    "origin": "watchlist",
+    "msrp": 44.95,
+    "metrics": {
+     "price": 35.79,
+     "market_cap_fmt": "$837M",
+     "surge_pct": 256.5,
+     "next_earnings": "2027-01-07",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Helen of Troy Limited sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$837M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-01-07 is 33 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 12.8%, GB 256.5%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "HELE",
+    "product": "Drybar",
+    "company": "Helen of Troy",
+    "origin": "watchlist",
+    "msrp": 155.0,
+    "metrics": {
+     "price": 35.79,
+     "market_cap_fmt": "$837M",
+     "surge_pct": 851.4,
+     "next_earnings": "2027-01-07",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Helen of Troy Limited sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$837M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-01-07 is 33 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 12.9%, GB 851.4%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "HELE",
+    "product": "Osprey backpack",
+    "company": "Helen of Troy",
+    "origin": "watchlist",
+    "msrp": 160.0,
+    "metrics": {
+     "price": 35.79,
+     "market_cap_fmt": "$837M",
+     "surge_pct": 31.7,
+     "next_earnings": "2027-01-07",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Helen of Troy Limited sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$837M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-01-07 is 33 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 19.7%, GB 31.7%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "OLPX",
+    "product": "Olaplex No. 3",
+    "company": "Olaplex",
+    "origin": "watchlist",
+    "msrp": 30.0,
+    "metrics": {
+     "price": null,
+     "market_cap_fmt": "$1.39B",
+     "surge_pct": null,
+     "next_earnings": null,
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": null,
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Olaplex Holdings Inc sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$1.39B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "NO_DATA",
+      "summary": "Next earnings date unknown."
+     }
+    ],
+    "first_issue": "Earnings catalyst window"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "LOVE",
+    "product": "Sactionals",
+    "company": "The Lovesac Company",
+    "origin": "watchlist",
+    "msrp": 2500.0,
+    "metrics": {
+     "price": 12.41,
+     "market_cap_fmt": "$179M",
+     "surge_pct": null,
+     "next_earnings": "2026-12-10",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": null,
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "The Lovesac Company sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$179M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "FAIL",
+      "summary": "Earnings 2026-12-10 is 5 days out (need 14\u2013105)."
+     }
+    ],
+    "first_issue": "Earnings catalyst window"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "COOK",
+    "product": "Traeger grill",
+    "company": "Traeger",
+    "origin": "watchlist",
+    "msrp": 799.0,
+    "metrics": {
+     "price": 60.67,
+     "market_cap_fmt": "$170M",
+     "surge_pct": 13.2,
+     "next_earnings": "2027-03-04",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Traeger, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$170M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-04 is 89 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 13.2%, GB -5.7%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "COOK",
+    "product": "MEATER",
+    "company": "Traeger",
+    "origin": "watchlist",
+    "msrp": 99.95,
+    "metrics": {
+     "price": 60.67,
+     "market_cap_fmt": "$170M",
+     "surge_pct": 697.5,
+     "next_earnings": "2027-03-04",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [
+      "GB"
+     ],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Traeger, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$170M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-04 is 89 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 120.4%, GB 697.5%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "SONO",
+    "product": "Sonos Ace",
+    "company": "Sonos",
+    "origin": "watchlist",
+    "msrp": 449.0,
+    "metrics": {
+     "price": 18.49,
+     "market_cap_fmt": "$2.18B",
+     "surge_pct": 344.4,
+     "next_earnings": "2027-02-02",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": 7.2,
+     "breakout_geos": [
+      "GB"
+     ],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Sonos, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$2.18B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-02 is 59 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "PASS",
+      "summary": "Search surge [US 90.8%, GB 344.4%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     },
+     {
+      "name": "Fundamental health",
+      "status": "PASS",
+      "summary": "Revenue +7.2% YoY (FY ending 2026-10-03), no guidance cuts."
+     },
+     {
+      "name": "Scarcity / resale proof",
+      "status": "FAIL",
+      "summary": "No stockouts or 50%+ resale markup proven."
+     }
+    ],
+    "first_issue": "Scarcity / resale proof"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "CRSR",
+    "product": "Elgato Stream Deck",
+    "company": "Corsair Gaming",
+    "origin": "watchlist",
+    "msrp": 149.99,
+    "metrics": {
+     "price": 12.12,
+     "market_cap_fmt": "$1.32B",
+     "surge_pct": 13757.1,
+     "next_earnings": "2027-02-11",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [
+      "GB"
+     ],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Corsair Gaming, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$1.32B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-11 is 68 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 72.5%, GB 13757.1%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "BBW",
+    "product": "Build-A-Bear",
+    "company": "Build-A-Bear Workshop",
+    "origin": "watchlist",
+    "msrp": 30.0,
+    "metrics": {
+     "price": 19.13,
+     "market_cap_fmt": "$236M",
+     "surge_pct": 9128.6,
+     "next_earnings": "2027-03-11",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": -7.2,
+     "breakout_geos": [
+      "GB"
+     ],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Build-A-Bear Workshop, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$236M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "PASS",
+      "summary": "Search surge [US 56.2%, GB 9128.6%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     },
+     {
+      "name": "Fundamental health",
+      "status": "FAIL",
+      "summary": "revenue -7.2% YoY (falling knife); 2 guidance-cut headline(s)."
+     }
+    ],
+    "first_issue": "Fundamental health"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "ODD",
+    "product": "IL MAKIAGE foundation",
+    "company": "Oddity Tech",
+    "origin": "watchlist",
+    "msrp": 48.0,
+    "metrics": {
+     "price": 13.01,
+     "market_cap_fmt": "$600M",
+     "surge_pct": 328.6,
+     "next_earnings": "2027-02-24",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Oddity Tech Ltd. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$600M vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-24 is 81 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US -47.4%, GB 328.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "SOWG",
+    "product": "Sow Good freeze dried candy",
+    "company": "Sow Good",
+    "origin": "watchlist",
+    "msrp": 8.99,
+    "metrics": {
+     "price": 2.02,
+     "market_cap_fmt": "$43M",
+     "surge_pct": null,
+     "next_earnings": null,
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": null,
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Sow Good Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "FAIL",
+      "summary": "$43M vs band $150M\u2013$7.50B"
+     }
+    ],
+    "first_issue": "Market cap range"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "CROX",
+    "product": "HEYDUDE",
+    "company": "Crocs",
+    "origin": "watchlist",
+    "msrp": 64.99,
+    "metrics": {
+     "price": 161.09,
+     "market_cap_fmt": "$7.37B",
+     "surge_pct": 15442.9,
+     "next_earnings": "2027-02-11",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": 4.6,
+     "breakout_geos": [
+      "GB"
+     ],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Crocs, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$7.37B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-11 is 68 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "PASS",
+      "summary": "Search surge [US 85.5%, GB 15442.9%]; 2 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     },
+     {
+      "name": "Fundamental health",
+      "status": "PASS",
+      "summary": "Revenue +4.6% YoY (Q ending 2026-09-30), no guidance cuts."
+     },
+     {
+      "name": "Scarcity / resale proof",
+      "status": "FAIL",
+      "summary": "No stockouts or 50%+ resale markup proven."
+     }
+    ],
+    "first_issue": "Scarcity / resale proof"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "CROX",
+    "product": "Crocs clogs",
+    "company": "Crocs",
+    "origin": "watchlist",
+    "msrp": 49.99,
+    "metrics": {
+     "price": 161.09,
+     "market_cap_fmt": "$7.37B",
+     "surge_pct": 179.5,
+     "next_earnings": "2027-02-11",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "Crocs, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$7.37B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-11 is 68 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 43.3%, GB 179.5%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "ELF",
+    "product": "Halo Glow",
+    "company": "e.l.f. Beauty",
+    "origin": "watchlist",
+    "msrp": 14.0,
+    "metrics": {
+     "price": 123.65,
+     "market_cap_fmt": "$7.31B",
+     "surge_pct": 105.8,
+     "next_earnings": "2027-02-03",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "e.l.f. Beauty, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$7.31B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-03 is 60 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 4.8%, GB 105.8%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "ELF",
+    "product": "Power Grip Primer",
+    "company": "e.l.f. Beauty",
+    "origin": "watchlist",
+    "msrp": 10.0,
+    "metrics": {
+     "price": 123.65,
+     "market_cap_fmt": "$7.31B",
+     "surge_pct": 865.4,
+     "next_earnings": "2027-02-03",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "e.l.f. Beauty, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$7.31B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-03 is 60 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 43.1%, GB 865.4%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "LULU",
+    "product": "Everywhere Belt Bag",
+    "company": "Lululemon Athletica",
+    "origin": "watchlist",
+    "msrp": 38.0,
+    "metrics": {
+     "price": 102.56,
+     "market_cap_fmt": "$11.88B",
+     "surge_pct": null,
+     "next_earnings": null,
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": null,
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "lululemon athletica inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "FAIL",
+      "summary": "$11.88B vs band $150M\u2013$7.50B"
+     }
+    ],
+    "first_issue": "Market cap range"
+   },
+   {
+    "verdict": "REJECTED",
+    "as_of": null,
+    "flags": [],
+    "ticker": "YETI",
+    "product": "YETI Rambler",
+    "company": "YETI Holdings",
+    "origin": "watchlist",
+    "msrp": 35.0,
+    "metrics": {
+     "price": 37.02,
+     "market_cap_fmt": "$2.69B",
+     "surge_pct": 210.4,
+     "next_earnings": "2027-02-18",
+     "scarcity_proof": null,
+     "mass_market_proof": null,
+     "financial_news_mentions": null,
+     "revenue_yoy_pct": null,
+     "breakout_geos": [],
+     "return_30d_pct": null
+    },
+    "gates": [
+     {
+      "name": "Ownership & licensing",
+      "status": "PASS",
+      "summary": "YETI Holdings, Inc. sells the product directly."
+     },
+     {
+      "name": "Market cap range",
+      "status": "PASS",
+      "summary": "$2.69B vs band $150M\u2013$7.50B"
+     },
+     {
+      "name": "Earnings catalyst window",
+      "status": "PASS",
+      "summary": "Earnings 2027-02-18 is 75 days out (need 14\u2013105)."
+     },
+     {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 82.6%, GB 210.4%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+     }
+    ],
+    "first_issue": "Multi-channel velocity"
+   }
+  ],
+  "positions": [],
+  "exit_events": []
+ },
+ "history": [
+  {
+   "date": "2026-12-05",
+   "timestamp": "2026-12-05T20:35:56.468024+00:00",
+   "candidates": 33,
+   "alerts": 0,
+   "late": 0,
+   "retry": 0,
+   "exit_events": 0,
+   "runtime_sec": 1009
+  }
+ ],
+ "signals": [],
+ "positions": [],
+ "backtests": [
+  {
+   "file": "backtests/2026-12-05-201906-pop-mystery.json",
+   "timestamp": "2026-12-05T20:19:06.404309+00:00",
+   "verdict": "REJECTED",
+   "as_of": "2026-12-05",
+   "flags": [],
+   "ticker": "FNKO",
+   "product": "Pop! Mystery",
+   "company": "Funko",
+   "origin": "backtest",
+   "msrp": null,
+   "metrics": {
+    "price": 5.93,
+    "market_cap_fmt": "$334M",
+    "surge_pct": 779.6,
+    "next_earnings": "2027-03-11",
+    "scarcity_proof": null,
+    "mass_market_proof": null,
+    "financial_news_mentions": 0,
+    "revenue_yoy_pct": 3.0,
+    "breakout_geos": [],
+    "return_30d_pct": -3.3
+   },
+   "gates": [
+    {
+     "name": "Ownership & licensing",
+     "status": "PASS",
+     "summary": "Funko, Inc. sells the product directly."
+    },
+    {
+     "name": "Market cap range",
+     "status": "PASS",
+     "summary": "$334M vs band $150M\u2013$7.50B"
+    },
+    {
+     "name": "Earnings catalyst window",
+     "status": "PASS",
+     "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105)."
+    },
+    {
+     "name": "Multi-channel velocity",
+     "status": "FAIL",
+     "summary": "Search surge [US n/a%, GB 779.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+    },
+    {
+     "name": "Fundamental health",
+     "status": "PASS",
+     "summary": "Revenue +3.0% YoY (Q ending 2026-09-30), no guidance cuts."
+    },
+    {
+     "name": "Scarcity / resale proof",
+     "status": "FAIL",
+     "summary": "No stockouts or 50%+ resale markup proven."
+    },
+    {
+     "name": "Mass-market volume",
+     "status": "FAIL",
+     "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts."
+    },
+    {
+     "name": "Information parity (Wall St silence)",
+     "status": "PASS",
+     "summary": "0 financial-press/analyst mentions linking product to stock."
+    },
+    {
+     "name": "Don't-chase price guardrail",
+     "status": "PASS",
+     "summary": "Stock -3.3% over 30 days (limit +20%)."
+    }
+   ],
+   "first_issue": "Multi-channel velocity",
+   "forward": {
+    "entry_date": "2026-12-04",
+    "entry_price": 5.93,
+    "horizons": {
+     "30d": {
+      "status": "pending",
+      "note": "2027-01-04 is in the future; partial data to 2026-12-04"
+     },
+     "60d": {
+      "status": "pending",
+      "note": "2027-02-03 is in the future; partial data to 2026-12-04"
+     },
+     "90d": {
+      "status": "pending",
+      "note": "2027-03-05 is in the future; partial data to 2026-12-04"
+     }
+    },
+    "next_earnings": "2027-03-11",
+    "return_at_earnings_pct": null
+   }
+  },
+  {
+   "file": "backtests/2026-12-05-201906-heydude.json",
+   "timestamp": "2026-12-05T20:19:06.240246+00:00",
+   "verdict": "REJECTED",
+   "as_of": "2026-09-25",
+   "flags": [],
+   "ticker": "CROX",
+   "product": "HEYDUDE",
+   "company": "Crocs",
+   "origin": "backtest",
+   "msrp": 64.99,
+   "metrics": {
+    "price": 126.14,
+    "market_cap_fmt": "$6.05B",
+    "surge_pct": null,
+    "next_earnings": "2026-10-29",
+    "scarcity_proof": null,
+    "mass_market_proof": null,
+    "financial_news_mentions": 1,
+    "revenue_yoy_pct": 2.6,
+    "breakout_geos": [],
+    "return_30d_pct": 2.0
+   },
+   "gates": [
+    {
+     "name": "Ownership & licensing",
+     "status": "PASS",
+     "summary": "Crocs, Inc. sells the product directly."
+    },
+    {
+     "name": "Market cap range",
+     "status": "PASS",
+     "summary": "$6.05B vs band $150M\u2013$7.50B"
+    },
+    {
+     "name": "Earnings catalyst window",
+     "status": "PASS",
+     "summary": "Earnings 2026-10-29 is 34 days out (need 14\u2013105)."
+    },
+    {
+     "name": "Multi-channel velocity",
+     "status": "DATA_UNAVAILABLE_RETRY",
+     "summary": "Google Trends rate-limited (429) after backoff \u2014 queued for re-check, not rejected."
+    },
+    {
+     "name": "Fundamental health",
+     "status": "PASS",
+     "summary": "Revenue +2.6% YoY (Q ending 2026-06-30), no guidance cuts."
+    },
+    {
+     "name": "Scarcity / resale proof",
+     "status": "FAIL",
+     "summary": "No stockouts or 50%+ resale markup proven."
+    },
+    {
+     "name": "Mass-market volume",
+     "status": "FAIL",
+     "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts."
+    },
+    {
+     "name": "Information parity (Wall St silence)",
+     "status": "PASS",
+     "summary": "Effectively silent: 1 minor mention, 0 analyst notes (disqualify at 2+)."
+    },
+    {
+     "name": "Don't-chase price guardrail",
+     "status": "PASS",
+     "summary": "Stock +2.0% over 30 days (limit +20%)."
+    }
+   ],
+   "first_issue": "Multi-channel velocity",
+   "forward": {
+    "entry_date": "2026-09-25",
+    "entry_price": 126.14,
+    "horizons": {
+     "30d": {
+      "return_pct": -5.5,
+      "peak_gain_pct": 0.9,
+      "max_drawdown_pct": -9.6,
+      "through": "2026-10-23"
+     },
+     "60d": {
+      "return_pct": 26.2,
+      "peak_gain_pct": 30.2,
+      "max_drawdown_pct": -9.6,
+      "through": "2026-11-24"
+     },
+     "90d": {
+      "status": "pending",
+      "note": "2026-12-24 is in the future; partial data to 2026-12-04",
+      "return_pct": 27.7,
+      "peak_gain_pct": 33.2,
+      "max_drawdown_pct": -9.6,
+      "through": "2026-12-04"
+     }
+    },
+    "next_earnings": "2026-10-29",
+    "return_at_earnings_pct": 19.3,
+    "earnings_reaction_close_date": "2026-10-30"
+   }
+  },
+  {
+   "file": "backtests/2026-12-05-201906-halo-glow.json",
+   "timestamp": "2026-12-05T20:19:06.293475+00:00",
+   "verdict": "REJECTED",
+   "as_of": "2022-09-20",
+   "flags": [],
+   "ticker": "ELF",
+   "product": "Halo Glow",
+   "company": "e.l.f. Beauty",
+   "origin": "backtest",
+   "msrp": 14.0,
+   "metrics": {
+    "price": 39.52,
+    "market_cap_fmt": "$2.07B",
+    "surge_pct": -12.1,
+    "next_earnings": "2022-11-02",
+    "scarcity_proof": null,
+    "mass_market_proof": null,
+    "financial_news_mentions": 0,
+    "revenue_yoy_pct": 26.3,
+    "breakout_geos": [],
+    "return_30d_pct": 4.2
+   },
+   "gates": [
+    {
+     "name": "Ownership & licensing",
+     "status": "PASS",
+     "summary": "e.l.f. Beauty, Inc. sells the product directly."
+    },
+    {
+     "name": "Market cap range",
+     "status": "PASS",
+     "summary": "$2.07B vs band $150M\u2013$7.50B"
+    },
+    {
+     "name": "Earnings catalyst window",
+     "status": "PASS",
+     "summary": "Earnings 2022-11-02 is 43 days out (need 14\u2013105)."
+    },
+    {
+     "name": "Multi-channel velocity",
+     "status": "FAIL",
+     "summary": "Search surge [US -28.8%, GB -12.1%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+    },
+    {
+     "name": "Fundamental health",
+     "status": "PASS",
+     "summary": "Revenue +26.3% YoY (Q ending 2022-06-30), no guidance cuts."
+    },
+    {
+     "name": "Scarcity / resale proof",
+     "status": "FAIL",
+     "summary": "No stockouts or 50%+ resale markup proven."
+    },
+    {
+     "name": "Mass-market volume",
+     "status": "FAIL",
+     "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts."
+    },
+    {
+     "name": "Information parity (Wall St silence)",
+     "status": "PASS",
+     "summary": "0 financial-press/analyst mentions linking product to stock."
+    },
+    {
+     "name": "Don't-chase price guardrail",
+     "status": "PASS",
+     "summary": "Stock +4.2% over 30 days (limit +20%)."
+    }
+   ],
+   "first_issue": "Multi-channel velocity",
+   "forward": {
+    "entry_date": "2022-09-20",
+    "entry_price": 39.52,
+    "horizons": {
+     "30d": {
+      "return_pct": 1.4,
+      "peak_gain_pct": 9.7,
+      "max_drawdown_pct": -7.0,
+      "through": "2022-10-20"
+     },
+     "60d": {
+      "return_pct": 38.9,
+      "peak_gain_pct": 40.3,
+      "max_drawdown_pct": -7.0,
+      "through": "2022-11-18"
+     },
+     "90d": {
+      "return_pct": 34.0,
+      "peak_gain_pct": 44.0,
+      "max_drawdown_pct": -7.0,
+      "through": "2022-12-19"
+     }
+    },
+    "next_earnings": "2022-11-02",
+    "return_at_earnings_pct": 21.7,
+    "earnings_reaction_close_date": "2022-11-03"
+   }
+  },
+  {
+   "file": "backtests/2026-12-05-201906-everywhere-belt-bag.json",
+   "timestamp": "2026-12-05T20:19:06.351245+00:00",
+   "verdict": "REJECTED",
+   "as_of": "2022-07-15",
+   "flags": [],
+   "ticker": "LULU",
+   "product": "Everywhere Belt Bag",
+   "company": "Lululemon Athletica",
+   "origin": "backtest",
+   "msrp": 38.0,
+   "metrics": {
+    "price": 286.41,
+    "market_cap_fmt": "$35.07B",
+    "surge_pct": 639.8,
+    "next_earnings": "2022-09-01",
+    "scarcity_proof": null,
+    "mass_market_proof": null,
+    "financial_news_mentions": 0,
+    "revenue_yoy_pct": 31.6,
+    "breakout_geos": [
+     "US"
+    ],
+    "return_30d_pct": 0.2
+   },
+   "gates": [
+    {
+     "name": "Ownership & licensing",
+     "status": "PASS",
+     "summary": "lululemon athletica inc. sells the product directly."
+    },
+    {
+     "name": "Market cap range",
+     "status": "FAIL",
+     "summary": "$35.07B vs band $150M\u2013$7.50B"
+    },
+    {
+     "name": "Earnings catalyst window",
+     "status": "PASS",
+     "summary": "Earnings 2022-09-01 is 48 days out (need 14\u2013105)."
+    },
+    {
+     "name": "Multi-channel velocity",
+     "status": "FAIL",
+     "summary": "Search surge [US 639.8%, GB -100.0%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
+    },
+    {
+     "name": "Fundamental health",
+     "status": "PASS",
+     "summary": "Revenue +31.6% YoY (Q ending 2022-05-01), no guidance cuts."
+    },
+    {
+     "name": "Scarcity / resale proof",
+     "status": "FAIL",
+     "summary": "No stockouts or 50%+ resale markup proven."
+    },
+    {
+     "name": "Mass-market volume",
+     "status": "FAIL",
+     "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts."
+    },
+    {
+     "name": "Information parity (Wall St silence)",
+     "status": "PASS",
+     "summary": "0 financial-press/analyst mentions linking product to stock."
+    },
+    {
+     "name": "Don't-chase price guardrail",
+     "status": "PASS",
+     "summary": "Stock +0.2% over 30 days (limit +20%)."
+    }
+   ],
+   "first_issue": "Market cap range",
+   "forward": {
+    "entry_date": "2022-07-15",
+    "entry_price": 286.41,
+    "horizons": {
+     "30d": {
+      "return_pct": 12.3,
+      "peak_gain_pct": 14.8,
+      "max_drawdown_pct": -1.7,
+      "through": "2022-08-12"
+     },
+     "60d": {
+      "return_pct": 17.8,
+      "peak_gain_pct": 24.2,
+      "max_drawdown_pct": -1.7,
+      "through": "2022-09-13"
+     },
+     "90d": {
+      "return_pct": 2.8,
+      "peak_gain_pct": 24.2,
+      "max_drawdown_pct": -3.1,
+      "through": "2022-10-13"
+     }
+    },
+    "next_earnings": "2022-09-01",
+    "return_at_earnings_pct": 9.7,
+    "earnings_reaction_close_date": "2022-09-02"
+   }
+  }
+ ],
+ "lookups": []
+}
