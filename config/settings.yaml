@@ -8,14 +8,17 @@ lookback:
   window_days: 30          # emerging-momentum window (ignore anything older)
   recent_days: 7           # "now" slice used for the surge numerator
   min_surge_days: 14       # surge must have built within the last 14–30 days
-  baseline_days: 60        # days BEFORE the 30-day window used as the baseline
+  baseline_days: 365       # 12-month baseline BEFORE the 30-day window (Trends returns weekly points)
 
 velocity:
   surge_min_pct: 300       # Google Trends: recent avg must be >300% above baseline
   accept_breakout: true    # a "Breakout" rising query also satisfies the surge rule
   geos: ["US", "GB"]       # US + UK channels
   require_all_geos: false  # false = a >300% surge in EITHER the US OR the UK passes (regional breakout)
-  max_peak_age_days: 30    # peak must sit inside the window (no stale trends)
+  max_peak_age_days: 30    # route (a) fresh peak: peak inside the last 30 days and still building
+  plateau_enabled: true    # route (b) sustained plateau:
+  plateau_max_peak_age_days: 60      #   peak up to 60 days ago, AND
+  plateau_min_window_lift_pct: 200   #   last-30-day average still >= 3x (+200%) the 12-month baseline
   min_independent_sources: 2   # Trends counts as one; need >=1 of Reddit/YouTube/consumer news/scarcity
 
 reddit:   # no Reddit API keys: SerpApi site:reddit.com (live) / PullPush (backtests) / Arctic Shift (shopping subs)
@@ -39,9 +42,17 @@ scarcity:
   allow_estimated_msrp: false   # true = accept an LLM-estimated MSRP for markup math
   allow_chatter_stockout_proof: true   # sold-out reports naming major retailers
   min_stockout_reports: 3       # distinct posts/articles naming a retailer stockout
+  msrp_discovery: true          # no MSRP configured? use retailer-page prices, else the median of
+  msrp_min_prices: 3            #   >=3 new-retail Google Shopping prices (eBay/resale excluded)
   major_retailers: [Target, Walmart, Amazon, Costco, "Best Buy", Ulta, Sephora,
                     "Dick's", Kohl's, Macy's, "Trader Joe's", Kroger, CVS, Walgreens,
                     Boots, Tesco, Argos, Sainsbury's, Asda, Superdrug, "John Lewis", Selfridges]
+
+serpapi:   # SERPAPI_KEY credits (free plan: 100 searches/month)
+  max_calls_per_run: 3          # MAX_SERPAPI_CALLS_PER_RUN: ~90/month at one run a day
+  max_calls_per_month: 100      # hard stop, tracked in data/cache/serpapi_usage.json
+  # Credits go only to candidates that already passed ownership, market cap, earnings window,
+  # fundamental health and Wall Street silence, and only where a free source fell short.
 
 materiality:
   min_market_cap: 150000000      # $150M

@@ -45,6 +45,7 @@ def cmd_scan(args) -> int:
     from .monitor import run_monitor
     from .pipeline import (dedupe, discover, load_retry_queue, run_with_retry_queue, save_retry_queue,
                            universe_candidates)
+    from .sources import serpapi
 
     started = time.time()
     deadline = started + settings()["runtime"]["max_minutes"] * 60
@@ -76,7 +77,8 @@ def cmd_scan(args) -> int:
     meta = {"universe_stocks": market.summary(stocks), "universe": len(curated), "discovered": len(bottom_up),
             "topdown": td_stats, "carried_from_retry_queue": len(carried),
             "still_rate_limited": [f"{c.ticker}/{c.product}" for c in still_limited],
-            "deferred_for_time": deferred, "runtime_sec": round(time.time() - started)}
+            "deferred_for_time": deferred, "runtime_sec": round(time.time() - started),
+            "serpapi_credits_this_run": serpapi.run_calls(), "serpapi_credits_this_month": serpapi.usage()["calls"]}
     info = report.write_scan(evals, reports, events, meta)
 
     winners = [e for e in evals if e.verdict in ALERTABLE]

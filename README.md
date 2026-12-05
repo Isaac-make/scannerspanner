@@ -12,8 +12,8 @@ Every gate is **fail-closed**. If the scanner can't *prove* a gate (a source is 
 
 | # | Gate | Rule (default) | Data |
 |---|---|---|---|
-| 1 | **Multi-channel velocity** | **Regional breakout:** Google Trends recent 7-day avg **>300%** above the 60-day pre-window baseline (or a *Breakout* rising query) in **either the US or the UK**, since both don't have to spike together. The peak must be **inside the last 30 days** and still building. It also needs **≥1 confirming signal**: Reddit mentions (≥5 posts across ≥2 subreddits, accelerating when dated), YouTube or consumer press with accelerating 14-day velocity, **or** eBay/retail scarcity proof | Google Trends, Reddit mirrors (no keys), YouTube API, Google News, eBay |
-| 2 | **Scarcity / resale proof** | eBay US+UK median ask **≥50% over MSRP**, *or* retailer product pages showing `OutOfStock/BackOrder`, *or* ≥3 sell-out reports naming major retailers | eBay Browse API, schema.org on retailer pages, News/Reddit |
+| 1 | **Multi-channel velocity** | **Regional breakout:** Google Trends recent interest **>300%** above the **12-month baseline** (or a *Breakout* rising query) in **either the US or the UK**, since both don't have to spike together. Then **either** (a) the peak is **inside the last 30 days** and still building, **or** (b) a **sustained plateau**: the peak is up to **60 days** old **and** the whole last 30 days still averaged **≥3× (+200%)** the baseline, so demand held instead of crashing. The price guardrail and Wall Street silence still apply. It also needs **≥1 confirming signal**: Reddit mentions (≥5 posts across ≥2 subreddits, accelerating when dated), YouTube or consumer press with accelerating 14-day velocity, **or** eBay/retail scarcity proof | Google Trends, Reddit mirrors (no keys), YouTube API, Google News, eBay |
+| 2 | **Scarcity / resale proof** | eBay US+UK median ask **≥50% over MSRP** (no MSRP configured? it's **discovered**: the retailer's own page price, else the median of ≥3 new-retail Google Shopping prices with eBay/StockX/Mercari/used listings removed), *or* retailer product pages showing `OutOfStock/BackOrder`, *or* ≥3 sell-out reports naming major retailers | eBay Browse API, schema.org on retailer pages, News/Reddit |
 | 7.1 | **Mass-market volume** | Amazon **top-100 rank for 7+ straight days**, *or* **≥2 separate restock sell-out episodes** across ≥2 mass retailers (Amazon, Target, Walmart, Argos, Smyths…) | Keepa, News/Reddit |
 | 3 | **Ownership** | Public company that sells the product; excludes private brands and royalty-only licensors | universe map, business description |
 | 3 | **Market cap** | **$150M–$7.5B** | yfinance / SEC |
@@ -35,7 +35,7 @@ Free sources (Google Trends via pytrends, the Reddit mirrors) answer HTTP 429 (A
 3. Later in the same run, the queue is re-checked in **smaller cooled-down rounds** (`settings.yaml → retry_queue`: 2 rounds, 90s cooldown, ≤15 per round).
 4. Anything still rate-limited is saved to `data/cache/retry_queue.json` and checked **first** on the next daily run (for up to 3 days). Top-down brand sweeps that hit a 429 are also moved to the front of the next run.
 
-`data/scan_log.md` lists each run's `DATA_UNAVAILABLE_RETRY` tickers, so a silent day is never a silent failure. Adding `SERPAPI_KEY` mostly removes the problem.
+`data/scan_log.md` lists each run's `DATA_UNAVAILABLE_RETRY` tickers, so a silent day is never a silent failure. Adding `SERPAPI_KEY` helps for the candidates that matter most (see *SerpApi credit budget*).
 
 ---
 
@@ -62,7 +62,7 @@ Brand names come from `config/universe.yaml` (curated), the company name itself,
 | `WEBHOOK_URL` | Discord or Slack incoming webhook (optional, works alongside ntfy) | free |
 | `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET` | Resale-markup proof (developer.ebay.com production keyset) | free |
 | `YOUTUBE_API_KEY` | YouTube velocity (Google Cloud, YouTube Data API v3) | free quota |
-| `SERPAPI_KEY` | Reliable Google Trends from cloud runners (pytrends is often rate-limited on GitHub IPs), plus live Reddit mentions across all of Reddit (`site:reddit.com "product"`) | free tier / paid |
+| `SERPAPI_KEY` | Fallback when free Google Trends is rate-limited, live Reddit mentions across all of Reddit, and MSRP discovery. Capped at **3 credits per run** (≈90/month), so the free 100/month plan is enough | free tier |
 | `KEEPA_API_KEY` | Amazon bestseller-rank history (mass-market gate, works in backtests) | paid |
 | `ANTHROPIC_API_KEY` | Claude product extraction, parent-company mapping, monthly brand enrichment | paid |
 | `SEC_USER_AGENT` | e.g. `YourName your@email.com` — SEC asks API users to identify themselves | free |
@@ -71,6 +71,18 @@ Brand names come from `config/universe.yaml` (curated), the company name itself,
 4. **Actions → Daily scan → Run workflow** once (tick *dry run*) to check everything works. After that it runs every day at 11:00 UTC.
 
 ---
+
+## Gate order and the SerpApi credit budget
+
+Gates run cheapest-first, and a daily scan stops at the first proven failure:
+
+1. Ownership → Market cap → Earnings window → Fundamental health → Wall Street silence. These are the **priority gates**: free data only (yfinance, SEC, Google News RSS).
+2. Multi-channel velocity → Scarcity → Mass-market volume. These are the expensive social and resale checks.
+3. Don't-chase price guardrail, last, because failing it means `LATE_ENTRY`, not rejected.
+
+`SERPAPI_KEY` credits are spent **only** on candidates that passed every priority gate, **only** where a free source fell short (pytrends rate-limited, no free confirmer for the trend, no MSRP), and at most **`serpapi.max_calls_per_run: 3`** per run, with a hard **100/month** stop. Usage is tracked in `data/cache/serpapi_usage.json` and shown on the website's Rules page. Once the cap is hit, everything falls back to the free sources.
+
+Rejected cards still show complete numbers: price, market cap, next earnings, revenue YoY and finance-press mentions are filled in from free yfinance/SEC/RSS data even when a candidate stops at an early gate. The verdict is never affected.
 
 ## Reddit without API keys
 
@@ -121,7 +133,7 @@ python -m scanner universe                               # rebuild + preview the
 ## Backtest mode (point-in-time)
 
 `--backtest` replays the exact rules as of a past date **without look-ahead**:
-- Google Trends is requested only for the 90 days ending on the as-of date (30-day window + 60-day baseline).
+- Google Trends is requested only for the ~13 months ending on the as-of date (30-day window + 12-month baseline, weekly points).
 - News queries use `before:` the as-of date, and anything dated later is dropped again in code.
 - Revenue and share counts come from SEC XBRL facts **filtered by the date they were filed**. Market cap = as-of close × shares known then.
 - Earnings window, 6-month and 30-day returns are all measured from the as-of date.
@@ -155,7 +167,7 @@ Each event alerts **once** (state in `data/monitor_state.json`), so you aren't p
 - `data/lookup_log.md`, `data/backtest_log.md` (+ JSON per run)
 
 ## Known limits (honest list)
-- **Google Trends has no official API.** pytrends gets rate-limited from GitHub IPs. Backoff and the retry queue recover most of these (`DATA_UNAVAILABLE_RETRY`, never a false pass), but heavy days can delay a signal by a run or two. `SERPAPI_KEY` fixes this for per-product checks.
+- **Google Trends has no official API.** pytrends gets rate-limited from GitHub IPs. Backoff and the retry queue recover most of these (`DATA_UNAVAILABLE_RETRY`, never a false pass), but heavy days can delay a signal by a run or two. `SERPAPI_KEY` covers the gap for priority candidates, within the credit cap.
 - **eBay sold/completed prices** aren't available to third-party apps any more; markup uses live asking prices of new-condition listings.
 - **TikTok/Instagram** have no usable public APIs. Their buzz shows up indirectly via Reddit, YouTube, consumer press and search.
 - **Press-silence counts** are measured on what Google News and Yahoo's feed index. Paywalled analyst notes that never surface in news can't be seen.

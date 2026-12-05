@@ -5,6 +5,7 @@ requests from cloud IPs. Mentions come from public mirrors and search instead:
 
   1. SerpApi Google search: site:reddit.com "<product>" (set SERPAPI_KEY).
      Live, covers all of Reddit; dates are Google's (often approximate).
+     Spends a credit only within the budget (see sources/serpapi.py).
   2. PullPush full-text search (no key). Covers all of Reddit, but its index
      lags weeks behind, so it is used only when the window ends before its
      newest post: that makes Reddit available to backtests.
@@ -22,7 +23,8 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Optional
 
 from .. import http
-from ..config import env, settings
+from ..config import settings
+from . import serpapi
 from .ratelimit import RateLimited, with_backoff
 from .text import mentions_phrase
 
@@ -94,12 +96,12 @@ def parse_google_date(s: Optional[str], now: datetime) -> Optional[datetime]:
 
 
 def _via_serpapi(query: str, end: Optional[date], days: int) -> Optional[list[dict]]:
-    key = env("SERPAPI_KEY")
-    if not key or end is not None:  # Google's date filter is relative to today: live only
+    if end is not None or not serpapi.can_spend():  # Google's date filter is relative to today
         return None
-    data = _fetch_json("SerpApi", "https://serpapi.com/search.json",
-                       {"engine": "google", "q": f'site:reddit.com "{query}"', "tbs": "qdr:m",
-                        "num": 100, "api_key": key})
+    data = serpapi.search({"engine": "google", "q": f'site:reddit.com "{query}"', "tbs": "qdr:m", "num": 100},
+                          purpose=f"reddit:{query}")
+    if data is None:
+        return None
     now = datetime.now(timezone.utc)
     posts = []
     for r in data.get("organic_results", []) or []:

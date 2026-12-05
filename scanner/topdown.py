@@ -116,7 +116,8 @@ def sweep(stocks: list[dict], deadline: float) -> tuple[list[Candidate], dict]:
         for kw, stock in batch:
             swept += 1
             m = trends.surge_metrics(series_map.get(kw, []), datetime.now(timezone.utc).date(), lb)
-            if m.get("ok") and m["surge_pct"] >= cfg["prescreen_surge_pct"] and m["peak_age_days"] <= lb["window_days"]:
+            passes, _route = trends.trend_passes(m, settings()["velocity"], surge_min=cfg["prescreen_surge_pct"])
+            if passes:
                 c = Candidate(product=kw, ticker=stock["ticker"], company=stock.get("name"),
                               relationship="owner", origin="topdown")
                 c.notes.append(f"topdown prescreen {geo} surge {m['surge_pct']}%"

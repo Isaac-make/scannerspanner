@@ -329,3 +329,132 @@ def test_no_reddit_api_keys_anywhere():
     root = Path(__file__).resolve().parents[1]
     for f in list((root / "scanner").rglob("*.py")) + list((root / ".github").rglob("*.yml")):
         assert "REDDIT_CLIENT" not in f.read_text(encoding="utf-8"), f
+
+
+# --- sustained plateau peak rule ---------------------------------------------------
+VC = settings()["velocity"]
+
+
+def _m(surge, peak_age, lift, building=True):
+    return {"ok": True, "surge_pct": surge, "peak_age_days": peak_age, "window_lift_pct": lift,
+            "building_in_window": building}
+
+
+@pytest.mark.parametrize("m,ok,route", [
+    (_m(400, 10, 150), True, "fresh_peak"),                 # (a) fresh peak, still building
+    (_m(400, 36, 250), True, "sustained_plateau"),          # (b) FNKO-style: older peak, month held 3.5x
+    (_m(400, 36, 150), False, None),                        # older peak, month only 2.5x -> faded
+    (_m(400, 61, 400), False, None),                        # peak beyond 60 days
+    (_m(250, 10, 300), False, None),                        # surge under +300%: never passes
+    (_m(400, 10, 300, building=False), True, "sustained_plateau"),  # fresh peak but cooling, plateau holds
+])
+def test_trend_peak_routes(m, ok, route):
+    from scanner.sources.trends import trend_passes
+    assert trend_passes(m, VC) == (ok, route)
+
+
+def test_surge_metrics_weekly_twelve_month_baseline():
+    weeks = [(TODAY - timedelta(weeks=w), 5.0) for w in range(60, 5, -1)]          # flat year at 5
+    weeks += [(TODAY - timedelta(weeks=w), v) for w, v in [(5, 5), (4, 40), (3, 30), (2, 28), (1, 26), (0, 25)]]
+    lb = settings()["lookback"]
+    assert lb["baseline_days"] == 365
+    m = surge_metrics(weeks, TODAY, lb)
+    assert m["ok"] and m["granularity"] == "weekly"
+    assert m["surge_pct"] == 410.0 and m["peak_age_days"] == 28   # recent = last 2 weeks (26, 25)
+    assert m["window_lift_pct"] > 200
+
+
+# --- SerpApi credit budget ---------------------------------------------------------
+def test_serpapi_budget_caps_and_priority(monkeypatch, tmp_path):
+    from scanner.sources import serpapi
+    monkeypatch.setattr(serpapi, "USAGE", tmp_path / "usage.json")
+    monkeypatch.setenv("SERPAPI_KEY", "test")
+    calls = []
+
+    class R:
+        def json(self):
+            return {"ok": True}
+    monkeypatch.setattr(serpapi.http, "get", lambda *a, **k: calls.append(1) or R())
+    serpapi.reset_run()
+    assert serpapi.search({"q": "x"}, "t") is None              # not a priority candidate
+    serpapi.set_priority(True)
+    with serpapi.only_if(False):
+        assert serpapi.search({"q": "x"}, "t") is None          # free sources already confirmed
+    assert settings()["serpapi"]["max_calls_per_run"] == 3
+    got = [serpapi.search({"q": "x"}, "t") for _ in range(5)]
+    assert got[:3] == [{"ok": True}] * 3 and got[3:] == [None, None] and len(calls) == 3
+    assert serpapi.usage()["calls"] == 3
+    serpapi.reset_run()
+
+
+def test_serpapi_monthly_cap(monkeypatch, tmp_path):
+    import json as _json
+    from scanner.sources import serpapi
+    monkeypatch.setattr(serpapi, "USAGE", tmp_path / "usage.json")
+    monkeypatch.setenv("SERPAPI_KEY", "test")
+    (tmp_path / "usage.json").write_text(_json.dumps({"month": serpapi._month(), "calls": 100, "recent": []}))
+    serpapi.reset_run()
+    serpapi.set_priority(True)
+    assert not serpapi.can_spend() and "monthly" in serpapi.why_not()
+    serpapi.reset_run()
+
+
+def test_priority_gates_run_before_velocity():
+    names = [g.__name__ for g in gates.ORDER]
+    assert names.index("multi_channel_velocity") > max(names.index(n) for n in
+                                                       ("market_cap", "catalyst", "fundamental_health",
+                                                        "information_parity"))
+    assert names[-1] == "price_guardrail"
+
+
+# --- MSRP discovery ----------------------------------------------------------------
+def test_msrp_excludes_resale_and_used():
+    from scanner.sources.msrp import clean_prices
+    rows = [{"source": "Target", "title": "Pop! Mystery Box", "price": 12.99},
+            {"source": "Walmart.com", "title": "Funko Pop! Mystery", "price": 14.99},
+            {"source": "Funko", "title": "Pop! Mystery", "price": 12.99},
+            {"source": "eBay - seller123", "title": "Pop! Mystery RARE", "price": 89.0},
+            {"source": "StockX", "title": "Pop! Mystery", "price": 70.0},
+            {"source": "Amazon.com", "title": "Pop! Mystery (Used)", "price": 8.0},
+            {"source": "Mercari", "title": "Pop! Mystery", "price": 45.0},
+            {"source": "Target", "title": "Some other toy", "price": 5.0}]
+    assert sorted(clean_prices(rows, "Pop! Mystery")) == [12.99, 12.99, 14.99]
+
+
+def test_msrp_discover_needs_three_prices(monkeypatch):
+    from scanner.sources import msrp
+    monkeypatch.setattr(msrp, "_from_retailer_pages", lambda urls: [])
+    monkeypatch.setattr(msrp, "_from_shopping", lambda p: [10.0, 30.0])
+    assert msrp.discover("X") is None
+    monkeypatch.setattr(msrp, "_from_shopping", lambda p: [10.0, 12.0, 30.0])
+    assert msrp.discover("X")["msrp"] == 12.0
+    monkeypatch.setattr(msrp, "_from_retailer_pages", lambda urls: [19.99])
+    assert msrp.discover("X", ["u"]) == {"msrp": 19.99, "prices": 1, "method": "retailer pages"}
+
+
+# --- rejected cards still get metrics ------------------------------------------------
+def test_enrich_fills_metrics_after_early_stop(monkeypatch):
+    from scanner import pipeline
+    c = Candidate("Thing", "ODD", company="Oddity Tech")
+    ev = Evaluation(c)
+
+    class Ctx:
+        live = True
+
+        def snapshot(self, t):
+            return {"price": 40.0, "market_cap": 2.1e9, "next_earnings": "2027-02-20",
+                    "revenue": {"yoy_pct": 24.6}, "name": "Oddity Tech Ltd"}
+    monkeypatch.setattr(pipeline.gates, "financial_mentions",
+                        lambda *a, **k: {"mainstream_stories": 1, "analyst_notes": []})
+    pipeline.enrich_metrics(c, Ctx(), ev)
+    m = ev.metrics
+    assert m["revenue_yoy_pct"] == 24.6 and m["financial_news_mentions"] == 1
+    assert m["market_cap_fmt"] and m["next_earnings"] == "2027-02-20" and ev.verdict == REJECTED
+
+
+def test_partial_trends_period_dropped():
+    import pandas as pd
+    from scanner.sources.trends import _complete
+    df = pd.DataFrame({"x": [10, 40, 0], "isPartial": [False, False, True]},
+                      index=pd.to_datetime(["2026-11-16", "2026-11-23", "2026-11-30"]))
+    assert list(_complete(df)["x"]) == [10, 40]

@@ -17,7 +17,7 @@ log = logging.getLogger(__name__)
 
 SITE = DATA_DIR / "site.json"
 KEEP_METRICS = ("price", "market_cap_fmt", "surge_pct", "next_earnings", "scarcity_proof", "mass_market_proof",
-                "financial_news_mentions", "revenue_yoy_pct", "breakout_geos", "return_30d_pct")
+                "financial_news_mentions", "revenue_yoy_pct", "breakout_geos", "return_30d_pct", "msrp_source")
 
 
 def _read(path: Path) -> dict | None:
@@ -95,7 +95,11 @@ def build() -> Path:
                   "resale_min": cfg["scarcity"]["min_resale_markup_pct"],
                   "parity_articles": ip["disqualify_at_articles"],
                   "max_30d_gain": cfg["price_guardrail"]["max_30d_gain_pct"],
-                  "exit_gain": cfg["exit"]["parabolic_gain_pct"], "exit_trend_drop": cfg["exit"]["trend_drop_pct"]},
+                  "exit_gain": cfg["exit"]["parabolic_gain_pct"], "exit_trend_drop": cfg["exit"]["trend_drop_pct"],
+                  "peak_days": v["max_peak_age_days"], "plateau_days": v["plateau_max_peak_age_days"],
+                  "plateau_lift": v["plateau_min_window_lift_pct"],
+                  "serpapi_per_run": cfg["serpapi"]["max_calls_per_run"]},
+        "serpapi": _serpapi_usage(),
         "universe": {"built": uni.get("built"), "count": uni.get("count"),
                      "by_region": _regions(uni.get("stocks", []))} if uni else None,
         "latest": latest, "history": history, "signals": signals, "positions": positions,
@@ -104,6 +108,12 @@ def build() -> Path:
     SITE.parent.mkdir(parents=True, exist_ok=True)
     SITE.write_text(json.dumps(data, indent=1, default=str), encoding="utf-8")
     return SITE
+
+
+def _serpapi_usage() -> dict:
+    from .sources import serpapi
+    u = serpapi.usage()
+    return {"month": u["month"], "calls": u["calls"], "monthly_cap": settings()["serpapi"]["max_calls_per_month"]}
 
 
 def _regions(stocks: list[dict]) -> dict:

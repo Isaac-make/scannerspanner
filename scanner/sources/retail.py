@@ -39,6 +39,43 @@ def _norm(value: str) -> str:
     return value.rsplit("/", 1)[-1].replace(" ", "").replace("_", "").lower()
 
 
+def _walk_offers(node: Any):
+    """Yield (price, currency) from schema.org Offer / AggregateOffer nodes."""
+    if isinstance(node, dict):
+        kind = str(node.get("@type", "")).lower()
+        if "offer" in kind:
+            for key in ("price", "lowPrice"):
+                raw = node.get(key)
+                try:
+                    val = float(str(raw).replace(",", ""))
+                except (TypeError, ValueError):
+                    continue
+                if val > 0:
+                    yield val, node.get("priceCurrency")
+                    break
+        for v in node.values():
+            yield from _walk_offers(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _walk_offers(v)
+
+
+def prices(url: str) -> list[tuple[float, str | None]]:
+    """Listed retail prices on a product page (structured data only). [] if blocked/unknown."""
+    try:
+        html = http.get(url, headers={"User-Agent": http.BROWSER_UA, "Accept-Language": "en-US,en;q=0.9"},
+                        timeout=25).text
+    except Exception:
+        return []
+    out = []
+    for block in _LD.findall(html):
+        try:
+            out.extend(_walk_offers(json.loads(block.strip())))
+        except Exception:
+            continue
+    return out
+
+
 def availability(url: str) -> dict:
     try:
         html = http.get(url, headers={"User-Agent": http.BROWSER_UA, "Accept-Language": "en-US,en;q=0.9"},

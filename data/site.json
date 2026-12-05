@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T20:39:06.194270+00:00",
+ "generated": "2026-12-05T21:10:47.265244+00:00",
  "rules": {
   "cap_min": 150000000,
   "cap_max": 7500000000,
@@ -15,7 +15,16 @@
   "parity_articles": 2,
   "max_30d_gain": 20,
   "exit_gain": 40,
-  "exit_trend_drop": 40
+  "exit_trend_drop": 40,
+  "peak_days": 30,
+  "plateau_days": 60,
+  "plateau_lift": 200,
+  "serpapi_per_run": 3
+ },
+ "serpapi": {
+  "month": "2026-12",
+  "calls": 0,
+  "monthly_cap": 100
  },
  "universe": {
   "built": "2026-12-05T19:44:07.701869+00:00",
@@ -71,7 +80,8 @@
      "breakout_geos": [
       "GB"
      ],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -123,7 +133,8 @@
      "breakout_geos": [
       "US"
      ],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -170,7 +181,8 @@
      "breakout_geos": [
       "US"
      ],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -218,7 +230,8 @@
       "US",
       "GB"
      ],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -265,7 +278,8 @@
      "breakout_geos": [
       "US"
      ],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -312,7 +326,8 @@
      "breakout_geos": [
       "US"
      ],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -357,7 +372,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -402,7 +418,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -447,7 +464,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -492,7 +510,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -537,7 +556,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -582,7 +602,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": null,
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -617,7 +638,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -662,7 +684,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -709,7 +732,8 @@
      "breakout_geos": [
       "GB"
      ],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -754,7 +778,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -799,7 +824,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -844,7 +870,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -889,7 +916,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": null,
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -929,7 +957,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": null,
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -969,7 +998,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1016,7 +1046,8 @@
      "breakout_geos": [
       "GB"
      ],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1063,7 +1094,8 @@
      "breakout_geos": [
       "GB"
      ],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1120,7 +1152,8 @@
      "breakout_geos": [
       "GB"
      ],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1167,7 +1200,8 @@
      "breakout_geos": [
       "GB"
      ],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1217,7 +1251,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1262,7 +1297,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": null,
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1299,7 +1335,8 @@
      "breakout_geos": [
       "GB"
      ],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1354,7 +1391,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1399,7 +1437,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1444,7 +1483,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1489,7 +1529,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": null,
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1524,7 +1565,8 @@
      "financial_news_mentions": null,
      "revenue_yoy_pct": null,
      "breakout_geos": [],
-     "return_30d_pct": null
+     "return_30d_pct": null,
+     "msrp_source": null
     },
     "gates": [
      {
@@ -1570,8 +1612,8 @@
  "positions": [],
  "backtests": [
   {
-   "file": "backtests/2026-12-05-201906-pop-mystery.json",
-   "timestamp": "2026-12-05T20:19:06.404309+00:00",
+   "file": "backtests/2026-12-05-211047-pop-mystery.json",
+   "timestamp": "2026-12-05T21:10:47.240790+00:00",
    "verdict": "REJECTED",
    "as_of": "2026-12-05",
    "flags": [],
@@ -1583,14 +1625,15 @@
    "metrics": {
     "price": 5.93,
     "market_cap_fmt": "$334M",
-    "surge_pct": 779.6,
+    "surge_pct": 56.6,
     "next_earnings": "2027-03-11",
     "scarcity_proof": null,
     "mass_market_proof": null,
     "financial_news_mentions": 0,
     "revenue_yoy_pct": 3.0,
     "breakout_geos": [],
-    "return_30d_pct": -3.3
+    "return_30d_pct": -3.3,
+    "msrp_source": null
    },
    "gates": [
     {
@@ -1609,14 +1652,19 @@
      "summary": "Earnings 2027-03-11 is 96 days out (need 14\u2013105)."
     },
     {
-     "name": "Multi-channel velocity",
-     "status": "FAIL",
-     "summary": "Search surge [US n/a%, GB 779.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
-    },
-    {
      "name": "Fundamental health",
      "status": "PASS",
      "summary": "Revenue +3.0% YoY (Q ending 2026-09-30), no guidance cuts."
+    },
+    {
+     "name": "Information parity (Wall St silence)",
+     "status": "PASS",
+     "summary": "0 financial-press/analyst mentions linking product to stock."
+    },
+    {
+     "name": "Multi-channel velocity",
+     "status": "FAIL",
+     "summary": "Search surge [US -2.7%, GB 56.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Best surge 56.6% is under +300%."
     },
     {
      "name": "Scarcity / resale proof",
@@ -1627,11 +1675,6 @@
      "name": "Mass-market volume",
      "status": "FAIL",
      "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts."
-    },
-    {
-     "name": "Information parity (Wall St silence)",
-     "status": "PASS",
-     "summary": "0 financial-press/analyst mentions linking product to stock."
     },
     {
      "name": "Don't-chase price guardrail",
@@ -1662,8 +1705,8 @@
    }
   },
   {
-   "file": "backtests/2026-12-05-201906-heydude.json",
-   "timestamp": "2026-12-05T20:19:06.240246+00:00",
+   "file": "backtests/2026-12-05-211047-heydude.json",
+   "timestamp": "2026-12-05T21:10:47.032204+00:00",
    "verdict": "REJECTED",
    "as_of": "2026-09-25",
    "flags": [],
@@ -1675,14 +1718,15 @@
    "metrics": {
     "price": 126.14,
     "market_cap_fmt": "$6.05B",
-    "surge_pct": null,
+    "surge_pct": -100.0,
     "next_earnings": "2026-10-29",
     "scarcity_proof": null,
     "mass_market_proof": null,
     "financial_news_mentions": 1,
     "revenue_yoy_pct": 2.6,
     "breakout_geos": [],
-    "return_30d_pct": 2.0
+    "return_30d_pct": 2.0,
+    "msrp_source": "watchlist"
    },
    "gates": [
     {
@@ -1701,14 +1745,19 @@
      "summary": "Earnings 2026-10-29 is 34 days out (need 14\u2013105)."
     },
     {
-     "name": "Multi-channel velocity",
-     "status": "DATA_UNAVAILABLE_RETRY",
-     "summary": "Google Trends rate-limited (429) after backoff \u2014 queued for re-check, not rejected."
-    },
-    {
      "name": "Fundamental health",
      "status": "PASS",
      "summary": "Revenue +2.6% YoY (Q ending 2026-06-30), no guidance cuts."
+    },
+    {
+     "name": "Information parity (Wall St silence)",
+     "status": "PASS",
+     "summary": "Effectively silent: 1 minor mention, 0 analyst notes (disqualify at 2+)."
+    },
+    {
+     "name": "Multi-channel velocity",
+     "status": "DATA_UNAVAILABLE_RETRY",
+     "summary": "Google Trends rate-limited (429) after backoff \u2014 queued for re-check, not rejected."
     },
     {
      "name": "Scarcity / resale proof",
@@ -1719,11 +1768,6 @@
      "name": "Mass-market volume",
      "status": "FAIL",
      "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts."
-    },
-    {
-     "name": "Information parity (Wall St silence)",
-     "status": "PASS",
-     "summary": "Effectively silent: 1 minor mention, 0 analyst notes (disqualify at 2+)."
     },
     {
      "name": "Don't-chase price guardrail",
@@ -1763,8 +1807,8 @@
    }
   },
   {
-   "file": "backtests/2026-12-05-201906-halo-glow.json",
-   "timestamp": "2026-12-05T20:19:06.293475+00:00",
+   "file": "backtests/2026-12-05-211047-halo-glow.json",
+   "timestamp": "2026-12-05T21:10:47.107963+00:00",
    "verdict": "REJECTED",
    "as_of": "2022-09-20",
    "flags": [],
@@ -1776,14 +1820,15 @@
    "metrics": {
     "price": 39.52,
     "market_cap_fmt": "$2.07B",
-    "surge_pct": -12.1,
+    "surge_pct": 380.6,
     "next_earnings": "2022-11-02",
     "scarcity_proof": null,
     "mass_market_proof": null,
     "financial_news_mentions": 0,
     "revenue_yoy_pct": 26.3,
     "breakout_geos": [],
-    "return_30d_pct": 4.2
+    "return_30d_pct": 4.2,
+    "msrp_source": "watchlist"
    },
    "gates": [
     {
@@ -1802,14 +1847,19 @@
      "summary": "Earnings 2022-11-02 is 43 days out (need 14\u2013105)."
     },
     {
-     "name": "Multi-channel velocity",
-     "status": "FAIL",
-     "summary": "Search surge [US -28.8%, GB -12.1%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
-    },
-    {
      "name": "Fundamental health",
      "status": "PASS",
      "summary": "Revenue +26.3% YoY (Q ending 2022-06-30), no guidance cuts."
+    },
+    {
+     "name": "Information parity (Wall St silence)",
+     "status": "PASS",
+     "summary": "0 financial-press/analyst mentions linking product to stock."
+    },
+    {
+     "name": "Multi-channel velocity",
+     "status": "FAIL",
+     "summary": "Search surge [US 243.8%, GB 380.6%]; 0 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity). Peak was 63 days ago (limit 60)."
     },
     {
      "name": "Scarcity / resale proof",
@@ -1820,11 +1870,6 @@
      "name": "Mass-market volume",
      "status": "FAIL",
      "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts."
-    },
-    {
-     "name": "Information parity (Wall St silence)",
-     "status": "PASS",
-     "summary": "0 financial-press/analyst mentions linking product to stock."
     },
     {
      "name": "Don't-chase price guardrail",
@@ -1862,8 +1907,8 @@
    }
   },
   {
-   "file": "backtests/2026-12-05-201906-everywhere-belt-bag.json",
-   "timestamp": "2026-12-05T20:19:06.351245+00:00",
+   "file": "backtests/2026-12-05-211047-everywhere-belt-bag.json",
+   "timestamp": "2026-12-05T21:10:47.178803+00:00",
    "verdict": "REJECTED",
    "as_of": "2022-07-15",
    "flags": [],
@@ -1875,7 +1920,7 @@
    "metrics": {
     "price": 286.41,
     "market_cap_fmt": "$35.07B",
-    "surge_pct": 639.8,
+    "surge_pct": 1499.3,
     "next_earnings": "2022-09-01",
     "scarcity_proof": null,
     "mass_market_proof": null,
@@ -1884,7 +1929,8 @@
     "breakout_geos": [
      "US"
     ],
-    "return_30d_pct": 0.2
+    "return_30d_pct": 0.2,
+    "msrp_source": "watchlist"
    },
    "gates": [
     {
@@ -1903,14 +1949,19 @@
      "summary": "Earnings 2022-09-01 is 48 days out (need 14\u2013105)."
     },
     {
-     "name": "Multi-channel velocity",
-     "status": "FAIL",
-     "summary": "Search surge [US 639.8%, GB -100.0%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
-    },
-    {
      "name": "Fundamental health",
      "status": "PASS",
      "summary": "Revenue +31.6% YoY (Q ending 2022-05-01), no guidance cuts."
+    },
+    {
+     "name": "Information parity (Wall St silence)",
+     "status": "PASS",
+     "summary": "0 financial-press/analyst mentions linking product to stock."
+    },
+    {
+     "name": "Multi-channel velocity",
+     "status": "FAIL",
+     "summary": "Search surge [US 1499.3%, GB -100.0%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity)."
     },
     {
      "name": "Scarcity / resale proof",
@@ -1921,11 +1972,6 @@
      "name": "Mass-market volume",
      "status": "FAIL",
      "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts."
-    },
-    {
-     "name": "Information parity (Wall St silence)",
-     "status": "PASS",
-     "summary": "0 financial-press/analyst mentions linking product to stock."
     },
     {
      "name": "Don't-chase price guardrail",

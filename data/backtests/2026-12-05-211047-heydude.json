@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-05T20:19:06.240246+00:00",
+  "timestamp": "2026-12-05T21:10:47.032204+00:00",
   "kind": "backtest",
   "verdict": "REJECTED",
   "as_of": "2026-09-25",
@@ -26,23 +26,35 @@
     "market_cap_fmt": "$6.05B",
     "next_earnings": "2026-10-29",
     "days_to_earnings": 34,
-    "surge_pct": null,
+    "revenue_yoy_pct": 2.6,
+    "financial_news_mentions": 1,
+    "surge_pct": -100.0,
     "trends": {
       "US": {
         "status": "DATA_UNAVAILABLE_RETRY"
       },
       "GB": {
         "status": "FAIL",
-        "ok": false,
-        "reason": "only 0 daily points"
+        "route": null,
+        "breakout": false,
+        "ok": true,
+        "granularity": "weekly",
+        "baseline_avg": 17.96,
+        "recent_avg": 0.0,
+        "window_avg": 23.8,
+        "surge_pct": -100.0,
+        "window_lift_pct": 32.5,
+        "peak_date": "2025-11-23",
+        "peak_age_days": 301,
+        "building_in_window": false,
+        "last_point": "2026-09-20"
       }
     },
     "breakout_geos": [],
-    "revenue_yoy_pct": 2.6,
     "scarcity_proof": null,
     "mass_market_proof": null,
-    "financial_news_mentions": 1,
-    "return_30d_pct": 2.0
+    "return_30d_pct": 2.0,
+    "msrp_source": "watchlist"
   },
   "gates": [
     {
@@ -73,23 +85,6 @@
       }
     },
     {
-      "name": "Multi-channel velocity",
-      "status": "DATA_UNAVAILABLE_RETRY",
-      "summary": "Google Trends rate-limited (429) after backoff \u2014 queued for re-check, not rejected.",
-      "evidence": {
-        "trends": {
-          "US": {
-            "status": "DATA_UNAVAILABLE_RETRY"
-          },
-          "GB": {
-            "status": "FAIL",
-            "ok": false,
-            "reason": "only 0 daily points"
-          }
-        }
-      }
-    },
-    {
       "name": "Fundamental health",
       "status": "PASS",
       "summary": "Revenue +2.6% YoY (Q ending 2026-06-30), no guidance cuts.",
@@ -103,24 +98,6 @@
           "filed": "2026-07-30"
         },
         "guidance_cut_headlines": []
-      }
-    },
-    {
-      "name": "Scarcity / resale proof",
-      "status": "FAIL",
-      "summary": "No stockouts or 50%+ resale markup proven.",
-      "evidence": {
-        "resale": "not available historically",
-        "stockout_reports": [],
-        "_proof": null
-      }
-    },
-    {
-      "name": "Mass-market volume",
-      "status": "FAIL",
-      "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts.",
-      "evidence": {
-        "restock_episodes": []
       }
     },
     {
@@ -140,6 +117,56 @@
         "distinct_outlets": 1,
         "mainstream_stories": 1,
         "total": 1
+      }
+    },
+    {
+      "name": "Multi-channel velocity",
+      "status": "DATA_UNAVAILABLE_RETRY",
+      "summary": "Google Trends rate-limited (429) after backoff \u2014 queued for re-check, not rejected.",
+      "evidence": {
+        "trends": {
+          "US": {
+            "status": "DATA_UNAVAILABLE_RETRY"
+          },
+          "GB": {
+            "status": "FAIL",
+            "route": null,
+            "breakout": false,
+            "ok": true,
+            "granularity": "weekly",
+            "baseline_avg": 17.96,
+            "recent_avg": 0.0,
+            "window_avg": 23.8,
+            "surge_pct": -100.0,
+            "window_lift_pct": 32.5,
+            "peak_date": "2025-11-23",
+            "peak_age_days": 301,
+            "building_in_window": false,
+            "last_point": "2026-09-20"
+          }
+        }
+      }
+    },
+    {
+      "name": "Scarcity / resale proof",
+      "status": "FAIL",
+      "summary": "No stockouts or 50%+ resale markup proven.",
+      "evidence": {
+        "msrp_used": {
+          "msrp": 64.99,
+          "source": "watchlist"
+        },
+        "resale": "not available historically",
+        "stockout_reports": [],
+        "_proof": null
+      }
+    },
+    {
+      "name": "Mass-market volume",
+      "status": "FAIL",
+      "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts.",
+      "evidence": {
+        "restock_episodes": []
       }
     },
     {

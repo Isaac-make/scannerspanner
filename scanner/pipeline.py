@@ -9,9 +9,9 @@ from typing import Optional
 
 from . import gates, llm
 from .config import DATA_DIR, settings, universe
-from .context import Context
-from .models import DATA_UNAVAILABLE_RETRY, FAIL, NO_DATA, Candidate, Evaluation, GateResult
-from .sources import reddit, trends
+from .context import Context, short_company
+from .models import DATA_UNAVAILABLE_RETRY, FAIL, NO_DATA, PASS, Candidate, Evaluation, GateResult
+from .sources import reddit, serpapi, trends
 from .sources.ratelimit import RateLimited
 from .sources.text import mentions_phrase, normalize
 
@@ -132,12 +132,14 @@ def discover(stocks: list[dict] | None = None) -> list[Candidate]:
     return found[: cfg["max_dynamic_candidates"]]
 
 
-def evaluate(cand: Candidate, ctx: Context, stop_early: bool = False) -> Evaluation:
+def evaluate(cand: Candidate, ctx: Context, stop_early: bool = False, enrich: bool = True) -> Evaluation:
     ev = Evaluation(candidate=cand, as_of=ctx.as_of.isoformat() if ctx.as_of else None)
     ev.metrics["product"] = cand.product
     ev.metrics["ticker"] = cand.ticker
     ctx.rate_limited = set()  # per-candidate
+    priority_ok = True  # SerpApi credits only after every PRIORITY gate passed
     for gate in gates.ORDER:
+        serpapi.set_priority(priority_ok and gate.__name__ not in gates.PRIORITY_NAMES)
         try:
             res = gate(cand, ctx, ev)
         except RateLimited as exc:  # a 429 that escaped a gate: re-check later, never reject
@@ -146,14 +148,45 @@ def evaluate(cand: Candidate, ctx: Context, stop_early: bool = False) -> Evaluat
             log.exception("gate %s crashed for %s", gate.__name__, cand.product)
             res = GateResult(gate.__name__, NO_DATA, f"error: {exc.__class__.__name__}: {exc}")
         ev.gates.append(res)
+        if gate.__name__ in gates.PRIORITY_NAMES and res.status != PASS:
+            priority_ok = False
         # Stop at a proven failure. A rate-limited gate doesn't stop the run: the
         # remaining gates may still reject the candidate outright, which spares a retry.
         if stop_early and res.status in (FAIL, NO_DATA):
             break
+    serpapi.set_priority(False)
+    if enrich:
+        enrich_metrics(cand, ctx, ev)
+    ev.metrics["msrp_source"] = cand.msrp_source if cand.msrp else None
     if ev.needs_retry:
         log.info("%s / %s -> DATA_UNAVAILABLE_RETRY (%s)", cand.ticker, cand.product,
                  ", ".join(sorted(ctx.rate_limited)) or "rate-limited")
     return ev
+
+
+def enrich_metrics(cand: Candidate, ctx: Context, ev: Evaluation) -> None:
+    """Fill the card metrics that gates skipped after an early stop, from free sources
+    (yfinance/SEC snapshot + Google News RSS). Never changes the verdict."""
+    if not cand.ticker:
+        return
+    m = ev.metrics
+    try:
+        snap = ctx.snapshot(cand.ticker)
+        if m.get("price") is None and snap.get("price") is not None:
+            m["price"] = snap["price"]
+        if m.get("market_cap_fmt") is None and snap.get("market_cap"):
+            m["market_cap"], m["market_cap_fmt"] = snap["market_cap"], gates._fmt_money(snap["market_cap"])
+        if m.get("next_earnings") is None and snap.get("next_earnings"):
+            m["next_earnings"] = snap["next_earnings"]
+        if m.get("revenue_yoy_pct") is None and snap.get("revenue"):
+            m["revenue_yoy_pct"] = snap["revenue"].get("yoy_pct")
+        if m.get("financial_news_mentions") is None:
+            company = short_company(cand.company or snap.get("name"))
+            fm = gates.financial_mentions(cand.product, cand.ticker, company, ctx)
+            if fm is not None:
+                m["financial_news_mentions"] = fm["mainstream_stories"] + len(fm["analyst_notes"])
+    except Exception as exc:  # display-only: never let this break a scan
+        log.info("metric enrichment for %s failed: %s", cand.ticker, exc)
 
 
 def run_with_retry_queue(cands: list[Candidate], deadline: float, stop_early: bool = True
@@ -170,7 +203,8 @@ def run_with_retry_queue(cands: list[Candidate], deadline: float, stop_early: bo
         if time.time() > deadline:
             deferred += 1
             continue
-        results[i] = evaluate(c, Context(), stop_early)
+        # Card metrics for rejected candidates, while there is time to spare.
+        results[i] = evaluate(c, Context(), stop_early, enrich=time.time() < deadline - 240)
 
     for rnd in range(rq["rounds"]):
         pending = [i for i, ev in results.items() if ev.needs_retry][: rq["max_per_round"]]
@@ -182,7 +216,7 @@ def run_with_retry_queue(cands: list[Candidate], deadline: float, stop_early: bo
         for i in pending:
             if time.time() > deadline:
                 break
-            ev = evaluate(cands[i], Context(), stop_early)  # fresh context: no cached failures
+            ev = evaluate(cands[i], Context(), stop_early, enrich=False)  # fresh context: no cached failures
             ev.flags.append(f"retry_round_{rnd + 1}")
             results[i] = ev
     still = [cands[i] for i, ev in results.items() if ev.needs_retry]

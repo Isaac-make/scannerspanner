@@ -245,7 +245,8 @@ function openSheet(ev) {
   const m = ev.metrics || {};
   const facts = [["Price", money(m.price)], ["Market cap", m.market_cap_fmt || "—"], ["30-day search surge", pct(m.surge_pct)],
     ["Breakout in", (m.breakout_geos || []).join(" + ") || "—"], ["Next earnings", m.next_earnings ? fdate(m.next_earnings) : "—"],
-    ["Revenue YoY", pct(m.revenue_yoy_pct)], ["Finance-press mentions", m.financial_news_mentions ?? "—"], ["MSRP", money(ev.msrp)]];
+    ["Revenue YoY", pct(m.revenue_yoy_pct)], ["Finance-press mentions", m.financial_news_mentions ?? "—"],
+    ["MSRP", ev.msrp ? money(ev.msrp) + (m.msrp_source === "discovered" ? " (est.)" : "") : "—"]];
   const proof = [m.scarcity_proof && `<b>Scarcity:</b> ${esc(m.scarcity_proof)}`, m.mass_market_proof && `<b>Mass market:</b> ${esc(m.mass_market_proof)}`].filter(Boolean);
   document.getElementById("sheet-root").innerHTML = `<div class="sheet-bg" id="sbg"><div class="sheet" role="dialog" aria-modal="true">
     <div class="sheet-head"><div><h3>${esc(ev.product)} → ${esc(ev.ticker || "no public parent")}</h3>
@@ -353,11 +354,11 @@ const R = {
   rules() {
     const r = D.rules, u = D.universe;
     const rows = [
-      ["Regional breakout", `Google searches up more than ${r.surge_min}% in ${r.require_all_geos ? "both the US and the UK" : "either the US or the UK"}, peaking within 30 days, plus at least one more signal: Reddit, YouTube, consumer news or eBay/retail scarcity.`],
+      ["Regional breakout", `Google searches up more than ${r.surge_min}% on the 12-month baseline in ${r.require_all_geos ? "both the US and the UK" : "either the US or the UK"}. Either the peak is within ${r.peak_days} days and still building, or it's a sustained plateau: peak within ${r.plateau_days} days and the whole last month still ${(r.plateau_lift / 100 + 1).toFixed(0)}× the baseline. Plus at least one more signal: Reddit, YouTube, consumer news or eBay/retail scarcity.`],
       ["Market cap", `${capfmt(r.cap_min)} to ${capfmt(r.cap_max)}, public, the company owns the product (no licensing or royalty traps).`],
       ["Earnings catalyst", `Next earnings report ${r.earnings_min}–${r.earnings_max} days away.`],
       ["Fundamental health", "Revenue growing year on year with no guidance cuts. A shrinking company can still pass as a Turnaround if the stock is down 25%+ over 6 months and the product is surging."],
-      ["Scarcity", `Proven stockouts, or eBay resale ${r.resale_min}%+ over retail price.`],
+      ["Scarcity", `Proven stockouts, or eBay resale ${r.resale_min}%+ over retail price. No retail price set? It's estimated from the retailer's own page or the median of new-retail shopping listings, leaving out eBay and resale sites.`],
       ["Mass market", "Amazon top-100 for 7+ days, or repeated sell-outs across big retailers. Rules out tiny limited drops."],
       ["Wall Street silence", `At most one minor finance-press mention. ${r.parity_articles}+ mainstream stories or any analyst note disqualifies.`],
       ["Don't chase", `If the stock already rose more than ${r.max_30d_gain}% in 30 days, it's logged as Late entry and no alert is sent.`],
@@ -365,6 +366,7 @@ const R = {
     ];
     return head("Rules", "Every gate must pass. Missing data never passes, and rate-limited data is retried rather than rejected.") +
       `<div class="card">${rows.map(([t, s], i) => `<div class="rule"><span class="n">${i + 1}</span><div><b>${t}</b><span>${s}</span></div></div>`).join("")}</div>` +
+      (D.serpapi ? `<p class="hint" style="margin-top:14px">SerpApi credits: ${D.serpapi.calls} of ${D.serpapi.monthly_cap} used in ${esc(D.serpapi.month)} · at most ${r.serpapi_per_run} per run, only for candidates that already passed the cheap checks.</p>` : "") +
       (u ? `<p class="hint" style="margin-top:14px">Universe: ${u.count} consumer stocks (${Object.entries(u.by_region || {}).map(([k, v]) => `${v} ${k}`).join(", ")}), rebuilt ${fdate(u.built)}.</p>` : "") +
       `<p class="hint">Thresholds live in <a href="${GH}/blob/HEAD/config/settings.yaml" target="_blank" rel="noopener">config/settings.yaml</a>.</p>`;
   },

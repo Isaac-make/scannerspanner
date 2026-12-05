@@ -12,7 +12,7 @@ from datetime import date
 from .context import Context, short_company
 from .models import CONTRARIAN_TURNAROUND, FAIL, NO_DATA, PASS, PRICE_GUARDRAIL, Candidate, Evaluation, GateResult
 from .models import DATA_UNAVAILABLE_RETRY as RETRY
-from .sources import ebay, keepa, news, reddit, retail, trends, youtube
+from .sources import ebay, keepa, msrp as msrp_src, news, retail, serpapi, trends, youtube
 from .sources.ratelimit import RateLimited
 from .sources.stockouts import restock_episodes
 from .sources.text import mentions_phrase, velocity
@@ -164,7 +164,16 @@ def _consumer_news_signal(product: str, ctx: Context) -> dict:
     return {"status": PASS if ok else FAIL, "articles_30d": v["window_count"], "velocity_ratio": v["velocity_ratio"]}
 
 
-def multi_channel_velocity(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
+SUSTAINED_PLATEAU_FLAG = "SUSTAINED_PLATEAU"
+
+
+def trend_results(c: Candidate, ctx: Context) -> dict:
+    """Per-region Google Trends verdicts, computed once per candidate and shared by the
+    turnaround override and the velocity gate. A rate-limited result is not cached, so
+    the velocity gate can retry it (by then a SerpApi credit may be allowed)."""
+    key = f"trends:{c.product}"
+    if key in ctx._cache:
+        return ctx._cache[key]
     vc, lb = ctx.cfg["velocity"], ctx.cfg["lookback"]
     geo_results, any_data = {}, False
     for geo in vc["geos"]:
@@ -184,16 +193,27 @@ def multi_channel_velocity(c: Candidate, ctx: Context, ev: Evaluation) -> GateRe
             geo_results[geo] = {"status": FAIL, **m}
             continue
         breakout = vc.get("accept_breakout") and f"breakout:{geo}" in c.notes
-        ok = (m["surge_pct"] > vc["surge_min_pct"] or breakout) and m["peak_age_days"] <= vc["max_peak_age_days"] \
-            and m["building_in_window"]
-        geo_results[geo] = {"status": PASS if ok else FAIL, "breakout": bool(breakout), **m}
+        ok, route = trends.trend_passes(m, vc, bool(breakout))
+        geo_results[geo] = {"status": PASS if ok else FAIL, "route": route, "breakout": bool(breakout), **m}
+    res = {"geos": geo_results, "any_data": any_data,
+           "surge_pct": max((g["surge_pct"] for g in geo_results.values() if "surge_pct" in g), default=None)}
+    if not any(g["status"] == RETRY for g in geo_results.values()):
+        ctx._cache[key] = res
+    return res
 
-    surges = [g["surge_pct"] for g in geo_results.values() if "surge_pct" in g]
-    ev.metrics["surge_pct"] = max(surges) if surges else None
+
+def multi_channel_velocity(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
+    vc = ctx.cfg["velocity"]
+    tr = trend_results(c, ctx)
+    geo_results, any_data = tr["geos"], tr["any_data"]
+    ev.metrics["surge_pct"] = tr["surge_pct"]
     ev.metrics["trends"] = geo_results
     statuses = [g["status"] for g in geo_results.values()]
     trends_ok, trends_pending = regional_breakout(statuses, vc.get("require_all_geos", False))
-    ev.metrics["breakout_geos"] = [g for g, r in geo_results.items() if r["status"] == PASS]
+    passing = {g: r for g, r in geo_results.items() if r["status"] == PASS}
+    ev.metrics["breakout_geos"] = list(passing)
+    if passing and all(r.get("route") == trends.SUSTAINED_PLATEAU for r in passing.values()):
+        ev.flags.append(SUSTAINED_PLATEAU_FLAG)
     if trends_pending:
         return GateResult(G_VELOCITY, RETRY, "Google Trends rate-limited (429) after backoff — queued for "
                           "re-check, not rejected.", {"trends": geo_results})
@@ -201,30 +221,58 @@ def multi_channel_velocity(c: Candidate, ctx: Context, ev: Evaluation) -> GateRe
         return GateResult(G_VELOCITY, NO_DATA, "Google Trends returned no data — cannot prove surge.",
                           {"trends": geo_results})
 
+    need = vc["min_independent_sources"]
+    # Free confirmers first; Reddit may spend a SerpApi credit only if they fell short.
     signals = {"google_trends": PASS if trends_ok else FAIL,
-               "reddit": _reddit_signal(c.product, ctx),
                "youtube": _youtube_signal(c.product, ctx),
                "consumer_news": _consumer_news_signal(c.product, ctx)}
-    sig_status = {k: (v if isinstance(v, str) else v.get("status")) for k, v in signals.items()}
-    if trends_ok and sum(1 for s in sig_status.values() if s == PASS) < vc["min_independent_sources"]:
+
+    def status(v):
+        return v if isinstance(v, str) else v.get("status")
+
+    def confirmed():
+        return sum(1 for v in signals.values() if status(v) == PASS)
+
+    with serpapi.only_if(trends_ok and confirmed() < need):
+        signals["reddit"] = _reddit_signal(c.product, ctx)
+    if trends_ok and confirmed() < need:
         sres = _scarcity_check(c, ctx)  # eBay resale / retailer stockouts also confirm demand
         signals["scarcity"] = {"status": sres.status, "proof": sres.summary}
-        sig_status["scarcity"] = sres.status
-    n_sources = sum(1 for s in sig_status.values() if s == PASS)
+    sig_status = {k: status(v) for k, v in signals.items()}
+    n_sources = confirmed()
     ev.metrics["velocity_sources"] = sig_status
 
-    surge_txt = ", ".join(f"{g} {r.get('surge_pct', 'n/a')}%" for g, r in geo_results.items())
-    ok = trends_ok and n_sources >= vc["min_independent_sources"]
+    def geo_txt(g, r):
+        tag = " plateau" if r.get("route") == trends.SUSTAINED_PLATEAU else ""
+        return f"{g} {r.get('surge_pct', 'n/a')}%{tag}"
+    surge_txt = ", ".join(geo_txt(g, r) for g, r in geo_results.items())
+    extra = {k: v for k, v in signals.items() if k != "google_trends"}
+    ok = trends_ok and n_sources >= need
     if trends_ok and not ok and RETRY in sig_status.values():
         return GateResult(G_VELOCITY, RETRY,
                           f"Search surge [{surge_txt}] confirmed, but a social source was rate-limited "
-                          f"({n_sources} confirming so far) — queued for re-check.",
-                          {"trends": geo_results, **{k: v for k, v in signals.items() if k != 'google_trends'}})
+                          f"({n_sources} confirming so far) — queued for re-check.", {"trends": geo_results, **extra})
+    why = ""
+    if not trends_ok:
+        why = " " + _trend_miss(geo_results, vc)
     return GateResult(G_VELOCITY, PASS if ok else FAIL,
                       f"Search surge [{surge_txt}]; {n_sources} independent source(s) confirming "
-                      f"(need a US or UK surge + {vc['min_independent_sources'] - 1} more: Reddit, YouTube, consumer "
-                      f"news or eBay/retail scarcity).",
-                      {"trends": geo_results, **{k: v for k, v in signals.items() if k != 'google_trends'}})
+                      f"(need a US or UK surge + {need - 1} more: Reddit, YouTube, consumer news or "
+                      f"eBay/retail scarcity).{why}", {"trends": geo_results, **extra})
+
+
+def _trend_miss(geo_results: dict, vc: dict) -> str:
+    """Plain-English reason the best region missed the peak rules."""
+    rows = [r for r in geo_results.values() if r.get("ok")]
+    if not rows:
+        return ""
+    best = max(rows, key=lambda r: r["surge_pct"])
+    if best["surge_pct"] <= vc["surge_min_pct"]:
+        return f"Best surge {best['surge_pct']}% is under +{vc['surge_min_pct']}%."
+    if best["peak_age_days"] > vc["plateau_max_peak_age_days"]:
+        return f"Peak was {best['peak_age_days']} days ago (limit {vc['plateau_max_peak_age_days']})."
+    return (f"Peak {best['peak_age_days']} days ago and the last 30 days averaged only "
+            f"+{best['window_lift_pct']}% over baseline (plateau needs +{vc['plateau_min_window_lift_pct']}%).")
 
 
 # ---------------------------------------------------------------------------
@@ -261,6 +309,8 @@ def fundamental_health(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult
     if ta.get("enabled") and not growth_ok and (not cuts or ta.get("waive_guidance_cut")):
         r6 = ctx.price_return(c.ticker, 182)
         surge = ev.metrics.get("surge_pct")
+        if surge is None and r6 is not None and r6 < ta["max_6m_return_pct"]:
+            surge = trend_results(c, ctx)["surge_pct"]  # health now runs before velocity
         evidence.update(six_month_return_pct=r6, surge_pct=surge)
         if r6 is not None and r6 < ta["max_6m_return_pct"] and surge is not None and surge > ta["min_surge_pct"]:
             ev.flags.append(CONTRARIAN_TURNAROUND)
@@ -309,6 +359,13 @@ def _scarcity_eval(c: Candidate, ctx: Context) -> GateResult:
     sc = ctx.cfg["scarcity"]
     proofs, evidence, any_data = [], {}, False
 
+    if ctx.live and not c.msrp and sc.get("msrp_discovery", True) and ebay.configured():
+        found = msrp_src.discover(c.product, c.retailer_urls)
+        evidence["msrp_discovery"] = found or "no reliable retail price found"
+        if found:
+            c.msrp, c.msrp_source = found["msrp"], "discovered"
+    if c.msrp:
+        evidence["msrp_used"] = {"msrp": c.msrp, "source": c.msrp_source}
     msrp_ok = c.msrp and (c.msrp_source != "llm_estimate" or sc.get("allow_estimated_msrp"))
     if ctx.live and msrp_ok:
         rm = ebay.resale_markup(c.product, float(c.msrp))
@@ -486,7 +543,10 @@ def price_guardrail(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
                       ("" if ok else " LATE_ENTRY — smart money already moved."), {"return_30d_pct": r30})
 
 
-# Cheap, deterministic gates first so the daily scan can stop early and spare
-# rate-limited sources. Velocity runs before health (turnaround needs the surge).
-ORDER = [ownership, market_cap, catalyst, multi_channel_velocity, fundamental_health,
-         scarcity, mass_market, information_parity, price_guardrail]
+# Cheap, free gates first: the scan stops early on a proven failure, and only a
+# candidate that passed all PRIORITY gates may spend SerpApi credits on the
+# expensive social / resale checks that follow. The price guardrail stays last:
+# its failure means LATE_ENTRY, which only makes sense once everything else passed.
+PRIORITY = [ownership, market_cap, catalyst, fundamental_health, information_parity]
+ORDER = PRIORITY + [multi_channel_velocity, scarcity, mass_market, price_guardrail]
+PRIORITY_NAMES = {g.__name__ for g in PRIORITY}

@@ -33,6 +33,10 @@ JUNK = re.compile(
 GBP_TO_USD_FALLBACK = 1.27
 
 
+def configured() -> bool:
+    return bool(env("EBAY_CLIENT_ID") and env("EBAY_CLIENT_SECRET"))
+
+
 def _token_get() -> Optional[str]:
     global _token, _expiry
     cid, secret = env("EBAY_CLIENT_ID"), env("EBAY_CLIENT_SECRET")

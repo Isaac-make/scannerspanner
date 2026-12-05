@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-05T20:19:06.351245+00:00",
+  "timestamp": "2026-12-05T21:10:47.178803+00:00",
   "kind": "backtest",
   "verdict": "REJECTED",
   "as_of": "2022-07-15",
@@ -26,31 +26,41 @@
     "market_cap_fmt": "$35.07B",
     "next_earnings": "2022-09-01",
     "days_to_earnings": 48,
-    "surge_pct": 639.8,
+    "revenue_yoy_pct": 31.6,
+    "financial_news_mentions": 0,
+    "surge_pct": 1499.3,
     "trends": {
       "US": {
         "status": "PASS",
+        "route": "fresh_peak",
         "breakout": false,
         "ok": true,
-        "baseline_avg": 11.2,
-        "recent_avg": 82.86,
-        "surge_pct": 639.8,
+        "granularity": "weekly",
+        "baseline_avg": 5.35,
+        "recent_avg": 85.5,
+        "window_avg": 57.4,
+        "surge_pct": 1499.3,
+        "window_lift_pct": 973.7,
         "peak_date": "2022-07-10",
-        "peak_age_days": 5,
+        "peak_age_days": 0,
         "building_in_window": true,
-        "last_point": "2022-07-15"
+        "last_point": "2022-07-10"
       },
       "GB": {
         "status": "FAIL",
+        "route": null,
         "breakout": false,
         "ok": true,
-        "baseline_avg": 3.15,
+        "granularity": "weekly",
+        "baseline_avg": 1.92,
         "recent_avg": 0.0,
+        "window_avg": 13.8,
         "surge_pct": -100.0,
-        "peak_date": "2022-05-23",
-        "peak_age_days": 53,
-        "building_in_window": true,
-        "last_point": "2022-07-15"
+        "window_lift_pct": 617.6,
+        "peak_date": "2022-04-10",
+        "peak_age_days": 91,
+        "building_in_window": false,
+        "last_point": "2022-07-10"
       }
     },
     "breakout_geos": [
@@ -58,16 +68,15 @@
     ],
     "velocity_sources": {
       "google_trends": "PASS",
-      "reddit": "FAIL",
       "youtube": "NO_DATA",
       "consumer_news": "FAIL",
+      "reddit": "FAIL",
       "scarcity": "FAIL"
     },
-    "revenue_yoy_pct": 31.6,
     "scarcity_proof": null,
     "mass_market_proof": null,
-    "financial_news_mentions": 0,
-    "return_30d_pct": 0.2
+    "return_30d_pct": 0.2,
+    "msrp_source": "watchlist"
   },
   "gates": [
     {
@@ -98,66 +107,6 @@
       }
     },
     {
-      "name": "Multi-channel velocity",
-      "status": "FAIL",
-      "summary": "Search surge [US 639.8%, GB -100.0%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
-      "evidence": {
-        "trends": {
-          "US": {
-            "status": "PASS",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 11.2,
-            "recent_avg": 82.86,
-            "surge_pct": 639.8,
-            "peak_date": "2022-07-10",
-            "peak_age_days": 5,
-            "building_in_window": true,
-            "last_point": "2022-07-15"
-          },
-          "GB": {
-            "status": "FAIL",
-            "breakout": false,
-            "ok": true,
-            "baseline_avg": 3.15,
-            "recent_avg": 0.0,
-            "surge_pct": -100.0,
-            "peak_date": "2022-05-23",
-            "peak_age_days": 53,
-            "building_in_window": true,
-            "last_point": "2022-07-15"
-          }
-        },
-        "reddit": {
-          "status": "FAIL",
-          "mentions_30d": 129,
-          "subreddits": 7,
-          "velocity_ratio": 0.7,
-          "uk_subreddit_posts": 0,
-          "via": [
-            "pullpush"
-          ],
-          "top": [
-            "https://www.reddit.com/r/lululemon/comments/vnlr5h/hgw_featuring_hokas_and_sunray_yellow_everywhere/",
-            "https://www.reddit.com/r/lululemon/comments/vijbul/my_everywhere_belt_bag_collection_original/",
-            "https://www.reddit.com/r/lululemon/comments/vveu2a/pastel_blue_cropped_define_4_unsure_of_if_i/"
-          ]
-        },
-        "youtube": {
-          "status": "NO_DATA"
-        },
-        "consumer_news": {
-          "status": "FAIL",
-          "articles_30d": 1,
-          "velocity_ratio": "new"
-        },
-        "scarcity": {
-          "status": "FAIL",
-          "proof": "No stockouts or 50%+ resale markup proven."
-        }
-      }
-    },
-    {
       "name": "Fundamental health",
       "status": "PASS",
       "summary": "Revenue +31.6% YoY (Q ending 2022-05-01), no guidance cuts.",
@@ -174,10 +123,94 @@
       }
     },
     {
+      "name": "Information parity (Wall St silence)",
+      "status": "PASS",
+      "summary": "0 financial-press/analyst mentions linking product to stock.",
+      "evidence": {
+        "outlet_articles": [],
+        "analyst_notes": [],
+        "distinct_outlets": 0,
+        "mainstream_stories": 0,
+        "total": 0
+      }
+    },
+    {
+      "name": "Multi-channel velocity",
+      "status": "FAIL",
+      "summary": "Search surge [US 1499.3%, GB -100.0%]; 1 independent source(s) confirming (need a US or UK surge + 1 more: Reddit, YouTube, consumer news or eBay/retail scarcity).",
+      "evidence": {
+        "trends": {
+          "US": {
+            "status": "PASS",
+            "route": "fresh_peak",
+            "breakout": false,
+            "ok": true,
+            "granularity": "weekly",
+            "baseline_avg": 5.35,
+            "recent_avg": 85.5,
+            "window_avg": 57.4,
+            "surge_pct": 1499.3,
+            "window_lift_pct": 973.7,
+            "peak_date": "2022-07-10",
+            "peak_age_days": 0,
+            "building_in_window": true,
+            "last_point": "2022-07-10"
+          },
+          "GB": {
+            "status": "FAIL",
+            "route": null,
+            "breakout": false,
+            "ok": true,
+            "granularity": "weekly",
+            "baseline_avg": 1.92,
+            "recent_avg": 0.0,
+            "window_avg": 13.8,
+            "surge_pct": -100.0,
+            "window_lift_pct": 617.6,
+            "peak_date": "2022-04-10",
+            "peak_age_days": 91,
+            "building_in_window": false,
+            "last_point": "2022-07-10"
+          }
+        },
+        "youtube": {
+          "status": "NO_DATA"
+        },
+        "consumer_news": {
+          "status": "FAIL",
+          "articles_30d": 1,
+          "velocity_ratio": "new"
+        },
+        "reddit": {
+          "status": "FAIL",
+          "mentions_30d": 129,
+          "subreddits": 7,
+          "velocity_ratio": 0.7,
+          "uk_subreddit_posts": 0,
+          "via": [
+            "pullpush"
+          ],
+          "top": [
+            "https://www.reddit.com/r/lululemon/comments/vnlr5h/hgw_featuring_hokas_and_sunray_yellow_everywhere/",
+            "https://www.reddit.com/r/lululemon/comments/vijbul/my_everywhere_belt_bag_collection_original/",
+            "https://www.reddit.com/r/lululemon/comments/vveu2a/pastel_blue_cropped_define_4_unsure_of_if_i/"
+          ]
+        },
+        "scarcity": {
+          "status": "FAIL",
+          "proof": "No stockouts or 50%+ resale markup proven."
+        }
+      }
+    },
+    {
       "name": "Scarcity / resale proof",
       "status": "FAIL",
       "summary": "No stockouts or 50%+ resale markup proven.",
       "evidence": {
+        "msrp_used": {
+          "msrp": 38.0,
+          "source": "watchlist"
+        },
         "resale": "not available historically",
         "stockout_reports": [],
         "_proof": null
@@ -189,18 +222,6 @@
       "summary": "Looks like a niche/limited drop: no sustained top-100 rank or repeated mass-retail sellouts.",
       "evidence": {
         "restock_episodes": []
-      }
-    },
-    {
-      "name": "Information parity (Wall St silence)",
-      "status": "PASS",
-      "summary": "0 financial-press/analyst mentions linking product to stock.",
-      "evidence": {
-        "outlet_articles": [],
-        "analyst_notes": [],
-        "distinct_outlets": 0,
-        "mainstream_stories": 0,
-        "total": 0
       }
     },
     {

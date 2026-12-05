@@ -1,10 +1,15 @@
-"""Google Trends: daily search interest for the last ~90 days, per geo.
+"""Google Trends: search interest over a 30-day window plus a 12-month baseline, per geo.
 
-Backends (first that works wins):
-  1. SerpAPI (set SERPAPI_KEY) — reliable from cloud runners.
-  2. pytrends (free, unofficial) — Google often rate-limits GitHub runner IPs.
-Rate limits (429) are retried with exponential backoff; if they persist we
-raise RateLimited and the ticker goes to the retry queue (never rejected).
+A ~15-month range comes back from Google as WEEKLY points; the surge maths below
+works on daily or weekly series alike.
+
+Backends:
+  1. pytrends (free, unofficial). Google often rate-limits GitHub runner IPs.
+  2. SerpApi google_trends, ONLY as a fallback and only within the credit budget
+     (priority candidates, max 3 per run; see sources/serpapi.py).
+Rate limits (429) are retried with exponential backoff; if they persist and no
+SerpApi credit may be spent, we raise RateLimited and the ticker goes to the
+retry queue (never rejected).
 """
 from __future__ import annotations
 
@@ -16,7 +21,7 @@ from statistics import mean
 from typing import Optional
 
 from .. import http
-from ..config import env
+from . import serpapi
 from .ratelimit import RateLimited, with_backoff
 
 log = logging.getLogger(__name__)
@@ -36,6 +41,14 @@ def _pytrends_client():
     return _pytrends
 
 
+def _complete(df):
+    """Drop Google's in-progress (partial) period: a half-finished week reads near zero
+    and would fake a crash in the 'recent' average."""
+    if "isPartial" in df:
+        df = df[~df["isPartial"].astype(str).str.lower().isin(["true", "1"])]
+    return df
+
+
 def _via_pytrends(keyword: str, geo: str, timeframe: str) -> Optional[Series]:
     """Raises RateLimited when Google keeps answering 429 (common from datacenter IPs)."""
     def fetch() -> Series:
@@ -44,7 +57,7 @@ def _via_pytrends(keyword: str, geo: str, timeframe: str) -> Optional[Series]:
         df = client.interest_over_time()
         if df is None or df.empty or keyword not in df:
             return []
-        return [(idx.date(), float(v)) for idx, v in df[keyword].items()]
+        return [(idx.date(), float(v)) for idx, v in _complete(df)[keyword].items()]
 
     try:
         return with_backoff(f"Google Trends ({keyword}/{geo})", fetch)
@@ -55,23 +68,18 @@ def _via_pytrends(keyword: str, geo: str, timeframe: str) -> Optional[Series]:
         return None
 
 
-def _via_serpapi(keyword: str, geo: str, key: str, timeframe: str) -> Optional[Series]:
+def _via_serpapi(keyword: str, geo: str, timeframe: str) -> Optional[Series]:
+    """None when the credit budget says no or the call fails."""
+    data = serpapi.search({"engine": "google_trends", "q": keyword, "geo": geo, "date": timeframe,
+                           "data_type": "TIMESERIES"}, purpose=f"trends:{keyword}/{geo}")
+    if data is None:
+        return None
     try:
-        data = http.get(
-            "https://serpapi.com/search.json",
-            params={
-                "engine": "google_trends",
-                "q": keyword,
-                "geo": geo,
-                "date": timeframe,
-                "data_type": "TIMESERIES",
-                "api_key": key,
-            },
-            timeout=40,
-        ).json()
         out: Series = []
         for point in data.get("interest_over_time", {}).get("timeline_data", []):
             ts = int(point["timestamp"])
+            if point.get("partial_data"):
+                continue  # in-progress period
             val = point["values"][0].get("extracted_value", 0)
             out.append((datetime.fromtimestamp(ts, tz=timezone.utc).date(), float(val)))
         return out
@@ -88,13 +96,16 @@ def interest_series(keyword: str, geo: str, end: Optional[date] = None, days: in
     """
     end = end or datetime.now(timezone.utc).date()
     timeframe = f"{(end - timedelta(days=days)).isoformat()} {end.isoformat()}"
-    key = env("SERPAPI_KEY")
-    if key:
-        series = _via_serpapi(keyword, geo, key, timeframe)
-        if series is not None:
-            return [(d, v) for d, v in series if d <= end]
-    series = _via_pytrends(keyword, geo, timeframe)
-    http.polite_sleep(2 + random.uniform(0, 2))
+    try:
+        series = _via_pytrends(keyword, geo, timeframe)  # free first
+    except RateLimited:
+        series = _via_serpapi(keyword, geo, timeframe)  # budgeted fallback
+        if series is None:
+            raise
+    finally:
+        http.polite_sleep(2 + random.uniform(0, 2))
+    if series is None:
+        series = _via_serpapi(keyword, geo, timeframe)
     return [(d, v) for d, v in series if d <= end] if series is not None else None
 
 
@@ -115,6 +126,7 @@ def batch_interest(keywords: list[str], geo: str, days: int = 90) -> Optional[di
         df = client.interest_over_time()
         if df is None or df.empty:
             return {}
+        df = _complete(df)
         return {kw: [(idx.date(), float(v)) for idx, v in df[kw].items()] for kw in keywords if kw in df}
 
     try:
@@ -153,19 +165,21 @@ def rising_queries(seed: str, geo: str) -> list[dict]:
 
 
 def surge_metrics(series: Series, today: date, cfg: dict) -> dict:
-    """Pure function: compute surge stats from a daily series.
+    """Pure function: surge stats from a daily OR weekly series.
 
-    baseline = mean of the `baseline_days` before the 30-day window
-    recent   = mean of the last `recent_days`
-    surge_pct = (recent / baseline - 1) * 100   (baseline floored at 0.5)
+    baseline        = mean of the `baseline_days` (12 months) before the 30-day window
+    recent          = mean of the last `recent_days` (at least the latest point)
+    surge_pct       = (recent / baseline - 1) * 100            (baseline floored at 0.5)
+    window_lift_pct = (mean of the 30-day window / baseline - 1) * 100
+                      -> how high the whole last month held (the "plateau" test)
     """
     window = cfg["window_days"]
     recent_n = cfg["recent_days"]
     baseline_n = cfg["baseline_days"]
 
     pts = sorted((d, v) for d, v in series if d <= today)
-    if len(pts) < window + 14:
-        return {"ok": False, "reason": f"only {len(pts)} daily points"}
+    if len(pts) < 8:
+        return {"ok": False, "reason": f"only {len(pts)} data points"}
 
     last = pts[-1][0]
     window_start = last - timedelta(days=window - 1)
@@ -173,27 +187,60 @@ def surge_metrics(series: Series, today: date, cfg: dict) -> dict:
 
     in_window = [(d, v) for d, v in pts if d >= window_start]
     baseline_vals = [v for d, v in pts if baseline_start <= d < window_start]
-    recent_vals = [v for d, v in pts if d > last - timedelta(days=recent_n)]
+    gaps = sorted((y[0] - x[0]).days for x, y in zip(pts, pts[1:]))
+    weekly = bool(gaps) and gaps[len(gaps) // 2] >= 7
+    # One weekly point is too noisy to be "recent" (sparse UK data can read 0 one week, 40 the
+    # next), so weekly series average their last two weeks.
+    recent_span = max(recent_n, 14) if weekly else recent_n
+    recent_vals = [v for d, v in pts if d > last - timedelta(days=recent_span)] or [pts[-1][1]]
     last14 = [v for d, v in pts if d > last - timedelta(days=14)]
     days15_30 = [v for d, v in in_window if d <= last - timedelta(days=14)]
 
-    if not baseline_vals or not recent_vals:
-        return {"ok": False, "reason": "insufficient baseline/recent data"}
+    if len(baseline_vals) < 4 or not in_window:
+        return {"ok": False, "reason": "insufficient baseline/window data"}
 
-    baseline = mean(baseline_vals)
+    baseline = max(mean(baseline_vals), 0.5)
     recent = mean(recent_vals)
-    surge_pct = (recent / max(baseline, 0.5) - 1.0) * 100.0
 
-    peak_day, peak_val = max(pts, key=lambda p: p[1])
-    peak_age = (last - peak_day).days
-
+    peak_day, _ = max(pts, key=lambda p: p[1])
     return {
         "ok": True,
+        "granularity": "weekly" if weekly else "daily",
         "baseline_avg": round(baseline, 2),
         "recent_avg": round(recent, 2),
-        "surge_pct": round(surge_pct, 1),
+        "window_avg": round(mean(v for _, v in in_window), 2),
+        "surge_pct": round((recent / baseline - 1.0) * 100.0, 1),
+        "window_lift_pct": round((mean(v for _, v in in_window) / baseline - 1.0) * 100.0, 1),
         "peak_date": peak_day.isoformat(),
-        "peak_age_days": peak_age,
-        "building_in_window": bool(days15_30) and mean(last14) >= mean(days15_30),
+        "peak_age_days": (last - peak_day).days,
+        "building_in_window": bool(days15_30) and bool(last14) and mean(last14) >= mean(days15_30),
         "last_point": last.isoformat(),
     }
+
+
+FRESH_PEAK = "fresh_peak"
+SUSTAINED_PLATEAU = "sustained_plateau"
+
+
+def trend_passes(m: dict, vc: dict, breakout: bool = False, surge_min: float | None = None
+                 ) -> tuple[bool, str | None]:
+    """Pure: does one region's trend pass, and by which route?
+
+    Always: recent interest > `surge_min_pct` above the 12-month baseline (or a Breakout query).
+    Then EITHER
+      a) fresh peak: the peak is within `max_peak_age_days` (30) and still building, OR
+      b) sustained plateau: the peak is within `plateau_max_peak_age_days` (60) AND the
+         whole last 30 days averaged >= `plateau_min_window_lift_pct` (+200% = 3x) above
+         baseline, i.e. demand held a high plateau instead of crashing.
+    """
+    if not m.get("ok"):
+        return False, None
+    surge_min = vc["surge_min_pct"] if surge_min is None else surge_min
+    if not (m["surge_pct"] > surge_min or breakout):
+        return False, None
+    if m["peak_age_days"] <= vc["max_peak_age_days"] and m["building_in_window"]:
+        return True, FRESH_PEAK
+    if (vc.get("plateau_enabled", True) and m["peak_age_days"] <= vc["plateau_max_peak_age_days"]
+            and m["window_lift_pct"] >= vc["plateau_min_window_lift_pct"]):
+        return True, SUSTAINED_PLATEAU
+    return False, None
