@@ -1,0 +1,8 @@
+requests>=2.31
+PyYAML>=6.0
+pandas>=2.0
+yfinance>=0.2.66
+pytrends>=4.9.2
+anthropic>=0.75
+streamlit>=1.40
+pytest>=8.0

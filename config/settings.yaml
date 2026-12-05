@@ -1,0 +1,148 @@
+# ---------------------------------------------------------------------------
+# Social Arbitrage Scanner — gate thresholds.
+# Every gate is FAIL-CLOSED: if the data needed to prove a gate cannot be
+# fetched, the candidate does NOT pass. "Undeniable" means every box is proven.
+# ---------------------------------------------------------------------------
+
+lookback:
+  window_days: 30          # emerging-momentum window (ignore anything older)
+  recent_days: 7           # "now" slice used for the surge numerator
+  min_surge_days: 14       # surge must have built within the last 14–30 days
+  baseline_days: 60        # days BEFORE the 30-day window used as the baseline
+
+velocity:
+  surge_min_pct: 300       # Google Trends: recent avg must be >300% above baseline
+  accept_breakout: true    # a "Breakout" rising query also satisfies the surge rule
+  geos: ["US", "GB"]       # US + UK channels
+  require_all_geos: false  # true = surge must appear in BOTH US and UK
+  max_peak_age_days: 30    # peak must sit inside the window (no stale trends)
+  min_independent_sources: 2   # Google Trends counts as one; need >=1 more
+
+reddit:
+  min_posts_window: 12     # posts mentioning the product in the last 30 days
+  min_subreddits: 3        # spread across distinct communities
+  min_velocity_ratio: 2.0  # posts/day last 14d vs posts/day days 15–30
+  min_total_score: 300     # summed upvotes across matching posts
+
+youtube:
+  min_videos_window: 10    # videos published in the last 30 days
+  min_velocity_ratio: 2.0
+
+consumer_news:
+  min_articles_window: 5   # non-financial consumer press, last 30 days
+  min_velocity_ratio: 1.5
+
+scarcity:
+  min_resale_markup_pct: 50     # eBay median ask vs MSRP
+  min_resale_listings: 5        # need at least this many matching listings
+  allow_estimated_msrp: false   # true = accept an LLM-estimated MSRP for markup math
+  allow_chatter_stockout_proof: true   # sold-out reports naming major retailers
+  min_stockout_reports: 3       # distinct posts/articles naming a retailer stockout
+  major_retailers: [Target, Walmart, Amazon, Costco, "Best Buy", Ulta, Sephora,
+                    "Dick's", Kohl's, Macy's, "Trader Joe's", Kroger, CVS, Walgreens,
+                    Boots, Tesco, Argos, Sainsbury's, Asda, Superdrug, "John Lewis", Selfridges]
+
+materiality:
+  min_market_cap: 150000000      # $150M
+  max_market_cap: 6000000000     # $6B (raised from $2.5B after historical backtesting)
+  require_positive_yoy_revenue: true
+  guidance_cut_lookback_days: 120
+  earnings_min_days: 14          # catalyst window 14–90 days (tuned via backtesting)
+  earnings_max_days: 90
+
+mass_market:
+  # Pass if EITHER test holds (no single collector micro-drops):
+  top_rank: 100                 # Amazon bestseller rank (any category) ...
+  min_top_rank_days: 7          # ... held for 7+ consecutive days (Keepa)
+  min_restock_episodes: 2       # OR: separate sell-out episodes (>= min_episode_gap_days apart)
+  min_episode_gap_days: 3
+  min_mass_retailers: 2         # ... naming at least 2 different mass retailers
+  mass_retailers: [Amazon, Target, Walmart, Argos, Smyths, Costco, "Best Buy", Tesco, Boots]
+
+turnaround:
+  enabled: true                 # failing YoY revenue can still pass as CONTRARIAN_TURNAROUND
+  max_6m_return_pct: -25        # ... if the stock is down more than 25% over ~6 months
+  min_surge_pct: 300            # ... AND search/resale velocity is surging > 300%
+  waive_guidance_cut: false     # true = a recent guidance cut doesn't block a turnaround
+
+price_guardrail:
+  max_30d_gain_pct: 20          # up > 20% in 30 days -> LATE_ENTRY (logged, never alerted)
+
+information_parity:
+  lookback_days: 30
+  max_mentions: 0
+  outlets: [cnbc.com, bloomberg.com, wsj.com, ft.com, finance.yahoo.com,
+            reuters.com, barrons.com, marketwatch.com, seekingalpha.com,
+            investors.com, fool.com, thestreet.com, benzinga.com]
+
+universe:                        # full-market ingestion (NASDAQ, NYSE, LSE Main + AIM)
+  include_uk: true
+  refresh_days: 7                # rebuild the cached universe weekly
+  sectors: ["Consumer Cyclical", "Consumer Defensive"]
+  industry_allowlist_only: true  # keep only the consumer-product industries below
+  include_industries:
+    # Consumer Cyclical
+    - Apparel Manufacturing
+    - Apparel Retail
+    - Footwear & Accessories
+    - Luxury Goods
+    - Department Stores
+    - Internet Retail
+    - Specialty Retail
+    - Home Improvement Retail
+    - Furnishings, Fixtures & Appliances
+    - Leisure                    # toys, games, sporting goods
+    - Recreational Vehicles
+    - Restaurants
+    # Consumer Defensive
+    - Beverages - Non-Alcoholic
+    - Beverages - Brewers
+    - Beverages - Wineries & Distilleries
+    - Confectioners
+    - Packaged Foods
+    - Household & Personal Products   # beauty & personal care
+    - Discount Stores
+    - Grocery Stores
+    - Food Distribution
+    - Farm Products
+    - Tobacco
+    # Technology / Communication
+    - Consumer Electronics
+    - Electronic Gaming & Multimedia
+  exclude_industries: [Auto Manufacturers, Auto Parts, Auto & Truck Dealerships, Residential Construction,
+                       Lodging, Resorts & Casinos, Gambling, Travel Services, Packaging & Containers,
+                       Textile Manufacturing, Personal Services, Education & Training Services]
+
+topdown:                         # Stock -> Trends sweep
+  volume_spike_ratio: 2.0        # 5-day avg volume vs prior 60-day avg flags a stock first
+  trends_batch_size: 5           # keywords per Google Trends request
+  trends_request_budget: 40      # requests per run (~200 brands/day; the full universe rotates)
+  prescreen_surge_pct: 150       # a brand above this goes on to the full gate check
+  max_promoted: 30
+
+runtime:
+  max_minutes: 18                # stop starting new evaluations after this; Action limit is 25
+
+discovery:
+  use_watchlist: true
+  use_reddit_hot: true
+  use_trends_rising: true
+  max_dynamic_candidates: 25
+  shopping_subreddits: [TikTokMadeMeBuyIt, shutupandtakemymoney, BuyItForLife,
+                        MakeupAddiction, SkincareAddiction, SkincareAddictionUK,
+                        BeautyGuruChatter, Sneakers, funkopop, toys, Costco, Target,
+                        walmart, CasualUK, AskUK, snackexchange, HydroHomies, lego]
+  uk_subreddits: [SkincareAddictionUK, CasualUK, AskUK, unitedkingdom, UKFrugal,
+                  BeautyGuruChatterUK]
+  rising_seed_terms: ["sold out", "restock", "tiktok viral", "where to buy", "back in stock"]
+
+llm:
+  model: claude-opus-5-5   # used only if ANTHROPIC_API_KEY is set
+  effort: medium
+
+exit:                            # position monitor (watchlist.json)
+  parity_min_outlets: 2          # SELL when >= 2 mainstream outlets link product -> ticker
+  parity_min_analyst_notes: 1    # ... or any analyst note/upgrade does
+  parity_min_lookback_days: 30
+  trend_drop_pct: 40             # SELL when 14-day search avg falls > 40% from peak
+  parabolic_gain_pct: 40         # SELL when price >= entry + 40%

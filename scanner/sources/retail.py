@@ -1,0 +1,60 @@
+"""Retailer product-page availability via schema.org structured data.
+
+Many retailer pages embed JSON-LD like {"offers": {"availability":
+"https://schema.org/OutOfStock"}}. We only trust that machine-readable field,
+never loose page text. Some retailers block bots; those come back "unknown".
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+from typing import Any
+
+from .. import http
+
+log = logging.getLogger(__name__)
+
+SCARCE = {"outofstock", "soldout", "backorder", "preorder", "discontinued"}
+IN_STOCK = {"instock", "limitedavailability", "onlineonly", "instoreonly"}
+
+_LD = re.compile(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.S | re.I)
+_META = re.compile(r'(?:itemprop|property)=["\'](?:availability|og:availability|product:availability)["\'][^>]*'
+                   r'(?:content|href)=["\']([^"\']+)', re.I)
+
+
+def _walk(node: Any):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k.lower() == "availability" and isinstance(v, str):
+                yield v
+            else:
+                yield from _walk(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from _walk(v)
+
+
+def _norm(value: str) -> str:
+    return value.rsplit("/", 1)[-1].replace(" ", "").replace("_", "").lower()
+
+
+def availability(url: str) -> dict:
+    try:
+        html = http.get(url, headers={"User-Agent": http.BROWSER_UA, "Accept-Language": "en-US,en;q=0.9"},
+                        timeout=25).text
+    except Exception as exc:
+        return {"url": url, "status": "unknown", "detail": f"fetch failed: {exc.__class__.__name__}"}
+    values: list[str] = []
+    for block in _LD.findall(html):
+        try:
+            values.extend(_walk(json.loads(block.strip())))
+        except Exception:
+            continue
+    values.extend(_META.findall(html))
+    normed = {_norm(v) for v in values}
+    if normed & SCARCE:
+        return {"url": url, "status": "scarce", "detail": sorted(normed & SCARCE)}
+    if normed & IN_STOCK:
+        return {"url": url, "status": "in_stock", "detail": sorted(normed & IN_STOCK)}
+    return {"url": url, "status": "unknown", "detail": "no structured availability found"}

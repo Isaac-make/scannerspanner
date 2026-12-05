@@ -1,0 +1,59 @@
+name: Track position
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Add or remove a tracked position
+        type: choice
+        options: [add, remove]
+        default: add
+      ticker:
+        description: Ticker
+        required: true
+      product:
+        description: Viral product you bought it for
+        required: true
+      entry_price:
+        description: Entry price (add only)
+        required: false
+      entry_date:
+        description: Entry date YYYY-MM-DD (default today)
+        required: false
+      msrp:
+        description: Product MSRP in USD (enables the resale-collapse exit)
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scanner-data
+  cancel-in-progress: false
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    env:
+      IN_ACTION: ${{ inputs.action }}
+      IN_TICKER: ${{ inputs.ticker }}
+      IN_PRODUCT: ${{ inputs.product }}
+      IN_PRICE: ${{ inputs.entry_price }}
+      IN_DATE: ${{ inputs.entry_date }}
+      IN_MSRP: ${{ inputs.msrp }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: |
+          set -- track "$IN_ACTION" --ticker "$IN_TICKER" --product "$IN_PRODUCT"
+          if [ -n "$IN_PRICE" ]; then set -- "$@" --entry-price "$IN_PRICE"; fi
+          if [ -n "$IN_DATE" ]; then set -- "$@" --entry-date "$IN_DATE"; fi
+          if [ -n "$IN_MSRP" ]; then set -- "$@" --msrp "$IN_MSRP"; fi
+          python -m scanner "$@" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: ./.github/actions/commit-data
+        with:
+          message: "watchlist: update via Actions run ${{ github.run_id }}"

@@ -1,0 +1,68 @@
+name: Manual lookup
+
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: Product name (e.g. "HEYDUDE Wally")
+        required: true
+      ticker:
+        description: Ticker (optional; auto-detected if blank)
+        required: false
+      msrp:
+        description: Retail MSRP in USD (optional; enables the resale-markup check)
+        required: false
+      asin:
+        description: Amazon US ASIN (optional; enables the bestseller-rank check)
+        required: false
+      notify:
+        description: Send a push notification if it passes
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scanner-data
+  cancel-in-progress: false
+
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+      REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+      EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+      KEEPA_API_KEY: ${{ secrets.KEEPA_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      IN_PRODUCT: ${{ inputs.product }}
+      IN_TICKER: ${{ inputs.ticker }}
+      IN_MSRP: ${{ inputs.msrp }}
+      IN_ASIN: ${{ inputs.asin }}
+      IN_NOTIFY: ${{ inputs.notify }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run every gate (result appears in the job summary)
+        run: |
+          set -- lookup "$IN_PRODUCT"
+          if [ -n "$IN_TICKER" ]; then set -- "$@" --ticker "$IN_TICKER"; fi
+          if [ -n "$IN_MSRP" ]; then set -- "$@" --msrp "$IN_MSRP"; fi
+          if [ -n "$IN_ASIN" ]; then set -- "$@" --asin "$IN_ASIN"; fi
+          if [ "$IN_NOTIFY" = "true" ]; then set -- "$@" --notify; fi
+          python -m scanner "$@"
+      - uses: ./.github/actions/commit-data
+        with:
+          message: "lookup: run ${{ github.run_id }}"

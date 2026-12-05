@@ -1,0 +1,228 @@
+# ---------------------------------------------------------------------------
+# Brand -> public company map (the scanner's "universe").
+# Market caps, revenue, and earnings are re-checked live on every run, so it's
+# fine if a company here drifts out of the $150M–$6B band; it'll be rejected.
+#
+#   relationship: owner     -> company makes/sells the product (keeps the margin)
+#   relationship: licensor  -> company only collects royalties (licensing trap: excluded)
+#   products: product names exactly as consumers search them
+#   msrp:     retail price in USD (used for resale-markup math)
+#   retailer_urls: optional product pages; schema.org availability is checked
+#                  for OutOfStock / BackOrder / SoldOut
+#
+# Add your own entries. Dynamic discovery (Reddit / Trends / optional Claude)
+# can also map brand-new products to tickers not listed here.
+# ---------------------------------------------------------------------------
+
+companies:
+  - ticker: FNKO
+    name: Funko
+    relationship: owner
+    brands: [Funko, "Funko Pop", Loungefly]
+    products:
+      - {name: "Funko Pop", msrp: 12.99}
+      - {name: "Loungefly backpack", msrp: 80.00}
+
+  - ticker: JAKK
+    name: JAKKS Pacific
+    relationship: owner
+    brands: [JAKKS]
+    products: []
+
+  - ticker: COCO
+    name: The Vita Coco Company
+    relationship: owner
+    brands: [Vita Coco, Runa]
+    products:
+      - {name: "Vita Coco", msrp: 2.99}
+
+  - ticker: ZVIA
+    name: Zevia
+    relationship: owner
+    brands: [Zevia]
+    products:
+      - {name: "Zevia", msrp: 7.49}
+
+  - ticker: LWAY
+    name: Lifeway Foods
+    relationship: owner
+    brands: [Lifeway, "Lifeway kefir"]
+    products:
+      - {name: "Lifeway kefir", msrp: 4.99}
+
+  - ticker: VITL
+    name: Vital Farms
+    relationship: owner
+    brands: [Vital Farms]
+    products:
+      - {name: "Vital Farms eggs", msrp: 7.99}
+
+  - ticker: BRCC
+    name: BRC Inc. (Black Rifle Coffee)
+    relationship: owner
+    brands: [Black Rifle Coffee]
+    products:
+      - {name: "Black Rifle Coffee", msrp: 14.99}
+
+  - ticker: MAMA
+    name: Mama's Creations
+    relationship: owner
+    brands: [Mama's Creations, MamaMancini's]
+    products: []
+
+  - ticker: HELE
+    name: Helen of Troy
+    relationship: owner
+    brands: [Hydro Flask, OXO, Osprey, Drybar, Curlsmith, Revlon hair tools]
+    products:
+      - {name: "Hydro Flask", msrp: 44.95}
+      - {name: "Drybar", msrp: 155.00}
+      - {name: "Osprey backpack", msrp: 160.00}
+
+  - ticker: OLPX
+    name: Olaplex
+    relationship: owner
+    brands: [Olaplex]
+    products:
+      - {name: "Olaplex No. 3", msrp: 30.00}
+
+  - ticker: HNST
+    name: The Honest Company
+    relationship: owner
+    brands: [Honest Company, Honest Beauty]
+    products: []
+
+  - ticker: LOVE
+    name: The Lovesac Company
+    relationship: owner
+    brands: [Lovesac, Sactionals]
+    products:
+      - {name: "Sactionals", msrp: 2500.00}
+
+  - ticker: COOK
+    name: Traeger
+    relationship: owner
+    brands: [Traeger, MEATER]
+    products:
+      - {name: "Traeger grill", msrp: 799.00}
+      - {name: "MEATER", msrp: 99.95}
+
+  - ticker: SONO
+    name: Sonos
+    relationship: owner
+    brands: [Sonos]
+    products:
+      - {name: "Sonos Ace", msrp: 449.00}
+
+  - ticker: GPRO
+    name: GoPro
+    relationship: owner
+    brands: [GoPro]
+    products: []
+
+  - ticker: TBCH
+    name: Turtle Beach
+    relationship: owner
+    brands: [Turtle Beach, PDP]
+    products: []
+
+  - ticker: CRSR
+    name: Corsair Gaming
+    relationship: owner
+    brands: [Corsair, Elgato, SCUF]
+    products:
+      - {name: "Elgato Stream Deck", msrp: 149.99}
+
+  - ticker: BBW
+    name: Build-A-Bear Workshop
+    relationship: owner
+    brands: [Build-A-Bear]
+    products:
+      - {name: "Build-A-Bear", msrp: 30.00}
+
+  - ticker: FIGS
+    name: FIGS
+    relationship: owner
+    brands: [FIGS scrubs]
+    products: []
+
+  - ticker: ODD
+    name: Oddity Tech
+    relationship: owner
+    brands: [IL MAKIAGE, SpoiledChild]
+    products:
+      - {name: "IL MAKIAGE foundation", msrp: 48.00}
+
+  - ticker: CLAR
+    name: Clarus
+    relationship: owner
+    brands: [Black Diamond, Rhino-Rack]
+    products: []
+
+  - ticker: FOSL
+    name: Fossil Group
+    relationship: owner
+    brands: [Fossil, Skagen]
+    products: []
+
+  - ticker: VRA
+    name: Vera Bradley
+    relationship: owner
+    brands: [Vera Bradley]
+    products: []
+
+  - ticker: SOWG
+    name: Sow Good
+    relationship: owner
+    brands: [Sow Good freeze dried candy]
+    products:
+      - {name: "Sow Good freeze dried candy", msrp: 8.99}
+
+  - ticker: NATR
+    name: Nature's Sunshine
+    relationship: owner
+    brands: [Nature's Sunshine]
+    products: []
+
+  - ticker: BYND
+    name: Beyond Meat
+    relationship: owner
+    brands: [Beyond Meat]
+    products: []
+
+  - ticker: CROX
+    name: Crocs
+    relationship: owner
+    brands: [Crocs, HEYDUDE, Jibbitz]
+    products:
+      - {name: "HEYDUDE", msrp: 64.99}
+      - {name: "Crocs clogs", msrp: 49.99}
+
+  - ticker: ELF
+    name: e.l.f. Beauty
+    relationship: owner
+    brands: [e.l.f., elf cosmetics, Naturium, Well People, Keys Soulcare]
+    products:
+      - {name: "Halo Glow", msrp: 14.00}
+      - {name: "Power Grip Primer", msrp: 10.00}
+
+  - ticker: LULU
+    name: Lululemon Athletica
+    relationship: owner
+    brands: [Lululemon]
+    products:
+      - {name: "Everywhere Belt Bag", msrp: 38.00}
+
+  - ticker: YETI
+    name: YETI Holdings
+    relationship: owner
+    brands: [YETI]
+    products:
+      - {name: "YETI Rambler", msrp: 35.00}
+
+  # --- Licensing traps (kept here so they are explicitly excluded) ---
+  - ticker: XELB
+    name: Xcel Brands
+    relationship: licensor
+    brands: [Halston, Judith Ripka, C Wonder]
+    products: []

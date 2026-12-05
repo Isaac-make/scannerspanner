@@ -1,0 +1,56 @@
+name: Backtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: Run the pre-loaded sample backtests (CROX, ELF, LULU)
+        type: boolean
+        default: true
+      ticker:
+        description: Ticker (ignored when samples is ticked)
+        required: false
+      product:
+        description: Product
+        required: false
+      as_of_date:
+        description: As-of date YYYY-MM-DD
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scanner-data
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      KEEPA_API_KEY: ${{ secrets.KEEPA_API_KEY }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      IN_SAMPLES: ${{ inputs.samples }}
+      IN_TICKER: ${{ inputs.ticker }}
+      IN_PRODUCT: ${{ inputs.product }}
+      IN_DATE: ${{ inputs.as_of_date }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Backtest (results appear in the job summary)
+        run: |
+          if [ "$IN_SAMPLES" = "true" ]; then
+            python -m scanner --backtest --samples
+          else
+            python -m scanner --backtest --ticker "$IN_TICKER" --product "$IN_PRODUCT" --as-of-date "$IN_DATE"
+          fi
+      - uses: ./.github/actions/commit-data
+        with:
+          message: "backtest: run ${{ github.run_id }}"

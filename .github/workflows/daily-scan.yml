@@ -1,0 +1,60 @@
+name: Daily scan
+
+on:
+  schedule:
+    - cron: "0 11 * * *"   # 11:00 UTC daily (~6-7am New York) so earnings-morning alerts land pre-market
+  workflow_dispatch:
+    inputs:
+      refresh_universe:
+        description: Rebuild the NASDAQ/NYSE/LSE universe now
+        type: boolean
+        default: false
+      dry_run:
+        description: Run without sending notifications
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scanner-data
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+      REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+      EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+      KEEPA_API_KEY: ${{ secrets.KEEPA_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      REFRESH: ${{ inputs.refresh_universe }}
+      DRY: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Scan full market + monitor positions
+        run: |
+          set -- scan
+          if [ "$REFRESH" = "true" ]; then set -- "$@" --refresh-universe; fi
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          # monthly flagship-brand refresh (only does anything if ANTHROPIC_API_KEY is set)
+          if [ "$(date -u +%d)" = "01" ]; then set -- "$@" --enrich-brands; fi
+          python -m scanner "$@"
+      - uses: ./.github/actions/commit-data
+        if: always()
+        with:
+          message: "scan: run ${{ github.run_id }}"

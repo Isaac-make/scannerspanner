@@ -1,0 +1,29 @@
+name: Commit scanner data
+description: Commit data/ and watchlist.json back to the repo (retries on concurrent pushes)
+inputs:
+  message:
+    description: Commit message
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        MSG: ${{ inputs.message }}
+      run: |
+        git config user.name "scanner-bot"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add data watchlist.json || true
+        if git diff --cached --quiet; then
+          echo "nothing to commit"
+          exit 0
+        fi
+        git commit -m "$MSG"
+        for i in 1 2 3 4 5; do
+          if git pull --rebase -X theirs origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
+            exit 0
+          fi
+          sleep $((i * 5))
+        done
+        echo "push failed after retries"
+        exit 1

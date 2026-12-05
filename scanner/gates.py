@@ -1,0 +1,416 @@
+"""The gates. Each takes (candidate, context, evaluation) and returns a GateResult.
+
+Fail-closed: when the data needed to PROVE a gate is unavailable the gate is
+NO_DATA, which counts as a failure. Thresholds live in config/settings.yaml.
+"""
+from __future__ import annotations
+
+import logging
+import re
+from datetime import date
+
+from .context import Context, short_company
+from .models import (CONTRARIAN_TURNAROUND, FAIL, NO_DATA, PASS, PRICE_GUARDRAIL, Candidate,
+                     Evaluation, GateResult)
+from .sources import ebay, keepa, news, reddit, retail, trends, youtube
+from .sources.stockouts import restock_episodes
+from .sources.text import mentions_phrase, velocity
+
+log = logging.getLogger(__name__)
+
+G_OWNERSHIP = "Ownership & licensing"
+G_MCAP = "Market cap range"
+G_CATALYST = "Earnings catalyst window"
+G_VELOCITY = "Multi-channel velocity"
+G_HEALTH = "Fundamental health"
+G_SCARCITY = "Scarcity / resale proof"
+G_MASS = "Mass-market volume"
+G_PARITY = "Information parity (Wall St silence)"
+
+GUIDANCE_CUT_RE = re.compile(
+    r"\b(cut|cuts|lower|lowers|lowered|slash|slashes|slashed|reduce|reduces|reduced|withdraw|withdraws|"
+    r"pulls?|trims?|trimmed)\b.{0,40}\b(guidance|outlook|forecast|full[- ]year)\b", re.I)
+STOCK_RE = re.compile(r"\b(stock|stocks|shares|investors?|analysts?|price target|earnings|wall street|"
+                      r"rating|upgrade[sd]?|downgrade[sd]?|nasdaq|nyse)\b", re.I)
+ANALYST_RE = re.compile(r"\b(analyst|price target|upgrade[sd]?|downgrade[sd]?|initiat\w+ coverage|"
+                        r"overweight|outperform|buy rating|reiterat\w+)\b", re.I)
+
+
+def _fmt_money(x) -> str:
+    if x is None:
+        return "n/a"
+    return f"${x / 1e9:.2f}B" if x >= 1e9 else f"${x / 1e6:.0f}M"
+
+
+# ---------------------------------------------------------------------------
+# 3. Ownership / licensing trap / private
+# ---------------------------------------------------------------------------
+def ownership(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
+    if not c.ticker:
+        return GateResult(G_OWNERSHIP, FAIL, "No public parent company (private or unmapped).")
+    if c.relationship == "licensor":
+        return GateResult(G_OWNERSHIP, FAIL, f"{c.ticker} only licenses the brand (royalty trap).")
+    snap = ctx.snapshot(c.ticker)
+    if not snap.get("quote_type") and snap.get("price") is None:
+        return GateResult(G_OWNERSHIP, NO_DATA, f"Could not resolve {c.ticker} on any exchange.")
+    if snap.get("quote_type") and snap["quote_type"] != "EQUITY":
+        return GateResult(G_OWNERSHIP, FAIL, f"{c.ticker} is a {snap['quote_type']}, not an operating company.")
+    if snap.get("licensing_flag") and c.relationship != "owner":
+        return GateResult(G_OWNERSHIP, FAIL, "Business description reads as a royalty/licensing model.",
+                          {"business_summary": snap["business_summary"][:300]})
+    c.company = c.company or snap.get("name")
+    return GateResult(G_OWNERSHIP, PASS, f"{snap.get('name') or c.ticker} sells the product directly.",
+                      {"relationship": c.relationship, "industry": snap.get("industry")})
+
+
+# ---------------------------------------------------------------------------
+# 3. Market cap
+# ---------------------------------------------------------------------------
+def market_cap(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
+    m = ctx.cfg["materiality"]
+    snap = ctx.snapshot(c.ticker)
+    cap = snap.get("market_cap")
+    ev.metrics.update(price=snap.get("price"), price_date=snap.get("price_date"), market_cap=cap,
+                      market_cap_fmt=_fmt_money(cap))
+    if cap is None or cap != cap:  # None or NaN
+        return GateResult(G_MCAP, NO_DATA, "Market cap unavailable.")
+    ok = m["min_market_cap"] <= cap <= m["max_market_cap"]
+    return GateResult(G_MCAP, PASS if ok else FAIL,
+                      f"{_fmt_money(cap)} vs band {_fmt_money(m['min_market_cap'])}–{_fmt_money(m['max_market_cap'])}",
+                      {"market_cap": cap, "source": snap.get("market_cap_source")})
+
+
+# ---------------------------------------------------------------------------
+# 3. Catalyst window
+# ---------------------------------------------------------------------------
+def catalyst(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
+    m = ctx.cfg["materiality"]
+    nxt = ctx.snapshot(c.ticker).get("next_earnings")
+    ev.metrics["next_earnings"] = nxt
+    if not nxt:
+        return GateResult(G_CATALYST, NO_DATA, "Next earnings date unknown.")
+    days = (date.fromisoformat(nxt) - ctx.day).days
+    ev.metrics["days_to_earnings"] = days
+    ok = m["earnings_min_days"] <= days <= m["earnings_max_days"]
+    return GateResult(G_CATALYST, PASS if ok else FAIL,
+                      f"Earnings {nxt} is {days} days out (need {m['earnings_min_days']}–{m['earnings_max_days']}).",
+                      {"next_earnings": nxt, "days": days})
+
+
+# ---------------------------------------------------------------------------
+# 1. Multi-channel velocity
+# ---------------------------------------------------------------------------
+def _reddit_signal(product: str, ctx: Context) -> dict:
+    if not ctx.live:
+        return {"status": "unavailable_historically"}
+    posts = reddit.search_posts(product)
+    if posts is None:
+        return {"status": NO_DATA}
+    cfg = ctx.cfg["reddit"]
+    v = velocity([p["created"] for p in posts], now=ctx.end_dt)
+    subs = {p["subreddit"].lower() for p in posts}
+    uk = {s.lower() for s in ctx.cfg["discovery"]["uk_subreddits"]}
+    score = sum(p["score"] for p in posts)
+    ok = (v["window_count"] >= cfg["min_posts_window"] and len(subs) >= cfg["min_subreddits"]
+          and v["_ratio_value"] >= cfg["min_velocity_ratio"] and score >= cfg["min_total_score"])
+    return {"status": PASS if ok else FAIL, "posts_30d": v["window_count"], "velocity_ratio": v["velocity_ratio"],
+            "subreddits": len(subs), "uk_subreddit_posts": sum(1 for p in posts if p["subreddit"].lower() in uk),
+            "total_score": score, "top": [p["url"] for p in sorted(posts, key=lambda p: -p["score"])[:3]]}
+
+
+def _youtube_signal(product: str, ctx: Context) -> dict:
+    v = youtube.video_counts(product, ctx.cfg["lookback"]["window_days"], end=ctx.end_dt)
+    if v is None:
+        return {"status": NO_DATA}
+    cfg = ctx.cfg["youtube"]
+    ok = v["window_count"] >= cfg["min_videos_window"] and v["_ratio_value"] >= cfg["min_velocity_ratio"]
+    return {"status": PASS if ok else FAIL, **{k: v[k] for k in ("window_count", "recent_count", "velocity_ratio")}}
+
+
+def _consumer_news_signal(product: str, ctx: Context) -> dict:
+    outlets = ctx.cfg["information_parity"]["outlets"]
+    stamps, sources, ok_any = [], set(), False
+    for geo in ctx.cfg["velocity"]["geos"]:
+        items = news.search(f'"{product}"', days=ctx.cfg["lookback"]["window_days"], geo=geo, end=ctx.news_end)
+        if items is None:
+            continue
+        ok_any = True
+        for it in items:
+            if news.is_outlet(it, outlets) or not mentions_phrase(it["title"], product):
+                continue
+            if it["published"] and it["link"] not in sources:
+                sources.add(it["link"])
+                stamps.append(it["published"])
+    if not ok_any:
+        return {"status": NO_DATA}
+    cfg = ctx.cfg["consumer_news"]
+    v = velocity(stamps, now=ctx.end_dt)
+    ok = v["window_count"] >= cfg["min_articles_window"] and v["_ratio_value"] >= cfg["min_velocity_ratio"]
+    return {"status": PASS if ok else FAIL, "articles_30d": v["window_count"], "velocity_ratio": v["velocity_ratio"]}
+
+
+def multi_channel_velocity(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
+    vc, lb = ctx.cfg["velocity"], ctx.cfg["lookback"]
+    geo_results, any_data = {}, False
+    for geo in vc["geos"]:
+        series = trends.interest_series(c.product, geo, end=ctx.as_of,
+                                        days=lb["window_days"] + lb["baseline_days"])
+        if series is None:
+            geo_results[geo] = {"status": NO_DATA}
+            continue
+        any_data = True
+        m = trends.surge_metrics(series, ctx.day, lb)
+        if not m.get("ok"):
+            geo_results[geo] = {"status": FAIL, **m}
+            continue
+        breakout = vc.get("accept_breakout") and f"breakout:{geo}" in c.notes
+        ok = (m["surge_pct"] > vc["surge_min_pct"] or breakout) and m["peak_age_days"] <= vc["max_peak_age_days"] \
+            and m["building_in_window"]
+        geo_results[geo] = {"status": PASS if ok else FAIL, "breakout": bool(breakout), **m}
+
+    surges = [g["surge_pct"] for g in geo_results.values() if "surge_pct" in g]
+    ev.metrics["surge_pct"] = max(surges) if surges else None
+    ev.metrics["trends"] = geo_results
+    if not any_data:
+        return GateResult(G_VELOCITY, NO_DATA, "Google Trends unavailable (rate-limited?) — cannot prove surge.",
+                          {"trends": geo_results})
+
+    passes = [g["status"] == PASS for g in geo_results.values()]
+    trends_ok = all(passes) if vc.get("require_all_geos") else any(passes)
+
+    signals = {"google_trends": PASS if trends_ok else FAIL,
+               "reddit": _reddit_signal(c.product, ctx),
+               "youtube": _youtube_signal(c.product, ctx),
+               "consumer_news": _consumer_news_signal(c.product, ctx)}
+    n_sources = sum(1 for k, s in signals.items()
+                    if (s if isinstance(s, str) else s.get("status")) == PASS)
+    ev.metrics["velocity_sources"] = {k: (v if isinstance(v, str) else v.get("status")) for k, v in signals.items()}
+
+    surge_txt = ", ".join(f"{g} {r.get('surge_pct', 'n/a')}%" for g, r in geo_results.items())
+    ok = trends_ok and n_sources >= vc["min_independent_sources"]
+    return GateResult(G_VELOCITY, PASS if ok else FAIL,
+                      f"Search surge [{surge_txt}]; {n_sources} independent source(s) confirming "
+                      f"(need Trends + {vc['min_independent_sources'] - 1} more).",
+                      {"trends": geo_results, **{k: v for k, v in signals.items() if k != 'google_trends'}})
+
+
+# ---------------------------------------------------------------------------
+# 3. Fundamental health (+ Turnaround override)
+# ---------------------------------------------------------------------------
+def _guidance_cuts(company: str, ctx: Context) -> list[dict] | None:
+    days = ctx.cfg["materiality"]["guidance_cut_lookback_days"]
+    items = news.search(f'"{company}" (guidance OR outlook OR forecast)', days=days, end=ctx.news_end)
+    if items is None:
+        return None
+    return [{"title": it["title"], "source": it["source"], "date": it["published"].date().isoformat()
+             if it["published"] else None}
+            for it in items if mentions_phrase(it["title"], company) and GUIDANCE_CUT_RE.search(it["title"])]
+
+
+def fundamental_health(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
+    m, ta = ctx.cfg["materiality"], ctx.cfg["turnaround"]
+    snap = ctx.snapshot(c.ticker)
+    rev = snap.get("revenue")
+    company = short_company(snap.get("name") or c.company)
+    cuts = _guidance_cuts(company, ctx) if company else None
+    ev.metrics["revenue_yoy_pct"] = rev.get("yoy_pct") if rev else None
+    evidence = {"revenue": rev, "guidance_cut_headlines": cuts}
+
+    if cuts is None:
+        return GateResult(G_HEALTH, NO_DATA, "Could not check for guidance cuts.", evidence)
+    growth_ok = rev is not None and rev["yoy_pct"] > 0
+
+    if growth_ok and not cuts:
+        return GateResult(G_HEALTH, PASS, f"Revenue +{rev['yoy_pct']}% YoY ({rev.get('period', 'MRQ')}), "
+                          "no guidance cuts.", evidence)
+
+    # Turnaround override: shrinking revenue, but stock crushed and the product surging.
+    if ta.get("enabled") and not growth_ok and (not cuts or ta.get("waive_guidance_cut")):
+        r6 = ctx.price_return(c.ticker, 182)
+        surge = ev.metrics.get("surge_pct")
+        evidence.update(six_month_return_pct=r6, surge_pct=surge)
+        if r6 is not None and r6 < ta["max_6m_return_pct"] and surge is not None and surge > ta["min_surge_pct"]:
+            ev.flags.append(CONTRARIAN_TURNAROUND)
+            return GateResult(G_HEALTH, PASS,
+                              f"TURNAROUND OVERRIDE: revenue {rev['yoy_pct'] if rev else 'n/a'}% YoY but stock "
+                              f"{r6}% over 6 mo and search surging {surge}%.", evidence)
+
+    if rev is None:
+        return GateResult(G_HEALTH, NO_DATA, "Revenue history unavailable.", evidence)
+    why = []
+    if not growth_ok:
+        why.append(f"revenue {rev['yoy_pct']}% YoY (falling knife)")
+    if cuts:
+        why.append(f"{len(cuts)} guidance-cut headline(s)")
+    return GateResult(G_HEALTH, FAIL, "; ".join(why) + ".", evidence)
+
+
+# ---------------------------------------------------------------------------
+# 2. Scarcity / resale proof
+# ---------------------------------------------------------------------------
+def scarcity(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
+    sc = ctx.cfg["scarcity"]
+    proofs, evidence, any_data = [], {}, False
+
+    msrp_ok = c.msrp and (c.msrp_source != "llm_estimate" or sc.get("allow_estimated_msrp"))
+    if ctx.live and msrp_ok:
+        rm = ebay.resale_markup(c.product, float(c.msrp))
+        evidence["resale"] = rm or "eBay unavailable (set EBAY_CLIENT_ID/SECRET)"
+        if rm is not None:
+            any_data = True
+            if rm["listings"] >= sc["min_resale_listings"] and (rm["markup_pct"] or 0) >= sc["min_resale_markup_pct"]:
+                proofs.append(f"eBay median ${rm['median_price']} = +{rm['markup_pct']}% over ${c.msrp} MSRP "
+                              f"({rm['listings']} listings)")
+    elif not ctx.live:
+        evidence["resale"] = "not available historically"
+
+    if ctx.live and c.retailer_urls:
+        checks = [retail.availability(u) for u in c.retailer_urls]
+        evidence["retailer_pages"] = checks
+        if any(ch["status"] != "unknown" for ch in checks):
+            any_data = True
+        scarce = [ch for ch in checks if ch["status"] == "scarce"]
+        if scarce:
+            proofs.append(f"{len(scarce)} retailer page(s) show {', '.join(scarce[0]['detail'])}")
+
+    if sc.get("allow_chatter_stockout_proof"):
+        reports = ctx.stockout_reports(c.product)
+        if reports is not None:
+            any_data = True
+            named = [r for r in reports if r["retailers"]]
+            evidence["stockout_reports"] = named[:10]
+            if len(named) >= sc["min_stockout_reports"]:
+                rets = sorted({x for r in named for x in r["retailers"]})
+                proofs.append(f"{len(named)} sell-out reports naming {', '.join(rets[:5])}")
+
+    ev.metrics["scarcity_proof"] = "; ".join(proofs) if proofs else None
+    if proofs:
+        return GateResult(G_SCARCITY, PASS, "; ".join(proofs), evidence)
+    if not any_data:
+        return GateResult(G_SCARCITY, NO_DATA, "No scarcity data source reachable.", evidence)
+    return GateResult(G_SCARCITY, FAIL, "No stockouts or 50%+ resale markup proven.", evidence)
+
+
+# ---------------------------------------------------------------------------
+# 7.1 Mass-market volume (no micro-drop flukes)
+# ---------------------------------------------------------------------------
+def mass_market(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
+    mm = ctx.cfg["mass_market"]
+    evidence, any_data, proofs = {}, False, []
+
+    for asin, geo in ((c.asin_us, "US"), (c.asin_uk, "GB")):
+        if not asin:
+            continue
+        run = keepa.best_rank_run(asin, geo, ctx.day, ctx.cfg["lookback"]["window_days"], mm["top_rank"])
+        evidence[f"keepa_{geo}"] = run or "Keepa unavailable (set KEEPA_API_KEY)"
+        if run:
+            any_data = True
+            if run["longest_top_run_days"] >= mm["min_top_rank_days"]:
+                proofs.append(f"Amazon {geo} top-{mm['top_rank']} for {run['longest_top_run_days']} straight days")
+
+    reports = ctx.stockout_reports(c.product)
+    if reports is not None:
+        any_data = True
+        mass = {r.lower() for r in mm["mass_retailers"]}
+        mass_reports = [dict(r, retailers=[x for x in r["retailers"] if x.lower() in mass]) for r in reports]
+        mass_reports = [r for r in mass_reports if r["retailers"]]
+        eps = restock_episodes(mass_reports, mm["min_episode_gap_days"])
+        rets = sorted({x for e in eps for x in e["retailers"]})
+        evidence["restock_episodes"] = eps
+        if len(eps) >= mm["min_restock_episodes"] and len(rets) >= mm["min_mass_retailers"]:
+            proofs.append(f"{len(eps)} separate sell-out episodes across {', '.join(rets)}")
+
+    ev.metrics["mass_market_proof"] = "; ".join(proofs) if proofs else None
+    if proofs:
+        return GateResult(G_MASS, PASS, "; ".join(proofs), evidence)
+    if not any_data:
+        return GateResult(G_MASS, NO_DATA, "No bestseller-rank or restock data available.", evidence)
+    return GateResult(G_MASS, FAIL, "Looks like a niche/limited drop: no sustained top-100 rank or repeated "
+                      "mass-retail sellouts.", evidence)
+
+
+# ---------------------------------------------------------------------------
+# 4. Information parity — and reused by the exit monitor
+# ---------------------------------------------------------------------------
+def financial_mentions(product: str, ticker: str, company: str, ctx: Context, days: int | None = None
+                       ) -> dict | None:
+    """Financial-press articles and analyst notes connecting product -> stock."""
+    ip = ctx.cfg["information_parity"]
+    days = days or ip["lookback_days"]
+    queries = [f'"{product}" "{company}"', f'"{product}" stock', f'"{product}" {ticker}',
+               f'"{product}" "{company}" (analyst OR "price target" OR upgrade OR downgrade)']
+    seen, outlet_hits, analyst_hits, ok_any = set(), [], [], False
+    for q in queries:
+        items = news.search(q, days=days, end=ctx.news_end)
+        if items is None:
+            continue
+        ok_any = True
+        for it in items:
+            if it["link"] in seen:
+                continue
+            seen.add(it["link"])
+            text = f"{it['title']} {it.get('description', '')}"
+            if not mentions_phrase(text, product):
+                continue
+            connects = (company and mentions_phrase(text, company)) or re.search(rf"\b{re.escape(ticker)}\b", text) \
+                or STOCK_RE.search(text)
+            if not connects:
+                continue
+            row = {"title": it["title"][:200], "source": it["source"], "url": it["link"],
+                   "date": it["published"].date().isoformat() if it["published"] else None}
+            if news.is_outlet(it, ip["outlets"]):
+                outlet_hits.append(row)
+            elif ANALYST_RE.search(text):
+                analyst_hits.append(row)
+
+    if ctx.live:  # Yahoo Finance's own ticker feed
+        try:
+            from .sources.fundamentals import _ticker
+            for n in _ticker(ticker).news or []:
+                content = n.get("content", n)
+                text = f"{content.get('title', '')} {content.get('summary', '')}"
+                if mentions_phrase(text, product):
+                    outlet_hits.append({"title": content.get("title", "")[:200], "source": "Yahoo Finance feed",
+                                        "url": (content.get("canonicalUrl") or {}).get("url", ""), "date": None})
+            ok_any = True
+        except Exception as exc:
+            log.info("yfinance news failed: %s", exc)
+    if not ok_any:
+        return None
+    outlets = {h["source"] for h in outlet_hits}
+    return {"outlet_articles": outlet_hits, "analyst_notes": analyst_hits,
+            "distinct_outlets": len(outlets), "total": len(outlet_hits) + len(analyst_hits)}
+
+
+def information_parity(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
+    company = short_company(c.company or ctx.snapshot(c.ticker).get("name"))
+    fm = financial_mentions(c.product, c.ticker, company, ctx)
+    if fm is None:
+        return GateResult(G_PARITY, NO_DATA, "Financial news search failed — cannot prove silence.")
+    ev.metrics["financial_news_mentions"] = fm["total"]
+    ok = fm["total"] <= ctx.cfg["information_parity"]["max_mentions"]
+    return GateResult(G_PARITY, PASS if ok else FAIL,
+                      "0 financial-press/analyst mentions linking product to stock." if ok else
+                      f"Wall St already knows: {len(fm['outlet_articles'])} outlet article(s), "
+                      f"{len(fm['analyst_notes'])} analyst note(s).", fm)
+
+
+# ---------------------------------------------------------------------------
+# 7.3 Don't-chase price guardrail
+# ---------------------------------------------------------------------------
+def price_guardrail(c: Candidate, ctx: Context, ev: Evaluation) -> GateResult:
+    limit = ctx.cfg["price_guardrail"]["max_30d_gain_pct"]
+    r30 = ctx.price_return(c.ticker, 30)
+    ev.metrics["return_30d_pct"] = r30
+    if r30 is None:
+        return GateResult(PRICE_GUARDRAIL, NO_DATA, "30-day price history unavailable.")
+    ok = r30 <= limit
+    return GateResult(PRICE_GUARDRAIL, PASS if ok else FAIL,
+                      f"Stock {r30:+.1f}% over 30 days (limit +{limit}%)." +
+                      ("" if ok else " LATE_ENTRY — smart money already moved."), {"return_30d_pct": r30})
+
+
+# Cheap, deterministic gates first so the daily scan can stop early and spare
+# rate-limited sources. Velocity runs before health (turnaround needs the surge).
+ORDER = [ownership, market_cap, catalyst, multi_channel_velocity, fundamental_health,
+         scarcity, mass_market, information_parity, price_guardrail]
