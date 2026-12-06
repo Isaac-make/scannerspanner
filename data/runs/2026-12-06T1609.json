@@ -1,0 +1,5658 @@
+{
+  "timestamp": "2026-12-06T16:09:20.589748+00:00",
+  "mode": "markers",
+  "meta": {
+    "runtime_sec": 243,
+    "soft_budget_minutes": 18,
+    "dry_run": false,
+    "serpapi_credits_this_run": 1,
+    "serpapi_credits_this_month": 4,
+    "ledger_summary": {},
+    "commerce_sources_ok": 280,
+    "marker_sources_ok": 2,
+    "source_status": {
+      "arctic_shift": {
+        "status": "SIGNAL",
+        "docs": 2652,
+        "marker_docs": 21,
+        "reason": null
+      },
+      "google_news": {
+        "status": "SIGNAL",
+        "docs": 540,
+        "marker_docs": 163,
+        "reason": null
+      },
+      "serpapi_reddit": {
+        "status": "DATA_MISSING",
+        "docs": 0,
+        "marker_docs": 0,
+        "reason": "candidate has not passed the priority gates"
+      }
+    },
+    "docs_with_markers": 98,
+    "repeated_phrases": 5,
+    "ledger_rows_added": 0
+  },
+  "hits": [],
+  "dropped_low": [],
+  "unmatched_top": [
+    {
+      "phrase": "ps5",
+      "posts": 9
+    },
+    {
+      "phrase": "zelda switch 2",
+      "posts": 8
+    },
+    {
+      "phrase": "zelda",
+      "posts": 8
+    },
+    {
+      "phrase": "lego",
+      "posts": 4
+    },
+    {
+      "phrase": "dexter obsessed",
+      "posts": 3
+    }
+  ],
+  "commerce": {
+    "records": [
+      {
+        "ticker": "FNKO",
+        "name": "Funko",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Funko Pop",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "funko pop store near me"
+            ]
+          },
+          "trends": null,
+          "status": "SIGNAL",
+          "reason": "2/3 free sources agree: autocomplete, social",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "SIGNAL"
+          },
+          "hits": [
+            "autocomplete",
+            "social"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "CONFIRMED",
+          "positive_authors": 5,
+          "negative_authors": 0,
+          "brand": "Funko",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": "SEARCH_SURGE",
+        "detail": "'Funko Pop' US autocomplete: funko pop store near me \u00b7 5 independent buyers on social",
+        "sources_ok": 3,
+        "outcome": "REJECTED_LAG: 6 mainstream finance stories in 30d",
+        "routed_from_a": false,
+        "lag": {
+          "status": "FAIL",
+          "price_volume": {
+            "status": "PASS",
+            "reason": null
+          },
+          "news": {
+            "status": "FAIL",
+            "stories": 6,
+            "reason": "6 mainstream finance stories in 30d"
+          },
+          "reason": "6 mainstream finance stories in 30d"
+        }
+      },
+      {
+        "ticker": "JAKK",
+        "name": "JAKKS Pacific",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "JAKKS",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 4,
+          "negative_authors": 0,
+          "brand": "JAKKS",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "COCO",
+        "name": "The Vita Coco Company",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 17,
+          "events": [
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "kids",
+              "title": "Kids",
+              "variant": null,
+              "runs": 2,
+              "price": 0.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "vita-coco-x-fruit-of-the-loom-bra",
+              "title": "Coconut Nursing Bra",
+              "variant": null,
+              "runs": 2,
+              "price": 5.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "agua-de-coco-baseball-cap",
+              "title": "Agua de Coco Baseball Cap",
+              "variant": null,
+              "runs": 2,
+              "price": 29.99,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "farmers-organic",
+              "title": "Farmers Organic",
+              "variant": null,
+              "runs": 2,
+              "price": 34.99,
+              "first_out": "2026-12-06"
+            }
+          ]
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": "DTC_STOCKOUT",
+        "detail": "FULL_PRODUCT Kids out 2 runs at 0.0",
+        "sources_ok": 1,
+        "outcome": "REJECTED_LAG: 2 mainstream finance stories in 30d",
+        "lag": {
+          "status": "FAIL",
+          "price_volume": {
+            "status": "PASS",
+            "reason": null
+          },
+          "news": {
+            "status": "FAIL",
+            "stories": 2,
+            "reason": "2 mainstream finance stories in 30d"
+          },
+          "reason": "2 mainstream finance stories in 30d"
+        }
+      },
+      {
+        "ticker": "ZVIA",
+        "name": "Zevia",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 48,
+          "events": [
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "cherry-lime",
+              "title": "Cherry Lime",
+              "variant": null,
+              "runs": 2,
+              "price": 0.0,
+              "first_out": "2026-12-06"
+            }
+          ]
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": "DTC_STOCKOUT",
+        "detail": "FULL_PRODUCT Cherry Lime out 2 runs at 0.0",
+        "sources_ok": 1,
+        "outcome": "REJECTED_LAG: 4 mainstream finance stories in 30d",
+        "lag": {
+          "status": "FAIL",
+          "price_volume": {
+            "status": "PASS",
+            "reason": null
+          },
+          "news": {
+            "status": "FAIL",
+            "stories": 4,
+            "reason": "4 mainstream finance stories in 30d"
+          },
+          "reason": "4 mainstream finance stories in 30d"
+        }
+      },
+      {
+        "ticker": "LWAY",
+        "name": "Lifeway Foods",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Lifeway kefir",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "lifeway kefir near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Lifeway",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "VITL",
+        "name": "Vital Farms",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Vital Farms",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 1,
+          "brand": "Vital Farms",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "BRCC",
+        "name": "BRC Inc. (Black Rifle Coffee)",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Black Rifle Coffee",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "black rifle coffee near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "Black Rifle Coffee",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "MAMA",
+        "name": "Mama's Creations",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "MamaMancini's",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "mamamancini's meatball where to buy"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Mama's Creations",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "HELE",
+        "name": "Helen of Troy",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "OXO",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Hydro Flask",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "HNST",
+        "name": "The Honest Company",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 204,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "LOVE",
+        "name": "The Lovesac Company",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Lovesac",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "lovesac near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Lovesac",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "COOK",
+        "name": "Traeger",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "MEATER",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "Traeger",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "SONO",
+        "name": "Sonos",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Sonos",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Sonos",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "GPRO",
+        "name": "GoPro",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "GoPro",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 1,
+            "negative": 0,
+            "headlines": [
+              "GoPro LIT HERO Makes a Cyber Monday Comeback at Nearly 40% Off After Selling Out on Black Friday - Gizmodo"
+            ]
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "GoPro",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "TBCH",
+        "name": "Turtle Beach",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "PDP",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "Turtle Beach",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "CRSR",
+        "name": "Corsair Gaming",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Elgato",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "Corsair",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "BBW",
+        "name": "Build-A-Bear Workshop",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Build-A-Bear",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "build-a-bear near me",
+              "build-a-bear workshop near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 1,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 2,
+          "negative_authors": 1,
+          "brand": "Build-A-Bear",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "FIGS",
+        "name": "FIGS",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "FIGS scrubs",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "figs scrubs near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "FIGS scrubs",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "ODD",
+        "name": "Oddity Tech",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "IL MAKIAGE",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "il makiage where to buy"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "IL MAKIAGE",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "CLAR",
+        "name": "Clarus",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Rhino-Rack",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "Black Diamond",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "FOSL",
+        "name": "Fossil Group",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Skagen",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 1,
+          "brand": "Fossil",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "VRA",
+        "name": "Vera Bradley",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Vera Bradley",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "Vera Bradley",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "SOWG",
+        "name": "Sow Good",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Sow Good freeze dried candy",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Sow Good freeze dried candy",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "NATR",
+        "name": "Nature's Sunshine",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Nature's Sunshine",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Nature's Sunshine",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "BYND",
+        "name": "Beyond Meat",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Beyond Meat",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Beyond Meat",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "CROX",
+        "name": "Crocs",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Crocs",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "crocs near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 1,
+            "negative": 0,
+            "headlines": [
+              "Justin Bieber launches Crocs line and quickly sells out - Tampa Bay 28"
+            ]
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 3,
+          "negative_authors": 0,
+          "brand": "Crocs",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "ELF",
+        "name": "e.l.f. Beauty",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "elf cosmetics",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "elf cosmetics tiktok",
+              "elf cosmetics near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "e.l.f.",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "LULU",
+        "name": "Lululemon Athletica",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Lululemon",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 1,
+            "negative": 1,
+            "headlines": [
+              "Lululemon Black Friday Deals Are Selling Out \u2014 Here\u2019s the Best of What\u2019s Left - New York Magazine",
+              "Lululemon\u2019s Cyber Monday Deals Are Selling Out \u2014 Here\u2019s the Best of What\u2019s Left - New York Magazine"
+            ]
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 1,
+          "brand": "Lululemon",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "YETI",
+        "name": "YETI Holdings",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "YETI",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 1,
+            "negative": 1,
+            "headlines": [
+              "YETI\u2019s new Ski School Collection is exclusively for snow lovers \u2014 and it\u2019s already selling out - NJ.com"
+            ]
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "YETI",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "FEVR.L",
+        "name": "Fevertree Drinks",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Fever Tree tonic",
+          "geo": "GB",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "fever tree tonic water near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Fever-Tree",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "DOCS.L",
+        "name": "Dr. Martens",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Dr Martens boots",
+          "geo": "GB",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "dr martens boots near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 4,
+          "negative_authors": 0,
+          "brand": "Dr Martens",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "CARD.L",
+        "name": "Card Factory",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Card Factory",
+          "geo": "GB",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "card factory near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Card Factory",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "W7L.L",
+        "name": "Warpaint London",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 93,
+          "events": [
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "holiday-haul-full-size-advent-calendar-2026",
+              "title": "Holiday Haul Full-Size Advent Calendar 2026",
+              "variant": null,
+              "runs": 2,
+              "price": 60.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "beauty-blast-advent-calendar-2026",
+              "title": "Beauty Blast Advent Calendar 2026",
+              "variant": null,
+              "runs": 2,
+              "price": 32.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "hollywood-blush-and-glow-gift-set",
+              "title": "Hollywood Blush and Glow Gift Set",
+              "variant": null,
+              "runs": 2,
+              "price": 10.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "hydrate-revive-skincare-set",
+              "title": "Hydrate & Revive Skincare Set",
+              "variant": null,
+              "runs": 2,
+              "price": 16.99,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "fresh-grip-soothing-setting-spray",
+              "title": "Fresh Grip Soothing Setting Spray 100ml",
+              "variant": null,
+              "runs": 2,
+              "price": 9.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "sweet-dreams-overnight-lip-mask-watermelon-swirl",
+              "title": "Sweet Dreams Overnight Lip Mask - Watermelon Swirl",
+              "variant": null,
+              "runs": 2,
+              "price": 6.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "ultra-plush-mascara-2-pack-set",
+              "title": "Ultra Plush Mascara - 2 Pack Set",
+              "variant": null,
+              "runs": 2,
+              "price": 8.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "brighten-up-skincare-gift-set",
+              "title": "Brighten Up Skincare Gift Set",
+              "variant": null,
+              "runs": 2,
+              "price": 14.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "loose-face-powder-trio",
+              "title": "Loose Face Powder Trio",
+              "variant": null,
+              "runs": 2,
+              "price": 14.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "banana-dreams-loose-powder-2-pack",
+              "title": "Banana Dreams Loose Powder 2 Pack Set",
+              "variant": null,
+              "runs": 2,
+              "price": 7.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "w7-mystery-box",
+              "title": "The W7 Mystery Box",
+              "variant": null,
+              "runs": 2,
+              "price": 24.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "sweet-dreams-lip-care-trio-blueberry",
+              "title": "Sweet Dreams Lip Care Trio - Blueberry",
+              "variant": null,
+              "runs": 2,
+              "price": 9.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "way-of-life-body-gift-set",
+              "title": "Way of Life Body Gift Set",
+              "variant": null,
+              "runs": 2,
+              "price": 19.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "mini-sweet-dreams-overnight-lip-mask-gift-set",
+              "title": "Mini Sweet Dreams Overnight Lip Mask Gift Set",
+              "variant": null,
+              "runs": 2,
+              "price": 9.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "cheeky-dip-liquid-bronzer-contour",
+              "title": "Cheeky Dip Liquid Bronzer",
+              "variant": null,
+              "runs": 2,
+              "price": 7.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "luminous-skin-vitamin-c-serum",
+              "title": "Luminous Skin Vitamin C Serum",
+              "variant": null,
+              "runs": 2,
+              "price": 7.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "gloss-away-lip-balm-trio",
+              "title": "Gloss Away Lip Balm Trio",
+              "variant": null,
+              "runs": 2,
+              "price": 14.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "berry-clean-makeup-remover-and-cleansing-balm",
+              "title": "Berry Clean Makeup Remover and Cleansing Balm",
+              "variant": null,
+              "runs": 2,
+              "price": 7.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "cheeky-dip-liquid-blusher",
+              "title": "Cheeky Dip Liquid Blusher",
+              "variant": null,
+              "runs": 2,
+              "price": 7.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "gloss-away-lip-balm",
+              "title": "Gloss Away Lip Balm - 2 Pack",
+              "variant": null,
+              "runs": 2,
+              "price": 9.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "tea-tree-concealer-cover-stick",
+              "title": "Tea Tree Concealer Cover Stick",
+              "variant": null,
+              "runs": 2,
+              "price": 6.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "lip-twister-lip-liner",
+              "title": "Lip Twister Lip Liner - 2 Pack",
+              "variant": null,
+              "runs": 2,
+              "price": 5.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "just-mattes-eyeshadow-palette",
+              "title": "Just Mattes Eyeshadow Palette",
+              "variant": null,
+              "runs": 2,
+              "price": 14.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "moisturising-foot-mask",
+              "title": "Moisturising Foot Mask 2 Pack",
+              "variant": null,
+              "runs": 2,
+              "price": 9.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "moisturising-hand-mask",
+              "title": "Moisturising Hand Mask 2 Pack",
+              "variant": null,
+              "runs": 2,
+              "price": 9.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "love-fest-pressed-pigment-palette",
+              "title": "Love Fest Pressed Pigment Palette",
+              "variant": null,
+              "runs": 2,
+              "price": 9.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "oh-so-sensitive-mascara-2-pack-set",
+              "title": "Oh So Sensitive Mascara 2 Pack Set",
+              "variant": null,
+              "runs": 2,
+              "price": 7.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "warm-up-pressed-pigment-palette",
+              "title": "Warm Up Pressed Pigment Palette",
+              "variant": null,
+              "runs": 2,
+              "price": 9.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "cool-down-pressed-pigment-palette",
+              "title": "Cool Down Pressed Pigment Palette",
+              "variant": null,
+              "runs": 2,
+              "price": 9.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "skin-refresh-essential-skincare-gift-set",
+              "title": "Skin Refresh Essential Skincare Gift Set",
+              "variant": null,
+              "runs": 2,
+              "price": 19.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "mardi-gras-pressed-pigment-palette",
+              "title": "Mardi Gras Pressed Pigment Palette",
+              "variant": null,
+              "runs": 2,
+              "price": 14.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "hollywood-bronze-glow-duo-compact",
+              "title": "Hollywood Bronze & Glow Duo Compact",
+              "variant": null,
+              "runs": 2,
+              "price": 6.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "ultra-plush-mascara",
+              "title": "Ultra Plush Mascara",
+              "variant": null,
+              "runs": 2,
+              "price": 5.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "dew-over-hydrating-face-mist",
+              "title": "Dew Over! Hydrating Face Mist",
+              "variant": null,
+              "runs": 2,
+              "price": 6.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "watermelon-wave-hydro-glow-moisturizer",
+              "title": "Watermelon Wave Hydro-Glow Moisturizer",
+              "variant": null,
+              "runs": 2,
+              "price": 6.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "brow-king-ultimate-eye-and-brow-palette",
+              "title": "Brow King Ultimate Eye and Brow Palette",
+              "variant": null,
+              "runs": 2,
+              "price": 16.5,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "the-perfect-tamer-eyebrow-gel",
+              "title": "The Perfect Tamer Eyebrow Gel",
+              "variant": null,
+              "runs": 2,
+              "price": 5.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "set-it-up-special-fx-setting-powder",
+              "title": "Set It Up! Special FX Finishing Powder",
+              "variant": null,
+              "runs": 2,
+              "price": 5.5,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "princess-potion-primer-drops",
+              "title": "Princess Potion Face Primer Drops",
+              "variant": null,
+              "runs": 2,
+              "price": 6.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "peachy-clean-makeup-remover-and-cleansing-balm",
+              "title": "Peachy Clean Makeup Remover and Cleansing Balm",
+              "variant": null,
+              "runs": 2,
+              "price": 6.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "nudification-pressed-pigment-palette",
+              "title": "Nudification Pressed Pigment Palette",
+              "variant": null,
+              "runs": 2,
+              "price": 9.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "matte-dreamer-loose-powder",
+              "title": "Matte Dreamer Loose Powder",
+              "variant": null,
+              "runs": 2,
+              "price": 5.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "makeup-remover-cookie",
+              "title": "Makeup Remover Cookie",
+              "variant": null,
+              "runs": 2,
+              "price": 5.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "its-glow-prime-radiant-primer",
+              "title": "It's Glow Prime Radiant Primer",
+              "variant": null,
+              "runs": 2,
+              "price": 5.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "hot-shot-lip-plumping-gloss-clear",
+              "title": "Hot Shot Lip Plumping Gloss - Clear",
+              "variant": null,
+              "runs": 2,
+              "price": 4.5,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "blueberry-burst-face-cleansing-gel",
+              "title": "Blueberry Burst Face Cleansing Gel",
+              "variant": null,
+              "runs": 2,
+              "price": 6.95,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "legend-foundation",
+              "title": "Legend Foundation",
+              "variant": null,
+              "runs": 2,
+              "price": 6.95,
+              "first_out": "2026-12-06"
+            }
+          ]
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": "DTC_STOCKOUT",
+        "detail": "FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 2 runs at 60.0",
+        "sources_ok": 1,
+        "outcome": "REJECTED_LAG: 3 mainstream finance stories in 30d",
+        "lag": {
+          "status": "FAIL",
+          "price_volume": {
+            "status": "PASS",
+            "reason": null
+          },
+          "news": {
+            "status": "FAIL",
+            "stories": 3,
+            "reason": "3 mainstream finance stories in 30d"
+          },
+          "reason": "3 mainstream finance stories in 30d"
+        }
+      },
+      {
+        "ticker": "WINE.L",
+        "name": "Naked Wines",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Naked Wines",
+          "geo": "GB",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Naked Wines",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "REVB.L",
+        "name": "Revolution Beauty Group",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 633,
+          "events": [
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-forever-flawless-lace-luster-eyeshadow-palette",
+              "title": "Revolution Forever Flawless Lace & Luster Eyeshadow Palette",
+              "variant": null,
+              "runs": 2,
+              "price": 11.99,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-superfix-bake-set-makeup-gift-set",
+              "title": "Revolution Superfix Bake & Set Makeup Gift Set",
+              "variant": null,
+              "runs": 2,
+              "price": 15.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-mini-favourite-gwp",
+              "title": "Revolution Mini Favourite",
+              "variant": null,
+              "runs": 2,
+              "price": 10.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-forever-flawless-eyeshadow-palette-cherry-rebel-red",
+              "title": "Revolution Forever Flawless Eyeshadow Palette Cherry Rebel Red",
+              "variant": null,
+              "runs": 2,
+              "price": 12.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "relove-by-revolution-h2o-hydrate-primer",
+              "title": "Relove H2O Hydrate Primer",
+              "variant": null,
+              "runs": 2,
+              "price": 4.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-icon-edit-mini-shadow-palette-with-charm-blissful-blue",
+              "title": "Revolution Icon Edit Mini Shadow Palette With Charm Blissful Blue",
+              "variant": null,
+              "runs": 2,
+              "price": 4.99,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-pro-miracle-instant-radiance-eye-renewal-under-eye-patches",
+              "title": "Revolution Pro Miracle Instant Radiance Eye Renewal Under Eye Patches",
+              "variant": null,
+              "runs": 2,
+              "price": 15.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-haircare-keep-it-slick-tail-comb",
+              "title": "Revolution Haircare Keep It Slick Tail Comb",
+              "variant": null,
+              "runs": 2,
+              "price": 3.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "relove-pocket-palette-wild-berry",
+              "title": "Relove Pocket Palette Wild Berry",
+              "variant": null,
+              "runs": 2,
+              "price": 2.5,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "i-heart-revolution-love-crush-cherry-bath-fizzer",
+              "title": "I Heart Revolution Love Crush Cherry Bath Fizzer",
+              "variant": null,
+              "runs": 2,
+              "price": 4.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "i-heart-revolution-watermelon-bath-fizzer",
+              "title": "I Heart Revolution Watermelon Bath Fizzer",
+              "variant": null,
+              "runs": 2,
+              "price": 4.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-skin-soothing-skincare-bundle",
+              "title": "Revolution Skin Soothing Skincare Bundle",
+              "variant": null,
+              "runs": 2,
+              "price": 20.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "relove-by-revolution-super-bronzer",
+              "title": "Relove Super Bronzer",
+              "variant": null,
+              "runs": 2,
+              "price": 3.0,
+              "first_out": "2026-12-06"
+            }
+          ]
+        },
+        "layer_b": null,
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "Makeup Revolution",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": "DTC_STOCKOUT",
+        "detail": "FULL_PRODUCT Revolution Forever Flawless Lace & Luster Eyeshadow Palette out 2 runs at 11.99",
+        "sources_ok": 1,
+        "outcome": "WATCH",
+        "lag": {
+          "status": "PASS",
+          "price_volume": {
+            "status": "PASS",
+            "reason": null
+          },
+          "news": {
+            "status": "PASS",
+            "stories": 1,
+            "reason": null
+          },
+          "reason": null
+        },
+        "revenue": {
+          "value": 101200000.0,
+          "currency": "GBP",
+          "source": "CONFIG_ESTIMATE",
+          "basis": "config",
+          "value_usd": 131435398.38790894,
+          "band": "HIGH"
+        },
+        "earnings": {
+          "status": "DATA_MISSING",
+          "reason": "missing"
+        },
+        "sizing": {
+          "status": "OK",
+          "shares": 23809,
+          "price": 0.042,
+          "currency": "GBP",
+          "quoted_in": "GBp",
+          "budget": 1000.0,
+          "cost": 999.98,
+          "note": "\u00a31,000",
+          "fx_source": null
+        },
+        "trends": {
+          "status": "WEAK",
+          "term": "Makeup Revolution",
+          "ratio": 0.35,
+          "reason": null,
+          "spent": true
+        },
+        "alert": false,
+        "alert_skip": "social UNCONFIRMED: watching, not pushed"
+      },
+      {
+        "ticker": "XELB",
+        "name": "Xcel Brands",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Judith Ripka",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Halston",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "CPRI",
+        "name": "Capri Holdings",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Jimmy Choo",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Michael Kors bag",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "MOV",
+        "name": "Movado Group",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Movado watch",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "movado watch repair near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Movado watch",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "COLM",
+        "name": "Columbia Sportswear",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Columbia Sportswear",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "columbia sportswear near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Columbia Sportswear",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "CRI",
+        "name": "Carter's",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Carter's baby clothes",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "carter's baby clothes near me",
+              "carter's baby clothes store near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Carter's baby clothes",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "GIII",
+        "name": "G-III Apparel Group",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 1354,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "GOOS",
+        "name": "Canada Goose Holdings",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 17,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "JILL",
+        "name": "J.Jill",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "J.Jill",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "j.jill near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "J.Jill",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "KTB",
+        "name": "Kontoor Brands",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Wrangler jeans",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "wrangler jeans near me",
+              "wrangler jeans for sale near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "Wrangler jeans",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "LE",
+        "name": "Lands' End",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Lands End",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Lands End",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "OXM",
+        "name": "Oxford Industries",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Lilly Pulitzer",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "lilly pulitzer near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Lilly Pulitzer",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "RVLV",
+        "name": "Revolve Group",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Revolve clothing",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "revolve clothing near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Revolve clothing",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "SHOO",
+        "name": "Steven Madden",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 2427,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "WWW",
+        "name": "Wolverine World Wide",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Saucony",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 2,
+          "negative_authors": 1,
+          "brand": "Merrell",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "IPAR",
+        "name": "Interparfums",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Jimmy Choo perfume",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Jimmy Choo perfume",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "NUS",
+        "name": "Nu Skin Enterprises",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Nu Skin",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Nu Skin",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "OLPX",
+        "name": "Olaplex Holdings Inc",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 140,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "FIZZ",
+        "name": "National Beverage",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "LaCroix",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "LaCroix",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "MGPI",
+        "name": "Sempreon",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Penelope Bourbon",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Penelope Bourbon",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "OTLY",
+        "name": "Oatly Group AB (publ)",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Oatly",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Oatly",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "SAM",
+        "name": "The Boston Beer Company",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Truly hard seltzer",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "truly hard seltzer near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Twisted Tea",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "WEST",
+        "name": "Westrock Coffee",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Westrock Coffee",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "Westrock Coffee",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "WRBY",
+        "name": "Warby Parker",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Warby Parker",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "warby parker near me"
+            ]
+          },
+          "trends": null,
+          "status": "SIGNAL",
+          "reason": "2/3 free sources agree: autocomplete, social",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "SIGNAL"
+          },
+          "hits": [
+            "autocomplete",
+            "social"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "CONFIRMED",
+          "positive_authors": 5,
+          "negative_authors": 1,
+          "brand": "Warby Parker",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": "SEARCH_SURGE",
+        "detail": "'Warby Parker' US autocomplete: warby parker near me \u00b7 5 independent buyers on social",
+        "sources_ok": 3,
+        "outcome": "REJECTED_LAG: 11 mainstream finance stories in 30d",
+        "routed_from_a": false,
+        "lag": {
+          "status": "FAIL",
+          "price_volume": {
+            "status": "PASS",
+            "reason": null
+          },
+          "news": {
+            "status": "FAIL",
+            "stories": 11,
+            "reason": "11 mainstream finance stories in 30d"
+          },
+          "reason": "11 mainstream finance stories in 30d"
+        }
+      },
+      {
+        "ticker": "GOLF",
+        "name": "Acushnet Holdings",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "FootJoy",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Titleist Pro V1",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "PTON",
+        "name": "Peloton Interactive",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Peloton bike",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Peloton bike",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "BIRK",
+        "name": "Birkenstock Holding",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Birkenstock",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "Birkenstock",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "RCKY",
+        "name": "Rocky Brands",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 606,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "WEYS",
+        "name": "Weyco Group",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Florsheim",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "florsheim shoes near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Florsheim",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "ARHS",
+        "name": "Arhaus",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Arhaus",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Arhaus",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "ENR",
+        "name": "Energizer Holdings",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Energizer batteries",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "energizer batteries near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Energizer batteries",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "ETD",
+        "name": "Ethan Allen Interiors",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Ethan Allen furniture",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "ethan allen furniture near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Ethan Allen furniture",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "HBB",
+        "name": "Hamilton Beach Brands Holding",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Hamilton Beach",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Hamilton Beach",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "LCUT",
+        "name": "Lifetime Brands",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Farberware",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 2,
+          "negative_authors": 0,
+          "brand": "Farberware",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "LZB",
+        "name": "La-Z-Boy Incorporated",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "La-Z-Boy recliner",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "La-Z-Boy recliner",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "SMG",
+        "name": "The Scotts Miracle-Gro",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Miracle-Gro",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Miracle-Gro",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "SPB",
+        "name": "Spectrum Brands Holdings",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Spectracide",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Nature's Miracle",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "WDFC",
+        "name": "WD-40",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "WD-40",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 1,
+          "brand": "WD-40",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "AOUT",
+        "name": "American Outdoor Brands",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Grilla Grills",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "grilla grills near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "BUBBA knife",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "FOXF",
+        "name": "Fox Factory Holding",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Fox Factory suspension",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Fox Factory suspension",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "JOUT",
+        "name": "Johnson Outdoors",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Minn Kota",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Humminbird",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "EPC",
+        "name": "Edgewell Personal Care",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Banana Boat",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Billie razor",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "PBH",
+        "name": "Prestige Consumer Healthcare",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Clear Eyes drops",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "clear eyes drops near me",
+              "clear eyes drops recall",
+              "clear eyes drops ingredients",
+              "clear eyes drops shortage",
+              "clear eyes drops cooling comfort",
+              "clear eyes drops walmart",
+              "clear eyes drops canada",
+              "clear eyes drops for dogs",
+              "clear eyes drops philippines",
+              "clear eyes drops price"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Clear Eyes drops",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "CENT",
+        "name": "Central Garden & Pet",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Kaytee",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Nylabone",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "FRPT",
+        "name": "Freshpet",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Freshpet",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Freshpet",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "BGS",
+        "name": "B&G Foods",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Ortega taco",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "NEGATIVE",
+          "reason": "recall / delay / discontinued chatter in social",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "NEGATIVE"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "NEGATIVE",
+          "positive_authors": 1,
+          "negative_authors": 15,
+          "brand": "Green Giant",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "REJECTED_SOCIAL: recall / delay / discontinued chatter in social",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "BRBR",
+        "name": "BellRing Brands",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Dymatize",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Premier Protein",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "DNUT",
+        "name": "Krispy Kreme",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Krispy Kreme",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "krispy kreme near me",
+              "krispy kreme donuts near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Krispy Kreme",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "FLO",
+        "name": "Flowers Foods",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Simple Mills",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "Dave's Killer Bread",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "JBSS",
+        "name": "John B. Sanfilippo & Son",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Fisher nuts",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "fisher nuts near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Fisher nuts",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "JJSF",
+        "name": "J&J Snack Foods",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Dippin Dots",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "dippin dots near me",
+              "dippin dots where to buy"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Dippin Dots",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "NOMD",
+        "name": "Nomad Foods",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Birds Eye fish fingers",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Birds Eye fish fingers",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "SMPL",
+        "name": "The Simply Good Foods",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 107,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "UTZ",
+        "name": "Utz Brands Inc",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 608,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "MAT",
+        "name": "Mattel",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 2500,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "HLF",
+        "name": "Herbalife",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Herbalife shake",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "herbalife shake shop near me",
+              "herbalife shake near me",
+              "herbalife shake place near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Herbalife shake",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "USNA",
+        "name": "USANA Health Sciences",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "USANA vitamins",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "USANA vitamins",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "ASC.L",
+        "name": "ASOS Plc",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "ASOS",
+          "geo": "GB",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "ASOS",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "BRBY.L",
+        "name": "Burberry Group",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Burberry",
+          "geo": "GB",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Burberry",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "DEBS.L",
+        "name": "boohoo group",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "boohoo",
+          "geo": "GB",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "PrettyLittleThing",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "THG.L",
+        "name": "THG Plc",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "LOOKFANTASTIC",
+          "geo": "GB",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Myprotein",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "BAG.L",
+        "name": "A.G. BARR",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Irn-Bru",
+          "geo": "GB",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "irn-bru near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 2,
+          "negative_authors": 0,
+          "brand": "Irn-Bru",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "NICL.L",
+        "name": "Nichols",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Vimto",
+          "geo": "GB",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Vimto",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "MCB.L",
+        "name": "McBride",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Surcare",
+          "geo": "GB",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Surcare",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "MOON.L",
+        "name": "Moonpig Group",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Moonpig",
+          "geo": "GB",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Moonpig",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "PZC.L",
+        "name": "PZ Cussons",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Original Source shower gel",
+          "geo": "GB",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "0/3 free sources (none); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "WEAK",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [],
+          "min_sources": 2,
+          "youtube_checked": false
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Carex",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "NOT_RUN"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "PFD.L",
+        "name": "Premier Foods",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Bisto gravy",
+          "geo": "GB",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "bisto gravy near me"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 0,
+          "negative_authors": 0,
+          "brand": "Mr Kipling",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "GAW.L",
+        "name": "Games Workshop Group",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Warhammer 40k",
+          "geo": "GB",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "warhammer 40k total war release date",
+              "warhammer 40k dark heresy release date"
+            ]
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "1/3 free sources (autocomplete); needs 2",
+          "news": {
+            "status": "WEAK",
+            "outlets": 0,
+            "negative": 0,
+            "headlines": []
+          },
+          "sources": {
+            "autocomplete": "SIGNAL",
+            "news": "WEAK",
+            "social": "WEAK"
+          },
+          "hits": [
+            "autocomplete"
+          ],
+          "min_sources": 2,
+          "youtube_checked": true
+        },
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 2,
+          "negative_authors": 0,
+          "brand": "Warhammer 40k",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 3,
+        "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+        "routed_from_a": false
+      }
+    ],
+    "watch": [
+      {
+        "ticker": "REVB.L",
+        "name": "Revolution Beauty Group",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 633,
+          "events": [
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-forever-flawless-lace-luster-eyeshadow-palette",
+              "title": "Revolution Forever Flawless Lace & Luster Eyeshadow Palette",
+              "variant": null,
+              "runs": 2,
+              "price": 11.99,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-superfix-bake-set-makeup-gift-set",
+              "title": "Revolution Superfix Bake & Set Makeup Gift Set",
+              "variant": null,
+              "runs": 2,
+              "price": 15.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-mini-favourite-gwp",
+              "title": "Revolution Mini Favourite",
+              "variant": null,
+              "runs": 2,
+              "price": 10.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-forever-flawless-eyeshadow-palette-cherry-rebel-red",
+              "title": "Revolution Forever Flawless Eyeshadow Palette Cherry Rebel Red",
+              "variant": null,
+              "runs": 2,
+              "price": 12.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "relove-by-revolution-h2o-hydrate-primer",
+              "title": "Relove H2O Hydrate Primer",
+              "variant": null,
+              "runs": 2,
+              "price": 4.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-icon-edit-mini-shadow-palette-with-charm-blissful-blue",
+              "title": "Revolution Icon Edit Mini Shadow Palette With Charm Blissful Blue",
+              "variant": null,
+              "runs": 2,
+              "price": 4.99,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-pro-miracle-instant-radiance-eye-renewal-under-eye-patches",
+              "title": "Revolution Pro Miracle Instant Radiance Eye Renewal Under Eye Patches",
+              "variant": null,
+              "runs": 2,
+              "price": 15.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-haircare-keep-it-slick-tail-comb",
+              "title": "Revolution Haircare Keep It Slick Tail Comb",
+              "variant": null,
+              "runs": 2,
+              "price": 3.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "relove-pocket-palette-wild-berry",
+              "title": "Relove Pocket Palette Wild Berry",
+              "variant": null,
+              "runs": 2,
+              "price": 2.5,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "i-heart-revolution-love-crush-cherry-bath-fizzer",
+              "title": "I Heart Revolution Love Crush Cherry Bath Fizzer",
+              "variant": null,
+              "runs": 2,
+              "price": 4.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "i-heart-revolution-watermelon-bath-fizzer",
+              "title": "I Heart Revolution Watermelon Bath Fizzer",
+              "variant": null,
+              "runs": 2,
+              "price": 4.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "revolution-skin-soothing-skincare-bundle",
+              "title": "Revolution Skin Soothing Skincare Bundle",
+              "variant": null,
+              "runs": 2,
+              "price": 20.0,
+              "first_out": "2026-12-06"
+            },
+            {
+              "kind": "FULL_PRODUCT",
+              "handle": "relove-by-revolution-super-bronzer",
+              "title": "Relove Super Bronzer",
+              "variant": null,
+              "runs": 2,
+              "price": 3.0,
+              "first_out": "2026-12-06"
+            }
+          ]
+        },
+        "layer_b": null,
+        "layer_c": {
+          "status": "UNCONFIRMED",
+          "positive_authors": 1,
+          "negative_authors": 0,
+          "brand": "Makeup Revolution",
+          "sources": {
+            "bluesky": "ok",
+            "reddit": "NOT_RUN",
+            "youtube": "ok"
+          },
+          "why": {}
+        },
+        "discovery": "DTC_STOCKOUT",
+        "detail": "FULL_PRODUCT Revolution Forever Flawless Lace & Luster Eyeshadow Palette out 2 runs at 11.99",
+        "sources_ok": 1,
+        "outcome": "WATCH",
+        "lag": {
+          "status": "PASS",
+          "price_volume": {
+            "status": "PASS",
+            "reason": null
+          },
+          "news": {
+            "status": "PASS",
+            "stories": 1,
+            "reason": null
+          },
+          "reason": null
+        },
+        "revenue": {
+          "value": 101200000.0,
+          "currency": "GBP",
+          "source": "CONFIG_ESTIMATE",
+          "basis": "config",
+          "value_usd": 131435398.38790894,
+          "band": "HIGH"
+        },
+        "earnings": {
+          "status": "DATA_MISSING",
+          "reason": "missing"
+        },
+        "sizing": {
+          "status": "OK",
+          "shares": 23809,
+          "price": 0.042,
+          "currency": "GBP",
+          "quoted_in": "GBp",
+          "budget": 1000.0,
+          "cost": 999.98,
+          "note": "\u00a31,000",
+          "fx_source": null
+        },
+        "trends": {
+          "status": "WEAK",
+          "term": "Makeup Revolution",
+          "ratio": 0.35,
+          "reason": null,
+          "spent": true
+        },
+        "alert": false,
+        "alert_skip": "social UNCONFIRMED: watching, not pushed"
+      }
+    ],
+    "alerts": [],
+    "ledger_rows": [],
+    "pruned": [],
+    "sources_ok": 280,
+    "fx": [
+      1.2987687587738037,
+      "GBPUSD=X"
+    ],
+    "serpapi_month": {
+      "calls": 4,
+      "month": "2026-12",
+      "recent": [
+        {
+          "at": "2026-12-06T16:06:10+00:00",
+          "purpose": "trends:REVB.L:Makeup Revolution"
+        },
+        {
+          "at": "2026-12-06T14:18:18+00:00",
+          "purpose": "trends:CARD.L:Card Factory"
+        },
+        {
+          "at": "2026-12-06T14:18:12+00:00",
+          "purpose": "trends:BRCC:Black Rifle Coffee"
+        },
+        {
+          "at": "2026-12-06T14:18:10+00:00",
+          "purpose": "trends:BBW:Build-A-Bear"
+        }
+      ]
+    }
+  },
+  "positions": [],
+  "exit_events": []
+}
