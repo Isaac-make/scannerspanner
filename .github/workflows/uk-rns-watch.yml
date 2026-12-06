@@ -3,7 +3,8 @@ name: UK RNS watch
 # UK RNS wire checker (scanner/catalysts/uk_rns.py): UK_RNS_UPGRADE + UK_PDMR_BUY -> data/uk_rns_state.json, data/uk_rns_ledger.csv.
 on:
   schedule:
-    - cron: "5 7 * * 1-5"   # 07:05 UTC Mon-Fri: 55 min before the LSE 08:00 open in GMT (in BST it is 08:05 London, 5 min after)
+    - cron: "5 7 * * 1-5"    # 07:05 UTC Mon-Fri: pre-open (55 min before the 08:00 LSE open in GMT; 08:05 London in BST)
+    - cron: "30 12 * * 1-5"  # 12:30 UTC Mon-Fri: midday, catches intraday trading updates + PDMR dealings
   workflow_dispatch:
     inputs:
       dry_run:

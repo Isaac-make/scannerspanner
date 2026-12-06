@@ -1,15 +1,19 @@
 """US unusual call volume & skew checker: `python -m scanner watch-options [--dry-run]`.
 
 Run at 19:45 UTC (15 minutes before the US close) over the US tickers in config/universe.yaml.
-For every listed expiry 7-45 days out (expiry dates normalised to UTC; days to expiry counted
-from today's UTC date), yfinance option chains are summed:
+Every listed expiry 1-90 days out is read (0DTE excluded as noise; expiry dates normalised to
+UTC, days to expiry counted from today's UTC date). The stock's 30-day return must still be
+muted, <= +10% (positioning before the move, not a rally being chased), and then EITHER
 
-  [PRE-JUMP | OPTIONS_SWEEP] when all three hold
-    a) near-term call volume >= 500 contracts AND >= 3.0x near-term call open interest
-    b) call / put volume ratio > 3.0
-    c) the stock's 30-day return is still muted: <= +10% (positioning before the move,
-       not a rally being chased)
-No expiries in the window, no chains, zero open interest or no price history = DATA_MISSING.
+  a) AGGREGATE      1-90 DTE call volume >= 500 contracts AND >= 3.0x the call open interest
+                    across those expiries, AND call / put volume > 3.0
+  b) SINGLE_STRIKE  one ATM / OTM call strike (strike >= spot - 2%) traded >= 300 contracts AND
+                    >= 4.0x that strike's open interest, AND overall call / put volume > 2.5
+                    (one institutional sweep that the aggregate would dilute)
+
+gives [PRE-JUMP | OPTIONS_SWEEP] (the ledger's `trigger` column says which).
+No expiries in the window, no chains, zero open interest or no price history = DATA_MISSING;
+a strike with zero open interest never counts as a 4x sweep (OI 0 is usually missing data).
 Every yfinance call is wrapped (per-ticker timeout); nothing here can crash the run.
 
 Files: data/options_state.json (14-day dedupe) and data/options_ledger.csv, written atomically.
@@ -31,10 +35,14 @@ log = logging.getLogger(__name__)
 
 SWEEP = timing.OPTIONS_SWEEP
 DEDUP_DAYS = 14
-DEFAULTS = {"min_dte": 7, "max_dte": 45, "min_call_volume": 500, "min_volume_oi_ratio": 3.0,
-            "min_call_put_ratio": 3.0, "max_return_30d_pct": 10.0, "workers": 4, "timeout": 60}
+DEFAULTS = {"min_dte": 1, "max_dte": 90, "min_call_volume": 500, "min_volume_oi_ratio": 3.0,
+            "min_call_put_ratio": 3.0, "max_return_30d_pct": 10.0,
+            "strike_min_volume": 300, "strike_min_volume_oi_ratio": 4.0, "strike_min_call_put_ratio": 2.5,
+            "atm_band_pct": 2.0, "workers": 4, "timeout": 60}
+AGGREGATE, SINGLE_STRIKE = "AGGREGATE", "SINGLE_STRIKE"
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "type", "call_volume", "call_oi", "volume_oi_ratio", "put_volume",
-                 "call_put_ratio", "return_30d_pct", "expiries", "squeeze", "reason", "alerted"]
+                 "call_put_ratio", "return_30d_pct", "expiries", "squeeze", "reason", "alerted",
+                 "trigger", "strike", "strike_expiry", "strike_volume", "strike_oi", "spot"]
 _POOL = cf.ThreadPoolExecutor(max_workers=4, thread_name_prefix="options")
 
 
@@ -58,7 +66,7 @@ def expiry_utc(expiry: str) -> datetime:
     return datetime.combine(date.fromisoformat(expiry[:10]), dtime(21, 0), tzinfo=timezone.utc)
 
 
-def near_term(expiries: list[str], today: date, lo: int = 7, hi: int = 45) -> list[tuple[str, int]]:
+def near_term(expiries: list[str], today: date, lo: int = 1, hi: int = 90) -> list[tuple[str, int]]:
     out = []
     for e in expiries or []:
         try:
@@ -81,8 +89,28 @@ def return_30d(closes: list[tuple[date, float]], today: date) -> Optional[float]
     return round((closes[-1][1] / base[-1] - 1) * 100, 2)
 
 
-def evaluate(ticker: str, chains: list[dict], ret30: Optional[float], cfg: Optional[dict] = None) -> dict:
-    """Pure. chains = [{"expiry", "dte", "call_volume", "call_oi", "put_volume"}] already 7-45 DTE."""
+def best_strike(chains: list[dict], spot: Optional[float], c: dict) -> Optional[dict]:
+    """Pure: the highest-volume ATM/OTM call strike that traded >= strike_min_volume and
+    >= strike_min_volume_oi_ratio x its own open interest (None if there is none / no spot)."""
+    if not spot or spot <= 0:
+        return None
+    floor = spot * (1 - c["atm_band_pct"] / 100)
+    best = None
+    for x in chains:
+        for k in x.get("strikes") or []:
+            strike, vol, oi = _n(k.get("strike")), _n(k.get("volume")), _n(k.get("oi"))
+            if strike < floor or vol < c["strike_min_volume"] or oi <= 0:
+                continue
+            if vol / oi >= c["strike_min_volume_oi_ratio"] and (best is None or vol > best["strike_volume"]):
+                best = {"strike": strike, "strike_expiry": x["expiry"], "strike_volume": round(vol),
+                        "strike_oi": round(oi), "strike_ratio": round(vol / oi, 2)}
+    return best
+
+
+def evaluate(ticker: str, chains: list[dict], ret30: Optional[float], cfg: Optional[dict] = None,
+             spot: Optional[float] = None) -> dict:
+    """Pure. chains = [{"expiry", "dte", "call_volume", "call_oi", "put_volume",
+    "strikes": [{"strike", "volume", "oi"}] (calls)}], already 1-90 DTE; spot = last close."""
     c = {**DEFAULTS, **(cfg or {})}
     out = {"ticker": ticker, "type": SWEEP, "status": NO_SIGNAL, "expiries": ";".join(x["expiry"] for x in chains)}
     if not chains:
@@ -93,16 +121,37 @@ def evaluate(ticker: str, chains: list[dict], ret30: Optional[float], cfg: Optio
         return {**out, "status": DATA_MISSING, "reason": "call open interest missing (0)"}
     if ret30 is None:
         return {**out, "status": DATA_MISSING, "reason": "no 30-day price history"}
-    vol_oi = round(cv / coi, 2)
-    cp = round(cv / pv, 2) if pv > 0 else (math.inf if cv > 0 else 0.0)
-    out.update(volume_oi_ratio=vol_oi, call_put_ratio=cp if cp != math.inf else "inf")
-    gates = {"call_volume": cv >= c["min_call_volume"], "volume_vs_oi": vol_oi >= c["min_volume_oi_ratio"],
-             "call_put": cp > c["min_call_put_ratio"], "muted_30d": ret30 <= c["max_return_30d_pct"]}
+    raw_vol_oi = cv / coi  # gates compare the exact ratios; the rounded ones are only for display
+    raw_cp = cv / pv if pv > 0 else (math.inf if cv > 0 else 0.0)
+    vol_oi, cp = round(raw_vol_oi, 2), (round(raw_cp, 2) if raw_cp != math.inf else math.inf)
+    out.update(volume_oi_ratio=vol_oi, call_put_ratio=cp if cp != math.inf else "inf", spot=spot)
+    agg = {"call_volume": cv >= c["min_call_volume"], "volume_vs_oi": raw_vol_oi >= c["min_volume_oi_ratio"],
+           "call_put": raw_cp > c["min_call_put_ratio"]}
+    best = best_strike(chains, spot, c)
+    gates = {**agg, "single_strike": best is not None and raw_cp > c["strike_min_call_put_ratio"],
+             "muted_30d": ret30 <= c["max_return_30d_pct"]}
     out["gates"] = gates
-    failed = [k for k, ok in gates.items() if not ok]
-    if failed:
-        return {**out, "reason": "failed: " + ", ".join(failed)}
-    return {**out, "status": HIT, "reason": f"{cv:,} calls = {vol_oi}x OI, C/P {out['call_put_ratio']}, 30d {ret30:+.1f}%"}
+    if best:
+        out.update(best)
+    if gates["muted_30d"] and all(agg.values()):
+        out["trigger"] = AGGREGATE
+    elif gates["muted_30d"] and gates["single_strike"]:
+        out["trigger"] = SINGLE_STRIKE
+    else:
+        failed = [k for k, ok in agg.items() if not ok]
+        why = "aggregate failed: " + ", ".join(failed) if failed else "aggregate passed"
+        if not gates["single_strike"]:
+            why += "; no single-strike sweep" + ("" if spot else " (no spot price)") if not best else \
+                f"; single strike found but call/put {out['call_put_ratio']} <= {c['strike_min_call_put_ratio']}"
+        if not gates["muted_30d"]:
+            why += f"; 30d return {ret30:+.1f}% > +{c['max_return_30d_pct']:g}%"
+        return {**out, "reason": why}
+    if out["trigger"] == AGGREGATE:
+        reason = f"{cv:,} calls = {vol_oi}x OI, C/P {out['call_put_ratio']}, 30d {ret30:+.1f}%"
+    else:
+        reason = (f"${best['strike']:g} call {best['strike_expiry']}: {best['strike_volume']:,} = "
+                  f"{best['strike_ratio']}x OI ({best['strike_oi']:,}), C/P {out['call_put_ratio']}, 30d {ret30:+.1f}%")
+    return {**out, "status": HIT, "reason": reason}
 
 
 # ---------------------------------------------------------------- yfinance
@@ -113,8 +162,12 @@ def _fetch(sym: str, today: date, lo: int, hi: int) -> tuple[list[dict], list[tu
     chains = []
     for e, dte in near_term(list(t.options or []), today, lo, hi):
         ch = t.option_chain(e)
-        chains.append({"expiry": e, "dte": dte, "call_volume": _n(ch.calls["volume"].sum()),
-                       "call_oi": _n(ch.calls["openInterest"].sum()), "put_volume": _n(ch.puts["volume"].sum())})
+        calls = ch.calls
+        strikes = [{"strike": _n(k), "volume": _n(v), "oi": _n(o)}
+                   for k, v, o in zip(calls["strike"], calls["volume"], calls["openInterest"]) if _n(v) > 0]
+        chains.append({"expiry": e, "dte": dte, "call_volume": _n(calls["volume"].sum()),
+                       "call_oi": _n(calls["openInterest"].sum()), "put_volume": _n(ch.puts["volume"].sum()),
+                       "strikes": strikes})
     h = t.history(period="3mo", interval="1d", auto_adjust=False)
     closes = [] if h is None or h.empty else [(ts.date(), _n(c)) for ts, c in h["Close"].items()]
     return chains, closes
@@ -131,7 +184,8 @@ def check(company: dict, today: date, cfg: Optional[dict] = None, fetch: Callabl
     except Exception as exc:
         return {"ticker": t, "type": SWEEP, "status": DATA_MISSING, "reason": f"yfinance error: {type(exc).__name__}"}
     try:
-        return evaluate(t, chains, return_30d(closes, today), c)
+        good = sorted((d, x) for d, x in closes if x and x > 0)
+        return evaluate(t, chains, return_30d(closes, today), c, spot=good[-1][1] if good else None)
     except Exception as exc:
         return {"ticker": t, "type": SWEEP, "status": DATA_MISSING, "reason": f"error: {type(exc).__name__}"}
 
@@ -139,9 +193,13 @@ def check(company: dict, today: date, cfg: Optional[dict] = None, fetch: Callabl
 # ---------------------------------------------------------------- run
 
 def alert_text(s: dict) -> tuple[str, str]:
-    lines = [f"Calls {s['call_volume']:,} today = {s['volume_oi_ratio']}x open interest ({s['call_oi']:,}) "
-             f"across {s['expiries'].count(';') + 1} expiries 7-45 DTE",
-             f"Call/put volume {s['call_put_ratio']} ({s['put_volume']:,} puts)",
+    lines = []
+    if s.get("trigger") == SINGLE_STRIKE:
+        lines.append(f"Single-strike sweep: ${s['strike']:g} call {s['strike_expiry']}, {s['strike_volume']:,} contracts"
+                     f" = {s['strike_ratio']}x its open interest ({s['strike_oi']:,}); spot {s['spot']:,.2f}")
+    lines += [f"Calls {s['call_volume']:,} today = {s['volume_oi_ratio']}x open interest ({s['call_oi']:,}) "
+              f"across {s['expiries'].count(';') + 1} expiries 1-90 DTE",
+              f"Call/put volume {s['call_put_ratio']} ({s['put_volume']:,} puts)",
              f"30-day return {s['return_30d_pct']:+.1f}% (still muted)"]
     if s.get("squeeze"):
         lines.append(squeeze.line(s["squeeze"]))

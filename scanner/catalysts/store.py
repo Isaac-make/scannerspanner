@@ -17,12 +17,12 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional
 
-from .. import config
+from .. import config, csvlog
 from ..state import atomic_write_text
-from . import INSIDER_CLUSTER, PEAD_BREAKOUT
+from . import INSIDER_CLUSTER, INSIDER_SINGLE_LARGE, PEAD_BREAKOUT
 
 INSIDER, PEAD = "insider", "pead"
-KIND = {INSIDER_CLUSTER: INSIDER, PEAD_BREAKOUT: PEAD}
+KIND = {INSIDER_CLUSTER: INSIDER, INSIDER_SINGLE_LARGE: INSIDER, PEAD_BREAKOUT: PEAD}
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "type", "eps_surprise_pct", "reaction_gain_pct", "volume_multiple",
                  "insider_count", "total_usd", "close", "stop_loss", "exit_date", "days_to_earnings", "timing",
                  "squeeze", "reason", "alerted"]
@@ -81,19 +81,14 @@ def read_ledger(path) -> list[dict]:
 
 
 def append_ledger(rows: list[dict], path, fields: Optional[list[str]] = None) -> None:
-    """Rewrites the whole CSV through a temp file, so a crash never leaves half a row."""
+    """Rewrites the whole CSV through a temp file, so a crash never leaves half a row. Columns
+    the file already has (e.g. the scorecard's forward returns) are kept, see scanner/csvlog."""
     fields = fields or LEDGER_FIELDS
     if not rows:
         return
     p = Path(path)
     old = p.read_text(encoding="utf-8") if p.exists() else ""
-    buf = io.StringIO()
-    w = csv.DictWriter(buf, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
-    if not old:
-        w.writeheader()
-    for r in rows:
-        w.writerow({f: ("" if r.get(f) is None else r.get(f)) for f in fields})
-    atomic_write_text(p, old + buf.getvalue())
+    atomic_write_text(p, csvlog.append_text(old, rows, fields))
 
 
 def merge(base: dict, ours: dict) -> dict:
@@ -117,13 +112,9 @@ def merge(base: dict, ours: dict) -> dict:
 
 
 def merge_csv(base_text: str, ours_text: str) -> str:
-    """Pure: base lines + our lines that base lacks (same header), order kept: append-only ledgers."""
-    base = base_text.splitlines()
-    ours = ours_text.splitlines()
-    if not base:
-        return ours_text
-    have = set(base)
-    return "\n".join(base + [l for l in ours[1:] if l not in have]) + "\n"
+    """Pure: base's rows + our rows that base lacks, order kept. A row the scorecard has since
+    filled in on base is the same row (identity ignores the scorecard columns): no duplicate."""
+    return csvlog.merge_rows("", base_text, ours_text)
 
 
 def merge_dir(ours_dir, data_dir=None) -> list[str]:

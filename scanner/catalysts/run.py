@@ -4,6 +4,7 @@ The two detectors share one evening job but nothing else: each has its own alert
 file and ledger (see store.py), and neither triggers or gates the other.
 
   [PRE-JUMP | INSIDER_CLUSTER]  -> data/insider_state.json + data/insider_ledger.csv
+  [PRE-JUMP | INSIDER_SINGLE_LARGE] (one CEO/CFO/President/Director buying >= $250k; same files)
   [POST-JUMP | PEAD]            -> data/pead_state.json    + data/pead_ledger.csv
 
 New HITs not alerted in the last 30 days get one ntfy / webhook push each, a ledger row and a
@@ -19,12 +20,13 @@ from datetime import datetime, timezone
 from typing import Callable, Optional
 
 from .. import config, timing
-from . import DATA_MISSING, HIT, INSIDER_CLUSTER, PEAD_BREAKOUT, insider, pead, squeeze, store
+from . import DATA_MISSING, HIT, INSIDER_CLUSTER, INSIDER_SINGLE_LARGE, PEAD_BREAKOUT, insider, pead, squeeze, store
 
 log = logging.getLogger(__name__)
 
 DEDUP_DAYS = 30
-SCANNER = {PEAD_BREAKOUT: timing.PEAD, INSIDER_CLUSTER: timing.INSIDER_CLUSTER}
+SCANNER = {PEAD_BREAKOUT: timing.PEAD, INSIDER_CLUSTER: timing.INSIDER_CLUSTER,
+           INSIDER_SINGLE_LARGE: timing.INSIDER_SINGLE_LARGE}
 
 
 def _default_send(title: str, body: str) -> int:
@@ -41,7 +43,9 @@ def alert_text(s: dict) -> tuple[str, str]:
                  f"Stop {s['stop_loss']:,.2f} (reaction-day low) | Exit {s['exit_date']} (60d drift)"]
     else:
         stop = f"Stop {s['stop_loss']:,.2f} (10% below avg buy {s['avg_price']:,.2f})" if s.get("stop_loss") else "Stop n/a"
-        lines = [f"{s['insider_count']} insiders bought ${s['total_usd']:,.0f} (open market, 30d)",
+        head = (f"Single insider bought ${s['total_usd']:,.0f} (open market, 30d)" if s["type"] == INSIDER_SINGLE_LARGE
+                else f"{s['insider_count']} insiders bought ${s['total_usd']:,.0f} (open market, 30d)")
+        lines = [head,
                  ", ".join(s.get("insiders", [])[:4]),
                  f"{stop} | Exit {s['exit_date']} (60d)"]
         if "days_to_earnings" in s:
@@ -49,7 +53,7 @@ def alert_text(s: dict) -> tuple[str, str]:
     if s.get("squeeze"):
         lines.append(squeeze.line(s["squeeze"]))
     tag = f" · {s['timing']}" if s.get("timing") else ""
-    return (f"{timing.PREFIX[SCANNER[s['type']]]} {s['ticker']}{tag}{squeeze.suffix(s.get('squeeze'))}",
+    return (f"{timing.prefix(SCANNER[s['type']])} {s['ticker']}{tag}{squeeze.suffix(s.get('squeeze'))}",
             "\n".join(l for l in lines if l))
 
 
@@ -106,6 +110,7 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
                 ins.setdefault("insider_buys", {})[r["ticker"]] = r["buys"]
             else:
                 ins.setdefault("insider_buys", {}).pop(r["ticker"], None)
+    results += [r["single_large"] for r in results if r.get("single_large")]  # only set when no cluster
     hits = [r for r in results if r["status"] == HIT]
     new, dupes, sent = [], [], 0
     rows = {store.INSIDER: [], store.PEAD: []}
@@ -115,7 +120,7 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
         if store.recently_alerted(st, k, today, DEDUP_DAYS):
             dupes.append(k)
             continue
-        if s["type"] == INSIDER_CLUSTER:
+        if s["type"] in (INSIDER_CLUSTER, INSIDER_SINGLE_LARGE):
             tag_pre_earnings(s, now, earnings_fn)
         s["squeeze"] = squeeze.check(s["ticker"])  # multiplier tag, never a gate
         new.append(s)
@@ -135,13 +140,14 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
     by = lambda typ, status: sum(1 for r in results if r["type"] == typ and r["status"] == status)
     summary = {"run_utc": run_utc, "tickers": len(companies), "dry_run": dry_run,
                "pead": {"hits": by(PEAD_BREAKOUT, HIT), "data_missing": by(PEAD_BREAKOUT, DATA_MISSING)},
-               "insider": {"hits": by(INSIDER_CLUSTER, HIT), "data_missing": by(INSIDER_CLUSTER, DATA_MISSING)},
+               "insider": {"hits": by(INSIDER_CLUSTER, HIT), "data_missing": by(INSIDER_CLUSTER, DATA_MISSING),
+                           "single_large_hits": by(INSIDER_SINGLE_LARGE, HIT)},
                "new_signals": [store.key(s) for s in new], "duplicates_suppressed": dupes, "pushes_sent": sent}
     if not dry_run:
         for kind, typ in ((store.INSIDER, INSIDER_CLUSTER), (store.PEAD, PEAD_BREAKOUT)):
             states[kind]["last_run"] = {"run_utc": run_utc, "tickers": len(companies),
                                         "hits": by(typ, HIT), "data_missing": by(typ, DATA_MISSING),
-                                        "new_signals": [store.key(s) for s in new if s["type"] == typ]}
+                                        "new_signals": [store.key(s) for s in new if store.KIND[s["type"]] == kind]}
             store.append_ledger(rows[kind], store.ledger_path(kind, data_dir))
             store.save(states[kind], store.state_path(kind, data_dir))
     return {"summary": summary, "results": results}
@@ -151,7 +157,8 @@ def report(out: dict) -> str:
     s = out["summary"]
     lines = [f"Catalyst scan {s['run_utc']}{' (dry run: nothing written or sent)' if s['dry_run'] else ''}",
              f"  tickers {s['tickers']} | PEAD hits {s['pead']['hits']} (data missing {s['pead']['data_missing']}) | "
-             f"insider hits {s['insider']['hits']} (data missing {s['insider']['data_missing']})",
+             f"insider hits {s['insider']['hits']} (data missing {s['insider']['data_missing']}) | "
+             f"single large {s['insider'].get('single_large_hits', 0)}",
              f"  new signals {s['new_signals'] or 'none'} | suppressed (30d dedupe) {s['duplicates_suppressed'] or 'none'}"
              f" | pushes sent {s['pushes_sent']}"]
     for r in out["results"]:

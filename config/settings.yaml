@@ -196,14 +196,18 @@ confluence:                      # python -m scanner confluence (read-only cross
     "5/5": 3500
 
 options:                         # python -m scanner watch-options (19:45 UTC, US tickers)
-  min_dte: 7                     # near-term expiries only: 7-45 days to expiry
-  max_dte: 45
-  min_call_volume: 500           # a) >= 500 calls traded today across those expiries ...
-  min_volume_oi_ratio: 3.0       # ... and >= 3.0x their combined call open interest
-  min_call_put_ratio: 3.0        # b) call / put volume > 3.0
-  max_return_30d_pct: 10.0       # c) 30-day stock return still <= +10% (before the move)
+  min_dte: 1                     # expiries 1-90 days out (0DTE excluded as noise)
+  max_dte: 90
+  max_return_30d_pct: 10.0       # always: 30-day stock return still <= +10% (before the move), then EITHER
+  min_call_volume: 500           # a) AGGREGATE: >= 500 calls across 1-90 DTE ...
+  min_volume_oi_ratio: 3.0       #    ... and >= 3.0x their combined call open interest
+  min_call_put_ratio: 3.0        #    ... and call / put volume > 3.0
+  strike_min_volume: 300         # b) SINGLE_STRIKE: one ATM/OTM call strike with >= 300 contracts ...
+  strike_min_volume_oi_ratio: 4.0  #  ... and >= 4.0x that strike's open interest
+  strike_min_call_put_ratio: 2.5 #    ... and overall call / put volume > 2.5
+  atm_band_pct: 2.0              #    ATM/OTM = strike >= spot - 2%
   workers: 4
-  timeout: 60                    # seconds per ticker (all its chains + price history)
+  timeout: 90                    # seconds per ticker (all its chains + price history)
 
 markers:                         # daily marker-first scan (python -m scanner scan)
   window_days: 7                 # posts / articles from the last 7 days

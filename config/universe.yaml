@@ -574,18 +574,6 @@ companies:
     search_terms: ["Nu Skin"]
     products: []
 
-  - ticker: OLPX
-    name: "Olaplex Holdings Inc"
-    relationship: owner
-    currency: USD
-    geo: US
-    category: beauty
-    channel: SHOPIFY
-    shop_domain: olaplex.com             # /products.json answered as Shopify
-    brands: ["Olaplex"]
-    search_terms: ["Olaplex"]
-    products: []
-
   - ticker: FIZZ
     name: "National Beverage"
     relationship: owner

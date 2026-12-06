@@ -329,3 +329,27 @@ def test_merge_dir_folds_a_jobs_files_into_data(tmp_path):
     assert [r["ticker"] for r in rows] == ["ELF", "CROX"]                 # union, no duplicate line
     assert set(store.load(store.state_path(store.PEAD, base))["alerted"]) == {"PEAD_BREAKOUT:AOUT", "EARNINGS_8K:ELF:x"}
     assert set(store.load(store.state_path(store.INSIDER, base))["alerted"]) == {"INSIDER_CLUSTER:CROX"}
+
+
+# ---------- INSIDER_SINGLE_LARGE votes as the insider source ----------
+
+def single_large_hit(d, ticker, day, usd=300000.0):
+    store.append_ledger([{"date": day.isoformat(), "run_utc": "x", "ticker": ticker, "type": "INSIDER_SINGLE_LARGE",
+                          "insider_count": 1, "total_usd": usd, "alerted": True}], store.ledger_path(store.INSIDER, d))
+
+
+def test_single_large_insider_plus_commerce_is_pre_jump_double(tmp_path):
+    commerce_hit(tmp_path, "ELF", NOW.date() - timedelta(days=3))
+    single_large_hit(tmp_path, "ELF", NOW.date())
+    out, sent = go(tmp_path)
+    assert [o["label"] for o in out["overlaps"]] == ["PRE_JUMP_DOUBLE"]
+    assert sent[0][0] == "[CONFLUENCE | PRE_JUMP_DOUBLE] ELF"
+    assert "INSIDER_SINGLE_LARGE: one insider bought $300,000" in sent[0][1]
+
+
+def test_single_large_insider_plus_options_is_pre_jump_pair_and_reads_state_stamps(tmp_path):
+    store.save({"alerted": {"INSIDER_SINGLE_LARGE:CROX": NOW.date().isoformat()}},
+               store.state_path(store.INSIDER, tmp_path))
+    store.save({"alerted": {"OPTIONS_SWEEP:CROX": NOW.date().isoformat()}}, tmp_path / "options_state.json")
+    out, sent = go(tmp_path)
+    assert [(o["ticker"], o["label"]) for o in out["overlaps"]] == [("CROX", "PRE_JUMP_PAIR")]

@@ -337,3 +337,80 @@ def test_cli_catalysts_dry_run(monkeypatch, capsys):
     monkeypatch.setattr(run, "scan", fake_scan)
     assert cli.main(["catalysts", "--dry-run"]) == 0
     assert seen == {"dry_run": True} and "dry run: nothing written or sent" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- INSIDER_SINGLE_LARGE
+
+def sbuy(owner, usd, role="Director", director=None, d=date(2026, 12, 1), price=50.0):
+    b = {**buy(owner, usd, d, price), "role": role}
+    if director is not None:
+        b["director"] = director
+    return b
+
+
+@pytest.mark.parametrize("role, director, ok", [
+    ("CEO", False, True), ("Chief Financial Officer", False, True), ("President and COO", False, True),
+    ("Director", None, True),                       # evening-scan buys stored before the flag existed
+    ("General Counsel", True, True),                # a board director with an officer title
+    ("Vice President, Finance", False, False), ("SVP Sales", False, False), ("General Counsel", False, False),
+])
+def test_single_large_counts_only_ceo_cfo_president_or_director(role, director, ok):
+    r = insider.single_large("ELF", [sbuy("a", 300_000, role, director)], TODAY)
+    assert (r["status"] == HIT) is ok and r["type"] == "INSIDER_SINGLE_LARGE"
+
+
+def test_single_large_is_250k_by_one_insider_summed_over_30_days():
+    two = [sbuy("a", 150_000, "CEO", False), sbuy("a", 100_000, "CEO", False, d=date(2026, 11, 20))]
+    r = insider.single_large("ELF", two, TODAY)
+    assert r["status"] == HIT and r["total_usd"] == 250_000 and r["insider_count"] == 1
+    assert "a (CEO) bought $250,000" in r["reason"] and r["stop_loss"] == 45.0
+    assert insider.single_large("ELF", [sbuy("a", 249_999, "CEO", False)], TODAY)["status"] == NO_SIGNAL
+    old = [sbuy("a", 400_000, "CEO", False, d=TODAY - timedelta(days=31))]
+    assert insider.single_large("ELF", old, TODAY)["status"] == NO_SIGNAL          # outside 30 days
+    split = [sbuy("a", 200_000, "CEO", False), sbuy("b", 200_000, "Director")]   # two people: not single
+    assert insider.single_large("ELF", split, TODAY)["status"] == NO_SIGNAL
+
+
+def test_form4_purchase_records_the_director_flag():
+    xml = form4("0001", "Jane Doe", [("2026-12-01", "P", 6000, 50.0, "A")], director=True, officer=True, title="CFO")
+    b = insider.purchases(insider.parse_form4(xml))[0]
+    assert b["director"] is True and b["role"] == "CFO" and insider.senior(b)
+
+
+def test_insider_check_reports_single_large_only_without_a_cluster():
+    def check_with(buys):
+        xmls = [form4(cik, name, [("2026-12-01", "P", shares, 50.0, "A")], director=False, officer=True, title=title)
+                for cik, name, shares, title in buys]
+        docs = {f"000{i}-26-00000{i}": x for i, x in enumerate(xmls, 1)}
+        subs = submissions(*[("4", acc, "2026-12-02", "form4.xml") for acc in docs])
+        return insider.check({"ticker": "ELF", "geo": "US"}, TODAY, get=lambda u: Resp2(subs) if "submissions" in u
+                             else Resp2(text=next(v for k, v in docs.items() if k.replace("-", "") in u)),
+                             cik_lookup=lambda t: 1600033)
+    solo = check_with([("0001", "Jane Doe", 6000, "CEO")])
+    assert solo["status"] == NO_SIGNAL and solo["single_large"]["status"] == HIT
+    pair = check_with([("0001", "Jane Doe", 6000, "CEO"), ("0002", "John Roe", 1000, "CFO")])
+    assert pair["status"] == HIT and "single_large" not in pair                   # the cluster covers it
+
+
+class Resp2:
+    def __init__(self, data=None, text=""):
+        self._d, self.text = data, text
+
+    def json(self):
+        return self._d
+
+
+def test_evening_scan_alerts_single_large_with_its_own_prefix(tmp_path):
+    sl = {**INS_HIT, "type": "INSIDER_SINGLE_LARGE", "insider_count": 1, "total_usd": 300000.0,
+          "insiders": ["Jane Doe (CEO)"]}
+    sent = []
+    out = run.scan(now=NOW, companies=[{"ticker": "ELF", "geo": "US"}], cfg={}, data_dir=tmp_path,
+                   pead_fn=lambda c, n, cfg: {"ticker": "ELF", "type": PEAD_BREAKOUT, "status": NO_SIGNAL},
+                   insider_fn=lambda c, d, cfg: {"ticker": "ELF", "type": INSIDER_CLUSTER, "status": NO_SIGNAL,
+                                                 "single_large": dict(sl)},
+                   send=lambda t, b: sent.append((t, b)) or 1, earnings_fn=lambda t, n: 20)
+    assert out["summary"]["new_signals"] == ["INSIDER_SINGLE_LARGE:ELF"]
+    assert sent[0][0] == "[PRE-JUMP | INSIDER_SINGLE_LARGE] ELF · PRE_EARNINGS_WINDOW (20d to earnings)"
+    assert sent[0][1].startswith("Single insider bought $300,000 (open market, 30d)")
+    assert store.load(store.state_path(store.INSIDER, tmp_path))["alerted"] == {"INSIDER_SINGLE_LARGE:ELF": "2026-12-04"}
+    assert ",ELF,INSIDER_SINGLE_LARGE," in (tmp_path / "insider_ledger.csv").read_text()

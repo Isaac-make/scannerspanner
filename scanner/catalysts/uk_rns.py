@@ -1,15 +1,23 @@
-"""UK 07:05 UTC RNS wire checker: `python -m scanner watch-rns [--dry-run]`.
+"""UK RNS wire checker, 07:05 and 12:30 UTC: `python -m scanner watch-rns [--dry-run]`.
 
 For the London `.L` tickers in config/universe.yaml, reads today's announcements from Investegate's
 public company pages (https://www.investegate.co.uk/company/<EPIC>: date, London time, headline,
 link) and the text of each of today's announcements. A browser User-Agent and a 20 s timeout are
-used and requests are spaced 1 s apart; a refused / unreadable page is DATA_MISSING for that
-ticker (never retried, worked around or crashed on).
+used and requests are spaced 1 s apart. If Investegate refuses the page (non-200, timeout) or
+shows no announcement table, the ticker falls back to Yahoo Finance's public RSS headline feed
+(https://feeds.finance.yahoo.com/rss/2.0/headline?s=<TICKER>.L): today's items are checked for
+upgrade language in their headline + summary. That feed is news *about* the company, not the RNS
+text, so a PDMR purchase can only be valued from Investegate (fallback PDMR = DATA_MISSING), and a
+fallback alert says where it came from. Both sources failing = DATA_MISSING (never retried,
+worked around or crashed on).
 
   [PRE-JUMP | UK_RNS_UPGRADE]  a sentence says the business is "ahead of (market / board / ...)
-                               expectations" or has "raised guidance", that sentence does not say
-                               "in line" / "below", and no sentence says "in line with / below
-                               ... expectations / guidance" (mixed statements are not upgrades)
+                               expectations", has "raised guidance", is "trading ahead", has
+                               "profit(s) ... ahead", is "stronger than expected", or is ahead of /
+                               above / beating / raising "full year expectations"; that sentence
+                               does not say "in line" / "below" / "unchanged", and no sentence says
+                               "in line with / below ... expectations / guidance" (mixed
+                               statements are not upgrades)
   [PRE-JUMP | UK_PDMR_BUY]     a "Director/PDMR Shareholding"-type notice whose MAR transaction
                                block is an open-market purchase (awards, options, share plans,
                                remuneration-policy purchases, sales ... excluded) worth >= £50,000
@@ -25,7 +33,9 @@ import html as htmllib
 import logging
 import re
 import time
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from typing import Callable, Optional
 from zoneinfo import ZoneInfo
 
@@ -36,20 +46,26 @@ log = logging.getLogger(__name__)
 
 LONDON = ZoneInfo("Europe/London")
 LIST_URL = "https://www.investegate.co.uk/company/{epic}"
+RSS_URL = "https://feeds.finance.yahoo.com/rss/2.0/headline?s={ticker}&region=GB&lang=en-GB"
 HEADERS = {"User-Agent": http.BROWSER_UA, "Accept": "text/html,application/xhtml+xml",
            "Accept-Language": "en-GB,en;q=0.9"}
 UPGRADE, PDMR_BUY = timing.UK_RNS_UPGRADE, timing.UK_PDMR_BUY
 DEDUP_DAYS = 30
 MIN_PDMR_GBP = 50_000
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "type", "released_utc", "headline", "evidence", "value_gbp", "url",
-                 "squeeze", "reason", "alerted"]
+                 "squeeze", "reason", "alerted", "source"]  # source: investegate / yahoo_rss (fallback)
 
 ROW_RE = re.compile(r"<td>(\d\d \w{3} \d{4})</td>\s*<td>([^<]+)</td>.*?class=\"announcement-link\"\s+href=\"([^\"]+)\">"
                     r"([^<]*)</a>", re.S)
 POSITIVE_RE = re.compile(r"\bahead of (?:[\w'’]+\s+){0,3}?expectations\b|\braised? (?:(?:its|our|the|full[- ]year|fy\d*)\s+)*"
-                         r"guidance\b|\bguidance (?:has been |is )?raised\b", re.I)
+                         r"guidance\b|\bguidance (?:has been |is )?raised\b"
+                         r"|\btrading (?:\w+\s+){0,3}?ahead\b"          # "trading ahead", "trading is now ahead"
+                         r"|\bprofits? (?:[\w-]+\s+){0,3}?ahead\b"      # "profit ahead", "profit before tax ahead"
+                         r"|\bstronger than (?:expected|anticipated)\b"
+                         r"|\b(?:ahead of|above|exceed\w*|beat\w*|upgrad\w*|rais\w*|increas\w*)\s+(?:\S+\s+){0,4}?"
+                         r"full[- ]year expectations\b", re.I)
 NEGATIVE_RE = re.compile(r"\b(?:in line with|below)\s+(?:[\w'’]+\s+){0,4}?(?:expectations|guidance)\b", re.I)
-IN_LINE_OR_BELOW = re.compile(r"\bin line\b|\bbelow\b", re.I)
+IN_LINE_OR_BELOW = re.compile(r"\bin line\b|\bbelow\b|\bunchanged\b", re.I)
 PDMR_TITLE_RE = re.compile(r"PDMR|Director(?:/PDMR)?\s+Shareholding|Director(?:ate)?s?'?\s+Dealing|Director\s+Purchase",
                            re.I)
 PURCHASE_RE = re.compile(r"\b(purchase|purchased|acquisition|acquired|bought|buy)\b", re.I)
@@ -164,8 +180,47 @@ def pdmr_buy(text: str, min_gbp: float = MIN_PDMR_GBP) -> dict:
 
 # ---------------------------------------------------------------- one ticker
 
+def parse_rss(xml_text) -> list[dict]:
+    """Pure: Yahoo Finance RSS -> [{released_utc, headline, summary, url}]."""
+    out = []
+    for it in ET.fromstring(xml_text).findall("channel/item"):
+        try:
+            when = parsedate_to_datetime(it.findtext("pubDate") or "").astimezone(timezone.utc)
+        except (TypeError, ValueError):
+            continue
+        out.append({"released_utc": when, "headline": htmllib.unescape(it.findtext("title") or "").strip(),
+                    "summary": text_of(it.findtext("description") or ""), "url": it.findtext("link") or ""})
+    return out
+
+
+def fallback(company: dict, now: datetime, get: Callable, why: str) -> dict:
+    """Investegate unavailable: today's Yahoo Finance RSS items, upgrade language only. Never raises."""
+    t = company["ticker"]
+    today = now.astimezone(LONDON).date()
+    try:
+        items = parse_rss(get(RSS_URL.format(ticker=t)).content)
+    except Exception as exc:
+        code = getattr(getattr(exc, "response", None), "status_code", None)
+        return {"ticker": t, "status": DATA_MISSING, "signals": [], "checked": [], "source": "yahoo_rss",
+                "reason": f"{why}; Yahoo RSS " + (f"HTTP {code}" if code else type(exc).__name__)}
+    todays = [i for i in items if i["released_utc"].astimezone(LONDON).date() == today and i["released_utc"] <= now]
+    signals, checked = [], []
+    for i in todays:
+        base = {"ticker": t, "released_utc": i["released_utc"].isoformat(timespec="minutes"), "headline": i["headline"],
+                "url": i["url"], "source": "yahoo_rss"}
+        u = upgrade(i["headline"] + ". " + i["summary"])
+        if u["status"] == HIT:
+            signals.append({**base, "type": UPGRADE, "status": HIT, "evidence": u["evidence"]})
+        if PDMR_TITLE_RE.search(i["headline"]):
+            checked.append({**i, "status": DATA_MISSING, "reason": "PDMR via news fallback: no MAR text to value"})
+        else:
+            checked.append({**i, "status": u["status"], "reason": u.get("reason")})
+    return {"ticker": t, "status": "OK", "signals": signals, "checked": checked, "today": len(todays),
+            "source": "yahoo_rss", "reason": f"fallback: {why}"}
+
+
 def check(company: dict, now: datetime, get: Callable = _get, sleep: Callable = time.sleep, pause: float = 1.0) -> dict:
-    """Never raises. {"ticker", "status": OK/DATA_MISSING, "signals": [...], "checked": [...]}."""
+    """Never raises. {"ticker", "status": OK/DATA_MISSING, "signals", "checked", "source"}."""
     t = company["ticker"]
     epic = t[:-2] if t.upper().endswith(".L") else t
     today = now.astimezone(LONDON).date()
@@ -173,10 +228,9 @@ def check(company: dict, now: datetime, get: Callable = _get, sleep: Callable = 
         rows = parse_list(get(LIST_URL.format(epic=epic)).text)
     except Exception as exc:
         code = getattr(getattr(exc, "response", None), "status_code", None)
-        return {"ticker": t, "status": DATA_MISSING, "signals": [], "checked": [],
-                "reason": f"Investegate HTTP {code}" if code else f"Investegate {type(exc).__name__}"}
+        return fallback(company, now, get, f"Investegate HTTP {code}" if code else f"Investegate {type(exc).__name__}")
     if not rows:
-        return {"ticker": t, "status": DATA_MISSING, "signals": [], "checked": [], "reason": "no announcement table"}
+        return fallback(company, now, get, "Investegate: no announcement table")
     todays = [r for r in rows if r["released_utc"].astimezone(LONDON).date() == today and r["released_utc"] <= now]
     signals, checked = [], []
     for r in todays:
@@ -187,7 +241,7 @@ def check(company: dict, now: datetime, get: Callable = _get, sleep: Callable = 
             checked.append({**r, "status": DATA_MISSING, "reason": f"announcement {type(exc).__name__}"})
             continue
         base = {"ticker": t, "released_utc": r["released_utc"].isoformat(timespec="minutes"),
-                "headline": r["headline"], "url": r["url"]}
+                "headline": r["headline"], "url": r["url"], "source": "investegate"}
         u = upgrade(r["headline"] + ". " + body)
         if u["status"] == HIT:
             signals.append({**base, "type": UPGRADE, "status": HIT, "evidence": u["evidence"]})
@@ -199,7 +253,8 @@ def check(company: dict, now: datetime, get: Callable = _get, sleep: Callable = 
             checked.append({**r, "status": p["status"], "reason": p.get("reason")})
         else:
             checked.append({**r, "status": u["status"], "reason": u.get("reason")})
-    return {"ticker": t, "status": "OK", "signals": signals, "checked": checked, "today": len(todays)}
+    return {"ticker": t, "status": "OK", "signals": signals, "checked": checked, "today": len(todays),
+            "source": "investegate"}
 
 
 # ---------------------------------------------------------------- run
@@ -210,6 +265,8 @@ def alert_text(s: dict) -> tuple[str, str]:
         lines.append(f"Director/PDMR open-market purchase: £{s['value_gbp']:,.0f} ({s.get('evidence')})")
     else:
         lines.append(f"\"{s['evidence']}\"")
+    if s.get("source") == "yahoo_rss":
+        lines.append("Source: Yahoo Finance news (Investegate unavailable): check the RNS itself")
     if s.get("squeeze"):
         lines.append(squeeze.line(s["squeeze"]))
     lines.append(s["url"])
@@ -239,6 +296,7 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
                                          "squeeze": squeeze.ledger_value(s.get("squeeze")), "alerted": ok}, log)
     summary = {"run_utc": run_utc, "dry_run": dry_run, "tickers": len(companies),
                "data_missing": sorted(r["ticker"] for r in results if r["status"] == DATA_MISSING),
+               "fallback": sorted(r["ticker"] for r in results if r.get("source") == "yahoo_rss"),
                "announcements_today": sum(r.get("today", 0) for r in results),
                "hits": [store.key(s) for s in hits], **{k: v for k, v in out.items() if k != "rows"}}
     if not dry_run:
@@ -252,7 +310,7 @@ def report(out: dict) -> str:
     s = out["summary"]
     lines = [f"UK RNS {s['run_utc']}{' (dry run: nothing written or sent)' if s['dry_run'] else ''}",
              f"  tickers {s['tickers']} | announcements today {s['announcements_today']} | "
-             f"DATA_MISSING {s['data_missing'] or 'none'}",
+             f"DATA_MISSING {s['data_missing'] or 'none'} | Yahoo RSS fallback {s.get('fallback') or 'none'}",
              f"  hits {s['hits'] or 'none'} | new {s['new'] or 'none'} | suppressed (30d) "
              f"{s['duplicates_suppressed'] or 'none'} | pushes sent {s['pushes_sent']}"]
     for r in out["results"]:

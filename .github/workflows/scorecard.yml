@@ -1,0 +1,43 @@
+name: Scorecard
+
+# 30-day paper ledger scorecard (scanner/scorecard.py): forward returns (+1/+5/+10/+20 sessions,
+# max gain over 20) filled into the six paper ledgers, and data/scorecard_summary.md.
+on:
+  schedule:
+    - cron: "45 22 * * 1-5"   # 22:45 UTC Mon-Fri: after the US close (and after the 22:30 insider loop)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Read-only pass, no commit
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scanner-scorecard   # own lane: only a second scorecard run queues behind it
+  cancel-in-progress: false
+
+jobs:
+  scorecard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DRY: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Score the paper ledgers
+        run: |
+          set -- scorecard
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
+      - uses: ./.github/actions/commit-data
+        if: inputs.dry_run != true
+        with:
+          message: "scorecard: run ${{ github.run_id }} [skip ci]"

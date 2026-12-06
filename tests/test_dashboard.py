@@ -335,7 +335,15 @@ def test_no_workflow_runs_a_separate_legacy_marker_scan():
         if isinstance(on, dict) and "schedule" in on:
             scheduled.append(f.name)
     assert scheduled == ["catalyst-scan.yml", "daily-scan.yml", "fast-catalyst-watch.yml", "options-watch.yml",
-                         "uk-rns-watch.yml"]
+                         "scorecard.yml", "uk-rns-watch.yml"]
+    rns = yaml.safe_load((ROOT / ".github/workflows/uk-rns-watch.yml").read_text(encoding="utf-8"))
+    assert [c["cron"] for c in rns[True]["schedule"]] == ["5 7 * * 1-5", "30 12 * * 1-5"]   # pre-open + midday
+    sc = yaml.safe_load((ROOT / ".github/workflows/scorecard.yml").read_text(encoding="utf-8"))
+    assert [c["cron"] for c in sc[True]["schedule"]] == ["45 22 * * 1-5"]
+    assert sc["concurrency"] == {"group": "scanner-scorecard", "cancel-in-progress": False}
+    steps = sc["jobs"]["scorecard"]["steps"]
+    assert [s["run"].split("\n")[0] for s in steps if "python -m scanner" in s.get("run", "")] == ["set -- scorecard"]
+    assert steps[-1]["uses"] == "./.github/actions/commit-data" and steps[-1]["if"] == "inputs.dry_run != true"
     for f, cmd in (("options-watch.yml", "watch-options"), ("uk-rns-watch.yml", "watch-rns")):
         w = yaml.safe_load((ROOT / ".github/workflows" / f).read_text(encoding="utf-8"))
         rs = [s.get("run", "") for j in w["jobs"].values() for s in j["steps"] if "python -m scanner" in s.get("run", "")]

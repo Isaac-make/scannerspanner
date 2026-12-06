@@ -19,6 +19,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional
 
+from . import csvlog
 from .config import DATA_DIR
 from .state import atomic_write_text
 
@@ -80,7 +81,8 @@ def append(hits: list[dict], today: date, cooldown_days: int, alerted: set[str],
     if not rows:
         return []
     # Rewrite (old rows unchanged + new rows) into a temp file, then os.replace: atomic.
-    atomic_write_text(csv_path, _csv_text(existing + rows))
+    header, _ = csvlog.read(csv_path)  # keep columns other writers added (scorecard forward returns)
+    atomic_write_text(csv_path, csvlog.render(csvlog.union(header, FIELDS), existing + rows))
     by_key = {(h["ticker"], h["phrase"]): h for h in hits}
     old_jsonl = jsonl_path.read_text(encoding="utf-8") if jsonl_path.exists() else ""
     if old_jsonl and not old_jsonl.endswith("\n"):

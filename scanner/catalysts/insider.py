@@ -9,6 +9,9 @@
   exercises (M), tax withholding (F), sales (S) and everything else are ignored
 * only officers and directors count (a 10% owner who is neither is not an insider here)
 * INSIDER_CLUSTER = >= 2 distinct reporting insiders AND >= $100,000 bought in total
+* INSIDER_SINGLE_LARGE = one insider who is the CEO, CFO, President (not Vice President) or a
+  board Director bought >= $250,000 on the open market in the 30 days (that insider's purchases
+  summed). Raised only when the same ticker is not already an INSIDER_CLUSTER hit.
 London `.L` (and any non-US) tickers have no Form 4s: DATA_MISSING, never an error.
 
 Stop-loss / exit (this scanner's own rule; the spec gives none for insiders): stop = 10% below the
@@ -18,20 +21,23 @@ rolled back to Friday if that lands on a weekend.
 from __future__ import annotations
 
 import logging
+import re
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
 from typing import Callable, Optional
 
 from .. import http
 from ..commerce import sec_revenue
-from . import DATA_MISSING, HIT, INSIDER_CLUSTER, NO_SIGNAL, exit_date
+from . import DATA_MISSING, HIT, INSIDER_CLUSTER, INSIDER_SINGLE_LARGE, NO_SIGNAL, exit_date
 
 log = logging.getLogger(__name__)
 
 SUBMISSIONS = "https://data.sec.gov/submissions/CIK{cik}.json"
 ARCHIVE = "https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/{doc}"
 DEFAULTS = {"window_days": 30, "min_insiders": 2, "min_total_usd": 100_000, "max_filings": 40,
-            "stop_below_avg_pct": 10.0, "exit_days": 60}
+            "stop_below_avg_pct": 10.0, "exit_days": 60, "min_single_usd": 250_000}
+SENIOR_RE = re.compile(r"\b(CEO|CFO|Chief Executive|Chief Financial|President)\b", re.I)
+VICE_RE = re.compile(r"\bvice\b|\b[SE]?VP\b", re.I)
 
 
 def submissions_url(cik: int | str) -> str:
@@ -98,6 +104,7 @@ def purchases(form: dict) -> list[dict]:
             continue
         out.append({"owner_cik": owner["cik"] or owner["name"], "owner": owner["name"],
                     "role": owner["title"] or ("Director" if owner["director"] else "Officer"),
+                    "director": bool(owner["director"]),
                     "date": d, "shares": t["shares"], "price": t["price"] or 0.0,
                     "usd": round(t["shares"] * (t["price"] or 0.0), 2)})
     return out
@@ -139,6 +146,38 @@ def cluster(ticker: str, buys: list[dict], today: date, cfg: Optional[dict] = No
         return {**out, "reason": f"{len(insiders)} insider(s), ${total:,.0f} "
                                  f"(need >= {c['min_insiders']} and >= ${c['min_total_usd']:,.0f})"}
     return {**out, "status": HIT, "reason": f"{len(insiders)} insiders bought ${total:,.0f} in {c['window_days']} days"}
+
+
+def senior(b: dict) -> bool:
+    """Pure: CEO, CFO, President (not Vice / SVP / EVP) or a board director."""
+    role = b.get("role") or ""
+    if b.get("director") or role == "Director":
+        return True
+    return bool(SENIOR_RE.search(role)) and not VICE_RE.search(role)
+
+
+def single_large(ticker: str, buys: list[dict], today: date, cfg: Optional[dict] = None) -> dict:
+    """Pure: the INSIDER_SINGLE_LARGE verdict: the senior insider with the largest open-market buying
+    in the window, HIT at >= min_single_usd (default $250,000)."""
+    c = {**DEFAULTS, **(cfg or {})}
+    by_owner: dict = {}
+    for b in buys:
+        if senior(b):
+            by_owner.setdefault(b["owner_cik"], []).append(b)
+    best = None
+    for owner_buys in by_owner.values():
+        v = cluster(ticker, owner_buys, today, {**c, "min_insiders": 1, "min_total_usd": c["min_single_usd"]})
+        if best is None or v["total_usd"] > best["total_usd"]:
+            best = v
+    if best is None or not best["purchases"]:
+        return {"ticker": ticker, "type": INSIDER_SINGLE_LARGE, "status": NO_SIGNAL, "insider_count": 0, "total_usd": 0.0,
+                "reason": f"no CEO / CFO / President / Director open-market purchase in {c['window_days']} days"}
+    who = best["insiders"][0] if best["insiders"] else "insider"
+    if best["status"] == HIT:
+        reason = f"{who} bought ${best['total_usd']:,.0f} in {c['window_days']} days"
+    else:
+        reason = f"{who} bought ${best['total_usd']:,.0f} (< ${c['min_single_usd']:,.0f})"
+    return {**best, "type": INSIDER_SINGLE_LARGE, "reason": reason}
 
 
 def recent_form4s(submissions: dict, today: date, days: int = 30, cap: int = 40) -> list[dict]:
@@ -199,6 +238,8 @@ def check(company: dict, today: date, cfg: Optional[dict] = None, get: Callable 
         buys += purchases(form)
     out = cluster(t, buys, today, c)
     out.update(form4_checked=len(filings), form4_failed=failed)
+    if out["status"] != HIT:  # a cluster already covers it: one alert per ticker
+        out["single_large"] = single_large(t, buys, today, c)
     if filings and failed == len(filings):
         return {**out, "status": DATA_MISSING, "reason": f"all {failed} Form 4 documents unreadable"}
     return out

@@ -384,8 +384,11 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
             if not new:
                 continue
             stats["purchases"] += len(new)
-            res = insider.cluster(t, [insider.from_json(b) for b in st["insider_buys"].get(t, [])] + new, today, cfg)
+            buys = [insider.from_json(b) for b in st["insider_buys"].get(t, [])] + new
+            res = insider.cluster(t, buys, today, cfg)
             st["insider_buys"][t] = res["buys"]
+            if res["status"] != HIT:  # no cluster: one senior insider's own >= $250k is its own signal
+                res = insider.single_large(t, buys, today, cfg)
             k = store.key(res)
             if res["status"] != HIT or store.recently_alerted(st, k, today, 30):
                 continue

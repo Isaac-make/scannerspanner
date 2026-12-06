@@ -9,6 +9,7 @@ data/pead_ledger.csv. It never reads or writes data/state.json and never spends 
 from datetime import date, timedelta
 
 PEAD_BREAKOUT, INSIDER_CLUSTER = "PEAD_BREAKOUT", "INSIDER_CLUSTER"
+INSIDER_SINGLE_LARGE = "INSIDER_SINGLE_LARGE"  # one CEO / CFO / President / Director buying >= $250k
 HIT, NO_SIGNAL, DATA_MISSING = "HIT", "NO_SIGNAL", "DATA_MISSING"
 
 

@@ -6,7 +6,9 @@ schedules); it only writes its own data/confluence_state.json and data/confluenc
 Hits read (newest per scanner per ticker, signal date inside the rolling window, default 45 days):
   COMMERCE         data/paper_ledger.csv rows that were pushed (alerted = yes), and active
                    WATCH entries in data/state.json that were pushed (alerted_at)
-  INSIDER_CLUSTER  data/insider_ledger.csv rows, and INSIDER_CLUSTER:<ticker> stamps in
+  INSIDER_CLUSTER  data/insider_ledger.csv rows (INSIDER_CLUSTER and INSIDER_SINGLE_LARGE: a single
+                   CEO / CFO / President / Director buying >= $250k votes as the insider source too),
+                   and INSIDER_CLUSTER:<ticker> / INSIDER_SINGLE_LARGE:<ticker> stamps in
                    data/insider_state.json (the intraday Form 4 watcher stamps there too)
   PEAD             data/pead_ledger.csv rows, and PEAD_BREAKOUT:<ticker> stamps in
                    data/pead_state.json (the intraday 8-K watcher's EARNINGS_8K stamps are not PEAD)
@@ -38,7 +40,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import config, timing
+from . import config, csvlog, timing
 from .catalysts import squeeze
 from .state import atomic_write_text
 
@@ -114,11 +116,14 @@ def read_hits(today: date, window_days: int = 45, data_dir=None) -> list[dict]:
         if isinstance(w, dict) and w.get("alerted_at"):
             hits.append({"scanner": COMMERCE, "ticker": t, "date": _d(w["alerted_at"]),
                          "summary": f"WATCH {w.get('layer')}: {w.get('detail')}"[:120], "source": "state.json"})
-    for scanner, kind, typ in ((INSIDER_CLUSTER, "insider", "INSIDER_CLUSTER"), (PEAD, "pead", "PEAD_BREAKOUT")):
+    for scanner, kind, types in ((INSIDER_CLUSTER, "insider", ("INSIDER_CLUSTER", "INSIDER_SINGLE_LARGE")),
+                                 (PEAD, "pead", ("PEAD_BREAKOUT",))):
         for r in _csv(d / f"{kind}_ledger.csv"):
-            if r.get("type") != typ:
+            if r.get("type") not in types:
                 continue
-            if typ == "INSIDER_CLUSTER":
+            if r["type"] == "INSIDER_SINGLE_LARGE":
+                summary = f"INSIDER_SINGLE_LARGE: one insider bought ${float(r.get('total_usd') or 0):,.0f}"
+            elif r["type"] == "INSIDER_CLUSTER":
                 summary = f"{r.get('insider_count')} insiders bought ${float(r.get('total_usd') or 0):,.0f}"
             else:
                 summary = (f"EPS {float(r.get('eps_surprise_pct') or 0):+.1f}%, reaction "
@@ -127,8 +132,8 @@ def read_hits(today: date, window_days: int = 45, data_dir=None) -> list[dict]:
                          "source": f"{kind}_ledger.csv"})
         for k, when in (_json(d / f"{kind}_state.json").get("alerted") or {}).items():
             t_, _, ticker = k.partition(":")
-            if t_ == typ and ticker:
-                hits.append({"scanner": scanner, "ticker": ticker, "date": _d(when), "summary": f"{typ} alert",
+            if t_ in types and ticker:
+                hits.append({"scanner": scanner, "ticker": ticker, "date": _d(when), "summary": f"{t_} alert",
                              "source": f"{kind}_state.json"})
     for scanner, kind, types in ((UK_RNS, "uk_rns", (timing.UK_RNS_UPGRADE, timing.UK_PDMR_BUY)),
                                  (OPTIONS_SWEEP, "options", (OPTIONS_SWEEP,))):
@@ -260,13 +265,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, cf
                "duplicates_suppressed": dupes, "pushes_sent": sent}
     if not dry_run and rows:  # nothing new -> nothing written (no empty commits)
         old = lp.read_text(encoding="utf-8") if lp.exists() else ""
-        buf = io.StringIO()
-        w = csv.DictWriter(buf, fieldnames=LEDGER_FIELDS, extrasaction="ignore", lineterminator="\n")
-        if not old:
-            w.writeheader()
-        for r in rows:
-            w.writerow({f: ("" if r.get(f) is None else r.get(f)) for f in LEDGER_FIELDS})
-        atomic_write_text(lp, old + buf.getvalue())
+        atomic_write_text(lp, csvlog.append_text(old, rows, LEDGER_FIELDS))  # keeps scorecard columns
         st["last_run"] = summary
         atomic_write_text(sp, json.dumps(st, indent=1, sort_keys=True, default=str) + "\n")
     return {"summary": summary, "overlaps": found}

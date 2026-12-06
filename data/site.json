@@ -4011,56 +4011,6 @@
     "alert_skip": null
    },
    {
-    "ticker": "OLPX",
-    "name": "Olaplex Holdings Inc",
-    "market": "US",
-    "channel": "SHOPIFY",
-    "currency": "USD",
-    "verdict": "NO_SIGNAL",
-    "reject_reason": null,
-    "credit_saved": false,
-    "free_sources": null,
-    "trends": null,
-    "discovery": null,
-    "detail": null,
-    "outcome": "NO_STOCKOUT",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "FAIL",
-      "summary": "140 products read; nothing sold out for 2+ runs at a firm price."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "NOT_RUN",
-      "summary": "Not reached on this run."
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "NOT_RUN",
-      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "NOT_RUN",
-      "summary": "Runs only for names a layer discovered."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Layer A \u00b7 Shopify / DTC",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
     "ticker": "OTLY",
     "name": "Oatly Group AB (publ)",
     "market": "US",

@@ -1,6 +1,6 @@
 {
  "built": "2026-12-05T19:44:07.701869+00:00",
- "count": 316,
+ "count": 315,
  "band": [
   150000000,
   7500000000,
@@ -3779,20 +3779,6 @@
    "curated_only": true,
    "brands": [
     "Zevia"
-   ]
-  },
-  {
-   "ticker": "OLPX",
-   "name": "Olaplex",
-   "exchange": "?",
-   "region": "US",
-   "sector": "",
-   "industry": "",
-   "market_cap_usd": null,
-   "curated_only": true,
-   "brands": [
-    "Olaplex",
-    "Olaplex No. 3"
    ]
   },
   {

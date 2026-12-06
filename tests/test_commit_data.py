@@ -18,7 +18,8 @@ merge3 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(merge3)
 
 LANES = {"daily-scan.yml": "scanner-daily", "uk-rns-watch.yml": "scanner-uk-rns",
-         "options-watch.yml": "scanner-options", "catalyst-scan.yml": "scanner-catalysts"}
+         "options-watch.yml": "scanner-options", "catalyst-scan.yml": "scanner-catalysts",
+         "scorecard.yml": "scanner-scorecard"}
 
 
 def wf(name):
@@ -126,3 +127,62 @@ def test_five_scanners_pushing_at_the_same_second_all_land_with_no_lost_rows(tmp
     log = git(final, "log", "--format=%s")
     assert sorted(log.split("\n")[:5]) == sorted(f"{n}: run [skip ci]" for n in names)
     assert sum("retrying" in o for o in outs) >= 1                      # the race really happened
+
+
+# ---------------------------------------------------------------- scorecard-updated CSV rows
+
+from scanner import csvlog  # noqa: E402
+
+HEAD = "date,ticker,type,alerted\n"
+SC = ",".join(csvlog.SCORE_COLS)
+
+
+def scored(line, ret5):
+    vals = {c: "" for c in csvlog.SCORE_COLS}
+    vals.update(price_0d="10.0", price_5d=str(10 * (1 + ret5 / 100)), ret_5d_pct=str(ret5))
+    return line + "," + ",".join(vals[c] for c in csvlog.SCORE_COLS)
+
+
+def test_csv_merge_takes_scorecard_values_without_duplicating_rows():
+    base = HEAD + "2026-12-07,AAA,OPTIONS_SWEEP,True\n"
+    remote = base + "2026-12-08,BBB,OPTIONS_SWEEP,True\n"                       # another scanner appended
+    ours = HEAD.rstrip("\n") + "," + SC + "\n" + scored("2026-12-07,AAA,OPTIONS_SWEEP,True", 4.5) + "\n"
+    out = merge3.merge_text("data/options_ledger.csv", base, remote, ours)
+    header, rows = csvlog.parse(out)
+    assert header == ["date", "ticker", "type", "alerted"] + csvlog.SCORE_COLS
+    assert [(r["ticker"], r["ret_5d_pct"]) for r in rows] == [("AAA", "4.5"), ("BBB", "")]
+
+
+def test_csv_merge_appends_new_rows_onto_a_scored_remote():
+    base = HEAD + "2026-12-07,AAA,OPTIONS_SWEEP,True\n"
+    remote = HEAD.rstrip("\n") + "," + SC + "\n" + scored("2026-12-07,AAA,OPTIONS_SWEEP,True", -2.0) + "\n"
+    ours = base + "2026-12-08,CCC,OPTIONS_SWEEP,True\n"                          # appended by an older checkout
+    _, rows = csvlog.parse(merge3.merge_text("data/options_ledger.csv", base, remote, ours))
+    assert [(r["ticker"], r["ret_5d_pct"]) for r in rows] == [("AAA", "-2.0"), ("CCC", "")]
+
+
+def test_csv_merge_never_overwrites_a_filled_scorecard_cell_and_respects_deletes():
+    base = HEAD + "2026-12-07,AAA,X,True\n2026-12-07,OLPX,X,True\n"
+    remote = HEAD.rstrip("\n") + "," + SC + "\n" + scored("2026-12-07,AAA,X,True", 1.0) + "\n"   # OLPX pruned
+    ours = HEAD.rstrip("\n") + "," + SC + "\n" + scored("2026-12-07,AAA,X,True", 9.9) + "\n" + \
+        scored("2026-12-07,OLPX,X,True", 3.0) + "\n"
+    _, rows = csvlog.parse(merge3.merge_text("data/x_ledger.csv", base, remote, ours))
+    assert [(r["ticker"], r["ret_5d_pct"]) for r in rows] == [("AAA", "1.0")]
+
+
+@pytest.mark.parametrize("case", range(3))
+def test_merge3_csv_matches_scanner_csvlog(case):
+    base = HEAD + "2026-12-07,AAA,X,True\n"
+    remote = [base + "2026-12-08,BBB,X,True\n",
+              HEAD.rstrip("\n") + "," + SC + "\n" + scored("2026-12-07,AAA,X,True", 2.0) + "\n",
+              base][case]
+    ours = [HEAD.rstrip("\n") + "," + SC + "\n" + scored("2026-12-07,AAA,X,True", 4.0) + "\n",
+            base + "2026-12-09,DDD,X,True\n",
+            base + "2026-12-09,DDD,X,True\n"][case]
+    assert merge3.merge_csv(base, remote, ours) == csvlog.merge_rows(base, remote, ours)
+
+
+def test_merge3_keeps_csv_text_unchanged_when_ours_matches_base():
+    base = HEAD + "2026-12-07,AAA,X,True\n"
+    remote = base + "2026-12-08,BBB,X,True\n"
+    assert merge3.merge_text("data/a.csv", base, remote, base) == remote

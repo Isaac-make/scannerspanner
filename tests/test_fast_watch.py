@@ -384,3 +384,15 @@ def test_evening_scan_seeds_the_insider_tracker(tmp_path):
              insider_fn=lambda c, d, cfg: res, send=never, data_dir=tmp_path)
     assert store.load(tmp_path / "insider_state.json")["insider_buys"]["ELF"][0]["date"] == "2026-12-01"
     assert "insider_buys" not in store.load(tmp_path / "pead_state.json")
+
+
+def test_insider_watch_fires_single_large_for_one_director_buying_250k(tmp_path):
+    sp = tmp_path / "insider_state.json"
+    docs = {A1: form4_xml("0001", "Jane Doe", "2026-12-07", "P", 5000, 60.0)}           # one director, $300k
+    events, get, send = insider_env([atom(entry("4", "e.l.f.", ELF, "Issuer", A1))], docs)
+    out = fw.watch_insiders(now_fn=lambda: NOW, companies=CS, cik_lookup=lambda: {"ELF": ELF}, state_path=sp,
+                            get=get, send=send, clock=Clock(), sleep=lambda s: None, max_iterations=1)
+    sends = [e for e in events if e[0] == "send"]
+    assert out["alerts"] == ["INSIDER_SINGLE_LARGE:ELF"] and sends[0][1] == "[PRE-JUMP | INSIDER_SINGLE_LARGE] ELF"
+    assert "Single insider bought $300,000" in sends[0][2]
+    assert ",ELF,INSIDER_SINGLE_LARGE," in (tmp_path / "insider_ledger.csv").read_text()

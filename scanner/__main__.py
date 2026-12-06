@@ -260,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("command", nargs="?", default=None,
                    choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site",
                             "catalysts", "prepare-reporters", "watch-earnings", "watch-insiders",
-                            "merge-catalyst-state", "confluence", "watch-rns", "watch-options"])
+                            "merge-catalyst-state", "confluence", "watch-rns", "watch-options", "scorecard"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
@@ -317,7 +317,11 @@ def main(argv: list[str] | None = None) -> int:
         from .catalysts import run as catalysts
         print(catalysts.report(catalysts.scan(dry_run=args.dry_run)))
         return 0
-    if args.command == "watch-rns":  # UK 07:05 UTC RNS wire checker (uk-rns-watch.yml)
+    if args.command == "scorecard":  # 30-day paper ledger forward returns (scorecard.yml)
+        from . import scorecard
+        print(scorecard.report(scorecard.run(dry_run=args.dry_run)))
+        return 0
+    if args.command == "watch-rns":  # UK RNS wire checker, 07:05 + 12:30 UTC (uk-rns-watch.yml)
         from .catalysts import uk_rns
         print(uk_rns.report(uk_rns.scan(dry_run=args.dry_run)))
         return 0

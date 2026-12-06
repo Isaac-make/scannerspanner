@@ -40,10 +40,15 @@ def snapshot(d):
     "Performance has been strong and results will be ahead of expectations.",
     "Following a strong Christmas we have raised guidance for the full year.",
     "Full-year profit will be ahead of current market expectations. Further details are set out below.",
+    "Trading has been ahead of the prior year since September.",                  # trading ahead
+    "Adjusted profit before tax ahead of last year at £12.4m.",                    # profit ahead
+    "Revenue growth was stronger than expected across all regions.",               # stronger than expected
+    "The Board now expects results ahead of the Board's full year expectations.",  # full year expectations
+    "We have raised full year expectations following a strong peak.",
 ])
 def test_upgrade_language_is_a_hit(text):
     u = rns.upgrade(text)
-    assert u["status"] == HIT and "expectations" in u["evidence"] + u["phrase"] or "guidance" in u["phrase"]
+    assert u["status"] == HIT and u["phrase"].lower() in text.lower()
 
 
 @pytest.mark.parametrize("text, why", [
@@ -52,6 +57,9 @@ def test_upgrade_language_is_a_hit(text):
     ("Sales ahead of expectations. Adjusted EBITDA is expected to be in line with market expectations.", "mixed"),
     ("Revenue ahead of expectations; margin below market expectations.", "mixed"),
     ("Profit came in below expectations, though H2 should be ahead of expectations.", "in line"),
+    ("Full year expectations are unchanged.", "neutral"),
+    ("Trading remains in line with full year expectations.", "in line"),
+    ("Profit ahead of last year but below market expectations.", "below"),
 ])
 def test_in_line_or_below_is_never_an_upgrade(text, why):
     assert rns.upgrade(text)["status"] == NO_SIGNAL
@@ -146,15 +154,61 @@ def test_rns_check_reads_only_this_mornings_announcements():
     assert [(s["type"], s.get("value_gbp")) for s in r["signals"]] == [("UK_RNS_UPGRADE", None), ("UK_PDMR_BUY", 222649.0)]
 
 
-def test_rns_blocked_or_unreadable_page_is_data_missing():
+def http_error(code):
+    resp = requests.Response()
+    resp.status_code = code
+    return requests.HTTPError(response=resp)
+
+
+def test_rns_both_sources_blocked_is_data_missing():
     def blocked(url):
-        resp = requests.Response()
-        resp.status_code = 403
-        raise requests.HTTPError(response=resp)
+        raise http_error(403)
     r = rns.check({"ticker": "ACME.L"}, NOW, get=blocked, sleep=never)
-    assert r["status"] == DATA_MISSING and r["reason"] == "Investegate HTTP 403" and r["signals"] == []
-    r = rns.check({"ticker": "NONE.L"}, NOW, get=fake_get([]), sleep=never)
-    assert r["status"] == DATA_MISSING and r["reason"] == "no announcement table"
+    assert r["status"] == DATA_MISSING and r["signals"] == []
+    assert r["reason"] == "Investegate HTTP 403; Yahoo RSS HTTP 403"
+
+
+RSS = """<?xml version="1.0"?><rss version="2.0"><channel><title>ACME.L</title>
+<item><title>Acme plc trading update</title><description>Acme says full-year trading ahead of plan after a strong
+Christmas.</description><link>https://example.test/acme-1</link><pubDate>Mon, 07 Dec 2026 07:02:11 +0000</pubDate></item>
+<item><title>Director/PDMR Shareholding</title><description>A director bought shares.</description>
+<link>https://example.test/acme-2</link><pubDate>Mon, 07 Dec 2026 07:01:00 +0000</pubDate></item>
+<item><title>Acme: stronger than expected half</title><description>Old news.</description>
+<link>https://example.test/acme-old</link><pubDate>Fri, 04 Dec 2026 07:00:00 +0000</pubDate></item>
+<item><title>Later today</title><description>Profit ahead of expectations.</description>
+<link>https://example.test/acme-later</link><pubDate>Mon, 07 Dec 2026 15:00:00 +0000</pubDate></item>
+</channel></rss>"""
+
+
+class RssResp:
+    def __init__(self, text):
+        self.text, self.content = text, text.encode("utf-8")
+
+
+@pytest.mark.parametrize("investegate", ["404", "empty"])
+def test_rns_falls_back_to_yahoo_rss_when_investegate_fails(investegate):
+    urls = []
+
+    def get(url):
+        urls.append(url)
+        if "investegate" in url:
+            if investegate == "404":
+                raise http_error(404)
+            return Resp("<html>no table</html>")
+        return RssResp(RSS)
+    r = rns.check({"ticker": "ACME.L"}, NOW, get=get, sleep=never)
+    assert urls[-1] == "https://feeds.finance.yahoo.com/rss/2.0/headline?s=ACME.L&region=GB&lang=en-GB"
+    assert r["status"] == "OK" and r["source"] == "yahoo_rss" and r["today"] == 2      # not Friday's, not 15:00's
+    assert [(x["type"], x["source"]) for x in r["signals"]] == [("UK_RNS_UPGRADE", "yahoo_rss")]
+    pdmr = next(c for c in r["checked"] if c["headline"].startswith("Director"))
+    assert pdmr["status"] == DATA_MISSING and "no MAR text" in pdmr["reason"]     # cannot be valued from news
+    title, body = rns.alert_text({**r["signals"][0], "squeeze": None})
+    assert title == "[PRE-JUMP | UK_RNS_UPGRADE] ACME.L" and "Source: Yahoo Finance news" in body
+
+
+def test_rns_investegate_rows_record_their_source():
+    r = rns.check({"ticker": "ACME.L"}, NOW, get=fake_get([]), sleep=lambda s: None)
+    assert r["source"] == "investegate" and {x["source"] for x in r["signals"]} == {"investegate"}
 
 
 def rns_scan(tmp_path, now=NOW, dry_run=False, sent=None):
@@ -180,8 +234,9 @@ def test_rns_scan_pushes_records_and_dedupes_for_30_days(tmp_path):
 
 # ================================================================ 2) US options sweep
 
-def chain(cv=1200, coi=300, pv=200, expiry="2026-12-18", dte=11):
-    return {"expiry": expiry, "dte": dte, "call_volume": cv, "call_oi": coi, "put_volume": pv}
+def chain(cv=1200, coi=300, pv=200, expiry="2026-12-18", dte=11, strikes=()):
+    return {"expiry": expiry, "dte": dte, "call_volume": cv, "call_oi": coi, "put_volume": pv,
+            "strikes": [{"strike": k, "volume": v, "oi": o} for k, v, o in strikes]}
 
 
 def test_options_all_three_gates_pass():
@@ -191,14 +246,50 @@ def test_options_all_three_gates_pass():
 
 
 @pytest.mark.parametrize("chains, ret, failed", [
-    ([chain(cv=499, coi=100, pv=100)], 0.0, ["call_volume"]),                   # 499 < 500 contracts
-    ([chain(cv=900, coi=301, pv=100)], 0.0, ["volume_vs_oi"]),                  # 2.99x < 3.0x OI
-    ([chain(cv=900, coi=300, pv=300)], 0.0, ["call_put"]),                      # C/P exactly 3.0 is not > 3.0
-    ([chain(cv=900, coi=300, pv=200)], 10.01, ["muted_30d"]),                   # already rallied > +10%
+    ([chain(cv=499, coi=100, pv=100)], 0.0, ["call_volume", "single_strike"]),     # 499 < 500 contracts
+    ([chain(cv=900, coi=301, pv=100)], 0.0, ["volume_vs_oi", "single_strike"]),    # 2.99x < 3.0x OI
+    ([chain(cv=900, coi=300, pv=300)], 0.0, ["call_put", "single_strike"]),        # C/P exactly 3.0 is not > 3.0
+    ([chain(cv=900, coi=300, pv=200)], 10.01, ["single_strike", "muted_30d"]),     # already rallied > +10%
 ])
-def test_options_each_gate_fails_on_its_own(chains, ret, failed):
-    r = opt.evaluate("ELF", chains, ret)
+def test_options_each_aggregate_gate_fails_on_its_own(chains, ret, failed):
+    r = opt.evaluate("ELF", chains, ret, spot=50.0)
     assert r["status"] == NO_SIGNAL and [k for k, ok in r["gates"].items() if not ok] == failed
+
+
+SPOT = 50.0
+
+
+def test_single_strike_sweep_hits_when_the_aggregate_is_diluted():
+    # 2,000 calls across all strikes vs 1,000 OI = 2.0x (aggregate fails), but the $55 call alone
+    # traded 400 vs 80 OI = 5x, overall C/P 2,000 / 700 = 2.86 > 2.5, 30d +4%
+    r = opt.evaluate("ELF", [chain(cv=2000, coi=1000, pv=700, strikes=[(55, 400, 80), (60, 50, 400)])], 4.0, spot=SPOT)
+    assert r["status"] == HIT and r["trigger"] == "SINGLE_STRIKE" and not r["gates"]["volume_vs_oi"]
+    assert (r["strike"], r["strike_volume"], r["strike_oi"], r["strike_ratio"]) == (55.0, 400, 80, 5.0)
+    title, body = opt.alert_text({**r, "squeeze": None})
+    assert title == "[PRE-JUMP | OPTIONS_SWEEP] ELF" and "Single-strike sweep: $55 call 2026-12-18, 400 contracts" in body
+
+
+@pytest.mark.parametrize("strikes, pv, ret, why", [
+    ([(55, 299, 50)], 700, 4.0, "299 < 300 contracts"),
+    ([(55, 400, 101)], 700, 4.0, "3.96x < 4.0x OI"),
+    ([(45, 400, 80)], 700, 4.0, "ITM: strike below spot - 2%"),
+    ([(55, 400, 0)], 700, 4.0, "zero OI is missing data, not a sweep"),
+    ([(55, 400, 80)], 800, 4.0, "C/P 2.5 is not > 2.5"),
+    ([(55, 400, 80)], 700, 10.5, "30d +10.5% is not muted"),
+])
+def test_single_strike_gates(strikes, pv, ret, why):
+    r = opt.evaluate("ELF", [chain(cv=2000, coi=1000, pv=pv, strikes=strikes)], ret, spot=SPOT)
+    assert r["status"] == NO_SIGNAL, why
+
+
+def test_single_strike_boundaries_and_atm_band():
+    ok = opt.evaluate("ELF", [chain(cv=2000, coi=1000, pv=799, strikes=[(49, 300, 75)])], 10.0, spot=SPOT)
+    assert ok["status"] == HIT and ok["trigger"] == "SINGLE_STRIKE"       # 49 >= 50 - 2%; 300; 4.0x; C/P 2.503
+    assert opt.evaluate("ELF", [chain(cv=2000, coi=1000, pv=700, strikes=[(55, 400, 80)])], 4.0, spot=None)["status"] \
+        == NO_SIGNAL                                                       # no spot: ATM/OTM unknowable
+    assert opt.evaluate("ELF", [chain(cv=899, coi=300, pv=100)], 1.0, spot=SPOT)["status"] == NO_SIGNAL  # 2.997x: was rounded up to 3.0
+    both = opt.evaluate("ELF", [chain(strikes=[(55, 400, 80)])], 1.0, spot=SPOT)
+    assert both["trigger"] == "AGGREGATE"                                  # aggregate takes precedence
 
 
 def test_options_boundaries_that_pass():
@@ -213,9 +304,9 @@ def test_options_missing_data_is_data_missing(chains, ret, why):
     assert r["status"] == DATA_MISSING and why in r["reason"]
 
 
-def test_near_term_is_7_to_45_dte_in_utc_and_30d_return():
-    exps = ["2026-12-13", "2026-12-14", "2027-01-21", "2027-01-22", "bad"]
-    assert opt.near_term(exps, TODAY) == [("2026-12-14", 7), ("2027-01-21", 45)]
+def test_near_term_is_1_to_90_dte_without_0dte_in_utc_and_30d_return():
+    exps = ["2026-12-07", "2026-12-08", "2027-03-07", "2027-03-08", "bad"]
+    assert opt.near_term(exps, TODAY) == [("2026-12-08", 1), ("2027-03-07", 90)]   # 0DTE and 91 DTE dropped
     assert opt.expiry_utc("2026-12-18") == datetime(2026, 12, 18, 21, 0, tzinfo=timezone.utc)
     closes = [(TODAY - timedelta(days=d), 100.0 + (40 - d)) for d in range(40, -1, -1)]
     assert opt.return_30d(closes, TODAY) == round((140 / 110 - 1) * 100, 2)

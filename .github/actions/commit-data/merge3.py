@@ -10,15 +10,23 @@ and writes the merged file to the working tree. Nothing from either side is drop
   *.json  key-by-key: a key changed on one side only takes that side; changed on both
           -> objects merge recursively, lists keep remote's items then append ours' new ones,
           scalars take ours (this run is the newer write)
-  other   (*.csv ledgers, *.md logs) remote's lines, then the lines ours added that remote
-          does not already have, in our order
+  *.csv   ledgers, row by row: remote's rows, then ours' rows remote lacks; a row both sides
+          have (same values outside the scorecard columns) is one row, and takes ours'
+          scorecard values (price_Nd / ret_Nd_pct / max_gain_20d_pct) where remote's are empty.
+          Header = remote's columns + any ours added. Same rule as scanner/csvlog.merge_rows.
+  other   (*.md logs) remote's lines, then the lines ours added that remote does not already
+          have, in our order
 Exit 0 = merged and written; exit 1 = cannot merge (the caller aborts the rebase and retries).
 """
+import csv
+import io
 import json
 import subprocess
 import sys
 
 MISSING = object()
+SCORE_COLS = ["price_0d", "price_1d", "ret_1d_pct", "price_5d", "ret_5d_pct", "price_10d", "ret_10d_pct",
+              "price_20d", "ret_20d_pct", "max_gain_20d_pct"]  # = scanner/csvlog.SCORE_COLS
 
 
 def stage(n, path):
@@ -52,6 +60,44 @@ def merge_lines(base, remote, ours):
     return out + "".join(ln + "\n" for ln in added)
 
 
+def _parse(text):
+    if not (text or "").strip():
+        return [], []
+    r = csv.DictReader(io.StringIO(text))
+    return list(r.fieldnames or []), [dict(row) for row in r]
+
+
+def merge_csv(ancestor, remote, ours):
+    rh, rr = _parse(remote)
+    oh, orows = _parse(ours)
+    if not rh:
+        return ours
+    if not oh:
+        return remote
+    header = rh + [c for c in oh if c not in rh]
+    key_cols = [c for c in rh if c in oh and c not in SCORE_COLS]
+    ident = lambda row: tuple((row.get(c) or "") for c in key_cols)
+    index = {}
+    for r in rr:
+        index.setdefault(ident(r), r)
+    gone = {ident(r) for r in _parse(ancestor)[1]} - set(index)
+    for r in orows:
+        k = ident(r)
+        if k in index:
+            for c in SCORE_COLS:
+                if r.get(c) not in (None, "") and index[k].get(c) in (None, ""):
+                    index[k][c] = r[c]
+        elif k not in gone:
+            index[k] = r
+            rr.append(r)
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=header, extrasaction="ignore", lineterminator="\n")
+    w.writeheader()
+    for r in rr:
+        w.writerow({f: ("" if r.get(f) is None else r.get(f)) for f in header})
+    return buf.getvalue()
+
+
 def merge_text(path, base, remote, ours):
     if remote is None or ours is None:  # deleted on one side: keep the side that still has it
         return ours if remote is None else remote
@@ -64,6 +110,8 @@ def merge_text(path, base, remote, ours):
         indent = len(lines[1]) - len(lines[1].lstrip(" ")) if len(lines) > 1 else None
         sort = isinstance(r, dict) and list(r) == sorted(r)
         return json.dumps(merged, indent=indent or None, sort_keys=sort, ensure_ascii=False, default=str) + "\n"
+    if path.endswith(".csv"):
+        return merge_csv(base, remote, ours)
     return merge_lines(base, remote, ours)
 
 
