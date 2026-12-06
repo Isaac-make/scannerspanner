@@ -25,6 +25,10 @@ on:
         description: Minutes to stay warm (watch-* only)
         type: string
         default: "30"
+      max_iterations:
+        description: Polls before stopping (watch-* only; 1 = quick smoke test, 0 = stay warm for duration_minutes)
+        type: string
+        default: "1"
 
 permissions:
   contents: write
@@ -34,6 +38,8 @@ env:
   NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
   WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
   DRY: ${{ inputs.dry_run }}
+  # manual runs default to one poll (smoke test); scheduled runs leave this empty and stay warm
+  ITER: ${{ github.event_name == 'workflow_dispatch' && inputs.max_iterations || '' }}
 
 jobs:
   prepare-reporters:
@@ -93,6 +99,7 @@ jobs:
         run: |
           set -- watch-earnings --duration-minutes "$DURATION" --interval-seconds 15 --until-utc "$UNTIL"
           if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          if [ -n "$ITER" ] && [ "$ITER" != "0" ]; then set -- "$@" --max-iterations "$ITER"; fi
           python -m scanner "$@"
       - name: Merge state onto latest main (only if it changed)
         id: merge
@@ -133,6 +140,7 @@ jobs:
         run: |
           set -- watch-insiders --duration-minutes "$DURATION" --interval-seconds 30 --until-utc "$UNTIL"
           if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          if [ -n "$ITER" ] && [ "$ITER" != "0" ]; then set -- "$@" --max-iterations "$ITER"; fi
           python -m scanner "$@"
       - name: Merge state onto latest main (only if it changed)
         id: merge
