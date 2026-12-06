@@ -24,8 +24,9 @@ DEMAND_TERMS = ("restock", "sold out", "back in stock", "in stock", "where to bu
                 "dupe", "viral", "tiktok", "release date", "drop")
 
 
-def geo_for(ticker: str) -> str:
-    return "GB" if ticker.upper().endswith(".L") else "US"
+def geo_for(ticker: str, configured: str | None = None) -> str:
+    """`geo` from universe.yaml when set, else GB for London `.L` listings and US otherwise."""
+    return configured or ("GB" if ticker.upper().endswith(".L") else "US")
 
 
 def terms_for(company: dict) -> list[str]:
@@ -52,8 +53,8 @@ def prescreen(term: str, suggestions: Optional[list[str]], demand_terms=DEMAND_T
     return {"status": SIGNAL if hits else WEAK, "matched": hits}
 
 
-def trends_params(term: str, ticker: str) -> dict:
-    return {"engine": "google_trends", "q": term, "date": "now 7-d", "geo": geo_for(ticker),
+def trends_params(term: str, ticker: str, geo: str | None = None) -> dict:
+    return {"engine": "google_trends", "q": term, "date": "now 7-d", "geo": geo_for(ticker, geo),
             "data_type": "TIMESERIES"}
 
 
@@ -77,7 +78,7 @@ def surge(timeline: list[dict], ratio: float = 2.0, min_recent: float = 30.0) ->
 
 def prescreen_company(company: dict, cfg: dict, get: Callable = http.get) -> dict:
     """Free pass: {"status" (prescreen status), "prescreen", "term", "geo", "trends": None, "reason"}."""
-    geo = geo_for(company["ticker"])
+    geo = geo_for(company["ticker"], company.get("geo"))
     pre, term = None, None
     for t in terms_for(company)[:2]:  # brand name, then a second alias
         pre = prescreen(t, autocomplete(f"{t} ", geo, get=get), cfg.get("demand_terms") or DEMAND_TERMS)
@@ -95,7 +96,7 @@ def trends_check(company: dict, term: str, cfg: dict) -> dict:
     try:
         budget_ok = serpapi.can_spend()
         why = None if budget_ok else serpapi.why_not()
-        data = serpapi.search(trends_params(term, ticker), purpose=f"trends:{ticker}:{term}") if budget_ok else None
+        data = serpapi.search(trends_params(term, ticker, company.get("geo")), purpose=f"trends:{ticker}:{term}") if budget_ok else None
     finally:
         serpapi.set_priority(False)
     if data is None:  # SKIPPED = no budget / no key / dry run; DATA_MISSING = the paid call failed

@@ -114,8 +114,16 @@ def run_scan_guarded(args, send_fatal=None) -> int:
     send_fatal = send_fatal or notify.alert_fatal
     try:
         return cmd_scan(args)
-    except ConfigError as exc:  # fail fast, before any network call: no push, exit 2
+    except ConfigError as exc:  # fail fast: no scan network call ran; one ping, exit 2
         print(str(exc), file=sys.stderr)
+        if not args.dry_run:
+            try:
+                errs = exc.errors
+                detail = "\n".join(f"- {e}" for e in errs[:8]) + (f"\n... +{len(errs) - 8} more" if len(errs) > 8 else "")
+                send_fatal(f"universe.yaml invalid ({len(errs)} problem{'s' * (len(errs) != 1)}); scan did not run",
+                           detail, _repo_url())
+            except Exception:
+                logging.exception("config-failure alert itself failed (errors printed above)")
         return 2
     except ZeroSources as exc:
         logging.error("FATAL: %s", exc)

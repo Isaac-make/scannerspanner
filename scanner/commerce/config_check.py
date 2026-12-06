@@ -3,9 +3,11 @@ with every problem listed, so a typo never silently drops a ticker from the scan
 from __future__ import annotations
 
 import re
+from datetime import date
 from typing import Any
 
 CHANNELS = ("SHOPIFY", "WHOLESALE_ONLY")
+GEOS = ("GB", "US")
 # ISO 4217 codes the scanner can size in, plus London pence quotes (GBp / GBX).
 CURRENCIES = {"USD", "GBP", "GBp", "GBX", "EUR", "CAD", "AUD", "CHF", "SEK", "NOK", "DKK", "JPY"}
 UK_QUOTES = {"GBP", "GBp", "GBX"}
@@ -53,6 +55,17 @@ def validate(companies: Any) -> list[str]:
             errs.append(f"{where}: invalid currency code {cur!r}; use one of {sorted(CURRENCIES)}")
         if t.endswith(".L") and cur not in (None, "") and cur not in UK_QUOTES:
             errs.append(f"{where}: London listing must quote in GBP, GBp or GBX, got {cur!r}")
+        geo = co.get("geo")
+        if geo not in (None, "") and geo not in GEOS:
+            errs.append(f"{where}: geo must be one of {GEOS}, got {geo!r}")
+        elif t.endswith(".L") and geo not in (None, "", "GB"):
+            errs.append(f"{where}: London listing must use geo GB, got {geo!r}")
+        asof = co.get("trailing_revenue_as_of")
+        if asof not in (None, ""):
+            try:
+                date.fromisoformat(str(asof))
+            except ValueError:
+                errs.append(f"{where}: trailing_revenue_as_of must be YYYY-MM-DD, got {asof!r}")
         if ch == "SHOPIFY":
             dom = co.get("shop_domain")
             if not dom:

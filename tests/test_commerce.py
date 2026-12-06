@@ -71,7 +71,8 @@ def test_scan_fails_fast_before_any_network_call(monkeypatch):
     monkeypatch.setattr("scanner.monitor.run_monitor", lambda **k: calls.append("monitor") or ([], []))
     sent = []
     rc = cli.run_scan_guarded(argparse.Namespace(dry_run=False), send_fatal=lambda *a: sent.append(a))
-    assert rc == 2 and calls == [] and sent == []
+    # no scan network call, no monitor; exactly one failure ping (its own send, mocked here)
+    assert rc == 2 and calls == [] and len(sent) == 1
 
 
 # ================================================================ 2. Layer A -> B fallback
@@ -701,3 +702,129 @@ def test_workflow_schedule_permissions_and_skip_ci():
 def test_requirements_include_yfinance_and_pyyaml():
     req = open("requirements.txt", encoding="utf-8").read().lower()
     assert "yfinance" in req and "pyyaml" in req
+
+
+# ================================================================ follow-up: headers, UK names, config ping
+class HeaderSession:
+    """Records the headers each request carries."""
+    def __init__(self, responses):
+        self.responses, self.calls = list(responses), []
+
+    def get(self, url, params=None, headers=None, **kw):
+        self.calls.append({"url": url, "params": params, "headers": dict(headers or {})})
+        return self.responses.pop(0) if len(self.responses) > 1 else self.responses[0]
+
+
+def test_shopify_requests_send_browser_user_agent_and_json_accept(monkeypatch):
+    from scanner import http
+    sess = HeaderSession([FakeResp(200, json.dumps({"products": []}))])
+    monkeypatch.setattr(shopify.http, "session", lambda: sess)
+    shopify.layer_a(co(), {}, TODAY, {"max_pages": 10}, sleep=lambda s: None)
+    h = sess.calls[0]["headers"]
+    assert h["User-Agent"] == http.BROWSER_UA and h["User-Agent"].startswith("Mozilla/5.0")
+    assert "python-requests" not in h["User-Agent"]
+    assert h["Accept"] == "application/json"
+
+
+def test_hero_handle_requests_send_the_same_headers(monkeypatch):
+    sess = HeaderSession([FakeResp(200, json.dumps({"id": 1, "handle": "hero", "variants": []}),
+                                   "application/javascript")])
+    monkeypatch.setattr(shopify.http, "session", lambda: sess)
+    shopify.layer_a(co(hero_handles=["hero"]), {}, TODAY, {"max_pages": 10}, sleep=lambda s: None)
+    assert sess.calls and all(c["headers"]["Accept"] == "application/json" for c in sess.calls)
+    assert sess.calls[0]["url"].endswith("/products/hero.js")
+
+
+def test_429_still_retries_with_backoff_then_falls_back_to_layer_b(monkeypatch):
+    sess = HeaderSession([FakeResp(429, '{"errors":"Too Many Requests"}')])
+    monkeypatch.setattr(shopify.http, "session", lambda: sess)
+    sleeps = []
+    a = shopify.layer_a(co(), {}, TODAY, {"max_pages": 10}, sleep=sleeps.append)
+    assert len(sess.calls) == 3 and sleeps == [2, 4]
+    assert a["status"] == shopify.INVENTORY_UNAVAILABLE and a["reason"] == "bot_blocked (HTTP 429)"
+
+
+def test_config_failure_ping_is_concise_and_lists_the_problems(monkeypatch, capsys):
+    monkeypatch.setattr("scanner.config.universe", lambda: [co("ZVIA", channel="EMAIL"), co("ZVIA")])
+    sent = []
+    rc = cli.run_scan_guarded(argparse.Namespace(dry_run=False), send_fatal=lambda *a: sent.append(a))
+    assert rc == 2 and len(sent) == 1
+    reason, detail, _url = sent[0]
+    assert reason.startswith("universe.yaml invalid (2 problems)") and "scan did not run" in reason
+    assert "invalid channel mode 'EMAIL'" in detail and "duplicate ticker ZVIA" in detail
+    assert "config/universe.yaml is invalid" in capsys.readouterr().err  # still printed for the Actions log
+
+
+def test_config_failure_ping_caps_long_error_lists(monkeypatch):
+    monkeypatch.setattr("scanner.config.universe", lambda: [{"ticker": f"T{i}"} for i in range(5)])
+    sent = []
+    assert cli.run_scan_guarded(argparse.Namespace(dry_run=False), send_fatal=lambda *a: sent.append(a)) == 2
+    assert sent[0][1].count("\n- ") == 7 and "more" in sent[0][1].splitlines()[-1]
+
+
+def test_config_failure_still_exits_2_when_ntfy_itself_fails(monkeypatch):
+    monkeypatch.setattr("scanner.config.universe", lambda: [{"ticker": "BAD"}])
+
+    def broken(*a):
+        raise ConnectionError("ntfy.sh down")
+    assert cli.run_scan_guarded(argparse.Namespace(dry_run=False), send_fatal=broken) == 2
+
+
+def test_config_failure_in_dry_run_sends_nothing(monkeypatch):
+    monkeypatch.setattr("scanner.config.universe", lambda: [{"ticker": "BAD"}])
+    sent = []
+    assert cli.run_scan_guarded(argparse.Namespace(dry_run=True), send_fatal=lambda *a: sent.append(a)) == 2
+    assert sent == []
+
+
+def test_config_failure_ping_reaches_ntfy_with_urgent_priority(monkeypatch):
+    from scanner import notify
+    posts = []
+
+    class Sess:
+        def post(self, url, data=None, headers=None, **kw):
+            posts.append((url, data.decode(), headers))
+            return type("R", (), {"raise_for_status": lambda self: None})()
+    monkeypatch.setattr(notify.http, "session", lambda: Sess())
+    monkeypatch.setenv("NTFY_TOPIC", "test-topic")
+    monkeypatch.delenv("WEBHOOK_URL", raising=False)
+    monkeypatch.delenv("NTFY_SERVER", raising=False)
+    monkeypatch.setattr("scanner.config.universe", lambda: [co("ZVIA", currency="DOLLARS")])
+    assert cli.run_scan_guarded(argparse.Namespace(dry_run=False)) == 2
+    assert len(posts) == 1
+    url, body, headers = posts[0]
+    assert url == "https://ntfy.sh/test-topic" and headers["Priority"] == "urgent"
+    assert headers["Title"] == "Scanner FAILED" and "invalid currency code 'DOLLARS'" in body
+
+
+@pytest.mark.parametrize("bad,needle", [
+    (co("ABC.L", "WHOLESALE_ONLY", currency="GBp", geo="US"), "London listing must use geo GB"),
+    (co(geo="FR"), "geo must be one of"),
+    (co(trailing_revenue_as_of="June 2026"), "trailing_revenue_as_of must be YYYY-MM-DD"),
+])
+def test_geo_and_as_of_are_validated(bad, needle):
+    assert any(needle in e for e in config_check.validate([bad]))
+
+
+def test_configured_geo_drives_trends_and_autocomplete():
+    assert search.trends_params("Brand", "ABC.L", "GB")["geo"] == "GB"
+    assert search.trends_params("Brand", "ABC", "GB")["geo"] == "GB"   # explicit wins
+    assert search.trends_params("Brand", "ABC")["geo"] == "US"
+    seen = []
+    search.prescreen_company(co("ABC.L", "WHOLESALE_ONLY", currency="GBp", geo="GB"), {},
+                             get=lambda url, params=None, **k: seen.append(params) or None)
+    assert seen and all(p["gl"] == "gb" for p in seen)
+
+
+def test_repo_uk_listings_are_complete_and_use_config_revenue():
+    from scanner.config import universe
+    uk = [c for c in universe() if c["ticker"].endswith(".L")]
+    assert len(uk) == 6
+    for c in uk:
+        assert c["currency"] == "GBp" and c["geo"] == "GB" and c["trailing_revenue_currency"] == "GBP"
+        assert 1e7 < c["trailing_revenue"] < 5e9
+        date.fromisoformat(c["trailing_revenue_as_of"])
+        got = sec_revenue.trailing_revenue(c, TODAY, facts_fn=lambda k: pytest.fail("SEC called"),
+                                           cik_fn=lambda: pytest.fail("SEC called"))
+        assert got["source"] == "CONFIG_ESTIMATE" and got["value"] == c["trailing_revenue"]
+    assert {c["ticker"] for c in uk if c["channel"] == "SHOPIFY"} == {"W7L.L", "REVB.L"}

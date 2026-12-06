@@ -21,6 +21,8 @@
 #   search_terms:  optional; Layer B/C query terms (default: brands, then name)
 #   trailing_revenue + trailing_revenue_currency: optional CONFIG_ESTIMATE used when SEC
 #                  XBRL has no USD figure (foreign filers, London listings)
+#   trailing_revenue_as_of: optional YYYY-MM-DD period end of that figure (documentation)
+#   geo:           optional GB or US search/news region (default GB for `.L`, else US)
 # SHOPIFY is set only where /products.json was confirmed to answer as a Shopify store.
 #
 # Add your own entries. Dynamic discovery (Reddit / Trends / optional Claude)
@@ -287,6 +289,90 @@ companies:
     brands: [YETI]
     products:
       - {name: "YETI Rambler", msrp: 35.00}
+
+  # --- London (LSE / AIM) consumer brands: quoted in pence (GBp), searched in GB ---
+  # trailing_revenue = Yahoo Finance trailing-12-month total revenue (GBP), read with yfinance
+  # on 2026-12-06; as_of = Yahoo's most recent quarter end. Used as CONFIG_ESTIMATE (no SEC data).
+  # SHOPIFY only where https://<shop_domain>/products.json answered Shopify JSON on 2026-12-06.
+  - ticker: FEVR.L
+    name: Fevertree Drinks
+    relationship: owner
+    currency: GBp
+    geo: GB
+    channel: WHOLESALE_ONLY          # fever-tree.com/products.json -> HTML (not Shopify)
+    brands: [Fever-Tree]
+    search_terms: [Fever-Tree, Fever Tree tonic]
+    trailing_revenue: 345800000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-06-30"
+    products: []
+
+  - ticker: DOCS.L
+    name: Dr. Martens
+    relationship: owner
+    currency: GBp
+    geo: GB
+    channel: WHOLESALE_ONLY          # drmartens.com -> 403 HTML (not Shopify)
+    brands: [Dr. Martens, Dr Martens]
+    search_terms: [Dr Martens, Dr Martens boots]
+    trailing_revenue: 733300000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-09-27"
+    products: []
+
+  - ticker: CARD.L
+    name: Card Factory
+    relationship: owner
+    currency: GBp
+    geo: GB
+    channel: WHOLESALE_ONLY          # cardfactory.co.uk/products.json -> 404 HTML
+    brands: [Card Factory]
+    search_terms: [Card Factory]
+    trailing_revenue: 595900000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-07-31"
+    products: []
+
+  - ticker: W7L.L
+    name: Warpaint London
+    relationship: owner
+    currency: GBp
+    geo: GB
+    channel: SHOPIFY                 # products.json -> 200 Shopify JSON (curl)
+    shop_domain: w7makeup.com
+    brands: [W7 Makeup, W7 Cosmetics, Technic Cosmetics]
+    search_terms: [W7 makeup, Technic cosmetics]
+    trailing_revenue: 96300000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-06-30"
+    products: []
+
+  - ticker: WINE.L
+    name: Naked Wines
+    relationship: owner
+    currency: GBp
+    geo: GB
+    channel: WHOLESALE_ONLY          # nakedwines.co.uk/products.json -> 400 (not Shopify)
+    brands: [Naked Wines]
+    search_terms: [Naked Wines]
+    trailing_revenue: 199100000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-03-30"
+    products: []
+
+  - ticker: REVB.L
+    name: Revolution Beauty Group
+    relationship: owner
+    currency: GBp
+    geo: GB
+    channel: SHOPIFY                 # products.json -> 200 Shopify JSON (curl)
+    shop_domain: revolutionbeauty.com
+    brands: [Revolution Beauty, Makeup Revolution]
+    search_terms: [Makeup Revolution, Revolution Beauty]
+    trailing_revenue: 101200000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-08-31"
+    products: []
 
   # --- Licensing traps (kept here so they are explicitly excluded) ---
   - ticker: XELB

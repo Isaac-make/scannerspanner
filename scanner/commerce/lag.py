@@ -53,7 +53,7 @@ def stories(items: Optional[list[dict]], outlets: list[str]) -> Optional[int]:
 def thin_news(company: dict, outlets: list[str], max_stories: int,
               search: Callable = news.search) -> dict:
     items = search(f'"{company["name"]}" stock', days=30,
-                   geo="GB" if company["ticker"].endswith(".L") else "US")
+                   geo=company.get("geo") or ("GB" if company["ticker"].endswith(".L") else "US"))
     n = stories(items, outlets)
     if n is None:
         return {"status": DATA_MISSING, "stories": None, "reason": "news search failed"}

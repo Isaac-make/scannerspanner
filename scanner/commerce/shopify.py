@@ -27,7 +27,9 @@ log = logging.getLogger(__name__)
 
 INVENTORY_UNAVAILABLE = "INVENTORY_UNAVAILABLE"
 FULL, HERO = "FULL_PRODUCT", "HERO_VARIANT"
-HEADERS = {"User-Agent": http.BROWSER_UA, "Accept": "application/json,text/javascript,*/*;q=0.8",
+# Standard browser User-Agent (never the default python-requests one) and a plain JSON Accept.
+# A 429 / bot wall after this is NOT worked around: it becomes INVENTORY_UNAVAILABLE -> Layer B.
+HEADERS = {"User-Agent": http.BROWSER_UA, "Accept": "application/json",
            "Accept-Language": "en-GB,en;q=0.9,en-US;q=0.8", "Cache-Control": "no-cache"}
 BLOCK_CODES = {401, 403, 429, 430, 503}
 BLOCK_WORDS = ("captcha", "access denied", "cf-chl", "attention required", "are you a robot", "px-captcha")
