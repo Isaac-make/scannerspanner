@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T14:21:21.379448+00:00",
+ "generated": "2026-12-06T14:29:33.673162+00:00",
  "rules": {
   "cap_min": 150000000,
   "cap_max": 7500000000,
@@ -31,7 +31,1768 @@
   "peak_days": 30,
   "plateau_days": 75,
   "plateau_lift": 200,
-  "serpapi_per_run": 3
+  "serpapi_per_run": 3,
+  "serpapi_per_month": 100,
+  "commerce": {
+   "budget_minutes": 5,
+   "watch_ttl_days": 14,
+   "shopify": {
+    "max_pages": 10,
+    "page_limit": 250,
+    "min_runs_out": 2,
+    "recent_days": 14,
+    "pause_seconds": 0.5
+   },
+   "search": {
+    "surge_ratio": 2.0,
+    "min_recent": 30
+   },
+   "social": {
+    "window_days": 14,
+    "min_unique_authors": 5,
+    "negative_share": 0.3
+   },
+   "lag": {
+    "max_move_30d_pct": 15,
+    "max_volume_ratio": 1.8,
+    "max_mainstream_stories": 1
+   },
+   "revenue": {
+    "max_age_days": 548,
+    "bands": [
+     {
+      "max_usd": 250000000,
+      "band": "HIGH"
+     },
+     {
+      "max_usd": 1000000000,
+      "band": "MEDIUM"
+     },
+     {
+      "max_usd": 5000000000,
+      "band": "LOW"
+     }
+    ]
+   },
+   "sizing": {
+    "target_position_gbp": 1000,
+    "fallback_gbpusd": 1.27
+   }
+  }
+ },
+ "commerce": {
+  "date": "2026-12-06",
+  "timestamp": "2026-12-06T14:21:21.372829+00:00",
+  "dry_run": false,
+  "cards": [
+   {
+    "ticker": "DOCS.L",
+    "name": "Dr. Martens",
+    "market": "UK",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "GBp",
+    "verdict": "RETRY",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH SKIPPED",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "SKIPPED",
+      "summary": "Autocomplete hit (dr martens boots near me); paid Trends check waiting: serpapi: run cap of 3 reached."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "FEVR.L",
+    "name": "Fevertree Drinks",
+    "market": "UK",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "GBp",
+    "verdict": "RETRY",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH SKIPPED",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "SKIPPED",
+      "summary": "Autocomplete hit (fever tree tonic water near me); paid Trends check waiting: serpapi: run cap of 3 reached."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "CROX",
+    "name": "Crocs",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "RETRY",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH SKIPPED",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "SKIPPED",
+      "summary": "Autocomplete hit (crocs near me); paid Trends check waiting: serpapi: run cap of 3 reached."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "FIGS",
+    "name": "FIGS",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "RETRY",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH SKIPPED",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "SKIPPED",
+      "summary": "Autocomplete hit (figs scrubs near me); paid Trends check waiting: serpapi: run cap of 3 reached."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "FNKO",
+    "name": "Funko",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "RETRY",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH SKIPPED",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "SKIPPED",
+      "summary": "Autocomplete hit (funko pops near me); paid Trends check waiting: serpapi: run cap of 3 reached."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "FOSL",
+    "name": "Fossil Group",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "RETRY",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH SKIPPED",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "SKIPPED",
+      "summary": "Autocomplete hit (fossil outlet near me); paid Trends check waiting: serpapi: run cap of 3 reached."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "LULU",
+    "name": "Lululemon Athletica",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "RETRY",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH SKIPPED",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "SKIPPED",
+      "summary": "Autocomplete hit (lululemon near me); paid Trends check waiting: serpapi: run cap of 3 reached."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "LWAY",
+    "name": "Lifeway Foods",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "RETRY",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH SKIPPED",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "SKIPPED",
+      "summary": "Autocomplete hit (lifeway kefir near me); paid Trends check waiting: serpapi: run cap of 3 reached."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "MAMA",
+    "name": "Mama's Creations",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "RETRY",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH SKIPPED",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "SKIPPED",
+      "summary": "Autocomplete hit (mamamancini's meatball where to buy); paid Trends check waiting: serpapi: run cap of 3 reached."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "ODD",
+    "name": "Oddity Tech",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "RETRY",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH SKIPPED",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "SKIPPED",
+      "summary": "Autocomplete hit (il makiage where to buy); paid Trends check waiting: serpapi: run cap of 3 reached."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "VITL",
+    "name": "Vital Farms",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "RETRY",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH SKIPPED",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "SKIPPED",
+      "summary": "Autocomplete hit (vital farms butter where to buy); paid Trends check waiting: serpapi: run cap of 3 reached."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "CARD.L",
+    "name": "Card Factory",
+    "market": "UK",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "GBp",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete hit (card factory near me), but 7-day Trends \u00d71.2 in GB (needs \u00d72.0)."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "REVB.L",
+    "name": "Revolution Beauty Group",
+    "market": "UK",
+    "channel": "SHOPIFY",
+    "currency": "GBp",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "NO_STOCKOUT",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "FAIL",
+      "summary": "633 products read; nothing sold out for 2+ runs at a firm price."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "NOT_RUN",
+      "summary": "Not reached on this run."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer A \u00b7 Shopify / DTC",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "W7L.L",
+    "name": "Warpaint London",
+    "market": "UK",
+    "channel": "SHOPIFY",
+    "currency": "GBp",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "NO_STOCKOUT",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "FAIL",
+      "summary": "93 products read; nothing sold out for 2+ runs at a firm price."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "NOT_RUN",
+      "summary": "Not reached on this run."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer A \u00b7 Shopify / DTC",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "WINE.L",
+    "name": "Naked Wines",
+    "market": "UK",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "GBp",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (GB): no restock / sold-out / where-to-buy suggestion for 'Naked Wines'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "BBW",
+    "name": "Build-A-Bear Workshop",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete hit (build-a-bear near me; build-a-bear workshop near me), but 7-day Trends \u00d71.66 in US (needs \u00d72.0)."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "BRCC",
+    "name": "BRC Inc. (Black Rifle Coffee)",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete hit (black rifle coffee near me), but 7-day Trends \u00d70.92 in US (needs \u00d72.0)."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "BYND",
+    "name": "Beyond Meat",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'Beyond Meat'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "CLAR",
+    "name": "Clarus",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'Rhino-Rack'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "COCO",
+    "name": "The Vita Coco Company",
+    "market": "US",
+    "channel": "SHOPIFY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "NO_STOCKOUT",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "FAIL",
+      "summary": "17 products read; nothing sold out for 2+ runs at a firm price."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "NOT_RUN",
+      "summary": "Not reached on this run."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer A \u00b7 Shopify / DTC",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "COOK",
+    "name": "Traeger",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'MEATER'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "CRSR",
+    "name": "Corsair Gaming",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'Elgato'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "ELF",
+    "name": "e.l.f. Beauty",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'elf cosmetics'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "GPRO",
+    "name": "GoPro",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'GoPro'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "HELE",
+    "name": "Helen of Troy",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'OXO'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "HNST",
+    "name": "The Honest Company",
+    "market": "US",
+    "channel": "SHOPIFY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "NO_STOCKOUT",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "FAIL",
+      "summary": "204 products read; nothing sold out for 2+ runs at a firm price."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "NOT_RUN",
+      "summary": "Not reached on this run."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer A \u00b7 Shopify / DTC",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "JAKK",
+    "name": "JAKKS Pacific",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'JAKKS'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "LOVE",
+    "name": "The Lovesac Company",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'Sactionals'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "NATR",
+    "name": "Nature's Sunshine",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'Nature's Sunshine'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "SONO",
+    "name": "Sonos",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'Sonos'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "SOWG",
+    "name": "Sow Good",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'Sow Good freeze dried candy'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "TBCH",
+    "name": "Turtle Beach",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'PDP'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "VRA",
+    "name": "Vera Bradley",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'Vera Bradley'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "XELB",
+    "name": "Xcel Brands",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'Judith Ripka'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "YETI",
+    "name": "YETI Holdings",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "Autocomplete (US): no restock / sold-out / where-to-buy suggestion for 'YETI'."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "ZVIA",
+    "name": "Zevia",
+    "market": "US",
+    "channel": "SHOPIFY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "discovery": null,
+    "detail": null,
+    "outcome": "NO_STOCKOUT",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "FAIL",
+      "summary": "48 products read; nothing sold out for 2+ runs at a firm price."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "NOT_RUN",
+      "summary": "Not reached on this run."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer A \u00b7 Shopify / DTC",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   }
+  ],
+  "counts": {
+   "WATCH": 0,
+   "RETRY": 11,
+   "INVENTORY_UNAVAILABLE": 0,
+   "DATA_MISSING": 0,
+   "REJECTED": 0,
+   "NO_SIGNAL": 25,
+   "NOT_CHECKED": 0
+  },
+  "sources_ok": 36,
+  "alerts": [],
+  "pruned": [],
+  "fx": {
+   "gbpusd": 1.27,
+   "source": "CONFIG_FALLBACK"
+  },
+  "serpapi_month": {
+   "calls": 3,
+   "month": "2026-12",
+   "recent": [
+    {
+     "at": "2026-12-06T14:18:18+00:00",
+     "purpose": "trends:CARD.L:Card Factory"
+    },
+    {
+     "at": "2026-12-06T14:18:12+00:00",
+     "purpose": "trends:BRCC:Black Rifle Coffee"
+    },
+    {
+     "at": "2026-12-06T14:18:10+00:00",
+     "purpose": "trends:BBW:Build-A-Bear"
+    }
+   ]
+  },
+  "watch_active": [],
+  "universe": {
+   "total": 36,
+   "uk": 6,
+   "us": 30,
+   "shopify": 5,
+   "config_revenue": [
+    "CARD.L",
+    "DOCS.L",
+    "FEVR.L",
+    "REVB.L",
+    "W7L.L",
+    "WINE.L"
+   ]
+  },
+  "in_run_not_in_universe": [],
+  "in_universe_not_in_run": []
  },
  "serpapi": {
   "month": "2026-12",
@@ -121,6 +1882,10 @@
    "alerts": 0,
    "late": 0,
    "retry": 1,
+   "commerce_found": 0,
+   "commerce_watch": 0,
+   "commerce_retry": 11,
+   "commerce_alerts": 0,
    "exit_events": 0,
    "runtime_sec": 195
   },
@@ -133,6 +1898,10 @@
    "alerts": 0,
    "late": 0,
    "retry": 0,
+   "commerce_found": null,
+   "commerce_watch": null,
+   "commerce_retry": null,
+   "commerce_alerts": null,
    "exit_events": 0,
    "runtime_sec": 801
   }

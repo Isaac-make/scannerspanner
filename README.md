@@ -182,6 +182,10 @@ Without `SERPAPI_KEY`, live Reddit coverage is limited to the subreddits in `set
 
 A phone-friendly dashboard lives at **https://isaac-make.github.io/scannerspanner/** (`index.html`). It has tabs for Today, Paper ledger, Signals, Positions, Backtests, Lookups, History and Rules. Tap any tile to see each gate's result and, for backtests, what the stock did next. Every scan, lookup, backtest and track action rewrites `data/site.json`, which is the only file the page reads, so the site updates by itself after each Action run.
 
+**Today** opens on the commerce ladder: one card per ticker in `config/universe.yaml` (36: 30 US, 6 London) with five bars in ladder order: Layer A Shopify/DTC, Layer B search, Layer C social/recall, Wall Street lag & revenue scale, earnings countdown. Green = pass, red = fail, amber = WATCH / DATA_MISSING / INVENTORY_UNAVAILABLE / waiting for a Trends credit, grey = not run. Tapping a card shows each gate's reason, the revenue band with its `SEC_VERIFIED` or `CONFIG_ESTIMATE` tag, next earnings and the T-48h exit, and the target size (London prices in pence are divided by 100 and sized in £; US sizes use GBP/USD). The summary cards count WATCH signals, the active WATCH list and Trends retry queue, paper-ledger rows and positions; the marker scan follows below. The mapping lives in `scanner/dashboard.py`.
+
+The daily workflow rebuilds `data/site.json` after the scan (even if the scan step failed) and then runs `python -m scanner site --check`, which builds and validates the payload in memory (strict JSON, every universe ticker has exactly one card with five known gate statuses) and fails the job if not. A `--dry-run` scan prints the same check for the payload it would have published, and writes nothing.
+
 One-time setup: **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)` → Save.**
 
 ## Everything you can run

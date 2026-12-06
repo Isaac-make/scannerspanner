@@ -88,6 +88,14 @@ def cmd_scan(args) -> int:
     _summary(report.commerce_table(com) + "\n## Marker hits\n\n" + report.markers_table(result["hits"])
              + "\n### Source status\n\n" + report.status_table(result["source_status"])
              + f"\nRuntime {meta['runtime_sec']}s{' (dry run: nothing written or sent)' if dry else ''}.\n")
+    if dry:  # local build check: the dashboard payload this run WOULD publish, validated, not written
+        from . import site
+        try:
+            data, problems = site.check(commerce_run=com)
+            _summary("\n" + site.summary(data, problems) + " (dry run: data/site.json not written)\n")
+        except Exception as exc:
+            logging.exception("dashboard payload check failed")
+            _summary(f"\ndashboard payload check FAILED: {type(exc).__name__}: {exc}\n")
     if not dry:
         info = report.write_markers(result, rows, reports, events, meta, commerce=com)
         logging.info("scan written: %s", info)
@@ -239,6 +247,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--notify", action="store_true", help="lookup: send a push if it passes")
     p.add_argument("--dry-run", action="store_true",
                    help="scan: full run without writing state/ledger, sending pushes or spending SerpApi credits")
+    p.add_argument("--check", action="store_true",
+                   help="site: build and validate data/site.json in memory without writing it")
     p.add_argument("--no-discovery", action="store_true", help="curated universe.yaml products only")
     p.add_argument("--refresh-universe", action="store_true", help="rebuild the full-market universe now")
     p.add_argument("--enrich-brands", action="store_true", help="ask Claude for flagship brands (monthly)")
@@ -259,8 +269,12 @@ def main(argv: list[str] | None = None) -> int:
             p.error("track add|remove|list")
         return cmd_track(args)
     if args.command == "site":
-        from .site import build
-        print(f"wrote {build()}")
+        from . import site
+        if args.check:  # build + validate in memory; writes nothing (CI / local build check)
+            data, problems = site.check()
+            print(site.summary(data, problems))
+            return 1 if problems else 0
+        print(f"wrote {site.build()}")
         return 0
     if args.command == "notify-test":
         sent = notify.test_notification()

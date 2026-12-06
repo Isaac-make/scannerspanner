@@ -109,7 +109,8 @@ h3 { font-weight: 700; font-size: 1.02rem; margin: 0 0 14px; letter-spacing: -.0
 .pips { display: flex; gap: 4px; margin-top: 10px; }
 .pips i { flex: 1; height: 6px; border-radius: 3px; background: #e3e6f1; }
 .pips i.PASS { background: var(--green); } .pips i.FAIL { background: var(--red); }
-.pips i.NO_DATA { background: #c3c8db; } .pips i.DATA_UNAVAILABLE_RETRY { background: var(--amber); }
+.pips i.NO_DATA, .pips i.NOT_RUN { background: #c3c8db; } .pips i.DATA_UNAVAILABLE_RETRY { background: var(--amber); }
+.pips i.WATCH, .pips i.DATA_MISSING, .pips i.INVENTORY_UNAVAILABLE, .pips i.SKIPPED { background: var(--amber); }
 @media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tile { padding: 13px 12px 12px; border-radius: 16px; } .tile-val { font-size: 1.12rem; } }
 
 .empty { text-align: center; padding: 34px 20px; color: var(--muted); }
@@ -127,7 +128,13 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .gate .ic.PASS { background: var(--green-dim); color: var(--green); }
 .gate .ic.FAIL { background: var(--red-dim); color: var(--red); }
 .gate .ic.NO_DATA { background: #eef0f7; color: var(--muted); }
-.gate .ic.DATA_UNAVAILABLE_RETRY { background: var(--amber-dim); color: var(--amber); }
+.gate .ic.DATA_UNAVAILABLE_RETRY, .gate .ic.WATCH, .gate .ic.DATA_MISSING, .gate .ic.INVENTORY_UNAVAILABLE, .gate .ic.SKIPPED { background: var(--amber-dim); color: var(--amber); }
+.gate .ic.NOT_RUN { background: #eef0f7; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--muted); }
+.legend i { display: inline-block; width: 18px; height: 6px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.filters button { font: inherit; font-size: .82rem; font-weight: 600; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; cursor: pointer; color: var(--fg); }
+.filters button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
 .gate b { display: block; font-size: .92rem; }
 .gate span { font-size: .86rem; color: var(--muted); overflow-wrap: anywhere; }
 
@@ -193,8 +200,13 @@ const VERDICT = {
   UNDENIABLE: ["up", "Undeniable"], CONTRARIAN_TURNAROUND: ["blue", "Turnaround"],
   LATE_ENTRY: ["warn", "Late entry"], REJECTED: ["flat", "Rejected"],
   DATA_UNAVAILABLE_RETRY: ["warn", "Retry queued"],
+  // commerce ladder
+  WATCH: ["warn", "WATCH"], RETRY: ["warn", "Retry: Trends credit"], INVENTORY_UNAVAILABLE: ["warn", "Store unreadable"],
+  DATA_MISSING: ["warn", "Data missing"], NO_SIGNAL: ["flat", "No signal"], NOT_CHECKED: ["flat", "Not checked"],
 };
-const ICON = { PASS: "✓", FAIL: "✕", NO_DATA: "?", DATA_UNAVAILABLE_RETRY: "↻" };
+const ICON = { PASS: "✓", FAIL: "✕", NO_DATA: "?", DATA_UNAVAILABLE_RETRY: "↻",
+  WATCH: "!", DATA_MISSING: "?", INVENTORY_UNAVAILABLE: "⊘", SKIPPED: "↻", NOT_RUN: "–" };
+const SRCTAG = { SEC_VERIFIED: "up", CONFIG_ESTIMATE: "blue", DATA_MISSING: "warn" };
 let D = null;
 
 // Repo for "Run on GitHub" links: <owner>.github.io/<repo>/, else the default.
@@ -228,6 +240,58 @@ function tile(ev, i, src) {
     <div class="tile-note">${esc(ev.product)}${ev.as_of ? ` · as of ${fdate(ev.as_of)}` : ""}</div>
     <div class="pips">${(ev.gates || []).map(g => `<i class="${esc(g.status)}" title="${esc(g.name)}: ${esc(g.status)}"></i>`).join("")}</div>
   </button>`;
+}
+
+function comTile(c, i) {
+  const val = c.discovery ? c.discovery.replace("_", " ") : c.verdict === "RETRY" ? "Search hit · waiting" :
+    c.verdict === "INVENTORY_UNAVAILABLE" ? "Store unreadable" : c.verdict === "REJECTED" ? (c.first_issue || "Rejected") :
+    c.verdict === "DATA_MISSING" ? "Data missing" : "Quiet";
+  return `<button class="tile" data-src="com" data-i="${i}">
+    <div class="tile-top"><span class="tile-name">${esc(c.ticker)}</span>${badge(c.verdict)}</div>
+    <div class="tile-val" title="${esc(val)}">${esc(val)}</div>
+    <div class="tile-note">${esc(c.name)} · ${c.market === "UK" ? "LSE · GBp" : "US · USD"} · ${c.channel === "SHOPIFY" ? "Shopify" : "wholesale"}</div>
+    <div class="pips">${(c.gates || []).map(g => `<i class="${esc(g.status)}" title="${esc(g.name)}: ${esc(g.status)}"></i>`).join("")}</div>
+  </button>`;
+}
+
+const phraseOf = r => r.layer && String(r.phrase || "").startsWith(r.layer + ": ") ? r.phrase.slice(r.layer.length + 2) : r.phrase;
+const tagBadge = t => t ? `<span class="badge ${SRCTAG[t] || "flat"}">${esc(t)}</span>` : "";
+function sizeText(s) {
+  if (!s) return "—";
+  if (s.status !== "OK") return `DATA_MISSING (${s.reason || "no price"})`;
+  const sym = s.currency === "GBP" ? "£" : "$";
+  const q = s.quoted_in && s.quoted_in !== s.currency ? ` (quoted ${s.quoted_in}: price ÷ 100)` : "";
+  return `${s.shares} shares @ ${sym}${s.price}${q} = ${sym}${(+s.cost).toLocaleString()} · ${s.note}`;
+}
+function earnText(e) {
+  if (!e) return ["—", "—"];
+  if (e.status !== "OK") return [`DATA_MISSING (${e.reason || "?"})`, "DATA_MISSING"];
+  return [new Date(e.earnings_utc).toUTCString().slice(0, 22) + " UTC",
+    new Date(e.t48_exit_utc).toUTCString().slice(0, 22) + " UTC" + (e.rolled_from_weekend ? " (rolled to Friday)" : "")];
+}
+
+function openCommerceSheet(c) {
+  const rv = c.revenue, [ern, exit] = earnText(c.earnings);
+  const facts = [["Listing", c.market === "UK" ? `London (${c.currency || "GBp"})` : `US (${c.currency || "USD"})`],
+    ["Channel", c.channel === "SHOPIFY" ? "Shopify storefront (DTC)" : "Wholesale only"],
+    ["Discovery layer", c.discovery || "—"], ["Price", c.price == null ? "—" : `${c.price}${c.market === "UK" ? "p" : ""}`],
+    ["30-day move", pct(c.move_30d_pct)],
+    ["Revenue band", rv ? `${rv.band}${rv.value_usd ? ` · $${Math.round(rv.value_usd / 1e6)}M TTM` : ""}` : "—"],
+    ["Next earnings", ern], ["T-48h exit", exit], ["Target size", sizeText(c.sizing)]];
+  document.getElementById("sheet-root").innerHTML = `<div class="sheet-bg" id="sbg"><div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head"><div><h3>${esc(c.ticker)} · ${esc(c.name)}</h3>
+      <p class="sub">${esc(c.outcome || "")}${c.detail ? ` · ${esc(c.detail)}` : ""}</p></div>
+      <button class="close" aria-label="Close">×</button></div>
+    ${badge(c.verdict)} ${rv ? tagBadge(rv.source) : ""} ${c.alert ? '<span class="badge up">pushed</span>' : c.alert_skip ? `<span class="badge flat">${esc(c.alert_skip)}</span>` : ""}
+    <div class="facts">${facts.map(([k, v]) => `<div class="fact"><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>
+    <div class="sheet-sec"><h3>Ladder, gate by gate</h3>${(c.gates || []).map(g => `<div class="gate"><span class="ic ${esc(g.status)}">${ICON[g.status] || "·"}</span>
+      <div><b>${esc(g.name)} · ${esc(g.status)}</b><span>${esc(g.summary)}</span></div></div>`).join("")}</div>
+  </div></div>`;
+  document.body.classList.add("sheet-open");
+  const close = () => { document.getElementById("sheet-root").innerHTML = ""; document.body.classList.remove("sheet-open"); };
+  document.querySelector("#sbg .close").onclick = close;
+  document.getElementById("sbg").onclick = e => { if (e.target.id === "sbg") close(); };
+  document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { close(); document.removeEventListener("keydown", k); } });
 }
 
 function forwardTable(fwd) {
@@ -268,14 +332,18 @@ function openSheet(ev) {
 }
 
 const SRC = {};
+let COMFILTER = "all";
 function wireTiles() {
-  document.querySelectorAll("[data-src]").forEach(el => el.onclick = () => openSheet(SRC[el.dataset.src][+el.dataset.i]));
+  document.querySelectorAll("[data-src]").forEach(el => el.onclick = () =>
+    (el.dataset.src === "com" ? openCommerceSheet : openSheet)(SRC[el.dataset.src][+el.dataset.i]));
+  document.querySelectorAll("[data-filter]").forEach(el => el.onclick = () => { COMFILTER = el.dataset.filter; render(); });
 }
 const head = (t, s, right = "") => `<div class="view-head"><div><h2>${t}</h2><p class="sub">${s}</p></div>${right}</div>`;
 const empty = (t, s, btn = "") => `<div class="card empty"><b>${t}</b>${s}${btn ? `<div style="margin-top:14px">${btn}</div>` : ""}</div>`;
 
 const R = {
   today() {
+    if (D.commerce) return R.commerce() + (D.latest && D.latest.mode === "markers" ? R.markers(true) : "");
     if (D.latest && D.latest.mode === "markers") return R.markers();
     if (D.latest && D.latest.mode === "rank") return head("Today", "The tag ranker has been retired.") +
       empty("Waiting for the first marker scan", "The daily run now scans posts for buying-intent markers. Results appear here after the next 11:00 UTC run.",
@@ -309,7 +377,47 @@ const R = {
       <div class="section-head"><h3>Candidates checked</h3><span class="hint">Tap one to see each gate · bars: green pass, red fail, amber retry</span></div>
       ${SRC.today.length ? `<div class="tiles">${SRC.today.map((e, i) => tile(e, i, "today")).join("")}</div>` : empty("No candidates", "Nothing reached the gates on this run.")}`;
   },
-  markers() {
+  commerce() {
+    const C = D.commerce, cards = C.cards || [], n = C.counts || {}, u = C.universe || {}, h = D.history || [];
+    const watch = cards.filter(c => c.verdict === "WATCH"), active = C.watch_active || [];
+    const sp = C.serpapi_month || {}, fx = C.fx || {}, lg = D.ledger || {};
+    const comRows = (lg.rows || []).filter(r => r.layer);
+    const last = h.slice(0, 30).reverse(), val = r => (r.commerce_found ?? 0) + (r.commerce_retry ?? 0);
+    const mx = Math.max(1, ...last.map(val));
+    const groups = [["all", `All ${cards.length}`], ["WATCH", `WATCH ${n.WATCH || 0}`], ["RETRY", `Retry ${n.RETRY || 0}`],
+      ["INVENTORY_UNAVAILABLE", `Store unreadable ${n.INVENTORY_UNAVAILABLE || 0}`], ["DATA_MISSING", `Missing ${n.DATA_MISSING || 0}`],
+      ["REJECTED", `Rejected ${n.REJECTED || 0}`], ["NO_SIGNAL", `Quiet ${n.NO_SIGNAL || 0}`], ["UK", `UK ${u.uk ?? 0}`], ["US", `US ${u.us ?? 0}`]];
+    const keep = c => COMFILTER === "all" || c.verdict === COMFILTER || c.market === COMFILTER;
+    SRC.com = cards.filter(keep);
+    const watchRows = active.map(w => `<tr><td><b>${esc(w.ticker)}</b></td><td>${esc(w.layer)}</td><td class="hint">${esc(w.detail || "")}</td>
+      <td>${fdate(w.first_seen)}</td><td>${w.alerted_at ? `<span class="badge up">pushed ${fdate(w.alerted_at)}</span>` : '<span class="badge warn">watching</span>'}</td><td>${fdate(w.expires)}</td></tr>`).join("");
+    return head("Today", `Commerce ladder ${fdate(C.timestamp)} · ${ago(C.timestamp)}${C.dry_run ? " · dry run" : ""}`) +
+      `<section class="hero ${watch.length ? "win" : ""}"><div>
+        <div class="label">${watch.length ? "Passed lag, scale and social checks" : "Zero-noise rule"}</div>
+        <div class="big">${watch.length ? `${watch.length} WATCH signal${watch.length > 1 ? "s" : ""}` : "No WATCH signals today"}</div>
+        <div class="chips"><span class="chip">${u.total ?? cards.length} tickers · ${u.us ?? "—"} US · ${u.uk ?? "—"} UK</span>
+          <span class="chip">${u.shopify ?? 0} Shopify stores</span><span class="chip">${C.sources_ok ?? 0} sources answered</span>
+          <span class="chip">SerpApi ${sp.calls ?? 0}/${D.rules.serpapi_per_month ?? 100} in ${esc(sp.month || "")}</span>
+          <span class="chip">GBP/USD ${fx.gbpusd ?? "—"}${fx.source === "CONFIG_FALLBACK" ? " (fallback)" : ""}</span>
+          <a class="chip" href="${GH}/blob/HEAD/data/scan_log.md" target="_blank" rel="noopener">Scan log ↗</a></div></div>
+        <div><div class="bars">${last.map(r => `<span class="${r.commerce_watch ? "hit" : ""}" style="height:${Math.max(6, 100 * val(r) / mx)}%" title="${esc(r.date)}: ${r.commerce_found ?? 0} found, ${r.commerce_retry ?? 0} waiting, ${r.commerce_watch ?? 0} WATCH"></span>`).join("")}</div>
+        <div class="bars-cap">Names found or waiting per day · white = WATCH day</div></div></section>
+      <div class="grid g4">
+        ${kpi("Signals", watch.length, (C.alerts || []).length ? `${C.alerts.length} pushed to your phone` : "WATCH finalists this run")}
+        ${kpi("WATCH / retry queue", `${active.length} / ${n.RETRY || 0}`, `Active WATCH (${D.rules.commerce.watch_ttl_days}-day TTL) / search hits waiting for a Trends credit`)}
+        ${kpi("Paper ledger", lg.total ?? 0, comRows.length ? `${comRows.length} commerce row(s) shown` : "No commerce rows yet")}
+        ${kpi("Positions", (D.positions || []).length, ((D.latest || {}).exit_events || []).length ? `${D.latest.exit_events.length} exit alert(s)` : "No exit alerts")}
+      </div>
+      ${active.length ? `<div class="section-head"><h3>Active WATCH</h3><span class="hint">Pushed once per entry; pruned ${D.rules.commerce.watch_ttl_days} days after first seen</span></div>
+        <div class="card"><div class="tscroll"><table><tr><th>Ticker</th><th>Layer</th><th>Signal</th><th>First seen</th><th>Push</th><th>Expires</th></tr>${watchRows}</table></div></div>` : ""}
+      <div class="section-head"><h3>Every ticker, every layer</h3><span class="legend">
+        <span><i style="background:var(--green)"></i>pass</span><span><i style="background:var(--red)"></i>fail</span>
+        <span><i style="background:var(--amber)"></i>WATCH / DATA_MISSING / INVENTORY_UNAVAILABLE / waiting</span><span><i style="background:#c3c8db"></i>not run</span></span></div>
+      <p class="hint" style="margin:-6px 0 10px">Bars in order: Layer A Shopify/DTC · Layer B search · Layer C social/recall · Wall Street lag &amp; revenue scale · earnings countdown. Tap a card for each gate.</p>
+      <div class="filters">${groups.map(([k, t]) => `<button data-filter="${k}" aria-pressed="${COMFILTER === k}">${esc(t)}</button>`).join("")}</div>
+      ${SRC.com.length ? `<div class="tiles">${SRC.com.map((c, i) => comTile(c, i)).join("")}</div>` : empty("Nothing in this group", "Pick another filter.")}`;
+  },
+  markers(embedded = false) {
     const L = D.latest, meta = L.meta || {}, hits = L.hits || [], st = meta.source_status || {};
     const push = hits.filter(h => h.confidence === "high" && !(h.flags || []).includes("NO_PRICE_DATA"));
     const sc = { SIGNAL: "up", WEAK: "flat", DATA_MISSING: "warn", NOT_CHECKED: "flat" };
@@ -323,14 +431,16 @@ const R = {
     const srcRows = Object.entries(st).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td><span class="badge ${sc[v.status] || "flat"}">${esc(v.status)}</span></td>
       <td>${v.docs ?? 0}</td><td>${v.marker_docs ?? 0}</td><td class="hint">${esc(v.reason || "—")}</td></tr>`).join("");
     const un = L.unmatched_top || [], low = L.dropped_low || [];
-    return head("Today", `Marker scan ${fdate(L.timestamp)} · ${ago(L.timestamp)}`) +
+    const top = embedded ? `<div class="section-head" style="margin-top:40px"><h3>Marker scan (second pass)</h3><span class="hint">${push.length} pushed · ${hits.length} hit(s) · ${meta.docs_with_markers ?? "—"} marker posts</span></div>` :
+      head("Today", `Marker scan ${fdate(L.timestamp)} · ${ago(L.timestamp)}`) +
       `<section class="hero ${push.length ? "win" : ""}"><div>
         <div class="label">${push.length ? "High-confidence, priced" : "Zero-noise rule"}</div>
         <div class="big">${push.length ? `${push.length} hit${push.length > 1 ? "s" : ""} pushed to your phone` : hits.length ? `${hits.length} medium-confidence hit${hits.length > 1 ? "s" : ""}, none pushed` : "No marker hits today"}</div>
         <div class="chips"><span class="chip">${meta.docs_with_markers ?? "—"} marker posts</span><span class="chip">${meta.repeated_phrases ?? "—"} repeated phrases</span>
           <span class="chip">${meta.ledger_rows_added ?? 0} new ledger row(s)</span>
           ${meta.runtime_sec ? `<span class="chip">${Math.round(meta.runtime_sec / 60)} min run</span>` : ""}
-          <a class="chip" href="${GH}/blob/HEAD/data/scan_log.md" target="_blank" rel="noopener">Scan log ↗</a></div></div></section>
+          <a class="chip" href="${GH}/blob/HEAD/data/scan_log.md" target="_blank" rel="noopener">Scan log ↗</a></div></div></section>`;
+    return top + `
       <div class="section-head"><h3>Hits</h3><span class="hint">Repeated phrases from posts with buying-intent markers, matched to config/universe.yaml. Low-confidence matches are dropped.</span></div>
       ${hits.length ? `<div class="card"><div class="tscroll"><table><tr><th>Ticker</th><th>Phrase</th><th>Confidence</th><th>Posts</th><th>Markers</th><th>Price</th><th>30d</th><th>Flags</th><th>Posts</th></tr>${rows}</table></div></div>` : empty("No hits", "Check the source status below: DATA_MISSING means a source could not be read, not that demand is weak.")}
       <div class="section-head"><h3>Source status</h3><span class="hint">DATA_MISSING is counted apart from weak demand</span></div>
@@ -342,13 +452,17 @@ const R = {
     const L = D.ledger || {}, rows = L.rows || [], sm = L.summary || {};
     const f = v => v === "pending" ? '<span class="hint">pending</span>' : v == null ? "—" : `<span class="${pcls(v)}">${pct(v)}</span>`;
     const cell = h => { const x = sm[h] || {}; return kpi(`${parseInt(h)}-day result`, x.n ? pct(x.avg_pct) : "—", x.n ? `${x.n} closed · ${x.hit_rate_pct}% up` : "No rows old enough yet"); };
-    return head("Paper ledger", `Every marker hit is logged once (per ${D.rules.markers.ledger_cooldown_days} days) so forward results can be checked honestly.`,
+    return head("Paper ledger", `Every pushed commerce WATCH and every marker hit is logged once (per ${D.rules.markers.ledger_cooldown_days} days) so forward results can be checked honestly.`,
       `<a class="btn" href="${GH}/blob/HEAD/data/paper_ledger.csv" target="_blank" rel="noopener">CSV ↗</a>`) +
       `<div class="grid g4">${kpi("Rows", L.total ?? 0, L.as_of ? `Reviewed ${fdate(L.as_of)}` : "Not reviewed yet")}${["30d", "60d", "90d"].map(cell).join("")}</div>` +
-      (rows.length ? `<div class="card" style="margin-top:16px"><div class="tscroll"><table><tr><th>Date</th><th>Ticker</th><th>Phrase</th><th>Confidence</th><th>Entry</th><th>30d</th><th>60d</th><th>90d</th><th>Pushed</th></tr>
-      ${rows.map(r => { const fw = r.forward || {}; return `<tr><td>${fdate(r.entry_date)}</td><td><b>${esc(r.ticker)}</b></td><td>${esc(r.phrase)}</td><td>${esc(r.confidence)}</td>
-        <td>${r.entry_price ? money(r.entry_price) : '<span class="badge warn">no price</span>'}</td><td>${f(fw["30d"])}</td><td>${f(fw["60d"])}</td><td>${f(fw["90d"])}</td><td>${esc(r.alerted)}</td></tr>`; }).join("")}</table></div></div>`
-        : empty("Ledger is empty", "Rows appear after a daily scan finds a medium- or high-confidence hit."));
+      (rows.length ? `<div class="card" style="margin-top:16px"><div class="tscroll"><table><tr><th>Date</th><th>Ticker</th><th>Layer / phrase</th><th>Confidence</th><th>Revenue</th><th>T-48h exit</th><th>Size</th><th>Entry</th><th>30d</th><th>60d</th><th>90d</th><th>Pushed</th></tr>
+      ${rows.map(r => { const fw = r.forward || {}; const uk = /\.L$/.test(r.ticker || ""); return `<tr><td>${fdate(r.entry_date)}</td><td><b>${esc(r.ticker)}</b></td>
+        <td>${r.layer ? `<span class="badge blue">${esc(r.layer)}</span> ` : ""}${esc(phraseOf(r))}</td><td>${esc(r.confidence)}</td>
+        <td>${r.revenue_band ? `${esc(r.revenue_band)} ${tagBadge(r.revenue_source)}` : "—"}</td>
+        <td>${r.t48_exit ? (r.t48_exit === "DATA_MISSING" ? '<span class="badge warn">DATA_MISSING</span>' : fdate(r.t48_exit)) : "—"}</td>
+        <td>${r.target_shares ? `${esc(r.target_shares)} sh${r.quote_currency ? ` · ${esc(r.quote_currency)}` : ""}` : "—"}</td>
+        <td>${r.entry_price ? (uk ? `${esc(r.entry_price)}p` : money(r.entry_price)) : '<span class="badge warn">no price</span>'}</td><td>${f(fw["30d"])}</td><td>${f(fw["60d"])}</td><td>${f(fw["90d"])}</td><td>${esc(r.alerted)}</td></tr>`; }).join("")}</table></div></div>`
+        : empty("Ledger is empty", "Rows appear when a commerce WATCH is pushed or a marker scan finds a medium- or high-confidence hit."));
   },
   backtestsPreview() {
     if (!(D.backtests || []).length) return "";
@@ -357,8 +471,15 @@ const R = {
       <div class="tiles">${D.backtests.slice(0, 4).map((e, i) => btTile(e, i)).join("")}</div>`;
   },
   signals() {
-    const s = D.signals || [];
-    return head("Signals", "Every alert and late entry the scanner has logged (data/signals.csv).") + (s.length ?
+    const s = D.signals || [], cs = ((D.ledger || {}).rows || []).filter(r => r.layer);
+    const com = `<div class="section-head"><h3>Commerce WATCH alerts</h3><span class="hint">From the paper ledger: layer, revenue source, T-48h exit, size</span></div>` + (cs.length ?
+      `<div class="card"><div class="tscroll"><table><tr><th>Date</th><th>Ticker</th><th>Layer</th><th>Signal</th><th>Revenue</th><th>Next earnings</th><th>T-48h exit</th><th>Size</th></tr>
+      ${cs.map(r => `<tr><td>${fdate(r.entry_date)}</td><td><b>${esc(r.ticker)}</b></td><td><span class="badge blue">${esc(r.layer)}</span></td><td class="hint">${esc(phraseOf(r))}</td>
+        <td>${esc(r.revenue_band || "—")} ${tagBadge(r.revenue_source)}</td><td>${/^\d{4}-/.test(r.next_earnings || "") ? fdate(r.next_earnings) : `<span class="badge warn">${esc(r.next_earnings || "DATA_MISSING")}</span>`}</td>
+        <td>${/^\d{4}-/.test(r.t48_exit || "") ? fdate(r.t48_exit) : '<span class="badge warn">DATA_MISSING</span>'}</td><td>${esc(r.target_shares ?? "—")} sh ${esc(r.quote_currency || "")}</td></tr>`).join("")}
+      </table></div></div>` : empty("No commerce WATCH alerts yet", "A ticker is pushed once when it is discovered by a layer and passes the lag, scale and social checks."));
+    return head("Signals", "Commerce WATCH alerts, then legacy gate-screener alerts (data/signals.csv).") + com +
+      `<div class="section-head"><h3>Legacy screener signals</h3></div>` + (s.length ?
       `<div class="card"><div class="tscroll"><table><tr><th>Date</th><th>Verdict</th><th>Ticker</th><th>Price</th><th>Cap</th><th>Product</th><th>Surge</th><th>Scarcity proof</th><th>Earnings</th></tr>
       ${s.map(r => `<tr><td>${fdate(r.date)}</td><td>${badge(r.verdict)}</td><td><b>${esc(r.ticker)}</b></td><td>${money(r.current_price)}</td>
         <td>${esc(r.market_cap)}</td><td>${esc(r.viral_product)}</td><td>${pct(r.surge_30d_pct)}</td><td class="hint">${esc(r.scarcity_proof || "—")}</td><td>${fdate(r.next_earnings)}</td></tr>`).join("")}
@@ -392,8 +513,9 @@ const R = {
   history() {
     const h = D.history || [];
     return head("History", "One row per daily scan.") + (h.length ? `<div class="card"><div class="tscroll"><table>
-      <tr><th>Date</th><th>Candidates</th><th>Signals</th><th>Late</th><th>Missing / retry</th><th>Exit alerts</th><th>Run time</th></tr>
-      ${h.map(r => `<tr><td><a href="${GH}/blob/HEAD/data/runs/${esc(r.date)}.json" target="_blank" rel="noopener">${fdate(r.date)}</a></td><td>${r.candidates}</td>
+      <tr><th>Date</th><th>Commerce found</th><th>WATCH</th><th>Trends retry</th><th>Marker hits</th><th>Signals</th><th>Late</th><th>Missing / retry</th><th>Exit alerts</th><th>Run time</th></tr>
+      ${h.map(r => `<tr><td><a href="${GH}/blob/HEAD/data/runs/${esc(r.date)}.json" target="_blank" rel="noopener">${fdate(r.date)}</a></td>
+        <td>${r.commerce_found ?? "—"}</td><td>${r.commerce_watch ? `<span class="badge warn">${r.commerce_watch}</span>` : r.commerce_watch ?? "—"}</td><td>${r.commerce_retry ?? "—"}</td><td>${r.candidates}</td>
         <td>${r.alerts ? `<span class="badge up">${r.alerts}</span>` : "0"}</td><td>${r.late ?? "—"}</td><td>${r.retry ?? "—"}</td><td>${r.exit_events}</td>
         <td class="hint">${r.runtime_sec ? Math.round(r.runtime_sec / 60) + " min" : "—"}</td></tr>`).join("")}</table></div></div>`
       : empty("No scans yet", "The first daily run will appear here."));
@@ -422,11 +544,26 @@ const R = {
       ["Don't chase", `If the stock already rose more than ${r.max_30d_gain}% in 30 days, it's logged as Late entry and no alert is sent.`],
       ["Exit rules", `Sell signals for tracked positions: Wall Street catches on, searches fall ${r.exit_trend_drop}%+ from peak, resale falls to retail price, a +${r.exit_gain}% move, or the morning of earnings.`],
     ];
-    return head("Rules", "How the daily marker scan and the position exits work.") +
+    const c = r.commerce, bands = (c.revenue.bands || []).map(b => `${b.band} ≤ $${b.max_usd >= 1e9 ? b.max_usd / 1e9 + "B" : b.max_usd / 1e6 + "M"}`).join(", ");
+    const com = [
+      ["Order of a run (11:00 UTC)", `Config check of config/universe.yaml before any network call (a bad file stops the run, exits 2 and sends one ping), then exit checks on positions, then the commerce ladder for up to ${c.budget_minutes} minutes over every ticker (late ones are NOT_CHECKED, never dropped), then the marker scan.`],
+      ["Layer A · Shopify / DTC", `channel SHOPIFY: /products.json (max ${c.shopify.max_pages} pages × ${c.shopify.page_limit}) or hero /products/&lt;handle&gt;.js. A whole product or hero variant must stay sold out ${c.shopify.min_runs_out}+ runs at a firm price (no markdown vs compare-at, no price cut). An unreadable store is INVENTORY_UNAVAILABLE (amber) and goes on to Layer B.`],
+      ["Layer B · Search", `WHOLESALE_ONLY and unreadable stores: free Google Autocomplete pre-screen (restock / sold out / where to buy / near me), then SerpApi Google Trends “now 7-d”, geo GB for London listings and US otherwise. Surge = last day ≥ ${c.search.surge_ratio}× the start of the week and ≥ ${c.search.min_recent}/100. At most ${r.serpapi_per_run} credits per run and ${r.serpapi_per_month} a month; hits waiting for a credit are the retry queue, oldest-checked first.`],
+      ["Layer C · Social / recall", `Bluesky + YouTube, ${c.social.window_days} days: ≥ ${c.social.min_unique_authors} independent buyers confirms (or finds a blocked store's names as SPILLOVER). Recall, shipping-delay or discontinued chatter from ≥ ${Math.round(100 * c.social.negative_share)}% of authors rejects.`],
+      ["Wall Street lag", `|30-day move| ≤ ${c.lag.max_move_30d_pct}% and volume ≤ ${c.lag.max_volume_ratio}× the prior 60 days, then ≤ ${c.lag.max_mainstream_stories} mainstream finance story in 30 days. Missing price or news is DATA_MISSING (amber), not a rejection.`],
+      ["Revenue scale", `SEC_VERIFIED: US filers from SEC companyfacts (USD, latest 10-K or 4 newer non-overlapping quarters, filed within ${Math.round(c.revenue.max_age_days / 30.4)} months). CONFIG_ESTIMATE: London listings and foreign filers use trailing revenue from config/universe.yaml${(D.commerce && D.commerce.universe) ? ` (${D.commerce.universe.config_revenue.length} tickers: ${esc(D.commerce.universe.config_revenue.join(", "))})` : ""}. Bands: ${bands}; above that TOO_LARGE is rejected.`],
+      ["Earnings countdown · T-48h exit", "Next report from yfinance, normalised to UTC. The planned exit is 48 hours before it, moved back to Friday if that lands on a weekend. Missing, past or ambiguous dates are DATA_MISSING."],
+      ["Sizing", `£${c.sizing.target_position_gbp.toLocaleString()} per WATCH. UK listings quote in pence (GBp / GBX), so the price is divided by 100 and sized in pounds; US listings convert the £ target to dollars at the live GBPUSD=X rate (fallback ${c.sizing.fallback_gbpusd}).`],
+      ["WATCH and pushes", `A finalist becomes WATCH and is pushed once (ticker, layer, revenue band + source tag, earnings and T-48h exit, target shares). Social-UNCONFIRMED names are watched, not pushed. Entries are pruned ${c.watch_ttl_days} days after first seen.`],
+    ];
+    return head("Rules", "How the daily commerce-first scan, the marker pass and the position exits work.") +
+      `<div class="section-head" style="margin-top:0"><h3>Commerce-first ladder (runs first)</h3></div>` +
+      `<div class="card">${com.map(([t, s], i) => `<div class="rule"><span class="n">${i + 1}</span><div><b>${t}</b><span>${s}</span></div></div>`).join("")}</div>` +
+      `<div class="section-head"><h3>Marker scan (second pass) and exits</h3></div>` +
       `<div class="card">${rankRows.map(([t, s], i) => `<div class="rule"><span class="n">${i + 1}</span><div><b>${t}</b><span>${s}</span></div></div>`).join("")}</div>` +
       `<div class="section-head"><h3>Gate check used by Check a product</h3></div>` +
       `<div class="card">${rows.map(([t, s], i) => `<div class="rule"><span class="n">${i + 1}</span><div><b>${t}</b><span>${s}</span></div></div>`).join("")}</div>` +
-      (D.serpapi ? `<p class="hint" style="margin-top:14px">SerpApi credits: ${D.serpapi.calls} of ${D.serpapi.monthly_cap} used in ${esc(D.serpapi.month)} · at most ${r.serpapi_per_run} per run, only for candidates that already passed the cheap checks.</p>` : "") +
+      (D.serpapi ? `<p class="hint" style="margin-top:14px">SerpApi credits: ${D.serpapi.calls} of ${D.serpapi.monthly_cap} used in ${esc(D.serpapi.month)} · at most ${r.serpapi_per_run} per run, only for names that already passed the free autocomplete pre-screen.</p>` : "") +
       (u ? `<p class="hint" style="margin-top:14px">Universe: ${u.count} consumer stocks (${Object.entries(u.by_region || {}).map(([k, v]) => `${v} ${k}`).join(", ")}), rebuilt ${fdate(u.built)}.</p>` : "") +
       `<p class="hint">Thresholds live in <a href="${GH}/blob/HEAD/config/settings.yaml" target="_blank" rel="noopener">config/settings.yaml</a>.</p>`;
   },

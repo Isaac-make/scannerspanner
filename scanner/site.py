@@ -2,6 +2,10 @@
 
 Pages has no directory listings, so every scan / lookup / backtest refreshes this
 index from the files already written under data/.
+
+payload() is pure apart from reading data/; build() validates it and writes it atomically.
+The commerce ladder (every ticker in config/universe.yaml) becomes `commerce.cards`, see
+scanner/dashboard.py. `python -m scanner site --check` builds and validates without writing.
 """
 from __future__ import annotations
 
@@ -10,6 +14,7 @@ import json
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Optional
 
 from .config import DATA_DIR, ROOT, settings
 
@@ -52,9 +57,25 @@ def _logged(kind: str, limit: int = 40) -> list[dict]:
     return out
 
 
-def build() -> Path:
+def _commerce_counts(com: Optional[dict]) -> dict:
+    """History columns for a run with a commerce ladder (None for older runs)."""
+    if not com:
+        return {"commerce_found": None, "commerce_watch": None, "commerce_retry": None, "commerce_alerts": None}
+    recs = com.get("records") or []
+    return {"commerce_found": sum(bool(r.get("discovery")) for r in recs),
+            "commerce_watch": len(com.get("watch") or []),
+            "commerce_retry": sum((r.get("layer_b") or {}).get("status") == "SKIPPED" for r in recs),
+            "commerce_alerts": len(com.get("alerts") or [])}
+
+
+def payload(commerce_run: Optional[dict] = None) -> dict:
+    """Everything the page reads. `commerce_run` = an in-memory commerce.scan() result (the dry
+    run uses it to check the payload without writing a run file); otherwise the newest run file
+    that has a commerce ladder is used."""
+    from . import dashboard, state
+    from .config import universe as universe_cfg
     runs = sorted((DATA_DIR / "runs").glob("*.json"), reverse=True)
-    history, latest = [], None
+    history, latest, com_run = [], None, None
     for i, p in enumerate(runs[:60]):
         d = _read(p)
         if not d:
@@ -78,6 +99,9 @@ def build() -> Path:
             row = {"candidates": len(evs), "top_score": None,
                    "alerts": sum(v in ("UNDENIABLE", "CONTRARIAN_TURNAROUND") for v in verdicts),
                    "late": verdicts.count("LATE_ENTRY"), "retry": verdicts.count("DATA_UNAVAILABLE_RETRY")}
+        if com_run is None and d.get("commerce"):
+            com_run = (p.stem, d.get("timestamp"), d)
+        row.update(_commerce_counts(d.get("commerce")))
         history.append({"date": p.stem, "timestamp": d.get("timestamp"), "mode": d.get("mode", "gates"), **row,
                         "exit_events": len(d.get("exit_events", [])),
                         "runtime_sec": (d.get("meta") or {}).get("runtime_sec")})
@@ -104,6 +128,13 @@ def build() -> Path:
 
     cfg = settings()
     m, v, ip = cfg["materiality"], cfg["velocity"], cfg["information_parity"]
+    now = datetime.now(timezone.utc)
+    if commerce_run is not None:
+        com_run = (now.date().isoformat(), now.isoformat(), {"commerce": commerce_run, "meta": {"dry_run": True}})
+    companies = universe_cfg()
+    commerce = dashboard.commerce_block(com_run[2] if com_run else None, com_run[0] if com_run else None,
+                                        com_run[1] if com_run else None, companies, state.load(state.PATH),
+                                        cfg["commerce"], now.date())
     data = {
         "generated": datetime.now(timezone.utc).isoformat(),
         "rules": {"cap_min": m["min_market_cap"], "cap_max": m["max_market_cap"],
@@ -118,15 +149,44 @@ def build() -> Path:
                   "markers": cfg["markers"],
                   "peak_days": v["max_peak_age_days"], "plateau_days": v["plateau_max_peak_age_days"],
                   "plateau_lift": v["plateau_min_window_lift_pct"],
-                  "serpapi_per_run": cfg["serpapi"]["max_calls_per_run"]},
+                  "serpapi_per_run": cfg["serpapi"]["max_calls_per_run"],
+                  "serpapi_per_month": cfg["serpapi"]["max_calls_per_month"],
+                  "commerce": cfg["commerce"]},
+        "commerce": commerce,
         "serpapi": _serpapi_usage(),
         "universe": {"built": uni.get("built"), "count": uni.get("count"),
                      "by_region": _regions(uni.get("stocks", []))} if uni else None,
         "latest": latest, "history": history, "signals": signals, "positions": positions,
         "backtests": _logged("backtest"), "lookups": _logged("lookup"), "ledger": _ledger(),
     }
-    SITE.parent.mkdir(parents=True, exist_ok=True)
-    SITE.write_text(json.dumps(data, indent=1, default=str), encoding="utf-8")
+    return dashboard.clean(json.loads(json.dumps(data, default=str)))
+
+
+def check(commerce_run: Optional[dict] = None) -> tuple[dict, list[str]]:
+    """Build the payload and list its problems; writes nothing."""
+    from . import dashboard
+    from .config import universe
+    data = payload(commerce_run)
+    expected = {c["ticker"] for c in universe()} if data.get("commerce") else None
+    return data, dashboard.validate(data, expected)
+
+
+def summary(data: dict, problems: list[str]) -> str:
+    com = data.get("commerce") or {}
+    counts = ", ".join(f"{k} {v}" for k, v in (com.get("counts") or {}).items() if v)
+    return (f"dashboard payload: {len(com.get('cards') or [])} commerce cards ({counts or 'none'}), "
+            f"{len(data.get('history') or [])} history rows, {(data.get('ledger') or {}).get('total', 0)} ledger rows, "
+            f"{len(problems)} problem(s)" + "".join(f"\n  - {p}" for p in problems))
+
+
+def build() -> Path:
+    from . import dashboard
+    from .state import atomic_write_text
+    data = payload()
+    problems = dashboard.validate(data)
+    for p in problems:
+        log.warning("site.json: %s", p)
+    atomic_write_text(SITE, json.dumps(data, indent=1, allow_nan=False))
     return SITE
 
 

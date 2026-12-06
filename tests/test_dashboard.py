@@ -1,0 +1,291 @@
+"""Dashboard serializer for the commerce ladder: every ticker in config/universe.yaml becomes a
+valid card (5 gate bars), the payload is strict JSON, and the daily workflow rebuilds it."""
+import json
+from datetime import date
+from pathlib import Path
+
+import pytest
+import yaml
+
+from scanner import __main__ as cli, dashboard, site, state
+from scanner.config import ROOT, universe
+
+TODAY = date(2026, 12, 6)
+UNI = universe()
+TICKERS = [c["ticker"] for c in UNI]
+
+EARN_OK = {"status": "OK", "earnings_utc": "2027-01-11T21:00:00+00:00", "t48_exit_utc": "2027-01-08T21:00:00+00:00",
+           "rolled_from_weekend": True, "source": "get_earnings_dates"}
+LAG_PASS = {"status": "PASS", "price_volume": {"status": "OK", "price": 12.5, "move_30d_pct": 4.2, "volume_ratio": 1.1},
+            "news": {"status": "PASS", "stories": 0}, "reason": None}
+
+
+def base(t, **kw):
+    co = next(c for c in UNI if c["ticker"] == t)
+    return {"ticker": t, "name": co["name"], "channel": co["channel"], "layer_a": None, "layer_b": None,
+            "layer_c": None, "discovery": None, "detail": None, "sources_ok": 1, "outcome": None, **kw}
+
+
+def prescreen(t, status, trends=None, reason=None):
+    return {"term": t, "geo": "GB" if t.endswith(".L") else "US",
+            "prescreen": {"status": "SIGNAL" if status != "WEAK" or trends else "WEAK", "matched": [f"{t} restock"]},
+            "trends": trends, "status": status, "reason": reason}
+
+
+def records() -> list[dict]:
+    """One record per universe ticker, covering every outcome shape commerce.run produces."""
+    special = {
+        # US WATCH: SEC revenue, earnings + T-48h, USD sizing
+        "ELF": base("ELF", layer_b=prescreen("ELF", "SIGNAL", {"status": "SIGNAL", "ratio": 2.6, "recent": 61}),
+                    layer_c={"status": "CONFIRMED", "positive_authors": 7, "negative_authors": 0, "brand": "e.l.f."},
+                    discovery="SEARCH_SURGE", detail="'e.l.f.' US 7-day trends x2.6", lag=LAG_PASS,
+                    revenue={"value": 1.3e9, "currency": "USD", "source": "SEC_VERIFIED", "basis": "annual",
+                             "value_usd": 1.3e9, "band": "LOW"},
+                    earnings=EARN_OK, outcome="WATCH", alert=True, alert_skip=None,
+                    sizing={"status": "OK", "shares": 101, "price": 12.5, "currency": "USD", "quoted_in": "USD",
+                            "budget": 1270.0, "cost": 1262.5, "note": "£1,000 = $1,270 at 1.2700 (GBPUSD=X)",
+                            "fx_source": "GBPUSD=X"}),
+        # UK WATCH via Shopify stockout: CONFIG_ESTIMATE, pence sizing, earnings missing
+        "W7L.L": base("W7L.L", layer_a={"status": "OK", "reason": None, "products": 93, "events": [{"kind": "HERO_VARIANT"}]},
+                      layer_c={"status": "UNCONFIRMED", "positive_authors": 2, "negative_authors": 0, "brand": "W7"},
+                      discovery="DTC_STOCKOUT", detail="HERO_VARIANT Fresh Face / Light out 3 runs at 4.99",
+                      lag={**LAG_PASS, "price_volume": {"status": "OK", "price": 167.6, "move_30d_pct": -6.9, "volume_ratio": 1.03}},
+                      revenue={"value": 96.3e6, "currency": "GBP", "source": "CONFIG_ESTIMATE", "basis": "config",
+                               "value_usd": 122.3e6, "band": "HIGH"},
+                      earnings={"status": "DATA_MISSING", "reason": "missing"}, outcome="WATCH", alert=False,
+                      alert_skip="social UNCONFIRMED: watching, not pushed",
+                      sizing={"status": "OK", "shares": 596, "price": 1.676, "currency": "GBP", "quoted_in": "GBp",
+                              "budget": 1000.0, "cost": 998.9, "note": "£1,000", "fx_source": None}),
+        "COCO": base("COCO", layer_a={"status": "INVENTORY_UNAVAILABLE", "reason": "bot_blocked (HTTP 429)", "products": None, "events": []},
+                     layer_b=prescreen("COCO", "WEAK"), routed_from_a=True,
+                     outcome="INVENTORY_UNAVAILABLE -> SEARCH WEAK"),
+        "FNKO": base("FNKO", layer_b=prescreen("FNKO", "SKIPPED", reason="serpapi: run cap of 3 reached"),
+                     outcome="SEARCH SKIPPED"),
+        "CARD.L": base("CARD.L", layer_b=prescreen("CARD.L", "WEAK", {"status": "WEAK", "ratio": 1.2, "recent": 43.4}),
+                       outcome="SEARCH WEAK"),
+        "CROX": base("CROX", layer_b=prescreen("CROX", "SIGNAL", {"status": "SIGNAL", "ratio": 3.1, "recent": 80}),
+                     discovery="SEARCH_SURGE", detail="x3.1",
+                     lag={"status": "FAIL", "price_volume": {"status": "OK", "price": 90.0, "move_30d_pct": 22.0,
+                                                             "volume_ratio": 2.4}, "news": None,
+                          "reason": "price already moved +22.0% in 30d"},
+                     outcome="REJECTED_LAG: price already moved +22.0% in 30d"),
+        "LULU": base("LULU", layer_b=prescreen("LULU", "SIGNAL", {"status": "SIGNAL", "ratio": 2.2, "recent": 50}),
+                     discovery="SEARCH_SURGE", detail="x2.2", lag=LAG_PASS,
+                     layer_c={"status": "CONFIRMED", "positive_authors": 9, "negative_authors": 0},
+                     revenue={"value": 10.6e9, "currency": "USD", "source": "SEC_VERIFIED", "value_usd": 10.6e9,
+                              "band": "TOO_LARGE"}, outcome="REJECTED_SCALE: trailing revenue $10.6B too large to move"),
+        "HNST": base("HNST", layer_a={"status": "OK", "reason": None, "products": 204, "events": []}, outcome="NO_STOCKOUT"),
+        "YETI": {"ticker": "YETI", "name": "YETI Holdings", "channel": "WHOLESALE_ONLY", "discovery": None,
+                 "sources_ok": 0, "outcome": "NOT_CHECKED (time budget)"},
+        "BBW": {"ticker": "BBW", "name": "Build-A-Bear", "channel": "WHOLESALE_ONLY", "discovery": None,
+                "sources_ok": 0, "outcome": "DATA_MISSING (error: KeyError)"},
+        "ODD": base("ODD", layer_b=prescreen("ODD", "SIGNAL", {"status": "SIGNAL", "ratio": 2.4, "recent": 40}),
+                    discovery="SEARCH_SURGE", detail="x2.4",
+                    lag={"status": "DATA_MISSING", "price_volume": {"status": "DATA_MISSING", "price": float("nan"),
+                                                                    "reason": "too few closes"},
+                         "news": {"status": "PASS", "stories": 0}, "reason": None},
+                    layer_c={"status": "NEGATIVE", "positive_authors": 3, "negative_authors": 4},
+                    outcome="REJECTED_SOCIAL: recall / delay / discontinued chatter"),
+    }
+    out = []
+    for t in TICKERS:
+        out.append(special.get(t) or base(t, layer_b=prescreen(t, "WEAK"), outcome="SEARCH WEAK"))
+    return out
+
+
+def com_result(recs=None):
+    recs = recs or records()
+    return {"records": recs, "watch": [r for r in recs if r.get("outcome") == "WATCH"],
+            "alerts": [r for r in recs if r.get("alert")], "ledger_rows": [], "pruned": ["OLD"],
+            "sources_ok": sum(r.get("sources_ok", 0) for r in recs), "fx": [1.27, "GBPUSD=X"],
+            "serpapi_month": {"month": "2026-12", "calls": 3, "recent": []}}
+
+
+@pytest.fixture
+def data_dir(tmp_path, monkeypatch):
+    """site.py reads data/ only: point it (and the state file) at a temp folder."""
+    monkeypatch.setattr(site, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(site, "SITE", tmp_path / "site.json")
+    monkeypatch.setattr(state, "PATH", tmp_path / "state.json")
+    monkeypatch.setattr(site, "_ledger", lambda limit=200: {"rows": [], "summary": None, "as_of": None, "total": 0})
+    monkeypatch.setattr(site, "_serpapi_usage", lambda: {"month": "2026-12", "calls": 3, "monthly_cap": 100})
+    (tmp_path / "runs").mkdir()
+    state.save({"watch": {"ELF": {"first_seen": "2026-12-06", "last_seen": "2026-12-06", "layer": "SEARCH_SURGE",
+                                  "detail": "x2.6", "alerted_at": "2026-12-06"}}}, tmp_path / "state.json")
+    return tmp_path
+
+
+def write_run(d: Path, com: dict, day="2026-12-06", dry=False):
+    (d / "runs" / f"{day}.json").write_text(json.dumps({
+        "timestamp": f"{day}T11:04:00+00:00", "mode": "markers", "meta": {"dry_run": dry, "runtime_sec": 300},
+        "hits": [], "dropped_low": [], "unmatched_top": [], "commerce": com, "positions": [], "exit_events": []},
+        default=str), encoding="utf-8")
+
+
+# ================================================================ serializer: all 36 tickers
+def test_universe_is_the_36_ticker_commerce_universe():
+    assert len(TICKERS) == 36 and sum(t.endswith(".L") for t in TICKERS) == 6
+
+
+def test_payload_has_a_valid_card_for_every_one_of_the_36_tickers(data_dir):
+    write_run(data_dir, com_result())
+    data = site.payload()
+    assert dashboard.validate(data, set(TICKERS)) == []
+    text = json.dumps(data, allow_nan=False)  # strict JSON: no NaN / Infinity
+    back = json.loads(text)
+    cards = back["commerce"]["cards"]
+    assert sorted(c["ticker"] for c in cards) == sorted(TICKERS)
+    assert sum(back["commerce"]["counts"].values()) == 36
+    for c in cards:
+        assert [g["name"] for g in c["gates"]] == list(dashboard.GATES)
+        assert all(g["status"] in dashboard.GATE_STATUSES and g["summary"] for g in c["gates"])
+        assert c["market"] == ("UK" if c["ticker"].endswith(".L") else "US")
+    u = back["commerce"]["universe"]
+    assert (u["total"], u["us"], u["uk"]) == (36, 30, 6)
+    assert set(u["config_revenue"]) >= {"FEVR.L", "DOCS.L", "CARD.L", "W7L.L", "WINE.L", "REVB.L"}
+    assert back["commerce"]["in_universe_not_in_run"] == [] and back["commerce"]["in_run_not_in_universe"] == []
+
+
+def test_cards_sort_actionable_first(data_dir):
+    write_run(data_dir, com_result())
+    v = [c["verdict"] for c in site.payload()["commerce"]["cards"]]
+    order = [dashboard.VERDICTS.index(x) for x in v]
+    assert order == sorted(order) and v[0] == "WATCH"
+
+
+# ================================================================ gate bars per layer
+def cards_by_ticker():
+    return {c["ticker"]: c for c in (dashboard.card(r) for r in records())}
+
+
+def statuses(c):
+    return [g["status"] for g in c["gates"]]
+
+
+def test_us_watch_passes_every_gate_with_sec_tag_t48_and_usd_size():
+    c = cards_by_ticker()["ELF"]
+    assert c["verdict"] == "WATCH" and statuses(c) == ["NOT_RUN", "PASS", "PASS", "PASS", "PASS"]
+    assert c["revenue"]["source"] == "SEC_VERIFIED" and "SEC_VERIFIED" in c["gates"][3]["summary"]
+    assert "T-48h exit 2027-01-08T21:00Z" in c["gates"][4]["summary"] and "rolled back" in c["gates"][4]["summary"]
+    assert c["sizing"]["currency"] == "USD" and c["sizing"]["shares"] == 101
+
+
+def test_uk_watch_uses_config_estimate_and_pence_sizing_and_amber_for_missing_data():
+    c = cards_by_ticker()["W7L.L"]
+    assert c["verdict"] == "WATCH" and c["market"] == "UK"
+    assert statuses(c) == ["PASS", "NOT_RUN", "WATCH", "PASS", "DATA_MISSING"]  # social UNCONFIRMED = amber WATCH
+    assert c["revenue"]["source"] == "CONFIG_ESTIMATE"
+    assert (c["sizing"]["currency"], c["sizing"]["quoted_in"], c["sizing"]["price"]) == ("GBP", "GBp", 1.676)
+    assert c["earnings"]["status"] == "DATA_MISSING"
+
+
+@pytest.mark.parametrize("ticker,verdict,gate_statuses", [
+    ("COCO", "INVENTORY_UNAVAILABLE", ["INVENTORY_UNAVAILABLE", "FAIL", "NOT_RUN", "NOT_RUN", "NOT_RUN"]),
+    ("FNKO", "RETRY", ["NOT_RUN", "SKIPPED", "NOT_RUN", "NOT_RUN", "NOT_RUN"]),
+    ("CARD.L", "NO_SIGNAL", ["NOT_RUN", "FAIL", "NOT_RUN", "NOT_RUN", "NOT_RUN"]),
+    ("CROX", "REJECTED", ["NOT_RUN", "PASS", "NOT_RUN", "FAIL", "NOT_RUN"]),
+    ("LULU", "REJECTED", ["NOT_RUN", "PASS", "PASS", "FAIL", "NOT_RUN"]),
+    ("HNST", "NO_SIGNAL", ["FAIL", "NOT_RUN", "NOT_RUN", "NOT_RUN", "NOT_RUN"]),
+    ("YETI", "NOT_CHECKED", ["NOT_RUN"] * 5),
+    ("BBW", "DATA_MISSING", ["NOT_RUN"] * 5),
+    ("ODD", "REJECTED", ["NOT_RUN", "PASS", "FAIL", "DATA_MISSING", "NOT_RUN"]),
+])
+def test_every_outcome_maps_to_the_right_bars(ticker, verdict, gate_statuses):
+    c = cards_by_ticker()[ticker]
+    assert c["verdict"] == verdict and statuses(c) == gate_statuses
+
+
+def test_gate_summaries_say_why():
+    c = cards_by_ticker()
+    assert "bot_blocked (HTTP 429)" in c["COCO"]["gates"][0]["summary"]
+    assert "run cap of 3 reached" in c["FNKO"]["gates"][1]["summary"]
+    assert "×1.2 in GB" in c["CARD.L"]["gates"][1]["summary"]
+    assert "TOO_LARGE" in c["LULU"]["gates"][3]["summary"]
+    assert "+22.0%" in c["CROX"]["gates"][3]["summary"]
+
+
+def test_nan_from_yfinance_becomes_null():
+    c = cards_by_ticker()["ODD"]
+    assert c["price"] is None
+    json.dumps(c, allow_nan=False)
+
+
+# ================================================================ validator catches bad payloads
+def test_validator_flags_missing_tickers_bad_status_duplicates_and_thin_watch_cards(data_dir):
+    write_run(data_dir, com_result())
+    data = site.payload()
+    cards = data["commerce"]["cards"]
+    cards[1]["gates"][0]["status"] = "GREEN"
+    cards.append(dict(cards[2]))
+    watch = next(c for c in cards if c["verdict"] == "WATCH")
+    watch["revenue"] = None
+    data["broken"] = float("nan")
+    errs = dashboard.validate(data, set(TICKERS) | {"NEW.L"})
+    joined = "\n".join(errs)
+    for needle in ("not valid JSON", "unknown status 'GREEN'", "duplicate card", "without a revenue source tag",
+                   "missing ['NEW.L']"):
+        assert needle in joined
+
+
+def test_no_commerce_run_yet_is_valid_but_flagged_when_tickers_expected(data_dir):
+    data = site.payload()
+    assert data["commerce"] is None and dashboard.validate(data) == []
+    assert dashboard.validate(data, set(TICKERS)) == ["no commerce block, but tickers were expected"]
+
+
+# ================================================================ build / check / dry run
+def test_build_writes_strict_json_atomically_and_history_counts_commerce(data_dir):
+    write_run(data_dir, com_result())
+    path = site.build()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["commerce"]["date"] == "2026-12-06" and len(data["commerce"]["cards"]) == 36
+    h = data["history"][0]
+    assert (h["commerce_found"], h["commerce_watch"], h["commerce_retry"], h["commerce_alerts"]) == (5, 2, 1, 1)  # ELF, W7L.L, CROX, LULU, ODD
+    assert data["commerce"]["watch_active"][0]["ticker"] == "ELF" and data["commerce"]["watch_active"][0]["expires"] == "2026-12-20"
+    assert data["rules"]["commerce"]["sizing"]["target_position_gbp"] == 1000
+    assert not list(data_dir.glob("*.tmp")) and not list(data_dir.glob("tmp*"))
+
+
+def test_site_check_validates_without_writing(data_dir, capsys):
+    write_run(data_dir, com_result())
+    assert cli.main(["site", "--check"]) == 0
+    out = capsys.readouterr().out
+    assert "36 commerce cards" in out and "0 problem(s)" in out
+    assert not (data_dir / "site.json").exists()
+
+
+def test_site_check_fails_when_a_universe_ticker_has_no_card(data_dir, capsys):
+    write_run(data_dir, com_result([r for r in records() if r["ticker"] != "REVB.L"]))
+    assert cli.main(["site", "--check"]) == 1
+    assert "missing ['REVB.L']" in capsys.readouterr().out
+
+
+def test_dry_run_payload_uses_the_in_memory_result_and_writes_nothing(data_dir):
+    data, problems = site.check(commerce_run=com_result())
+    assert problems == [] and data["commerce"]["dry_run"] is True and len(data["commerce"]["cards"]) == 36
+    assert not (data_dir / "site.json").exists()
+
+
+def test_newest_run_with_a_commerce_ladder_is_shown(data_dir):
+    write_run(data_dir, com_result(), day="2026-12-05")
+    (data_dir / "runs" / "2026-12-06.json").write_text(json.dumps({"timestamp": "2026-12-06T11:00:00+00:00",
+                                                                   "mode": "markers", "hits": []}), encoding="utf-8")
+    assert site.payload()["commerce"]["date"] == "2026-12-05"
+
+
+# ================================================================ workflow regenerates the payload
+def test_daily_workflow_rebuilds_and_checks_the_dashboard_at_11_utc():
+    wf = yaml.safe_load((ROOT / ".github/workflows/daily-scan.yml").read_text(encoding="utf-8"))
+    on = wf.get("on") or wf.get(True)  # PyYAML reads the `on:` key as True
+    assert on["schedule"][0]["cron"] == "0 11 * * *"
+    assert wf["permissions"]["contents"] == "write"
+    steps = wf["jobs"]["scan"]["steps"]
+    runs = [s.get("run", "") for s in steps]
+    i_scan = next(i for i, r in enumerate(runs) if 'python -m scanner "$@"' in r)
+    i_build = next(i for i, r in enumerate(runs) if r.strip() == "python -m scanner site")
+    i_check = next(i for i, r in enumerate(runs) if r.strip() == "python -m scanner site --check")
+    i_commit = next(i for i, s in enumerate(steps) if s.get("uses") == "./.github/actions/commit-data")
+    assert i_scan < i_build < i_check < i_commit
+    assert steps[i_build]["if"].startswith("always()") and "dry_run" in steps[i_build]["if"]
+    assert steps[i_check]["if"] == "always()" and steps[i_commit]["if"] == "always()"
+    assert "[skip ci]" in steps[i_commit]["with"]["message"]

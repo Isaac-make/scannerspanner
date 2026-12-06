@@ -44,6 +44,15 @@ jobs:
           set -- scan
           if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
           python -m scanner "$@"
+      # The scan rebuilds data/site.json itself; this repeats it even if the scan step failed
+      # half-way, so the dashboard always matches state.json and scan_log.md. A dry run only
+      # validates (writes nothing, so nothing is committed).
+      - name: Rebuild dashboard data (data/site.json)
+        if: always() && inputs.dry_run != true
+        run: python -m scanner site
+      - name: Check dashboard payload
+        if: always()
+        run: python -m scanner site --check
       - uses: ./.github/actions/commit-data
         if: always()
         with:
