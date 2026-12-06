@@ -1,8 +1,6 @@
 """CLI.
 
-  python -m scanner scan                       # daily: position monitor + tag anomaly ranking (the Action)
-  python -m scanner verify --tag "Halo Glow" --ticker ELF   # evidence dossier for one tag + ticker
-  python -m scanner tags-seed                  # print tags seeded from config/universe.yaml
+  python -m scanner scan                       # daily: position monitor + buying-intent markers + paper ledger
   python -m scanner universe                   # rebuild + preview the NASDAQ/NYSE/LSE consumer universe
   python -m scanner lookup "Product" [--ticker T --msrp 29.99 --asin B0XXXX --url https://...]
   python -m scanner --backtest --ticker CROX --product HEYDUDE --as-of-date 2026-09-25
@@ -20,7 +18,6 @@ import logging
 import os
 import sys
 from datetime import date, datetime, timezone
-from pathlib import Path
 
 from . import notify, report
 from .context import Context
@@ -42,56 +39,43 @@ def _repo_url() -> str | None:
 
 
 def cmd_scan(args) -> int:
-    """Daily run: position monitor first, then the tag-first anomaly ranker."""
+    """Daily run: position monitor first, then marker-first discovery + paper ledger."""
     import time
-    from . import rank
+    from . import ledger, markers
     from .config import settings
     from .monitor import run_monitor
     from .sources import serpapi
 
     started = time.time()
-    rc = settings()["rank"]
-    hard_deadline = started + settings()["runtime"]["max_minutes"] * 60
-    soft_deadline = min(hard_deadline, started + rc["soft_budget_minutes"] * 60)
+    mc = settings()["markers"]
+    deadline = started + mc["soft_budget_minutes"] * 60
 
-    # Position monitor first: exit alerts must never be starved by the ranker's time budget.
+    # Position monitor first: exit alerts must never be starved by discovery's time budget.
     reports, events = run_monitor()
 
-    result = rank.run(soft_deadline, hard_deadline)
-    meta = {"runtime_sec": round(time.time() - started),
-            "soft_budget_minutes": rc["soft_budget_minutes"], "hard_budget_minutes": settings()["runtime"]["max_minutes"],
-            "serpapi_credits_this_run": serpapi.run_calls(), "serpapi_credits_this_month": serpapi.usage()["calls"]}
-    info = report.write_rank(result, reports, events, meta)
+    result = markers.scan(deadline)
+    today = datetime.now(timezone.utc).date()
+    result["hits"] = markers.attach_prices(result["hits"], markers.prices(sorted({h["ticker"] for h in result["hits"]}), today))
+    alerted = {h["ticker"] for h in markers.to_alert(result["hits"])}
+    # A dry run never writes ledger rows: they would start the cooldown and swallow tomorrow's real push.
+    rows = [] if args.dry_run else ledger.append(result["hits"], today, mc["ledger_cooldown_days"], alerted)
+    new_keys = {(r["ticker"], r["phrase"]) for r in rows}
+    review = ledger.review(today)
+    meta = {"runtime_sec": round(time.time() - started), "soft_budget_minutes": mc["soft_budget_minutes"],
+            "serpapi_credits_this_run": serpapi.run_calls(), "serpapi_credits_this_month": serpapi.usage()["calls"],
+            "ledger_summary": review.get("summary")}
+    info = report.write_markers(result, rows, reports, events, meta)
 
-    _summary("## Top tags\n\n" + report.ranked_table(result["ranked"]) + "\n### Source status\n\n"
+    _summary("## Marker hits\n\n" + report.markers_table(result["hits"]) + "\n### Source status\n\n"
              + report.status_table(result["source_status"]))
     if not args.dry_run:
-        notify.alert_ranked(result["ranked"], rc["alert_min_score"], _repo_url())
+        # only NEW ledger rows are pushed, so a persisting hit doesn't ping every day
+        notify.alert_markers([h for h in result["hits"] if (h["ticker"], h["phrase"]) in new_keys], _repo_url())
     if events:
         _summary("## Exit events\n\n" + "\n".join(f"- **{e['type']}** {e['ticker']}: {e['message']}" for e in events))
         if not args.dry_run:
             notify.alert_exits(events, _repo_url())
     logging.info("scan done in %ss: %s", meta["runtime_sec"], info)
-    return 0
-
-
-def cmd_verify(args) -> int:
-    from . import verify
-    if not (args.tag and args.ticker):
-        print("verify needs --tag and --ticker", file=sys.stderr)
-        return 2
-    dossier = verify.build(args.tag, args.ticker)
-    jp, _ = verify.save(dossier)
-    _summary(verify.markdown(dossier) + f"\nSaved: `{Path(jp).name}`\n")
-    return 0
-
-
-def cmd_tags_seed(args) -> int:
-    """Print tags seeded from universe.yaml (does not overwrite config/tags.yaml)."""
-    import yaml
-    from .config import universe
-    from .tags import seed_from_universe
-    print(yaml.safe_dump({"tags": seed_from_universe(universe())}, sort_keys=False, allow_unicode=True, width=110))
     return 0
 
 
@@ -173,13 +157,11 @@ def main(argv: list[str] | None = None) -> int:
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     p = argparse.ArgumentParser(prog="scanner", description="Social Arbitrage Stock Scanner")
     p.add_argument("command", nargs="?", default=None,
-                   choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site",
-                            "verify", "tags-seed"])
+                   choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
     p.add_argument("--ticker")
-    p.add_argument("--tag", help="verify: consumer tag from config/tags.yaml (or any search term)")
     p.add_argument("--thesis", choices=["growth", "turnaround"],
                    help="track add: turnaround = full exit 48h before earnings")
     p.add_argument("--product")
@@ -205,10 +187,6 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_lookup(args)
     if args.command == "monitor":
         return cmd_monitor(args)
-    if args.command == "verify":
-        return cmd_verify(args)
-    if args.command == "tags-seed":
-        return cmd_tags_seed(args)
     if args.command == "track":
         args.action = args.arg
         if args.action not in ("add", "remove", "list", None):

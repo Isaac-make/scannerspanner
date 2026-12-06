@@ -165,7 +165,6 @@ body.sheet-open { overflow: hidden; }
     <div class="side-foot">
       <div class="cap">Run on GitHub</div>
       <a id="lnk-scan" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Run a scan</a>
-      <a id="lnk-verify" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg>Verify a tag</a>
       <a id="lnk-lookup" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Check a product</a>
       <a id="lnk-backtest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Backtest</a>
       <a id="lnk-track" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Track a position</a>
@@ -182,6 +181,7 @@ body.sheet-open { overflow: hidden; }
 "use strict";
 const VIEWS = [
   ["today", "Today", '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],
+  ["ledger", "Paper ledger", '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/>'],
   ["signals", "Signals", '<path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/>'],
   ["positions", "Positions", '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'],
   ["backtests", "Backtests", '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'],
@@ -207,7 +207,6 @@ const GH = `https://github.com/${REPO}`;
 const wf = f => `${GH}/actions/workflows/${f}`;
 document.getElementById("lnk-scan").href = wf("daily-scan.yml");
 document.getElementById("lnk-lookup").href = wf("manual-lookup.yml");
-document.getElementById("lnk-verify").href = wf("verify.yml");
 document.getElementById("lnk-backtest").href = wf("backtest.yml");
 document.getElementById("lnk-track").href = wf("track-position.yml");
 
@@ -277,7 +276,10 @@ const empty = (t, s, btn = "") => `<div class="card empty"><b>${t}</b>${s}${btn 
 
 const R = {
   today() {
-    if (D.latest && D.latest.mode === "rank") return R.ranked();
+    if (D.latest && D.latest.mode === "markers") return R.markers();
+    if (D.latest && D.latest.mode === "rank") return head("Today", "The tag ranker has been retired.") +
+      empty("Waiting for the first marker scan", "The daily run now scans posts for buying-intent markers. Results appear here after the next 11:00 UTC run.",
+        `<a class="btn primary" href="${wf("daily-scan.yml")}" target="_blank" rel="noopener">Run a scan on GitHub</a>`);
     const L = D.latest, h = D.history || [];
     if (!L) return head("Today", "Daily scan of every consumer stock on NASDAQ, NYSE and the LSE.") +
       empty("No scan has run yet", "The daily scan runs at 11:00 UTC. You can also start one by hand.",
@@ -307,31 +309,46 @@ const R = {
       <div class="section-head"><h3>Candidates checked</h3><span class="hint">Tap one to see each gate · bars: green pass, red fail, amber retry</span></div>
       ${SRC.today.length ? `<div class="tiles">${SRC.today.map((e, i) => tile(e, i, "today")).join("")}</div>` : empty("No candidates", "Nothing reached the gates on this run.")}`;
   },
-  ranked() {
-    const L = D.latest, meta = L.meta || {}, rk = L.ranked || [], st = meta.source_status || {};
-    const r = D.rules, hits = rk.filter(x => x.score >= r.rank_alert && !(x.flags || []).some(f => f === "LATE" || f === "NO_PRICE_DATA"));
+  markers() {
+    const L = D.latest, meta = L.meta || {}, hits = L.hits || [], st = meta.source_status || {};
+    const push = hits.filter(h => h.confidence === "high" && !(h.flags || []).includes("NO_PRICE_DATA"));
     const sc = { SIGNAL: "up", WEAK: "flat", DATA_MISSING: "warn", NOT_CHECKED: "flat" };
-    const chip = (s, txt) => `<span class="badge ${sc[s] || "flat"}" title="${esc(s)}">${esc(txt ?? s)}</span>`;
-    const rows = rk.map(x => {
-      const c = x.components || {};
-      const tick = (x.tickers || []).map(t => `<b>${esc(t.ticker)}</b> <span class="hint">${esc(t.exposure)}${t.move_30d_pct != null ? ` · ${pct(t.move_30d_pct)}` : ""}</span>${t.late ? ' <span class="badge warn">LATE</span>' : ""}${t.move_30d_pct == null ? ' <span class="badge warn">no price</span>' : ""}`).join("<br>");
-      return `<tr><td>${x.rank}</td><td><b>${esc(x.tag)}</b><br><span class="hint">${esc(x.type)}</span></td>
-        <td><b>${x.score}</b><div class="hint">${Math.round(100 * x.coverage)}% data</div></td><td>${tick}</td>
-        ${["search", "social", "retail", "consensus"].map(k => `<td>${chip((c[k] || {}).status, `${(c[k] || {}).points ?? 0}`)}</td>`).join("")}</tr>`;
-    }).join("");
-    const srcRows = Object.entries(st).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${v.SIGNAL}</td><td>${v.WEAK}</td><td>${v.DATA_MISSING}</td><td>${v.NOT_CHECKED}</td>
-      <td class="hint">${Object.entries(v.missing_reasons || {}).map(([w, n]) => `${esc(w)} ×${n}`).join(", ") || "—"}</td></tr>`).join("");
-    return head("Today", `Tag ranking ${fdate(L.timestamp)} · ${ago(L.timestamp)}`) +
-      `<section class="hero ${hits.length ? "win" : ""}"><div>
-        <div class="label">${hits.length ? `Score ${r.rank_alert}+ and not late` : "Zero-noise rule"}</div>
-        <div class="big">${hits.length ? `${hits.length} tag${hits.length > 1 ? "s" : ""} worth verifying` : (rk[0] ? `Top tag: ${esc(rk[0].tag)} (${rk[0].score})` : "No tags scored")}</div>
-        <div class="chips"><span class="chip">${meta.tags_search_checked ?? "—"}/${meta.tags_total ?? "—"} tags searched</span><span class="chip">${meta.tags_fully_checked ?? "—"} fully checked</span>
+    const cc = { high: "up", medium: "blue", low: "flat" };
+    const rows = hits.map(h => `<tr><td><b>${esc(h.ticker)}</b></td><td>${esc(h.phrase)}<div class="hint">matched “${esc(h.alias)}”</div></td>
+      <td><span class="badge ${cc[h.confidence] || "flat"}">${esc(h.confidence)}</span></td>
+      <td>${h.posts} <span class="hint">in ${(h.communities || []).length}</span></td><td class="hint">${esc((h.markers || []).join(", "))}</td>
+      <td>${money(h.entry_price)}</td><td>${pct(h.move_30d_pct)}</td>
+      <td>${(h.flags || []).map(f => `<span class="badge warn">${esc(f)}</span>`).join(" ") || "—"}</td>
+      <td class="hint">${(h.examples || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(" ")}</td></tr>`).join("");
+    const srcRows = Object.entries(st).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td><span class="badge ${sc[v.status] || "flat"}">${esc(v.status)}</span></td>
+      <td>${v.docs ?? 0}</td><td>${v.marker_docs ?? 0}</td><td class="hint">${esc(v.reason || "—")}</td></tr>`).join("");
+    const un = L.unmatched_top || [], low = L.dropped_low || [];
+    return head("Today", `Marker scan ${fdate(L.timestamp)} · ${ago(L.timestamp)}`) +
+      `<section class="hero ${push.length ? "win" : ""}"><div>
+        <div class="label">${push.length ? "High-confidence, priced" : "Zero-noise rule"}</div>
+        <div class="big">${push.length ? `${push.length} hit${push.length > 1 ? "s" : ""} pushed to your phone` : hits.length ? `${hits.length} medium-confidence hit${hits.length > 1 ? "s" : ""}, none pushed` : "No marker hits today"}</div>
+        <div class="chips"><span class="chip">${meta.docs_with_markers ?? "—"} marker posts</span><span class="chip">${meta.repeated_phrases ?? "—"} repeated phrases</span>
+          <span class="chip">${meta.ledger_rows_added ?? 0} new ledger row(s)</span>
           ${meta.runtime_sec ? `<span class="chip">${Math.round(meta.runtime_sec / 60)} min run</span>` : ""}
           <a class="chip" href="${GH}/blob/HEAD/data/scan_log.md" target="_blank" rel="noopener">Scan log ↗</a></div></div></section>
-      <div class="section-head"><h3>Top ${rk.length} tags</h3><span class="hint">Points per part: search ${r.rank_weights.search} · social ${r.rank_weights.social} · retail ${r.rank_weights.retail} · consensus lag ${r.rank_weights.consensus}. Amber = data missing (not weak demand).</span></div>
-      ${rk.length ? `<div class="card"><div class="tscroll"><table><tr><th>#</th><th>Tag</th><th>Score</th><th>Tickers</th><th>Search</th><th>Social</th><th>Retail</th><th>Consensus</th></tr>${rows}</table></div></div>` : empty("No tags scored", "Check the source status below.")}
+      <div class="section-head"><h3>Hits</h3><span class="hint">Repeated phrases from posts with buying-intent markers, matched to config/universe.yaml. Low-confidence matches are dropped.</span></div>
+      ${hits.length ? `<div class="card"><div class="tscroll"><table><tr><th>Ticker</th><th>Phrase</th><th>Confidence</th><th>Posts</th><th>Markers</th><th>Price</th><th>30d</th><th>Flags</th><th>Posts</th></tr>${rows}</table></div></div>` : empty("No hits", "Check the source status below: DATA_MISSING means a source could not be read, not that demand is weak.")}
       <div class="section-head"><h3>Source status</h3><span class="hint">DATA_MISSING is counted apart from weak demand</span></div>
-      <div class="card"><div class="tscroll"><table><tr><th>Source</th><th>Signal</th><th>Weak</th><th>Missing</th><th>Not checked</th><th>Why missing</th></tr>${srcRows}</table></div></div>`;
+      <div class="card"><div class="tscroll"><table><tr><th>Source</th><th>Status</th><th>Documents</th><th>With markers</th><th>Why missing</th></tr>${srcRows}</table></div></div>
+      ${low.length ? `<div class="section-head"><h3>Dropped as low confidence</h3></div><div class="card hint">${low.map(x => `${esc(x.phrase)} → ${esc(x.ticker)} (${x.posts})`).join(" · ")}</div>` : ""}
+      ${un.length ? `<div class="section-head"><h3>Repeated but not in the universe</h3><span class="hint">Candidates to add to config/universe.yaml by hand</span></div><div class="card hint">${un.map(x => `${esc(x.phrase)} (${x.posts})`).join(" · ")}</div>` : ""}`;
+  },
+  ledger() {
+    const L = D.ledger || {}, rows = L.rows || [], sm = L.summary || {};
+    const f = v => v === "pending" ? '<span class="hint">pending</span>' : v == null ? "—" : `<span class="${pcls(v)}">${pct(v)}</span>`;
+    const cell = h => { const x = sm[h] || {}; return kpi(`${parseInt(h)}-day result`, x.n ? pct(x.avg_pct) : "—", x.n ? `${x.n} closed · ${x.hit_rate_pct}% up` : "No rows old enough yet"); };
+    return head("Paper ledger", `Every marker hit is logged once (per ${D.rules.markers.ledger_cooldown_days} days) so forward results can be checked honestly.`,
+      `<a class="btn" href="${GH}/blob/HEAD/data/paper_ledger.csv" target="_blank" rel="noopener">CSV ↗</a>`) +
+      `<div class="grid g4">${kpi("Rows", L.total ?? 0, L.as_of ? `Reviewed ${fdate(L.as_of)}` : "Not reviewed yet")}${["30d", "60d", "90d"].map(cell).join("")}</div>` +
+      (rows.length ? `<div class="card" style="margin-top:16px"><div class="tscroll"><table><tr><th>Date</th><th>Ticker</th><th>Phrase</th><th>Confidence</th><th>Entry</th><th>30d</th><th>60d</th><th>90d</th><th>Pushed</th></tr>
+      ${rows.map(r => { const fw = r.forward || {}; return `<tr><td>${fdate(r.entry_date)}</td><td><b>${esc(r.ticker)}</b></td><td>${esc(r.phrase)}</td><td>${esc(r.confidence)}</td>
+        <td>${r.entry_price ? money(r.entry_price) : '<span class="badge warn">no price</span>'}</td><td>${f(fw["30d"])}</td><td>${f(fw["60d"])}</td><td>${f(fw["90d"])}</td><td>${esc(r.alerted)}</td></tr>`; }).join("")}</table></div></div>`
+        : empty("Ledger is empty", "Rows appear after a daily scan finds a medium- or high-confidence hit."));
   },
   backtestsPreview() {
     if (!(D.backtests || []).length) return "";
@@ -368,41 +385,31 @@ const R = {
   },
   lookups() {
     SRC.lk = D.lookups || [];
-    const ds = D.dossiers || [];
-    const dos = ds.length ? `<div class="section-head"><h3>Verifier dossiers</h3><span class="hint">One tag + ticker, all evidence in one place</span></div>
-      <div class="card" style="margin-bottom:16px"><div class="tscroll"><table><tr><th>When</th><th>Tag</th><th>Ticker</th><th>Score</th><th>Earnings</th><th>Flags</th><th>Gates</th></tr>
-      ${ds.map(d => `<tr><td><a href="${GH}/blob/HEAD/data/${esc(d.file.replace(/\.json$/, ".md"))}" target="_blank" rel="noopener">${fdate(d.generated)}</a></td><td><b>${esc(d.tag)}</b></td><td>${esc(d.ticker)}</td>
-        <td>${d.score ?? "—"} <span class="hint">${d.coverage != null ? Math.round(100 * d.coverage) + "% data" : ""}</span></td>
-        <td>${d.earnings && d.earnings.date ? `${fdate(d.earnings.date)} <span class="hint">(${d.earnings.days} d)</span>` : "—"}</td>
-        <td>${(d.flags || []).map(f => `<span class="badge warn">${esc(f)}</span>`).join(" ") || "—"}</td><td>${badge(d.verdict)}</td></tr>`).join("")}</table></div></div>` : "";
-    return head("Lookups", "Tags you verified by hand, and products checked against the original gates.",
-      `<a class="btn primary" href="${wf("verify.yml")}" target="_blank" rel="noopener">Verify a tag on GitHub</a>`) + dos +
-      ((b) => `<div class="section-head"><h3>Product lookups</h3>${b}</div>`)(
+    return head("Lookups", "Products checked by hand against the original gates.",
       `<a class="btn primary" href="${wf("manual-lookup.yml")}" target="_blank" rel="noopener">Check a product on GitHub</a>`) +
       (SRC.lk.length ? `<div class="tiles">${SRC.lk.map((e, i) => tile(e, i, "lk")).join("")}</div>` : empty("No lookups yet", "Type any product into the lookup workflow and it runs through every gate."));
   },
   history() {
     const h = D.history || [];
     return head("History", "One row per daily scan.") + (h.length ? `<div class="card"><div class="tscroll"><table>
-      <tr><th>Date</th><th>Candidates</th><th>Signals</th><th>Late</th><th>Retry</th><th>Exit alerts</th><th>Run time</th></tr>
+      <tr><th>Date</th><th>Candidates</th><th>Signals</th><th>Late</th><th>Missing / retry</th><th>Exit alerts</th><th>Run time</th></tr>
       ${h.map(r => `<tr><td><a href="${GH}/blob/HEAD/data/runs/${esc(r.date)}.json" target="_blank" rel="noopener">${fdate(r.date)}</a></td><td>${r.candidates}</td>
-        <td>${r.alerts ? `<span class="badge up">${r.alerts}</span>` : "0"}</td><td>${r.late}</td><td>${r.retry}</td><td>${r.exit_events}</td>
+        <td>${r.alerts ? `<span class="badge up">${r.alerts}</span>` : "0"}</td><td>${r.late ?? "—"}</td><td>${r.retry ?? "—"}</td><td>${r.exit_events}</td>
         <td class="hint">${r.runtime_sec ? Math.round(r.runtime_sec / 60) + " min" : "—"}</td></tr>`).join("")}</table></div></div>`
       : empty("No scans yet", "The first daily run will appear here."));
   },
   rules() {
     const r = D.rules, u = D.universe;
-    const W = r.rank_weights;
+    const M = r.markers;
     const rankRows = [
-      ["Tags, not tickers", `Every tag in config/tags.yaml (a product, habit, ingredient or venue) gets a 0–100 score each day; the top ${r.rank_top_n} are listed with the tickers they map to and how exposed each company is (high, medium or diluted).`],
-      ["Search (" + W.search + " pts)", `Google searches over the last ${r.rank_recent_weeks} complete weeks against the same weeks in each of the previous ${r.rank_prior_years} years (5-year history). The unfinished current week is dropped. 8× the seasonal norm earns full points.`],
-      ["Social (" + W.social + " pts)", "Reddit mentions and YouTube uploads in the last 30 days, and whether they are speeding up."],
-      ["Retail friction (" + W.retail + " pts)", "Sell-out and restock reports naming retailers, plus sold-out retailer pages when a tag lists them."],
-      ["Consensus lag (" + W.consensus + " pts)", "How little finance press and analyst coverage links the tag to the stock. It counts only as far as there is real demand, so silence about a dead tag earns nothing."],
-      ["Missing is not weak", "A source that couldn't be reached is DATA_MISSING: it adds no points, shows amber, and lowers the coverage figure. It is never counted as weak demand."],
-      ["Late", `A ticker already up more than ${r.rank_late}% in 30 days is flagged LATE and never pushed.`],
-      ["Alerts", `A push goes out for tags scoring ${r.rank_alert}+ that aren't late. Then run Verify a tag for the full evidence before acting.`],
-      ["Exit rules", `Stop warning at ${r.exit_stop_warn}%, stop loss at ${r.exit_stop_loss}%, sell ${Math.round(100 * r.exit_trim_fraction)}% at +${r.exit_trim}%, sell signals when Wall Street catches on or searches fall ${r.exit_trend_drop}%+ from peak, and a full exit 48h before earnings only for weak-revenue turnarounds.`],
+      ["Markers", "Each day the scan reads recent posts and articles for buying-intent phrases: “sold out”, “restock”, “switched to”, “worth the hype”, “obsessed”. Posts about tickets, tours, stocks, crypto and software are filtered out."],
+      ["Sources", `Shopping subreddits via Arctic Shift (no key), Google News RSS for the US and UK, and up to ${M.serpapi_queries} SerpApi site:reddit.com searches when a key is set. Window: the last ${M.window_days} days.`],
+      ["Repeated phrases", `A product or brand phrase counts only when it appears in at least ${M.min_posts} marker posts across at least ${M.min_communities} communities or outlets.`],
+      ["Matching", "Each phrase is matched to config/universe.yaml. High: a product or brand name matched whole and unambiguous. Medium: a partial or company-name match. Low: a common word, or two companies tie. Low matches are dropped."],
+      ["Missing is not weak", "A source that couldn't be read is DATA_MISSING, shown amber and kept apart from sources that worked but found nothing (WEAK)."],
+      ["Paper ledger", `Every kept hit is appended to data/paper_ledger.csv with the price that day; the same ticker + phrase is logged again only after ${M.ledger_cooldown_days} days. 30/60/90-day results are filled in as the dates pass.`],
+      ["Alerts", "A push goes out only for new high-confidence hits that have price data. Medium hits are logged, not pushed."],
+      ["Exit rules", `Stop warning at ${r.exit_stop_warn}%, stop loss at ${r.exit_stop_loss}%, sell ${Math.round(100 * r.exit_trim_fraction)}% at +${r.exit_trim}%, sell signals when Wall Street catches on or searches fall ${r.exit_trend_drop}%+ from peak, and a full exit 48h before earnings for weak-revenue turnarounds or companies under $100M.`],
     ];
     const rows = [
       ["Regional breakout", `Google searches up more than ${r.surge_min}% on the 12-month baseline in ${r.require_all_geos ? "both the US and the UK" : "either the US or the UK"}. Either the peak is within ${r.peak_days} days and still building, or it's a sustained plateau: peak within ${r.plateau_days} days and the whole last month still ${(r.plateau_lift / 100 + 1).toFixed(0)}× the baseline. Plus at least one more signal: Reddit, YouTube, consumer news or eBay/retail scarcity.`],
@@ -415,9 +422,9 @@ const R = {
       ["Don't chase", `If the stock already rose more than ${r.max_30d_gain}% in 30 days, it's logged as Late entry and no alert is sent.`],
       ["Exit rules", `Sell signals for tracked positions: Wall Street catches on, searches fall ${r.exit_trend_drop}%+ from peak, resale falls to retail price, a +${r.exit_gain}% move, or the morning of earnings.`],
     ];
-    return head("Rules", "How the daily tag ranking and the position exits work.") +
+    return head("Rules", "How the daily marker scan and the position exits work.") +
       `<div class="card">${rankRows.map(([t, s], i) => `<div class="rule"><span class="n">${i + 1}</span><div><b>${t}</b><span>${s}</span></div></div>`).join("")}</div>` +
-      `<div class="section-head"><h3>Gate check used by Verify a tag</h3></div>` +
+      `<div class="section-head"><h3>Gate check used by Check a product</h3></div>` +
       `<div class="card">${rows.map(([t, s], i) => `<div class="rule"><span class="n">${i + 1}</span><div><b>${t}</b><span>${s}</span></div></div>`).join("")}</div>` +
       (D.serpapi ? `<p class="hint" style="margin-top:14px">SerpApi credits: ${D.serpapi.calls} of ${D.serpapi.monthly_cap} used in ${esc(D.serpapi.month)} · at most ${r.serpapi_per_run} per run, only for candidates that already passed the cheap checks.</p>` : "") +
       (u ? `<p class="hint" style="margin-top:14px">Universe: ${u.count} consumer stocks (${Object.entries(u.by_region || {}).map(([k, v]) => `${v} ${k}`).join(", ")}), rebuilt ${fdate(u.built)}.</p>` : "") +

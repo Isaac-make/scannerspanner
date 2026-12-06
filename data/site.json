@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T22:25:43.205273+00:00",
+ "generated": "2026-12-06T11:01:46.218157+00:00",
  "rules": {
   "cap_min": 150000000,
   "cap_max": 7500000000,
@@ -19,17 +19,15 @@
   "exit_stop_warn": -15,
   "exit_stop_loss": -20,
   "exit_trend_drop": 40,
-  "rank_weights": {
-   "search": 40,
-   "social": 25,
-   "retail": 20,
-   "consensus": 15
+  "markers": {
+   "window_days": 7,
+   "min_posts": 3,
+   "min_communities": 2,
+   "serpapi_queries": 2,
+   "soft_budget_minutes": 8,
+   "ledger_cooldown_days": 30,
+   "ambiguous_aliases": []
   },
-  "rank_top_n": 10,
-  "rank_late": 30,
-  "rank_alert": 70,
-  "rank_prior_years": 4,
-  "rank_recent_weeks": 4,
   "peak_days": 30,
   "plateau_days": 75,
   "plateau_lift": 200,
@@ -1568,7 +1566,9 @@
     "first_issue": "Fundamental health"
    }
   ],
-  "ranked": [],
+  "hits": [],
+  "dropped_low": [],
+  "unmatched_top": [],
   "positions": [],
   "exit_events": []
  },
@@ -1992,5 +1992,10 @@
   }
  ],
  "lookups": [],
- "dossiers": []
+ "ledger": {
+  "rows": [],
+  "summary": null,
+  "as_of": null,
+  "total": 0
+ }
 }

@@ -1,62 +1,60 @@
 # scannerspanner: Social Arbitrage Stock Scanner
 
-A daily GitHub Action (11:00 UTC) that ranks **consumer tags** (products, habits, ingredients, venues) by how anomalous their demand looks, lists the tickers each tag maps to, and pings you via ntfy only when a tag scores high and the stock hasn't already run. A **manual verifier** builds a full evidence dossier for any tag + ticker before you act. It also watches the positions you hold and sends stop, trim and exit alerts.
+A daily GitHub Action (11:00 UTC) that reads free text sources for **buying-intent markers** ("sold out", "restock", "switched to", "worth the hype", "obsessed"), pulls out the product and brand phrases that repeat across several posts, matches them to the companies in [`config/universe.yaml`](config/universe.yaml), and logs every match to a **paper ledger** so its 30/60/90-day results can be checked. It pings you via ntfy only for new **high-confidence** hits that have price data. It also watches the positions you hold and sends stop, trim and exit alerts.
 
-> **Not investment advice.** This is a research filter. Free data sources are imperfect, and "passes every gate" is not the same as "will go up". Do your own work before you trade.
+> **Not investment advice.** This is a research filter. Free data sources are imperfect, and a repeated phrase is not the same as "will go up". Do your own work before you trade.
 
 ---
 
-## The daily ranking (tag-first)
+## The daily scan (marker-first, hands-off)
 
-Tags live in [`config/tags.yaml`](config/tags.yaml). Each maps to one or more tickers with a **role** (owner, licensor, supplier, retailer) and an **exposure** (high, medium, diluted: how much of the company the tag can move). The file was seeded from `config/universe.yaml` (every listed product, or each brand when a company lists none). Seeded exposure is only a brand-count heuristic (1 brand = high, 2–3 = medium, 4+ = diluted), marked `exposure_basis: brand_count`. Seeding makes no claim that any tag is in demand. Add `habit`, `ingredient` and `venue` tags by hand.
+There is nothing to maintain by hand except `config/universe.yaml` (companies, their brands and products) and `watchlist.json` (your positions).
 
-Every tag gets a **0–100 score** each day (weights in `rank.weights`):
-
-| Part | Points | What it measures |
-|---|---|---|
-| Search | 40 | Google Trends: the last **4 complete weeks** vs the **same weeks in each of the 4 previous years** (5-year weekly pull, each year weighted equally, so a normal Christmas bump isn't an anomaly). The unfinished current week is dropped. Best of US / UK; 8× the seasonal norm earns full points |
-| Social | 25 | Reddit mentions (keyless mirrors) and YouTube uploads in 30 days, plus whether they're accelerating (best of the two) |
-| Retail friction | 20 | Sell-out / restock reports naming retailers, and sold-out retailer pages when a tag lists `retailer_urls` |
-| Consensus lag | 15 | How little finance press / analyst coverage links the tag to its main ticker. Scaled by the search/social evidence, so silence about a dead tag earns nothing |
-
-The **top 10** go to the run file, the job summary, `data/scan_log.md`, `data/rankings.csv` and the website. Tickers already **up more than 30% in 30 days** are flagged `LATE`; tickers with no price data are flagged `NO_PRICE_DATA`. A push goes out only for tags scoring **≥ 70** that are neither.
+1. **Positions first.** Stops, trims and exits run before anything else, so discovery can never starve them of time.
+2. **Read sources** from the last `markers.window_days` (7) days:
+   - `arctic_shift`: newest posts from the shopping subreddits in `discovery` (no key);
+   - `google_news`: Google News RSS, each marker plus the big retailers, US and UK;
+   - `serpapi_reddit`: up to `markers.serpapi_queries` (2) `site:reddit.com` searches, only when `SERPAPI_KEY` is set, inside the `serpapi` caps (3 per run, 100 per month).
+3. **Keep posts with a marker.** Posts about tickets, tours, concerts, stocks, crypto or software ("switched to Linux") are filtered out as false positives.
+4. **Extract phrases** (capitalised runs and the words after "switched to"), drop stop words, and keep a phrase only if it appears in at least `min_posts` (3) marker posts across at least `min_communities` (2) subreddits or outlets.
+5. **Match to the universe** with a confidence:
+   - `high`: a product or brand name matched whole and unambiguous;
+   - `medium`: a partial match (the phrase contains the brand plus other words) or a company-name match;
+   - `low`: the alias is a common word (`honest`, `pop`, `glow`…, extend with `markers.ambiguous_aliases`), or two tickers tie. **Low matches are dropped** (listed on the site, never logged).
+6. **Price check.** One batched yfinance download gives each hit its price and 30-day move. No price → `NO_PRICE_DATA`.
+7. **Paper ledger.** New hits are appended to `data/paper_ledger.csv` and `data/paper_ledger.jsonl` (date, ticker, phrase, confidence, matched alias, posts, communities, markers, sources, entry price, flags, pushed or not). The same ticker + phrase is logged again only after `ledger_cooldown_days` (30). The files are only ever opened in append mode. `data/paper_ledger_review.json` is rebuilt each run with 30/60/90-day forward returns (`pending` until each date passes) and an average / hit-rate summary per horizon.
+8. **Alerts.** ntfy only for new ledger rows that are `high` confidence and not `NO_PRICE_DATA`. Medium hits are logged, not pushed. A dry run (`--dry-run`, or the dry-run box on a manual run) sends nothing and writes no ledger rows.
 
 ### Missing data is not weak demand
-Every source on every tag reports one status, and the run records the counts per source (`meta.source_status` in `data/runs/<date>.json`, the *Source status* table on the website):
+Each source reports one status per run (`meta.source_status` in `data/runs/<date>.json`, the *Source status* table on the website):
 
 | Status | Meaning |
 |---|---|
-| `SIGNAL` | Data came back and shows an anomaly |
-| `WEAK` | Data came back and shows little or nothing |
-| `DATA_MISSING` | No data: not configured, request failed or rate-limited (the reason is counted too) |
+| `SIGNAL` | Data came back and at least one post had a marker |
+| `WEAK` | Data came back with no marker posts |
+| `DATA_MISSING` | No data: not configured (no `SERPAPI_KEY`), request failed or rate-limited (the reason is recorded) |
 | `NOT_CHECKED` | Skipped for the time budget |
 
-A missing source adds 0 points and lowers the tag's **coverage** figure, so "35/100 with 40% coverage" reads differently from "35/100 with 100% coverage".
-
 ### Time budget
-- Positions are checked first.
-- Stage 1 searches every tag for up to 5 minutes, starting where yesterday's run stopped.
-- Google Trends is skipped for the rest of the run after 3 rate-limits.
-- Stage 2 adds social, retail and consensus data until the 8-minute soft budget. It works through search `SIGNAL` tags first, then tags whose search data is missing, then the rest.
+- Target: the whole job under 12 minutes. No new source is started after `markers.soft_budget_minutes` (8).
+- Every HTTP call is capped at a 5-second connect and 20-second read timeout, with 2 transport retries and no obeying of `Retry-After`. 429 backoff is capped at 3 tries and 30 seconds.
 - The 18-minute hard budget and 25-minute job timeout stay as backstops.
+- Fundamentals for the exit monitor (market cap, revenue YoY, earnings calendar) are cached for a week in `data/cache/fundamentals.json`.
 
-Every HTTP call is capped at a 5-second connect and 20-second read timeout, with 2 transport retries and no obeying of `Retry-After`. 429 backoff is capped at 3 tries and 30 seconds.
-
-Fundamentals (name, market cap, revenue YoY, earnings calendar) are cached for a week in `data/cache/fundamentals.json`.
-
-### Verify a tag (manual)
-Run **Actions → Verify tag** (or `python -m scanner verify --tag "Halo Glow" --ticker ELF`). The dossier holds:
-- the tag mapping;
-- every source with its status;
-- live fundamentals;
-- the 30-day move and `LATE` flag;
-- the full gate check below.
-
-A yfinance earnings date within ±4 days of the 14-day line is flagged **`PROVISIONAL_CHECK_IR`**: yfinance often shows estimates, so confirm the date on the company's investor-relations page. Dossiers are saved to `data/dossiers/`.
+### Failure modes (read before trusting a hit)
+- **Coverage is thin.** Arctic Shift returns only the newest posts per subreddit and can be rate-limited; TikTok, Instagram and most of Reddit are not read at all.
+- **News is noisy.** Google News marker queries catch press releases and restock stories about big brands that are already priced in.
+- **The universe is small.** Only companies in `config/universe.yaml` can match, so most repeated phrases go unmatched (they're listed as *Repeated but not in the universe* so you can add them).
+- **Phrase extraction is crude.** Capitalised words at the start of sentences and headline case create junk phrases; the repeat thresholds and stop words remove most but not all.
+- **Common-word brands** are matched low and dropped, so a real surge in such a brand is missed unless a fuller product name repeats.
+- **No `SERPAPI_KEY`** → `serpapi_reddit` is `DATA_MISSING` every day.
+- **yfinance gaps** → `NO_PRICE_DATA`: logged, never pushed.
+- **Cooldown** means a hit that persists for weeks is one paper trade per 30 days, not one per day.
+- **Forward returns** stay `pending` until 30/60/90 days have passed, so the ledger says nothing for the first month.
 
 ---
 
-## Gate check (used by Verify a tag, manual lookups and backtests)
+## Gate check (used by manual lookups and backtests)
 
 Every gate is **fail-closed**. If the scanner can't *prove* a gate (a source is down, rate-limited or not configured), the gate reports `NO_DATA` and the candidate does **not** pass. The one exception is a **rate limit (HTTP 429)**: that means "not checked yet", not "failed" (see *Rate limits & the retry queue* below). Thresholds live in [`config/settings.yaml`](config/settings.yaml).
 
@@ -148,15 +146,14 @@ Without `SERPAPI_KEY`, live Reddit coverage is limited to the subreddits in `set
 
 ## Website (GitHub Pages)
 
-A phone-friendly dashboard lives at **https://isaac-make.github.io/scannerspanner/** (`index.html`). It has tabs for Today, Signals, Positions, Backtests, Lookups, History and Rules. Tap any tile to see each gate's result and, for backtests, what the stock did next. Every scan, lookup, backtest and track action rewrites `data/site.json`, which is the only file the page reads, so the site updates by itself after each Action run.
+A phone-friendly dashboard lives at **https://isaac-make.github.io/scannerspanner/** (`index.html`). It has tabs for Today, Paper ledger, Signals, Positions, Backtests, Lookups, History and Rules. Tap any tile to see each gate's result and, for backtests, what the stock did next. Every scan, lookup, backtest and track action rewrites `data/site.json`, which is the only file the page reads, so the site updates by itself after each Action run.
 
 One-time setup: **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)` → Save.**
 
 ## Everything you can run
 
 ### From GitHub (phone-friendly). Results show in each run's **Summary** and are committed to `data/`
-- **Daily scan:** automatic tag ranking; manual runs can be a dry run (no pushes).
-- **Verify tag:** enter a tag + ticker to get the full evidence dossier.
+- **Daily scan:** automatic marker scan + paper ledger; manual runs can be a dry run (no pushes).
 - **Manual lookup:** type a product (and optionally ticker / MSRP / ASIN), and it runs through every live gate.
 - **Backtest:** tick *samples* for the pre-loaded cases, or enter ticker + product + as-of date.
 - **Track position:** add/remove a holding in `watchlist.json` for exit monitoring. Choose thesis `turnaround` for weak-revenue names (full exit 48h before earnings).
@@ -170,9 +167,7 @@ Tabs: **Manual lookup**, **Backtest** (with a one-click **Run Sample Backtests**
 
 ### CLI
 ```bash
-python -m scanner scan --dry-run                         # full daily run (tag ranking), no pushes
-python -m scanner verify --tag "Halo Glow" --ticker ELF  # evidence dossier
-python -m scanner tags-seed                              # print tags seeded from universe.yaml
+python -m scanner scan --dry-run                         # full daily run (markers + ledger), no pushes
 python -m scanner lookup "HEYDUDE Wally" --msrp 64.99    # manual check
 python -m scanner --backtest --ticker CROX --product HEYDUDE --as-of-date 2026-09-25
 python -m scanner --backtest --samples
@@ -208,7 +203,7 @@ Pre-loaded samples: Crocs/HEYDUDE (2026-09-25), e.l.f. Beauty/Halo Glow (2022-09
 | `STOP_WARNING` | Price **≤ −15%** from entry |
 | `STOP_LOSS` (urgent) | Price **≤ −20%** from entry: exit what's left |
 | `TRIM` | Price **≥ +40%** from entry: sell **50%** once. The remaining fraction is kept in `data/monitor_state.json` and shown on the website |
-| `EXIT_T48` (urgent) | Earnings within 48h **and** a weak-revenue turnaround (thesis `turnaround`, or revenue YoY ≤ 0): full exit before the print |
+| `EXIT_T48` (urgent) | Earnings within 48h **and** a weak-revenue turnaround (thesis `turnaround`, or revenue YoY ≤ 0) **or** market cap under $100M: full exit before the print |
 | `PRE_EARNINGS_ALERT` | Earnings within 48h with growing revenue: reminder only, no forced exit |
 | `POST_EARNINGS_EXIT` | Earnings-day reminder (name kept for compatibility; it is not an exit order) |
 
@@ -217,10 +212,9 @@ Each event alerts **once** (state in `data/monitor_state.json`), so you aren't p
 ---
 
 ## Files written to the repo
-- `data/scan_log.md`: one entry per day, newest first (top-10 tag table + source-status counts)
-- `data/rankings.csv`: the daily top 10 (rank, tag, score, coverage, primary ticker, exposure, 30-day move, flags, per-source status)
-- `data/dossiers/`: verifier dossiers (JSON + Markdown)
-- `data/cache/fundamentals.json`, `data/cache/rank_state.json`: weekly fundamentals cache, ranker rotation point
+- `data/scan_log.md`: one entry per day, newest first (hits table + source status)
+- `data/paper_ledger.csv`, `data/paper_ledger.jsonl`: append-only paper ledger; `data/paper_ledger_review.json`: 30/60/90-day results
+- `data/cache/fundamentals.json`: weekly fundamentals cache for the exit monitor
 - `data/signals.csv`: (gate-check era) every alert/LATE_ENTRY with Ticker, Price, Market Cap, Viral Product, 30-Day Surge, Scarcity/Resale Proof, Next Earnings, Financial News Mentions
 - `data/runs/YYYY-MM-DD.json`: full evidence for every candidate and gate
 - `data/lookup_log.md`, `data/backtest_log.md` (+ JSON per run)

@@ -61,25 +61,21 @@ def alert_signals(evals: list[Evaluation], repo_url: str | None = None) -> int:
     return _send(f"Social arbitrage: {len(evals)} signal(s)", "\n\n".join(lines))
 
 
-def ranked_to_alert(ranked: list[dict], min_score: float) -> list[dict]:
-    """Pure: tags worth a push. LATE (price already ran) and NO_PRICE_DATA tags are never pushed."""
-    blocked = {"LATE", "NO_PRICE_DATA"}
-    return [r for r in ranked if r["score"] >= min_score and not blocked & set(r.get("flags") or [])]
-
-
-def alert_ranked(ranked: list[dict], min_score: float, repo_url: str | None = None) -> int:
-    hits = ranked_to_alert(ranked, min_score)
-    if not hits:
+def alert_markers(hits: list[dict], repo_url: str | None = None) -> int:
+    """Push only high-confidence marker hits that have price data (see markers.to_alert)."""
+    from .markers import to_alert
+    send = to_alert(hits)
+    if not send:
         return 0  # Zero-noise rule
     lines = []
-    for r in hits:
-        tick = ", ".join(f"{t['ticker']} ({t['exposure']})" for t in r["tickers"])
-        lines.append(f"#{r['rank']} {r['tag']} [{r['type']}] score {r['score']}/100 "
-                     f"(coverage {r['coverage']:.0%})\n  Tickers: {tick}\n  Verify before acting: run the "
-                     "Verify tag workflow for this tag + ticker.")
+    for h in send:
+        lines.append(f"{h['ticker']}: \"{h['phrase']}\" ({h['confidence']} match to {h.get('alias')})\n"
+                     f"  {h['posts']} posts in {len(h.get('communities') or [])} communities, markers: "
+                     f"{', '.join(h.get('markers') or [])}\n  Price {h.get('entry_price')}, 30d move "
+                     f"{h.get('move_30d_pct')}%. Logged to the paper ledger.")
     if repo_url:
-        lines.append(f"Log: {repo_url}/blob/HEAD/data/scan_log.md")
-    return _send(f"Demand anomaly: {len(hits)} tag(s)", "\n\n".join(lines))
+        lines.append(f"Ledger: {repo_url}/blob/HEAD/data/paper_ledger.csv")
+    return _send(f"Buying-intent markers: {len(send)} hit(s)", "\n\n".join(lines))
 
 
 def alert_exits(events: list[dict], repo_url: str | None = None) -> int:
@@ -100,4 +96,4 @@ def test_notification() -> int:
     """`python -m scanner notify-test`: prove the channels work before a real signal."""
     return _send("Scanner test notification",
                  "If you can read this, the daily scanner can reach you. Alerts only fire on "
-                 "high-scoring demand anomalies and position exits.")
+                 "high-confidence buying-intent marker hits and position exits.")
