@@ -304,6 +304,50 @@ def test_options_missing_data_is_data_missing(chains, ret, why):
     assert r["status"] == DATA_MISSING and why in r["reason"]
 
 
+def strike_hit(strike, spot, last=None):
+    k = {"strike": strike, "volume": 400, "oi": 80}
+    if last is not None:
+        k["last"] = last
+    return opt.evaluate("ELF", [{"expiry": "2026-12-18", "dte": 11, "call_volume": 2000, "call_oi": 1000,
+                                 "put_volume": 700, "strikes": [k]}], 4.0, spot=spot)
+
+
+@pytest.mark.parametrize("strike, spot, ok, why", [
+    (62.5, 50.0, True, "exactly 1.25x spot: allowed"),
+    (62.51, 50.0, False, "just over 1.25x spot"),
+    (30.0, 19.50, False, "LWAY 2026-12-04: $30 call on a $19.50 stock = 1.54x"),
+    (24.0, 19.50, True, "1.23x: inside the cap"),
+    (49.0, 50.0, True, "spot - 2%: ATM floor unchanged"),
+    (48.9, 50.0, False, "below spot - 2%: ITM"),
+])
+def test_single_strike_otm_cap_is_1_25x_spot(strike, spot, ok, why):
+    r = strike_hit(strike, spot)
+    assert (r["status"] == HIT and r["trigger"] == "SINGLE_STRIKE") is ok, why
+
+
+@pytest.mark.parametrize("spot, ok, why", [
+    (2.00, True, "exactly $2.00: allowed"),
+    (1.99, False, "under $2.00"),
+    (0.56, False, "GPRO 2026-12-04: $1 call on a $0.56 stock"),
+])
+def test_single_strike_needs_a_2_dollar_stock(spot, ok, why):
+    r = strike_hit(round(spot * 1.1, 2), spot)
+    assert (r["status"] == HIT) is ok, why
+    if not ok:
+        assert f"(stock ${spot:,.2f} < $2.00)" in r["reason"]
+
+
+@pytest.mark.parametrize("last, ok", [(0.10, True), (0.09, False), (None, True), (float("nan"), True)])
+def test_single_strike_premium_floor_applies_only_when_the_price_is_known(last, ok):
+    assert (strike_hit(55.0, 50.0, last=last)["status"] == HIT) is ok
+
+
+def test_guardrails_leave_the_aggregate_trigger_alone():
+    # a $1.50 stock can still be an AGGREGATE sweep: the guardrails are single-strike only
+    r = opt.evaluate("ELF", [chain(strikes=[(2.5, 400, 80)])], 1.0, spot=1.50)
+    assert r["status"] == HIT and r["trigger"] == "AGGREGATE"
+
+
 def test_near_term_is_1_to_90_dte_without_0dte_in_utc_and_30d_return():
     exps = ["2026-12-07", "2026-12-08", "2027-03-07", "2027-03-08", "bad"]
     assert opt.near_term(exps, TODAY) == [("2026-12-08", 1), ("2027-03-07", 90)]   # 0DTE and 91 DTE dropped

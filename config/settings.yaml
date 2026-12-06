@@ -205,7 +205,10 @@ options:                         # python -m scanner watch-options (19:45 UTC, U
   strike_min_volume: 300         # b) SINGLE_STRIKE: one ATM/OTM call strike with >= 300 contracts ...
   strike_min_volume_oi_ratio: 4.0  #  ... and >= 4.0x that strike's open interest
   strike_min_call_put_ratio: 2.5 #    ... and overall call / put volume > 2.5
-  atm_band_pct: 2.0              #    ATM/OTM = strike >= spot - 2%
+  atm_band_pct: 2.0              #    ATM/OTM = strike >= spot - 2% ...
+  max_otm_pct: 25.0              #    ... and <= spot + 25% (far-OTM lottery strikes excluded)
+  min_spot: 2.00                 #    no single-strike sweeps on stocks under $2.00
+  min_premium: 0.10              #    nor on contracts last traded under $0.10 (when the price is known)
   workers: 4
   timeout: 90                    # seconds per ticker (all its chains + price history)
 

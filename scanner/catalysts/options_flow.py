@@ -7,9 +7,12 @@ muted, <= +10% (positioning before the move, not a rally being chased), and then
 
   a) AGGREGATE      1-90 DTE call volume >= 500 contracts AND >= 3.0x the call open interest
                     across those expiries, AND call / put volume > 3.0
-  b) SINGLE_STRIKE  one ATM / OTM call strike (strike >= spot - 2%) traded >= 300 contracts AND
-                    >= 4.0x that strike's open interest, AND overall call / put volume > 2.5
-                    (one institutional sweep that the aggregate would dilute)
+  b) SINGLE_STRIKE  one ATM / OTM call strike (spot - 2% <= strike <= spot + 25%) traded >= 300
+                    contracts AND >= 4.0x that strike's open interest, AND overall call / put
+                    volume > 2.5 (one institutional sweep that the aggregate would dilute).
+                    Anti-lottery guardrails: the stock must trade >= $2.00, and a strike whose
+                    last contract price is known must be >= $0.10 (an unknown price is not held
+                    against it); far-OTM and penny contracts are noise, not positioning.
 
 gives [PRE-JUMP | OPTIONS_SWEEP] (the ledger's `trigger` column says which).
 No expiries in the window, no chains, zero open interest or no price history = DATA_MISSING;
@@ -38,6 +41,7 @@ DEDUP_DAYS = 14
 DEFAULTS = {"min_dte": 1, "max_dte": 90, "min_call_volume": 500, "min_volume_oi_ratio": 3.0,
             "min_call_put_ratio": 3.0, "max_return_30d_pct": 10.0,
             "strike_min_volume": 300, "strike_min_volume_oi_ratio": 4.0, "strike_min_call_put_ratio": 2.5,
+            "max_otm_pct": 25.0, "min_spot": 2.00, "min_premium": 0.10,
             "atm_band_pct": 2.0, "workers": 4, "timeout": 60}
 AGGREGATE, SINGLE_STRIKE = "AGGREGATE", "SINGLE_STRIKE"
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "type", "call_volume", "call_oi", "volume_oi_ratio", "put_volume",
@@ -89,17 +93,31 @@ def return_30d(closes: list[tuple[date, float]], today: date) -> Optional[float]
     return round((closes[-1][1] / base[-1] - 1) * 100, 2)
 
 
-def best_strike(chains: list[dict], spot: Optional[float], c: dict) -> Optional[dict]:
-    """Pure: the highest-volume ATM/OTM call strike that traded >= strike_min_volume and
-    >= strike_min_volume_oi_ratio x its own open interest (None if there is none / no spot)."""
-    if not spot or spot <= 0:
+def _known(x: Any) -> Optional[float]:
+    """A price that is really there: None for missing / NaN / non-numeric (unlike _n, never 0.0)."""
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
         return None
-    floor = spot * (1 - c["atm_band_pct"] / 100)
+    return None if math.isnan(v) or math.isinf(v) else v
+
+
+def best_strike(chains: list[dict], spot: Optional[float], c: dict) -> Optional[dict]:
+    """Pure: the highest-volume call strike between spot - atm_band_pct and spot + max_otm_pct
+    that traded >= strike_min_volume and >= strike_min_volume_oi_ratio x its own open interest.
+    None if there is none, no spot, the stock is under min_spot, or every candidate's known last
+    price is under min_premium (lottery tickets)."""
+    if not spot or spot < c["min_spot"]:
+        return None
+    floor, cap = spot * (1 - c["atm_band_pct"] / 100), spot * (1 + c["max_otm_pct"] / 100)
     best = None
     for x in chains:
         for k in x.get("strikes") or []:
             strike, vol, oi = _n(k.get("strike")), _n(k.get("volume")), _n(k.get("oi"))
-            if strike < floor or vol < c["strike_min_volume"] or oi <= 0:
+            if not floor <= strike <= cap or vol < c["strike_min_volume"] or oi <= 0:
+                continue
+            last = _known(k.get("last"))
+            if last is not None and last < c["min_premium"]:
                 continue
             if vol / oi >= c["strike_min_volume_oi_ratio"] and (best is None or vol > best["strike_volume"]):
                 best = {"strike": strike, "strike_expiry": x["expiry"], "strike_volume": round(vol),
@@ -141,7 +159,9 @@ def evaluate(ticker: str, chains: list[dict], ret30: Optional[float], cfg: Optio
         failed = [k for k, ok in agg.items() if not ok]
         why = "aggregate failed: " + ", ".join(failed) if failed else "aggregate passed"
         if not gates["single_strike"]:
-            why += "; no single-strike sweep" + ("" if spot else " (no spot price)") if not best else \
+            why += "; no single-strike sweep" + ("" if spot and spot >= c["min_spot"] else
+                                                 " (no spot price)" if not spot else
+                                                 f" (stock ${spot:,.2f} < ${c['min_spot']:.2f})") if not best else \
                 f"; single strike found but call/put {out['call_put_ratio']} <= {c['strike_min_call_put_ratio']}"
         if not gates["muted_30d"]:
             why += f"; 30d return {ret30:+.1f}% > +{c['max_return_30d_pct']:g}%"
@@ -163,8 +183,9 @@ def _fetch(sym: str, today: date, lo: int, hi: int) -> tuple[list[dict], list[tu
     for e, dte in near_term(list(t.options or []), today, lo, hi):
         ch = t.option_chain(e)
         calls = ch.calls
-        strikes = [{"strike": _n(k), "volume": _n(v), "oi": _n(o)}
-                   for k, v, o in zip(calls["strike"], calls["volume"], calls["openInterest"]) if _n(v) > 0]
+        strikes = [{"strike": _n(k), "volume": _n(v), "oi": _n(o), "last": _known(lp)}
+                   for k, v, o, lp in zip(calls["strike"], calls["volume"], calls["openInterest"], calls["lastPrice"])
+                   if _n(v) > 0]
         chains.append({"expiry": e, "dte": dte, "call_volume": _n(calls["volume"].sum()),
                        "call_oi": _n(calls["openInterest"].sum()), "put_volume": _n(ch.puts["volume"].sum()),
                        "strikes": strikes})
