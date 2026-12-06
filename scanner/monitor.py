@@ -5,7 +5,7 @@ Fires, once per event (state kept in data/monitor_state.json):
   STOP_WARNING        price <= entry - 15%
   STOP_LOSS           price <= entry - 20% (urgent)
   TRIM                price >= entry + 40%: sell 50% once; the remaining fraction is kept in state
-  EXIT_T48            earnings within 48h AND weak revenue (turnaround thesis): full exit
+  EXIT_T48            earnings within 48h AND (weak revenue / turnaround thesis OR market cap < $100M): full exit
   PRE_EARNINGS_ALERT  earnings within 48h, healthy revenue: reminder only, no exit
   POST_EARNINGS_EXIT  earnings-day reminder (name kept for compatibility; not an exit order)
 """
@@ -106,8 +106,20 @@ def weak_revenue(pos: dict, revenue_yoy_pct: float | None) -> bool:
     return pos.get("thesis") == "turnaround" or (revenue_yoy_pct is not None and revenue_yoy_pct <= 0)
 
 
+def t48_reasons(pos: dict, revenue_yoy_pct: float | None, market_cap: float | None, cfg: dict) -> list[str]:
+    """Pure: why a position must be fully exited 48h before earnings (empty = hold through).
+    Weak-revenue turnarounds, and micro-caps under `t48_exit_max_market_cap` (dilution risk)."""
+    out = []
+    if weak_revenue(pos, revenue_yoy_pct):
+        out.append("weak-revenue turnaround")
+    cap_limit = cfg.get("t48_exit_max_market_cap")
+    if cap_limit and market_cap is not None and market_cap < cap_limit:
+        out.append(f"micro-cap under ${cap_limit / 1e6:.0f}M (dilution risk)")
+    return out
+
+
 def position_rules(gain_pct: float | None, days_to_earnings: int | None, weak_rev: bool, held: dict,
-                   cfg: dict) -> tuple[list[tuple[str, str, str]], dict]:
+                   cfg: dict, t48_reason: str = "weak-revenue turnaround") -> tuple[list[tuple[str, str, str]], dict]:
     """Pure: price and earnings exit rules for one position.
 
     `held` is the persisted partial-exit state ({"remaining": 1.0} = full position). It is never
@@ -133,11 +145,11 @@ def position_rules(gain_pct: float | None, days_to_earnings: int | None, weak_re
     if days_to_earnings is not None:
         if 1 <= days_to_earnings <= 2:
             if weak_rev or not cfg.get("t48_exit_weak_revenue_only", True):
-                events.append((EXIT_T48, "t48", "Earnings within 48h on a weak-revenue turnaround: exit the "
-                               "full remaining position before the print."))
+                events.append((EXIT_T48, "t48", f"Earnings within 48h ({t48_reason}): exit the full remaining "
+                               "position before the print."))
             else:
-                events.append((PRE, "pre", "Earnings within 48h. Revenue is growing, so there is no forced "
-                               "exit: hold unless another exit rule fires."))
+                events.append((PRE, "pre", "Earnings within 48h. Revenue is growing and the company is above the "
+                               "micro-cap line, so there is no forced exit: hold unless another exit rule fires."))
         elif days_to_earnings == 0:
             events.append((POST, "post", "Earnings today. Reminder only: review the print against the thesis."))
     return events, state
@@ -203,11 +215,15 @@ def check_position(pos: dict, ctx: Context | None = None, held: dict | None = No
     #    than the weekly cache. Revenue (weak-turnaround test) comes from the weekly cache.
     nxt = fundamentals.next_earnings(ticker, today - timedelta(days=1))
     out["next_earnings"] = nxt.isoformat() if nxt else None
-    rev = (fundcache.get(ticker) or {}).get("revenue_yoy_pct")
+    fc = fundcache.get(ticker) or {}
+    rev = fc.get("revenue_yoy_pct")
     out["revenue_yoy_pct"] = rev
+    out["market_cap"] = fc.get("market_cap")
     out["weak_revenue"] = weak_revenue(pos, rev)
-    events, new_state = position_rules(gain, (nxt - today).days if nxt else None, out["weak_revenue"],
-                                       held or {}, cfg)
+    reasons = t48_reasons(pos, rev, out["market_cap"], cfg)
+    out["t48_exit_reasons"] = reasons
+    events, new_state = position_rules(gain, (nxt - today).days if nxt else None, bool(reasons),
+                                       held or {}, cfg, t48_reason=" + ".join(reasons) or "n/a")
     for kind, key, message in events:
         fire(kind, f"{key}:{nxt}" if kind in (PRE, POST, EXIT_T48) else key, f"{ticker}: {message}")
     out["position_state"] = new_state

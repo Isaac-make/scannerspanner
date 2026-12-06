@@ -30,6 +30,10 @@ TYPES = ("sku", "habit", "ingredient", "venue")
 ROLES = ("owner", "licensor", "supplier", "retailer")
 EXPOSURES = ("high", "medium", "diluted")
 EXPOSURE_WEIGHT = {"high": 1.0, "medium": 0.6, "diluted": 0.3}
+# brand_count: seeded heuristic; unverified: judgement with no revenue evidence yet;
+# segment_revenue: backed by reported segment revenue
+EXPOSURE_BASES = ("brand_count", "unverified", "segment_revenue")
+SOURCES = ("manual", "auto")  # auto = written by the weekly auto_seed job; manual rows are never touched
 
 
 def exposure_from_brand_count(n_brands: int) -> str:
@@ -87,6 +91,12 @@ def validate(entries: list[dict]) -> list[str]:
                 errs.append(f"{where}: {t.get('ticker')} role must be one of {ROLES}")
             if t.get("exposure") not in EXPOSURES:
                 errs.append(f"{where}: {t.get('ticker')} exposure must be one of {EXPOSURES}")
+            if t.get("exposure_basis", "unverified") not in EXPOSURE_BASES:
+                errs.append(f"{where}: {t.get('ticker')} exposure_basis must be one of {EXPOSURE_BASES}")
+        if e.get("source", "manual") not in SOURCES:
+            errs.append(f"{where}: source must be one of {SOURCES}")
+        if e.get("source") == "auto" and any(t.get("exposure_basis") != "unverified" for t in e.get("tickers") or []):
+            errs.append(f"{where}: auto-seeded rows must use exposure_basis: unverified")
     return errs
 
 

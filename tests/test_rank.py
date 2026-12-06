@@ -315,3 +315,32 @@ def test_backoff_does_not_retry_other_errors(monkeypatch):
 def test_daily_budget_fits_under_twelve_minutes():
     rc, rt = settings()["rank"], settings()["runtime"]
     assert rc["stage1_budget_minutes"] <= rc["soft_budget_minutes"] <= 10 < 12 <= rt["max_minutes"]
+
+
+def test_t48_exit_for_micro_caps_under_100m():
+    from scanner.monitor import t48_reasons
+    assert t48_reasons({}, 12.0, 60e6, EXIT) == ["micro-cap under $100M (dilution risk)"]
+    assert t48_reasons({}, 12.0, 100e6, EXIT) == []  # at the line: not a micro-cap
+    assert t48_reasons({}, 12.0, None, EXIT) == []  # unknown cap never forces an exit
+    assert len(t48_reasons({"thesis": "turnaround"}, -5.0, 50e6, EXIT)) == 2
+    ev, _ = position_rules(3.0, 2, True, {}, EXIT, t48_reason="micro-cap under $100M (dilution risk)")
+    assert ev[0][0] == EXIT_T48 and "micro-cap" in ev[0][2]
+
+
+def test_rotation_resumes_by_tag_name_then_offset():
+    ents = [{"tag": n} for n in ("a", "b", "c", "d")]
+    assert rank.resume_offset({}, ents) == 0
+    assert rank.resume_offset({"offset": 2}, ents) == 2
+    assert rank.resume_offset({"offset": 2, "next_tag": "D"}, ents) == 3  # name wins over a stale index
+    assert rank.resume_offset({"offset": 6, "next_tag": "gone"}, ents) == 2  # removed tag -> offset fallback
+    assert rank.next_state(ents, 2, 3) == {"offset": 1, "next_tag": "b", "last_run_started_at": "c",
+                                           "last_run_searched": 3}
+
+
+def test_tags_exposure_basis_and_source_validated():
+    row = {"tag": "x", "type": "habit", "tickers": [{"ticker": "Z", "role": "owner", "exposure": "high",
+                                                     "exposure_basis": "unverified"}], "source": "manual"}
+    assert tags.validate([row]) == []
+    assert tags.validate([{**row, "source": "robot"}])
+    assert tags.validate([{**row, "tickers": [{**row["tickers"][0], "exposure_basis": "vibes"}]}])
+    assert tags.validate([{**row, "source": "auto", "tickers": [{**row["tickers"][0], "exposure_basis": "brand_count"}]}])

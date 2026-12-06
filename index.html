@@ -357,7 +357,7 @@ const R = {
         <div class="tile-val">${money(l.price ?? x.entry_price)}</div>
         <div class="tile-note">${esc(x.product)} · entry ${money(x.entry_price)} on ${fdate(x.entry_date)}</div>
         <div class="tile-note">Next earnings ${l.next_earnings ? fdate(l.next_earnings) : "—"} · press mentions ${esc(l.financial_mentions ?? "—")}</div>
-        <div class="tile-note">Held: ${l.remaining_fraction != null ? Math.round(100 * l.remaining_fraction) + "%" : "100%"}${l.weak_revenue ? " · weak-revenue turnaround" : ""}</div></div>`; }).join("")}</div>`
+        <div class="tile-note">Held: ${l.remaining_fraction != null ? Math.round(100 * l.remaining_fraction) + "%" : "100%"}${(l.t48_exit_reasons || []).length ? ` · full exit before earnings: ${esc(l.t48_exit_reasons.join(", "))}` : ""}</div></div>`; }).join("")}</div>`
         : empty("No positions tracked", `Add one and the daily run watches it: stop alerts at ${D.rules.exit_stop_warn}% and ${D.rules.exit_stop_loss}%, a ${Math.round(100 * D.rules.exit_trim_fraction)}% trim at +${D.rules.exit_trim}%, press coverage, a fading trend, and a full exit 48h before earnings only for weak-revenue turnarounds.`));
   },
   backtests() {

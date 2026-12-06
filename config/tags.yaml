@@ -8,6 +8,10 @@
 #   exposure_basis: brand_count -> seeded automatically (1 brand = high,
 #                   2-3 = medium, 4+ = diluted). Replace with your own judgement
 #                   and delete the basis line when you have revenue-mix evidence.
+#   exposure_basis: unverified -> a judgement with no segment-revenue evidence yet;
+#                   segment_revenue -> backed by reported segment revenue.
+#   source:   manual (yours, never touched by automation) | auto (weekly auto_seed job)
+#   note:     one-line KPI test: what the next company report must show if the tag matters.
 #
 # Seeded from config/universe.yaml by `python -m scanner tags-seed` (products,
 # or brands when a company lists no products). Seeding makes NO claim that any
@@ -29,6 +33,7 @@ tags:
     exposure: medium
     exposure_basis: brand_count
   msrp: 12.99
+  source: manual
 - tag: Pop! Mystery
   type: sku
   tickers:
@@ -36,14 +41,7 @@ tags:
     role: owner
     exposure: medium
     exposure_basis: brand_count
-- tag: Loungefly backpack
-  type: sku
-  tickers:
-  - ticker: FNKO
-    role: owner
-    exposure: medium
-    exposure_basis: brand_count
-  msrp: 80.0
+  source: manual
 - tag: JAKKS
   type: sku
   tickers:
@@ -51,6 +49,7 @@ tags:
     role: owner
     exposure: high
     exposure_basis: brand_count
+  source: manual
 - tag: Vita Coco
   type: sku
   tickers:
@@ -59,6 +58,7 @@ tags:
     exposure: medium
     exposure_basis: brand_count
   msrp: 2.99
+  source: manual
 - tag: Zevia
   type: sku
   tickers:
@@ -67,6 +67,7 @@ tags:
     exposure: high
     exposure_basis: brand_count
   msrp: 7.49
+  source: manual
 - tag: Lifeway kefir
   type: sku
   tickers:
@@ -75,6 +76,7 @@ tags:
     exposure: medium
     exposure_basis: brand_count
   msrp: 4.99
+  source: manual
 - tag: Vital Farms eggs
   type: sku
   tickers:
@@ -83,14 +85,7 @@ tags:
     exposure: high
     exposure_basis: brand_count
   msrp: 7.99
-- tag: Black Rifle Coffee
-  type: sku
-  tickers:
-  - ticker: BRCC
-    role: owner
-    exposure: high
-    exposure_basis: brand_count
-  msrp: 14.99
+  source: manual
 - tag: Mama's Creations
   type: sku
   tickers:
@@ -98,45 +93,7 @@ tags:
     role: owner
     exposure: medium
     exposure_basis: brand_count
-- tag: MamaMancini's
-  type: sku
-  tickers:
-  - ticker: MAMA
-    role: owner
-    exposure: medium
-    exposure_basis: brand_count
-- tag: Hydro Flask
-  type: sku
-  tickers:
-  - ticker: HELE
-    role: owner
-    exposure: diluted
-    exposure_basis: brand_count
-  msrp: 44.95
-- tag: Drybar
-  type: sku
-  tickers:
-  - ticker: HELE
-    role: owner
-    exposure: diluted
-    exposure_basis: brand_count
-  msrp: 155.0
-- tag: Osprey backpack
-  type: sku
-  tickers:
-  - ticker: HELE
-    role: owner
-    exposure: diluted
-    exposure_basis: brand_count
-  msrp: 160.0
-- tag: Olaplex No. 3
-  type: sku
-  tickers:
-  - ticker: OLPX
-    role: owner
-    exposure: high
-    exposure_basis: brand_count
-  msrp: 30.0
+  source: manual
 - tag: Honest Company
   type: sku
   tickers:
@@ -144,13 +101,7 @@ tags:
     role: owner
     exposure: medium
     exposure_basis: brand_count
-- tag: Honest Beauty
-  type: sku
-  tickers:
-  - ticker: HNST
-    role: owner
-    exposure: medium
-    exposure_basis: brand_count
+  source: manual
 - tag: Sactionals
   type: sku
   tickers:
@@ -159,22 +110,7 @@ tags:
     exposure: medium
     exposure_basis: brand_count
   msrp: 2500.0
-- tag: Traeger grill
-  type: sku
-  tickers:
-  - ticker: COOK
-    role: owner
-    exposure: medium
-    exposure_basis: brand_count
-  msrp: 799.0
-- tag: MEATER
-  type: sku
-  tickers:
-  - ticker: COOK
-    role: owner
-    exposure: medium
-    exposure_basis: brand_count
-  msrp: 99.95
+  source: manual
 - tag: Sonos Ace
   type: sku
   tickers:
@@ -183,27 +119,7 @@ tags:
     exposure: high
     exposure_basis: brand_count
   msrp: 449.0
-- tag: GoPro
-  type: sku
-  tickers:
-  - ticker: GPRO
-    role: owner
-    exposure: high
-    exposure_basis: brand_count
-- tag: Turtle Beach
-  type: sku
-  tickers:
-  - ticker: TBCH
-    role: owner
-    exposure: medium
-    exposure_basis: brand_count
-- tag: PDP
-  type: sku
-  tickers:
-  - ticker: TBCH
-    role: owner
-    exposure: medium
-    exposure_basis: brand_count
+  source: manual
 - tag: Elgato Stream Deck
   type: sku
   tickers:
@@ -212,6 +128,7 @@ tags:
     exposure: medium
     exposure_basis: brand_count
   msrp: 149.99
+  source: manual
 - tag: Build-A-Bear
   type: sku
   tickers:
@@ -220,6 +137,7 @@ tags:
     exposure: high
     exposure_basis: brand_count
   msrp: 30.0
+  source: manual
 - tag: FIGS scrubs
   type: sku
   tickers:
@@ -227,6 +145,7 @@ tags:
     role: owner
     exposure: high
     exposure_basis: brand_count
+  source: manual
 - tag: IL MAKIAGE foundation
   type: sku
   tickers:
@@ -235,6 +154,7 @@ tags:
     exposure: medium
     exposure_basis: brand_count
   msrp: 48.0
+  source: manual
 - tag: Black Diamond
   type: sku
   tickers:
@@ -242,6 +162,7 @@ tags:
     role: owner
     exposure: medium
     exposure_basis: brand_count
+  source: manual
 - tag: Rhino-Rack
   type: sku
   tickers:
@@ -249,6 +170,7 @@ tags:
     role: owner
     exposure: medium
     exposure_basis: brand_count
+  source: manual
 - tag: Fossil
   type: sku
   tickers:
@@ -256,6 +178,7 @@ tags:
     role: owner
     exposure: medium
     exposure_basis: brand_count
+  source: manual
 - tag: Skagen
   type: sku
   tickers:
@@ -263,6 +186,7 @@ tags:
     role: owner
     exposure: medium
     exposure_basis: brand_count
+  source: manual
 - tag: Vera Bradley
   type: sku
   tickers:
@@ -270,6 +194,7 @@ tags:
     role: owner
     exposure: high
     exposure_basis: brand_count
+  source: manual
 - tag: Sow Good freeze dried candy
   type: sku
   tickers:
@@ -278,6 +203,7 @@ tags:
     exposure: high
     exposure_basis: brand_count
   msrp: 8.99
+  source: manual
 - tag: Nature's Sunshine
   type: sku
   tickers:
@@ -285,6 +211,7 @@ tags:
     role: owner
     exposure: high
     exposure_basis: brand_count
+  source: manual
 - tag: Beyond Meat
   type: sku
   tickers:
@@ -292,6 +219,7 @@ tags:
     role: owner
     exposure: high
     exposure_basis: brand_count
+  source: manual
 - tag: HEYDUDE
   type: sku
   tickers:
@@ -300,6 +228,7 @@ tags:
     exposure: medium
     exposure_basis: brand_count
   msrp: 64.99
+  source: manual
 - tag: Crocs clogs
   type: sku
   tickers:
@@ -308,6 +237,7 @@ tags:
     exposure: medium
     exposure_basis: brand_count
   msrp: 49.99
+  source: manual
 - tag: Halo Glow
   type: sku
   tickers:
@@ -316,6 +246,7 @@ tags:
     exposure: diluted
     exposure_basis: brand_count
   msrp: 14.0
+  source: manual
 - tag: Power Grip Primer
   type: sku
   tickers:
@@ -324,6 +255,7 @@ tags:
     exposure: diluted
     exposure_basis: brand_count
   msrp: 10.0
+  source: manual
 - tag: Everywhere Belt Bag
   type: sku
   tickers:
@@ -332,6 +264,7 @@ tags:
     exposure: high
     exposure_basis: brand_count
   msrp: 38.0
+  source: manual
 - tag: YETI Rambler
   type: sku
   tickers:
@@ -340,6 +273,7 @@ tags:
     exposure: high
     exposure_basis: brand_count
   msrp: 35.0
+  source: manual
 - tag: Halston
   type: sku
   tickers:
@@ -347,6 +281,7 @@ tags:
     role: licensor
     exposure: medium
     exposure_basis: brand_count
+  source: manual
 - tag: Judith Ripka
   type: sku
   tickers:
@@ -354,6 +289,7 @@ tags:
     role: licensor
     exposure: medium
     exposure_basis: brand_count
+  source: manual
 - tag: C Wonder
   type: sku
   tickers:
@@ -361,3 +297,112 @@ tags:
     role: licensor
     exposure: medium
     exposure_basis: brand_count
+  source: manual
+- tag: reformer pilates
+  type: habit
+  tickers:
+  - ticker: XPOF
+    role: owner
+    exposure: medium
+    exposure_basis: unverified
+  source: manual
+  note: 'KPI test: does XPOF''s next quarterly report credit Club Pilates same-store sales or studio openings?'
+- tag: pickleball
+  type: habit
+  tickers:
+  - ticker: ESCA
+    role: owner
+    exposure: diluted
+    exposure_basis: unverified
+  source: manual
+  note: 'KPI test: does Escalade''s next quarterly report name pickleball (Onix) as a sales driver?'
+- tag: kefir
+  type: ingredient
+  tickers:
+  - ticker: LWAY
+    role: owner
+    exposure: high
+    exposure_basis: unverified
+  source: manual
+  note: 'KPI test: does Lifeway''s next quarterly report attribute net sales growth to kefir volume?'
+- tag: coconut water
+  type: ingredient
+  tickers:
+  - ticker: COCO
+    role: owner
+    exposure: high
+    exposure_basis: unverified
+  source: manual
+  note: 'KPI test: does Vita Coco''s next quarterly report show branded coconut water volume growing?'
+- tag: freeze dried candy
+  type: ingredient
+  tickers:
+  - ticker: SOWG
+    role: owner
+    exposure: high
+    exposure_basis: unverified
+  source: manual
+  note: 'KPI test: does Sow Good''s next quarterly report show freeze-dried candy revenue rising quarter on quarter?'
+- tag: Dutch Bros
+  type: venue
+  tickers:
+  - ticker: BROS
+    role: owner
+    exposure: high
+    exposure_basis: unverified
+  source: manual
+  note: 'KPI test: is Dutch Bros'' next reported same-shop sales growth positive and accelerating?'
+- tag: Sweetgreen
+  type: venue
+  tickers:
+  - ticker: SG
+    role: owner
+    exposure: high
+    exposure_basis: unverified
+  source: manual
+  note: 'KPI test: is Sweetgreen''s next reported same-store sales growth positive, with traffic up?'
+- tag: Portillo's
+  type: venue
+  tickers:
+  - ticker: PTLO
+    role: owner
+    exposure: high
+    exposure_basis: unverified
+  source: manual
+  note: 'KPI test: is Portillo''s next reported same-restaurant sales growth positive?'
+- tag: Wingstop
+  type: venue
+  tickers:
+  - ticker: WING
+    role: owner
+    exposure: high
+    exposure_basis: unverified
+  source: manual
+  note: 'KPI test: is Wingstop''s next reported domestic same-store sales growth positive?'
+- tag: Greggs
+  type: venue
+  tickers:
+  - ticker: GRG.L
+    role: owner
+    exposure: high
+    exposure_basis: unverified
+  source: manual
+  note: 'KPI test: does Greggs'' next trading update show company-managed like-for-like sales growth?'
+- tag: tenpin bowling
+  type: habit
+  tickers:
+  - ticker: BOWL.L
+    role: owner
+    exposure: medium
+    exposure_basis: unverified
+  source: manual
+  note: 'KPI test: does Hollywood Bowl''s next trading update show UK like-for-like revenue growth?'
+- tag: The Gym Group
+  type: venue
+  tickers:
+  - ticker: GYM.L
+    role: owner
+    exposure: high
+    exposure_basis: unverified
+  source: manual
+  note: 'KPI test: does The Gym Group''s next trading update show member numbers rising?'

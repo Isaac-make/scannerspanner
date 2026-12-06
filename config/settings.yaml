@@ -189,4 +189,5 @@ exit:                            # position monitor (watchlist.json)
   stop_loss_pct: -20             # STOP_LOSS (urgent) when price <= entry - 20%
   trim_gain_pct: 40              # TRIM: sell trim_fraction of the position at entry + 40% (once)
   trim_fraction: 0.5
-  t48_exit_weak_revenue_only: true   # full exit 48h before earnings only for weak-revenue turnarounds
+  t48_exit_weak_revenue_only: true   # full exit 48h before earnings only for weak-revenue turnarounds ...
+  t48_exit_max_market_cap: 100000000 # ... or micro-caps under $100M (dilution risk into the print)

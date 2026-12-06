@@ -367,6 +367,26 @@ def _load_state() -> dict:
         return {}
 
 
+def resume_offset(state: dict, entries: list[dict]) -> int:
+    """Pure: where today's search pass starts. The saved next tag NAME wins (it survives edits to
+    tags.yaml); the numeric offset is the fallback for older state files or a removed tag."""
+    n = max(len(entries), 1)
+    name = (state.get("next_tag") or "").lower()
+    if name:
+        for i, e in enumerate(entries):
+            if e["tag"].lower() == name:
+                return i
+    return int(state.get("offset", 0)) % n
+
+
+def next_state(entries: list[dict], offset: int, reached: int) -> dict:
+    """Pure: cursor to save after a run that searched `reached` tags starting at `offset`."""
+    n = max(len(entries), 1)
+    nxt = (offset + reached) % n
+    return {"offset": nxt, "next_tag": entries[nxt]["tag"] if entries else None,
+            "last_run_started_at": entries[offset]["tag"] if entries else None, "last_run_searched": reached}
+
+
 def run(soft_deadline: float, hard_deadline: float, entries: Optional[list[dict]] = None,
         ctx: Optional[Context] = None) -> dict:
     cfg = _cfg()
@@ -374,7 +394,7 @@ def run(soft_deadline: float, hard_deadline: float, entries: Optional[list[dict]
     entries = tagmod.load() if entries is None else entries
     entries = entries[: cfg["max_tags_per_run"]]
     state = _load_state()
-    offset = state.get("offset", 0) % max(len(entries), 1)
+    offset = resume_offset(state, entries)
     order = entries[offset:] + entries[:offset]  # yesterday's unfinished tags go first
     breaker = Breaker(cfg["trends_breaker_after"])
     weights = cfg["weights"]
@@ -391,7 +411,7 @@ def run(soft_deadline: float, hard_deadline: float, entries: Optional[list[dict]
             reached += 1
         results.append(r)
     STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps({"offset": (offset + reached) % max(len(entries), 1),
+    STATE.write_text(json.dumps({**next_state(entries, offset, reached),
                                  "updated": datetime.now(timezone.utc).isoformat()}), encoding="utf-8")
 
     for r in stage2_order(results):

@@ -80,13 +80,6 @@ companies:
       - {name: "Drybar", msrp: 155.00}
       - {name: "Osprey backpack", msrp: 160.00}
 
-  - ticker: OLPX
-    name: Olaplex
-    relationship: owner
-    brands: [Olaplex]
-    products:
-      - {name: "Olaplex No. 3", msrp: 30.00}
-
   - ticker: HNST
     name: The Honest Company
     relationship: owner
