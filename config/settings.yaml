@@ -49,7 +49,10 @@ scarcity:
                     Boots, Tesco, Argos, Sainsbury's, Asda, Superdrug, "John Lewis", Selfridges]
 
 serpapi:   # SERPAPI_KEY credits (free plan: 100 searches/month)
-  max_calls_per_run: 3          # MAX_SERPAPI_CALLS_PER_RUN: ~90/month at one run a day
+  max_calls_per_run: 3          # fallback per-run cap when run_caps_utc is empty
+  run_caps_utc:                 # cap by the run's scheduled hour (UTC), shared by Trends + marker queries
+    11: 1                       # 11:00 run: 1 credit
+    18: 2                       # 18:00 run: 2 credits -> 3/day, <= 93 in a 31-day month
   max_calls_per_month: 100      # hard stop, tracked in data/cache/serpapi_usage.json
   # Credits go only to candidates that already passed ownership, market cap, earnings window,
   # fundamental health and Wall Street silence, and only where a free source fell short.

@@ -381,10 +381,15 @@ def test_serpapi_budget_caps_and_priority(monkeypatch, tmp_path):
     serpapi.set_priority(True)
     with serpapi.only_if(False):
         assert serpapi.search({"q": "x"}, "t") is None          # free sources already confirmed
-    assert settings()["serpapi"]["max_calls_per_run"] == 3
+    serpapi.reset_run(datetime(2026, 12, 6, 18, 2, tzinfo=timezone.utc))   # 18:00 run: 2 credits
+    serpapi.set_priority(True)
     got = [serpapi.search({"q": "x"}, "t") for _ in range(5)]
-    assert got[:3] == [{"ok": True}] * 3 and got[3:] == [None, None] and len(calls) == 3
-    assert serpapi.usage()["calls"] == 3
+    assert got[:2] == [{"ok": True}] * 2 and got[2:] == [None] * 3 and len(calls) == 2
+    assert serpapi.usage()["calls"] == 2 and "run cap of 2 reached (18:00 UTC run)" == serpapi.why_not()
+    serpapi.reset_run(datetime(2026, 12, 7, 11, 2, tzinfo=timezone.utc))   # 11:00 run: 1 credit
+    serpapi.set_priority(True)
+    got = [serpapi.search({"q": "x"}, "t") for _ in range(3)]
+    assert got == [{"ok": True}, None, None] and serpapi.usage()["calls"] == 3
     serpapi.reset_run()
 
 

@@ -141,10 +141,11 @@ def test_scan_budgets_fit_inside_the_action_timeout():
     assert cc["budget_minutes"] < mc["soft_budget_minutes"] <= rt["max_minutes"] < wf["jobs"]["scan"]["timeout-minutes"]
 
 
-def test_serpapi_caps_unchanged():
+def test_serpapi_caps_split_across_the_two_daily_runs():
     s = settings()["serpapi"]
-    assert s["max_calls_per_run"] == 3 and s["max_calls_per_month"] == 100
-    assert settings()["markers"]["serpapi_queries"] <= s["max_calls_per_run"]
+    caps = {int(h): int(c) for h, c in s["run_caps_utc"].items()}
+    assert caps == {11: 1, 18: 2} and s["max_calls_per_month"] == 100
+    assert settings()["markers"]["serpapi_queries"] <= max(caps.values())
 
 
 def test_exit_thresholds_unchanged():

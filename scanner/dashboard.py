@@ -123,7 +123,7 @@ def gate_c(r: dict) -> dict:
         return _g(2, "FAIL", f"Recall / shipping-delay / discontinued chatter ({neg} of {pos + neg} authors).")
     if st == "UNCONFIRMED":
         return _g(2, "WATCH", f"Only {pos} independent buyers so far: watched, not pushed.")
-    return _g(2, "DATA_MISSING", "Bluesky / YouTube unreadable (no key or no answer).")
+    return _g(2, "DATA_MISSING", "Bluesky / Reddit / YouTube unreadable (no credentials, blocked or no answer).")
 
 
 def gate_lag_revenue(r: dict) -> dict:
@@ -219,7 +219,7 @@ def card(r: dict, company: Optional[dict] = None, surge_ratio: float = 2.0) -> d
     })
 
 
-SOURCES = ("Shopify DTC", "Google Autocomplete", "Google News RSS", "Bluesky / YouTube",
+SOURCES = ("Shopify DTC", "Google Autocomplete", "Google News RSS", "Bluesky / Reddit / YouTube",
            "SerpApi Google Trends", "yfinance Earnings")
 SOURCE_STATUSES = ("SIGNAL", "OK", "PARTIAL", "SKIPPED", "DATA_MISSING", "NOT_RUN")
 
@@ -263,11 +263,14 @@ def commerce_sources(records: list[dict]) -> list[dict]:
                     if any(n.get("status") == "NEGATIVE" for n in nw) else ""))
 
     lc = [r["layer_c"] for r in recs if r.get("layer_c")]
-    per = {k: sum((c.get("sources") or {}).get(k) == "ok" for c in lc) for k in ("bluesky", "youtube")}
+    per = {k: sum((c.get("sources") or {}).get(k) == "ok" for c in lc) for k in ("bluesky", "reddit", "youtube")}
+    rd_run = sum((c.get("sources") or {}).get("reddit") not in (None, "NOT_RUN") for c in lc)
+    whys = sorted({w for c in lc for k, w in (c.get("why") or {}).items()})
     yt_run = sum((c.get("sources") or {}).get("youtube") != "NOT_RUN" for c in lc)
-    out.append(_src("Bluesky / YouTube", "B (free) + C", len(lc), sum(c.get("status") != "DATA_MISSING" for c in lc),
+    out.append(_src("Bluesky / Reddit / YouTube", "B (free) + C", len(lc), sum(c.get("status") != "DATA_MISSING" for c in lc),
                     sum(c.get("status") == "CONFIRMED" for c in lc),
-                    f"Bluesky answered {per['bluesky']}/{len(lc)}, YouTube {per['youtube']}/{yt_run} "
+                    f"Bluesky answered {per['bluesky']}/{len(lc)}, Reddit fallback {per['reddit']}/{rd_run}, "
+                    f"YouTube {per['youtube']}/{yt_run} " + (f"[{'; '.join(whys)[:160]}] " if whys else "") +
                     f"(YouTube only after another source hit)" if lc else ""))
 
     enr = [r["trends"] for r in recs if r.get("trends")]

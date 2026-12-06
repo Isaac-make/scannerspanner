@@ -312,7 +312,7 @@ def test_payload_source_status_is_the_commerce_sources_not_marker_sources(data_d
     write_run(data_dir, com_result())
     data = site.payload()
     names = [s["source"] for s in data["commerce"]["source_status"]]
-    assert names == ["Shopify DTC", "Google Autocomplete", "Google News RSS", "Bluesky / YouTube",
+    assert names == ["Shopify DTC", "Google Autocomplete", "Google News RSS", "Bluesky / Reddit / YouTube",
                      "SerpApi Google Trends", "yfinance Earnings"]
     assert not {"arctic_shift", "google_news", "serpapi_reddit"} & set(names)
     data["commerce"]["source_status"] = data["commerce"]["source_status"][:2]

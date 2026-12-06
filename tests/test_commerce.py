@@ -11,7 +11,8 @@ from datetime import date, datetime, timedelta, timezone
 import pandas as pd
 import pytest
 
-from scanner import __main__ as cli, ledger, state
+from scanner import __main__ as cli, http, ledger, state
+from scanner.config import settings
 from scanner.commerce import config_check, earnings, lag, run, search, sec_revenue, shopify, sizing, social
 from scanner.sources import serpapi
 
@@ -273,6 +274,7 @@ def budget(monkeypatch, tmp_path):
     monkeypatch.setenv("SERPAPI_KEY", "test-key")
     fake = TrendsHTTP()
     monkeypatch.setattr(serpapi.http, "get", fake)
+    monkeypatch.setattr(serpapi, "cap_for", lambda now=None, cfg=None: (3, "test run"))  # clock-independent
     serpapi.reset_run()
     yield path, fake
     serpapi.reset_run()
@@ -1116,7 +1118,7 @@ def test_commerce_source_status_lists_the_six_live_sources():
     assert s["Shopify DTC"]["status"] == "SIGNAL" and "COCO: bot_blocked (HTTP 429)" in s["Shopify DTC"]["note"]
     assert (s["Google Autocomplete"]["checked"], s["Google Autocomplete"]["answered"], s["Google Autocomplete"]["hits"]) == (3, 2, 1)
     assert (s["Google News RSS"]["checked"], s["Google News RSS"]["answered"], s["Google News RSS"]["hits"]) == (3, 2, 1)
-    assert s["Bluesky / YouTube"]["note"].startswith("Bluesky answered 0/4, YouTube 1/2")
+    assert s["Bluesky / Reddit / YouTube"]["note"].startswith("Bluesky answered 0/4, Reddit fallback 0/0, YouTube 1/2")
     t = s["SerpApi Google Trends"]
     assert (t["layer"], t["checked"], t["hits"], t["status"]) == ("enrichment", 1, 1, "SIGNAL")
     assert "never blocks" in t["note"] and "1 not enriched (serpapi: run cap of 3 reached)" in t["note"]
@@ -1140,3 +1142,177 @@ def test_trends_row_says_enrichment_even_with_no_watch_finalist():
                        "sources": {"autocomplete": "WEAK", "news": "WEAK", "social": "DATA_MISSING"}}}
     t = {x["source"]: x for x in dashboard.commerce_sources([rec])}["SerpApi Google Trends"]
     assert (t["layer"], t["status"], t["checked"]) == ("enrichment", "SKIPPED", 0) and "never blocks" in t["note"]
+
+
+
+# ================================================================ SerpApi pacing: 1 at 11:00, 2 at 18:00
+@pytest.mark.parametrize("hh,mm,cap", [
+    (11, 0, 1), (11, 47, 1), (14, 59, 1),   # 11:00 run, even when GitHub starts it late
+    (18, 0, 2), (18, 40, 2), (23, 59, 2),   # 18:00 run
+    (3, 0, 1),                              # a manual run before 11:00 takes the morning cap
+])
+def test_run_cap_follows_the_scheduled_slot(hh, mm, cap):
+    cfg = settings()["serpapi"]
+    got, label = serpapi.cap_for(datetime(2026, 12, 6, hh, mm, tzinfo=timezone.utc), cfg)
+    assert got == cap and label == ("18:00 UTC run" if cap == 2 else "11:00 UTC run")
+
+
+def test_daily_split_keeps_the_month_inside_100_credits():
+    caps = {int(h): int(c) for h, c in settings()["serpapi"]["run_caps_utc"].items()}
+    assert caps == {11: 1, 18: 2}
+    assert sum(caps.values()) * 31 <= settings()["serpapi"]["max_calls_per_month"]   # 93 <= 100
+
+
+@pytest.mark.parametrize("hh,spent", [(11, 1), (18, 2)])
+def test_run_spends_at_most_its_slot_cap(monkeypatch, tmp_path, hh, spent):
+    monkeypatch.setattr(serpapi, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setenv("SERPAPI_KEY", "test-key")
+    fake = TrendsHTTP()
+    monkeypatch.setattr(serpapi.http, "get", fake)
+    serpapi.reset_run(datetime(2026, 12, 6, hh, 3, tzinfo=timezone.utc))
+    try:
+        out = [search.trends_check(co(t, "WHOLESALE_ONLY"), t, {}) for t in ("AAA", "BBB", "CCC")]
+        assert [o["status"] for o in out].count(search.SKIPPED) == 3 - spent and len(fake.serp) == spent
+        assert f"run cap of {spent} reached ({hh:02d}:00 UTC run)" in out[-1]["reason"]
+    finally:
+        serpapi.reset_run()
+
+
+def test_thirty_one_days_of_two_runs_never_pass_100(monkeypatch, tmp_path):
+    monkeypatch.setattr(serpapi, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setenv("SERPAPI_KEY", "test-key")
+    fake = TrendsHTTP()
+    monkeypatch.setattr(serpapi.http, "get", fake)
+    monkeypatch.setattr(serpapi, "_month", lambda: "2027-01")
+    monkeypatch.setattr(serpapi.state, "month_key", lambda *a, **k: "2027-01")
+    try:
+        for day in range(1, 32):
+            for hh in (11, 18):
+                serpapi.reset_run(datetime(2027, 1, day, hh, 5, tzinfo=timezone.utc))
+                for t in ("AAA", "BBB", "CCC", "DDD"):   # more WATCH finalists than credits every run
+                    search.trends_check(co(t, "WHOLESALE_ONLY"), t, {})
+        assert len(fake.serp) == 93 and serpapi.usage()["calls"] == 93   # day 31 still enriched
+    finally:
+        serpapi.reset_run()
+
+
+# ================================================================ Bluesky (authenticated) -> Reddit fallback
+class SocialHTTP:
+    """Fake get/post for Bluesky (PDS) and Reddit; records every call."""
+    def __init__(self, bsky=200, reddit=200, session=200):
+        self.codes = {"bsky": bsky, "reddit": reddit, "session": session}
+        self.calls = []
+
+    def _resp(self, code, body):
+        r = FakeResp(code, json.dumps(body))
+        if code >= 400:
+            import requests
+            err = requests.HTTPError(f"{code}")
+            err.response = r
+            raise err
+        return r
+
+    def post(self, url, json=None, **kw):
+        self.calls.append(("post", url, json))
+        return self._resp(self.codes["session"], {"accessJwt": "jwt-abc", "did": "did:plc:me"})
+
+    def get(self, url, params=None, headers=None, **kw):
+        self.calls.append(("get", url, dict(headers or {})))
+        if "searchPosts" in url:
+            posts = [{"author": {"did": f"did:{i}"}, "record": {"text": "Zevia sold out everywhere, finally got one"}}
+                     for i in range(6)]
+            return self._resp(self.codes["bsky"], {"posts": posts})
+        if "reddit.com" in url:
+            kids = [{"data": {"author": f"u{i}", "title": "Zevia restock?", "selftext": "where to buy Zevia"}}
+                    for i in range(5)] + [{"data": {"author": "[deleted]", "title": "Zevia sold out"}}]
+            return self._resp(self.codes["reddit"], {"data": {"children": kids}})
+        return self._resp(404, {})
+
+
+@pytest.fixture
+def fresh_social():
+    social.reset_run()
+    yield
+    social.reset_run()
+
+
+ZEVIA = {"ticker": "ZVIA", "name": "Zevia", "brands": ["Zevia"]}
+
+
+def test_bluesky_authenticates_once_then_searches_with_the_token(monkeypatch, fresh_social):
+    monkeypatch.setenv("BLUESKY_HANDLE", "me.bsky.social")
+    monkeypatch.setenv("BLUESKY_APP_PASSWORD", "app-pass-1234")
+    h = SocialHTTP()
+    a = social.layer_c(ZEVIA, {"youtube": False}, get=h.get, post=h.post)
+    b = social.layer_c(ZEVIA, {"youtube": False}, get=h.get, post=h.post)
+    posts = [c for c in h.calls if c[0] == "post"]
+    assert len(posts) == 1 and posts[0][1] == social.BSKY_SESSION                    # one session per run
+    assert posts[0][2] == {"identifier": "me.bsky.social", "password": "app-pass-1234"}
+    searches = [c for c in h.calls if c[0] == "get" and "searchPosts" in c[1]]
+    assert len(searches) == 2 and all(c[1] == social.BSKY_SEARCH for c in searches)
+    assert all(c[2]["Authorization"] == "Bearer jwt-abc" for c in searches)
+    assert not any("reddit.com" in c[1] for c in h.calls)                            # no fallback needed
+    assert a["status"] == social.CONFIRMED and a["sources"] == {"bluesky": "ok", "reddit": "NOT_RUN", "youtube": "NOT_RUN"}
+    assert b["positive_authors"] == 6
+
+
+def test_missing_bluesky_credentials_fall_back_to_reddit(monkeypatch, fresh_social):
+    monkeypatch.delenv("BLUESKY_HANDLE", raising=False)
+    monkeypatch.delenv("BLUESKY_APP_PASSWORD", raising=False)
+    h = SocialHTTP()
+    out = social.layer_c(ZEVIA, {"youtube": False}, get=h.get, post=h.post)
+    assert not any(c[0] == "post" or "bsky" in c[1] for c in h.calls)             # Bluesky never called
+    reddit_calls = [c for c in h.calls if "reddit.com/search.json" in c[1]]
+    assert len(reddit_calls) == 1 and reddit_calls[0][2]["User-Agent"] == http.BOT_UA
+    assert out["sources"] == {"bluesky": "DATA_MISSING", "reddit": "ok", "youtube": "NOT_RUN"}
+    assert out["status"] == social.CONFIRMED and out["positive_authors"] == 5      # [deleted] not counted
+    assert "no BLUESKY_HANDLE" in out["why"]["bluesky"]
+
+
+def test_reddit_query_is_last_week_newest_first(monkeypatch, fresh_social):
+    monkeypatch.delenv("BLUESKY_HANDLE", raising=False)
+    seen = []
+    def get(url, params=None, headers=None, **kw):
+        seen.append((url, params))
+        return FakeResp(200, json.dumps({"data": {"children": []}}))
+    social.layer_c(ZEVIA, {"youtube": False}, get=get)
+    assert seen == [(social.REDDIT, {"q": '"Zevia"', "t": "week", "sort": "new", "limit": 100, "raw_json": 1})]
+
+
+@pytest.mark.parametrize("where", ["session", "bsky"])
+def test_bluesky_403_falls_back_to_reddit_and_stays_off_for_the_run(monkeypatch, fresh_social, where):
+    monkeypatch.setenv("BLUESKY_HANDLE", "me.bsky.social")
+    monkeypatch.setenv("BLUESKY_APP_PASSWORD", "app-pass-1234")
+    h = SocialHTTP(**{where: 403})
+    first = social.layer_c(ZEVIA, {"youtube": False}, get=h.get, post=h.post)
+    second = social.layer_c(ZEVIA, {"youtube": False}, get=h.get, post=h.post)
+    for out in (first, second):
+        assert out["sources"]["bluesky"] == "DATA_MISSING" and out["sources"]["reddit"] == "ok"
+        assert "403" in out["why"]["bluesky"]
+    bsky_calls = [c for c in h.calls if c[0] == "post" or "searchPosts" in c[1]]
+    assert len(bsky_calls) == (1 if where == "session" else 2)   # 403 -> not asked again this run
+    assert len([c for c in h.calls if "reddit.com" in c[1]]) == 2
+    assert "app-pass-1234" not in json.dumps([first, second])     # the password is never echoed
+
+
+def test_reddit_403_is_data_missing_and_not_retried_this_run(monkeypatch, fresh_social):
+    monkeypatch.delenv("BLUESKY_HANDLE", raising=False)
+    h = SocialHTTP(reddit=403)
+    outs = [social.layer_c({**ZEVIA, "ticker": t}, {"youtube": False}, get=h.get, post=h.post) for t in "ABC"]
+    assert len([c for c in h.calls if "reddit.com" in c[1]]) == 1                 # circuit breaker
+    assert all(o["status"] == social.DATA_MISSING and o["sources"]["reddit"] == "DATA_MISSING" for o in outs)
+    assert "not retried this run" in outs[-1]["why"]["reddit"]
+    social.reset_run()                                                            # next run tries again
+    social.layer_c(ZEVIA, {"youtube": False}, get=h.get, post=h.post)
+    assert len([c for c in h.calls if "reddit.com" in c[1]]) == 2
+
+
+def test_reddit_counts_as_the_social_vote_in_layer_b(monkeypatch, fresh_social):
+    """No Bluesky credentials: autocomplete + Reddit buyers agree -> 2 of 3 -> discovery."""
+    from scanner.commerce import demand
+    monkeypatch.delenv("BLUESKY_HANDLE", raising=False)
+    h = SocialHTTP()
+    pre = lambda c, cfg: {"status": "SIGNAL", "term": "Zevia", "geo": "US", "prescreen": {"status": "SIGNAL", "matched": ["zevia restock"]}}
+    ev = demand.evaluate(ZEVIA, {}, {}, prescreen=pre, news_fn=lambda *a: dict(NEWS_WEAK),
+                         social_fn=lambda c, cfg: social.layer_c(c, cfg, get=h.get, post=h.post))
+    assert ev["layer_b"]["hits"] == ["autocomplete", "social"] and ev["layer_b"]["status"] == "SIGNAL"

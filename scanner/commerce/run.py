@@ -209,6 +209,7 @@ def scan(companies: list[dict], deadline: float, dry_run: bool = False, deps: Op
     st = state.load(sp)
     pruned = state.prune_watch(st, today, cfg["watch_ttl_days"])
     st.setdefault("shopify", {})  # created up front: discovery threads only assign keys into it
+    social.reset_run()  # fresh Bluesky session and Reddit circuit breaker for this run
 
     def one(co: dict) -> dict:
         if deps.clock() > deadline:
