@@ -155,7 +155,7 @@ commerce:                        # daily commerce-first ladder (python -m scanne
     min_unique_authors: 5
     negative_share: 0.3          # recall / delay / discontinued authors >= 30% (and >= 2) -> discard
   lag:                           # Wall Street lag gate
-    max_move_30d_pct: 15         # 1) price must be muted: |30-day move| <= 15%
+    max_move_30d_pct: 15         # 1) price must not have run up: 30-day return <= +15% (drops pass)
     max_volume_ratio: 1.8        #    and 30-day volume <= 1.8x the prior 60 days
     max_mainstream_stories: 1    # 2) then thin news: <= 1 distinct mainstream finance story in 30 days
   revenue:

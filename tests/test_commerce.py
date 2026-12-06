@@ -563,7 +563,7 @@ def test_lag_gate_rejects_moved_stock_before_checking_news(tmp_path):
                      news=lambda *a: news_calls.append(1) or {"status": "PASS"})
     r = run.scan([co()], deadline=1e9, deps=deps, now=NOW, state_path=tmp_path / "s.json",
                  ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
-    assert r["alerts"] == [] and r["records"][0]["outcome"].startswith("REJECTED_LAG: price already moved +40.0%")
+    assert r["alerts"] == [] and r["records"][0]["outcome"].startswith("REJECTED_LAG: price already ran up +40.0%")
     assert news_calls == []
 
 
@@ -858,7 +858,7 @@ def test_price_already_moved_is_rejected_without_spending_a_serpapi_credit(budge
     rec = r["records"][0]
     assert fake.serp == []                                            # no SerpApi request at all
     assert serpapi.run_calls() == 0 and serpapi.usage()["calls"] == 0  # nothing counted against 3/run or 100/month
-    assert rec["outcome"].startswith("REJECTED_LAG: price already moved +40.0% in 30d")
+    assert rec["outcome"].startswith("REJECTED_LAG: price already ran up +40.0% in 30d")
     assert "no credit spent" in rec["outcome"]
     assert rec["layer_b"]["status"] == run.NOT_SPENT                  # not SKIPPED: never in the retry queue
     assert "trends_checked" not in json.loads((tmp_path / "s.json").read_text()) or \
@@ -916,6 +916,91 @@ def test_dashboard_shows_price_already_moved_with_no_credit_spent(budget, tmp_pa
     from scanner import dashboard
     r = _scan_hits(tmp_path, ["RUNUP"], {"RUNUP": RAN})
     c = dashboard.card(r["records"][0])
-    assert (c["verdict"], c["reject_reason"], c["credit_saved"]) == ("REJECTED", "Price already moved", True)
+    assert (c["verdict"], c["reject_reason"], c["credit_saved"]) == ("REJECTED", "Price already ran up", True)
     assert [g["status"] for g in c["gates"]] == ["NOT_RUN", "NOT_RUN", "NOT_RUN", "FAIL", "NOT_RUN"]
     assert "not spent" in c["gates"][1]["summary"] and "+40.0%" in c["gates"][3]["summary"]
+
+
+# ================================================================ upside-only price filter
+def _series(move_pct, vol_mult=1.0):
+    """81 daily closes: flat at 10 for the prior 60 days, then the last 30 days at 10*(1+move)."""
+    hi = 10.0 * (1 + move_pct / 100)
+    return [(TODAY - timedelta(days=i), 10.0 if i >= 30 else hi, 1000.0 if i >= 30 else 1000.0 * vol_mult)
+            for i in range(80, -1, -1)]
+
+
+@pytest.mark.parametrize("move,status", [
+    (40.0, lag.FAIL), (15.1, lag.FAIL),          # ran up: rejected
+    (15.0, lag.PASS), (0.0, lag.PASS),           # at or under +15%: passes
+    (-15.1, lag.PASS), (-40.0, lag.PASS),        # pulled back: passes (was rejected when the rule was |move|)
+])
+def test_price_filter_is_upside_only(move, status):
+    pv = lag.price_volume(_series(move), TODAY)
+    m = lag.muted(pv, 15, 1.8)
+    assert m["status"] == status
+    if status == lag.FAIL:
+        assert m["reason"] == f"price already ran up {pv['move_30d_pct']:+.1f}% in 30d"
+
+
+@pytest.mark.parametrize("move", [0.0, -30.0, 10.0])
+def test_volume_spike_still_rejects_whatever_the_price_did(move):
+    m = lag.muted(lag.price_volume(_series(move, vol_mult=5.0), TODAY), 15, 1.8)
+    assert m["status"] == lag.FAIL and m["reason"].startswith("volume 5.0x")
+
+
+def test_pulled_back_stock_gets_a_credit_and_can_reach_watch(budget, tmp_path):
+    _, fake = budget
+    r = _scan_hits(tmp_path, ["DIPPED"], {"DIPPED": _series(-40.0)},
+                   layer_c=lambda c, cfg: {"status": social.CONFIRMED, "positive_authors": 6, "negative_authors": 0,
+                                           "brand": "x", "sources": {}})
+    rec = r["records"][0]
+    assert [p["q"] for p in fake.serp] == ["DIPPED"]                    # the credit was spent on it
+    assert rec["lag_precheck"]["status"] == lag.PASS and rec["lag"]["status"] == lag.PASS
+    assert rec["outcome"] == "WATCH"
+
+
+def test_run_up_is_rejected_with_no_credit_even_with_quiet_volume(budget, tmp_path):
+    _, fake = budget
+    r = _scan_hits(tmp_path, ["RAN16"], {"RAN16": _series(16.0)})
+    assert fake.serp == [] and r["records"][0]["outcome"].startswith("REJECTED_LAG: price already ran up +16.0%")
+    assert r["records"][0]["layer_b"]["status"] == run.NOT_SPENT
+
+
+# ================================================================ commerce source status
+def test_commerce_source_status_lists_the_five_live_sources():
+    from scanner import dashboard
+    recs = [
+        {"ticker": "ZVIA", "channel": "SHOPIFY", "layer_a": {"status": "OK"}, "discovery": "DTC_STOCKOUT"},
+        {"ticker": "COCO", "channel": "SHOPIFY", "layer_a": {"status": "INVENTORY_UNAVAILABLE", "reason": "bot_blocked (HTTP 429)"},
+         "layer_b": {"status": "WEAK", "prescreen": {"status": "WEAK"}, "trends": None}},
+        {"ticker": "ELF", "channel": "WHOLESALE_ONLY",
+         "layer_b": {"status": "SIGNAL", "prescreen": {"status": "SIGNAL"}, "trends": {"ratio": 2.5}},
+         "layer_c": {"status": "CONFIRMED", "sources": {"bluesky": "ok", "youtube": "DATA_MISSING"}},
+         "earnings": {"status": "OK"}},
+        {"ticker": "FNKO", "channel": "WHOLESALE_ONLY",
+         "layer_b": {"status": "SKIPPED", "prescreen": {"status": "SIGNAL"}, "trends": None, "reason": "serpapi: run cap of 3 reached"}},
+        {"ticker": "BBW", "channel": "WHOLESALE_ONLY",
+         "layer_b": {"status": "NOT_SPENT", "prescreen": {"status": "SIGNAL"}, "trends": None}},
+        {"ticker": "GPRO", "channel": "WHOLESALE_ONLY", "layer_b": {"status": "DATA_MISSING", "prescreen": {"status": "DATA_MISSING"}}},
+    ]
+    s = {x["source"]: x for x in dashboard.commerce_sources(recs)}
+    assert list(s) == list(dashboard.SOURCES)
+    assert s["Shopify DTC"]["status"] == "SIGNAL" and (s["Shopify DTC"]["checked"], s["Shopify DTC"]["answered"]) == (2, 1)
+    assert "COCO: bot_blocked (HTTP 429)" in s["Shopify DTC"]["note"]
+    a = s["Google Autocomplete"]
+    assert (a["checked"], a["answered"], a["hits"], a["status"]) == (5, 4, 3, "SIGNAL")
+    t = s["SerpApi Google Trends"]
+    assert (t["checked"], t["answered"], t["hits"], t["status"]) == (1, 1, 1, "SIGNAL")
+    assert "1 waiting (serpapi: run cap of 3 reached)" in t["note"] and "1 rejected before Trends" in t["note"]
+    assert s["Bluesky / YouTube"]["note"] == "Bluesky answered 1/1, YouTube 0/1"
+    assert s["yfinance Earnings"]["status"] == "OK"
+
+
+def test_source_status_when_nothing_reached_a_source():
+    from scanner import dashboard
+    only_skipped = [{"ticker": "X", "channel": "WHOLESALE_ONLY",
+                     "layer_b": {"status": "SKIPPED", "prescreen": {"status": "SIGNAL"}, "trends": None,
+                                 "reason": "dry run (no credits spent)"}}]
+    s = {x["source"]: x for x in dashboard.commerce_sources(only_skipped)}
+    assert s["SerpApi Google Trends"]["status"] == "SKIPPED" and "dry run" in s["SerpApi Google Trends"]["note"]
+    assert s["Shopify DTC"]["status"] == "NOT_RUN" and s["yfinance Earnings"]["status"] == "NOT_RUN"

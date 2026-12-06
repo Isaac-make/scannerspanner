@@ -1,5 +1,6 @@
 """Wall Street lag gate, in order:
-  1. muted 30-day price / volume action (the stock hasn't moved yet)
+  1. muted 30-day price / volume action: the stock hasn't already run UP (a 30-day return
+     above +max_move rejects; flat or pulled-back stocks pass) and volume hasn't spiked
   2. thin financial news (few distinct mainstream finance stories in 30 days)
 Missing price data or a failed news search is DATA_MISSING: the name is kept (flagged), never
 dropped, because "couldn't check" is not "already priced in".
@@ -34,8 +35,8 @@ def price_volume(rows: list[tuple[date, float, float]], today: date) -> dict:
 def muted(pv: dict, max_move: float, max_vol_ratio: float) -> dict:
     if pv.get("status") != "OK" or pv.get("move_30d_pct") is None:
         return {"status": DATA_MISSING, "reason": pv.get("reason") or "no 30-day move"}
-    if abs(pv["move_30d_pct"]) > max_move:
-        return {"status": FAIL, "reason": f"price already moved {pv['move_30d_pct']:+.1f}% in 30d"}
+    if pv["move_30d_pct"] > max_move:  # upside only: a pull-back is not "priced in"
+        return {"status": FAIL, "reason": f"price already ran up {pv['move_30d_pct']:+.1f}% in 30d"}
     if pv.get("volume_ratio") is not None and pv["volume_ratio"] > max_vol_ratio:
         return {"status": FAIL, "reason": f"volume {pv['volume_ratio']}x its prior 60-day average"}
     return {"status": PASS, "reason": None}

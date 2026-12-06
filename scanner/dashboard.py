@@ -153,6 +153,8 @@ def verdict(r: dict) -> str:
 def reject_reason(r: dict) -> Optional[str]:
     out = str(r.get("outcome") or "")
     if out.startswith("REJECTED_LAG"):
+        if "ran up" in out:
+            return "Price already ran up"
         return "Price already moved" if "price already moved" in out else "Volume already spiking"
     if out.startswith("REJECTED_SCALE"):
         return "Too large to move"
@@ -186,6 +188,66 @@ def card(r: dict, company: Optional[dict] = None, surge_ratio: float = 2.0) -> d
     })
 
 
+SOURCES = ("Shopify DTC", "Google Autocomplete", "SerpApi Google Trends", "Bluesky / YouTube", "yfinance Earnings")
+SOURCE_STATUSES = ("SIGNAL", "OK", "PARTIAL", "SKIPPED", "DATA_MISSING", "NOT_RUN")
+
+
+def _src(name: str, layer: str, checked: int, answered: int, hits: int, note: str = "",
+         waiting: Optional[str] = None) -> dict:
+    if checked == 0:
+        status = "SKIPPED" if waiting else "NOT_RUN"
+    elif answered == 0:
+        status = "DATA_MISSING"
+    elif hits:
+        status = "SIGNAL"
+    elif answered < checked:
+        status = "PARTIAL"
+    else:
+        status = "OK"
+    return {"source": name, "layer": layer, "status": status, "checked": checked, "answered": answered,
+            "hits": hits, "note": note or (waiting or "")}
+
+
+def commerce_sources(records: list[dict]) -> list[dict]:
+    """Health of the live commerce data sources on one run, from its per-ticker records.
+    SIGNAL = answered and found something; OK = answered, nothing found; PARTIAL = some calls
+    failed; DATA_MISSING = none answered; SKIPPED = not called (budget, key, dry run); NOT_RUN =
+    nothing reached it."""
+    recs = records or []
+    shop = [r for r in recs if r.get("channel") == "SHOPIFY"]
+    read = [r for r in shop if (r.get("layer_a") or {}).get("status") == "OK"]
+    blocked = [r for r in shop if (r.get("layer_a") or {}).get("status") == "INVENTORY_UNAVAILABLE"]
+    out = [_src("Shopify DTC", "A", len(shop), len(read), sum(r.get("discovery") == "DTC_STOCKOUT" for r in shop),
+                "; ".join(f"{r['ticker']}: {(r['layer_a'] or {}).get('reason')}" for r in blocked))]
+
+    lb = [r for r in recs if r.get("layer_b")]
+    pre = [(r["layer_b"].get("prescreen") or {}).get("status") for r in lb]
+    out.append(_src("Google Autocomplete", "B (free)", len(lb), sum(s not in (None, "DATA_MISSING") for s in pre),
+                    sum(s == "SIGNAL" for s in pre)))
+
+    paid = [r for r in lb if r["layer_b"].get("trends") is not None
+            or (r["layer_b"].get("status") == "DATA_MISSING" and (r["layer_b"].get("prescreen") or {}).get("status") == "SIGNAL")]
+    skipped = [r for r in lb if r["layer_b"].get("status") == "SKIPPED"]
+    saved = [r for r in lb if r["layer_b"].get("status") == "NOT_SPENT"]
+    why = skipped[0]["layer_b"].get("reason") if skipped else None
+    note = "; ".join(x for x in (f"{len(skipped)} waiting ({why})" if skipped else "",
+                                 f"{len(saved)} rejected before Trends, no credit spent" if saved else "") if x)
+    out.append(_src("SerpApi Google Trends", "B (paid)", len(paid), sum(r["layer_b"].get("trends") is not None for r in paid),
+                    sum(r["layer_b"].get("status") == "SIGNAL" for r in paid), note, waiting=note or None))
+
+    lc = [r["layer_c"] for r in recs if r.get("layer_c")]
+    per = {k: sum((c.get("sources") or {}).get(k) == "ok" for c in lc) for k in ("bluesky", "youtube")}
+    out.append(_src("Bluesky / YouTube", "C", len(lc), sum(c.get("status") != "DATA_MISSING" for c in lc),
+                    sum(c.get("status") == "CONFIRMED" for c in lc),
+                    f"Bluesky answered {per['bluesky']}/{len(lc)}, YouTube {per['youtube']}/{len(lc)}" if lc else ""))
+
+    ev = [r["earnings"] for r in recs if r.get("earnings")]
+    reasons = sorted({str(e.get("reason")) for e in ev if e.get("status") != "OK"})
+    out.append(_src("yfinance Earnings", "finalists", len(ev), sum(e.get("status") == "OK" for e in ev), 0,
+                    ("DATA_MISSING: " + ", ".join(reasons)) if reasons else ""))
+    return out
+
+
 def watch_list(st: dict, today: date, ttl_days: int) -> list[dict]:
     out = []
     for t, w in sorted((st.get("watch") or {}).items()):
@@ -215,6 +277,7 @@ def commerce_block(run: Optional[dict], run_date: Optional[str], timestamp: Opti
     return clean({
         "date": run_date, "timestamp": timestamp, "dry_run": bool((run.get("meta") or {}).get("dry_run")),
         "cards": cards, "counts": counts, "sources_ok": com.get("sources_ok"),
+        "source_status": commerce_sources(com.get("records") or []),
         "alerts": [r["ticker"] for r in com.get("alerts") or []], "pruned": com.get("pruned") or [],
         "fx": {"gbpusd": fx[0], "source": fx[1]}, "serpapi_month": com.get("serpapi_month"),
         "watch_active": watch_list(st, today, int(cfg.get("watch_ttl_days", 14))),
@@ -270,6 +333,12 @@ def validate(payload: dict, expected_tickers: Optional[set] = None) -> list[str]
                 errs.append(f"{t}: WATCH card without earnings / T-48h")
             if not sz:
                 errs.append(f"{t}: WATCH card without sizing")
+    srcs = com.get("source_status") or []
+    if [s.get("source") for s in srcs] != list(SOURCES):
+        errs.append("source_status must list the 5 commerce sources in order")
+    for s in srcs:
+        if s.get("status") not in SOURCE_STATUSES:
+            errs.append(f"source {s.get('source')!r} has unknown status {s.get('status')!r}")
     if expected_tickers is not None and seen != set(expected_tickers):
         miss, extra = sorted(set(expected_tickers) - seen), sorted(seen - set(expected_tickers))
         errs.append(f"commerce cards do not match the universe: missing {miss}, extra {extra}")

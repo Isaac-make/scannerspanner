@@ -221,6 +221,12 @@ def commerce_table(com: dict) -> str:
         lc = "—" if not c else f"{c.get('status')} ({c.get('positive_authors', 0)}+/{c.get('negative_authors', 0)}-)"
         out.append(f"| {r['ticker']} | {r.get('channel')} | {_short(la)} | {_short(lb)} | {_short(lc, 30)} | "
                    f"{r.get('discovery') or '—'} | {_short(r.get('outcome'), 80)} |")
+    from .dashboard import commerce_sources
+    out += ["", "### Commerce source status", "",
+            "| Source | Layer | Status | Checked | Answered | Hits | Note |", "|---|---|---|---|---|---|---|"]
+    for s in commerce_sources(com["records"]):
+        out.append(f"| {s['source']} | {s['layer']} | {s['status']} | {s['checked']} | {s['answered']} | {s['hits']} | "
+                   f"{_short(s['note'] or '—', 200)} |")
     for r in com["watch"]:
         from .commerce.run import alert_text
         title, body = alert_text(r)
@@ -244,9 +250,9 @@ def write_markers(result: dict, ledger_rows: list[dict], monitor_reports: list[d
                                             "exit_events": new_events}, indent=2, default=_json_default))
     block = [f"## {ts:%Y-%m-%d %H:%M} UTC — commerce ladder + buying-intent markers\n\n",
              commerce_table(commerce) if commerce else "", "\n", markers_table(result["hits"]),
-             f"\n{result['docs_with_markers']} marker posts, {result['repeated_phrases']} repeated phrases, "
+             f"\nMarker pass: {result['docs_with_markers']} marker posts, {result['repeated_phrases']} repeated phrases, "
              f"{len(result['dropped_low'])} low-confidence matches dropped, {len(ledger_rows)} new paper-ledger row(s).\n\n",
-             status_table(result["source_status"])]
+             "Marker pass sources: " + " · ".join(f"{k} {v['status']}" for k, v in result["source_status"].items()) + "\n"]
     if monitor_reports:
         block.append(f"\nPositions monitored: {len(monitor_reports)}; new exit events: {len(new_events)}"
                      + "".join(f"\n- **{e['type']}** {e['ticker']}: {e['message']}" for e in new_events) + "\n")

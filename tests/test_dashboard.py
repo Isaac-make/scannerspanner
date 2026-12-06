@@ -289,3 +289,34 @@ def test_daily_workflow_rebuilds_and_checks_the_dashboard_at_11_utc():
     assert steps[i_build]["if"].startswith("always()") and "dry_run" in steps[i_build]["if"]
     assert steps[i_check]["if"] == "always()" and steps[i_commit]["if"] == "always()"
     assert "[skip ci]" in steps[i_commit]["with"]["message"]
+
+
+def test_payload_source_status_is_the_commerce_sources_not_marker_sources(data_dir):
+    write_run(data_dir, com_result())
+    data = site.payload()
+    names = [s["source"] for s in data["commerce"]["source_status"]]
+    assert names == ["Shopify DTC", "Google Autocomplete", "SerpApi Google Trends", "Bluesky / YouTube", "yfinance Earnings"]
+    assert not {"arctic_shift", "google_news", "serpapi_reddit"} & set(names)
+    data["commerce"]["source_status"] = data["commerce"]["source_status"][:2]
+    assert "source_status must list the 5 commerce sources in order" in dashboard.validate(data)
+
+
+def test_page_shows_commerce_source_table_and_only_a_line_for_marker_sources():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert "C.source_status" in html and "Live commerce sources on this run" in html
+    assert "Marker pass sources:" in html
+
+
+def test_no_workflow_runs_a_separate_legacy_marker_scan():
+    """Only daily-scan.yml is scheduled, and it runs the one combined scan command once."""
+    scheduled = []
+    for f in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        wf = yaml.safe_load(f.read_text(encoding="utf-8"))
+        on = wf.get("on") or wf.get(True) or {}
+        if isinstance(on, dict) and "schedule" in on:
+            scheduled.append(f.name)
+    assert scheduled == ["daily-scan.yml"]
+    runs = [s.get("run", "") for s in
+            yaml.safe_load((ROOT / ".github/workflows/daily-scan.yml").read_text(encoding="utf-8"))["jobs"]["scan"]["steps"]]
+    scans = [r for r in runs if "python -m scanner" in r and "scanner site" not in r]
+    assert len(scans) == 1 and "set -- scan" in scans[0]
