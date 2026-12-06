@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    paths: ["scanner/**", "tests/**", "config/**", "requirements.txt"]
+    paths: ["scanner/**", "tests/**", "config/**", "requirements.txt", "assets/**", "index.html"]
   pull_request:
 
 jobs:

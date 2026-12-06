@@ -1,0 +1,146 @@
+/* Catalyst scanners for the dashboard (index.html, "Catalysts" tab).
+
+Reads the files the scanners already commit under data/ (GitHub Pages rebuilds on every data
+commit, so this is as fresh as the last run): each scanner's state file for its last run, and
+the six paper ledgers for alerts and forward returns. Nothing here is written anywhere.
+
+The scorecard maths mirrors scanner/scorecard.py summarize() (tests/test_catalysts_page.py runs
+this file in Node and checks the two agree on the same ledger rows). A file that is missing
+(a scanner that has never alerted has no ledger yet) is simply empty, never an error. */
+(function (root) {
+  "use strict";
+
+  // key = scanner/scorecard.py LEDGERS name
+  const SCANNERS = [
+    { key: "COMMERCE", name: "Commerce", ledger: "paper_ledger.csv", date: "entry_date" },
+    { key: "INSIDER", name: "Insider buying", ledger: "insider_ledger.csv", date: "date",
+      state: "insider_state.json", workflow: "catalyst-scan.yml" },
+    { key: "PEAD", name: "Earnings drift (PEAD)", ledger: "pead_ledger.csv", date: "date",
+      state: "pead_state.json", workflow: "catalyst-scan.yml" },
+    { key: "UK_RNS", name: "UK RNS", ledger: "uk_rns_ledger.csv", date: "date",
+      state: "uk_rns_state.json", workflow: "uk-rns-watch.yml" },
+    { key: "OPTIONS", name: "Options flow", ledger: "options_ledger.csv", date: "date",
+      state: "options_state.json", workflow: "options-watch.yml" },
+    { key: "CONFLUENCE", name: "Confluence", ledger: "confluence_ledger.csv", date: "date" },
+  ];
+  const WINDOW_END = "2027-01-06"; // = scanner/scorecard.py WINDOW_END
+  const HORIZONS = [1, 5, 10, 20];
+
+  // RFC 4180 CSV (quoted fields, "" escapes, commas / newlines inside quotes) -> [{header: value}]
+  function parseCSV(text) {
+    const recs = [];
+    let row = [], field = "", q = false, i = 0;
+    const s = String(text || "").replace(/^﻿/, "");
+    while (i < s.length) {
+      const c = s[i];
+      if (q) {
+        if (c === '"') {
+          if (s[i + 1] === '"') { field += '"'; i++; } else q = false;
+        } else field += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && s[i + 1] === "\n") i++;
+        row.push(field); recs.push(row); row = []; field = "";
+      } else field += c;
+      i++;
+    }
+    if (field !== "" || row.length) { row.push(field); recs.push(row); }
+    const rows = recs.filter(r => !(r.length === 1 && r[0] === ""));
+    if (!rows.length) return [];
+    const header = rows[0];
+    return rows.slice(1).map(r => Object.fromEntries(header.map((h, j) => [h, r[j] ?? ""])));
+  }
+
+  // = scorecard._f_any: a number, or null for blank / non-numeric / NaN
+  function num(x) {
+    if (x == null || String(x).trim() === "") return null;
+    const v = Number(x);
+    return Number.isNaN(v) ? null : v;
+  }
+  // like Python's round(x, d): on the binary value, exact halves to even
+  const round = (x, d) => {
+    const f = 10 ** d, y = x * f;
+    return (Math.abs(y % 1) === 0.5 ? 2 * Math.round(y / 2) : Math.round(y)) / f;
+  };
+
+  // like Python 3.12+ sum() over floats: Neumaier compensated summation
+  function fsum(xs) {
+    let s = 0, c = 0;
+    for (const x of xs) {
+      const t = s + x;
+      c += Math.abs(s) >= Math.abs(x) ? (s - t) + x : (x - t) + s;
+      s = t;
+    }
+    return c && Number.isFinite(c) ? s + c : s;
+  }
+
+  function bestRet(r) {
+    for (const n of [...HORIZONS].reverse()) {
+      const v = num(r[`ret_${n}d_pct`]);
+      if (v != null) return [v, n];
+    }
+    return null;
+  }
+
+  // = scorecard.summarize: one scanner's scorecard line; best / worst = [ret, horizon, ticker]
+  function summarize(name, rows) {
+    const vals = n => rows.map(r => num(r[`ret_${n}d_pct`])).filter(v => v != null);
+    const avg = n => { const xs = vals(n); return xs.length ? round(fsum(xs) / xs.length, 2) : null; };
+    const r5 = vals(5);
+    const ranked = rows.map(r => { const b = bestRet(r); return b && [b[0], b[1], r.ticker]; })
+      .filter(Boolean).sort((a, b) => a[0] - b[0]);
+    return {
+      scanner: name, alerts: rows.length, scored_5d: r5.length,
+      win_rate_pct: r5.length ? round(100 * r5.filter(v => v > 0).length / r5.length, 1) : null,
+      avg_5d: avg(5), avg_10d: avg(10), avg_20d: avg(20),
+      best: ranked.length ? ranked[ranked.length - 1] : null, worst: ranked.length ? ranked[0] : null,
+    };
+  }
+
+  // = scorecard.markdown's "day N of 30"
+  function windowDay(today) {
+    const end = Date.parse(WINDOW_END + "T00:00:00Z"), t = Date.parse(today.slice(0, 10) + "T00:00:00Z");
+    const start = end - 30 * 864e5;
+    return Math.min(Math.max(Math.round((t - start) / 864e5), 0), 30);
+  }
+
+  // last_run counts are ints in some state files and lists in others
+  const count = x => Array.isArray(x) ? x.length : (x == null ? null : Number(x));
+
+  function lastRun(state) {
+    const L = (state || {}).last_run;
+    if (!L) return null;
+    return { run_utc: L.run_utc || null, tickers: count(L.tickers), hits: count(L.hits),
+             data_missing: count(L.data_missing), dry_run: !!L.dry_run,
+             pushes_sent: L.pushes_sent ?? null };
+  }
+
+  // newest first by the ledger's date column, then by run time
+  function newestFirst(rows, dateCol) {
+    return [...rows].sort((a, b) => String(b[dateCol] || "").localeCompare(String(a[dateCol] || "")) ||
+                                    String(b.run_utc || "").localeCompare(String(a.run_utc || "")));
+  }
+
+  async function load(base, fetchFn) {
+    const get = async (file, kind) => {
+      try {
+        const res = await fetchFn(`${base}${file}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return null;
+        return kind === "json" ? await res.json() : await res.text();
+      } catch (e) {
+        return null;
+      }
+    };
+    const scanners = await Promise.all(SCANNERS.map(async s => {
+      const [csv, state] = await Promise.all([get(s.ledger, "text"), s.state ? get(s.state, "json") : null]);
+      const rows = newestFirst(parseCSV(csv), s.date);
+      return { ...s, rows, last_run: lastRun(state), ledger_found: csv != null };
+    }));
+    return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)) };
+  }
+
+  const api = { SCANNERS, WINDOW_END, parseCSV, num, summarize, windowDay, lastRun, newestFirst, load };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.Catalysts = api;
+})(typeof window !== "undefined" ? window : globalThis);

@@ -184,10 +184,12 @@ body.sheet-open { overflow: hidden; }
 </div>
 <div id="sheet-root"></div>
 
+<script src="assets/catalysts.js"></script>
 <script>
 "use strict";
 const VIEWS = [
   ["today", "Today", '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],
+  ["catalysts", "Catalysts", '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],
   ["ledger", "Paper ledger", '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/>'],
   ["signals", "Signals", '<path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/>'],
   ["positions", "Positions", '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'],
@@ -207,7 +209,7 @@ const VERDICT = {
 const ICON = { PASS: "✓", FAIL: "✕", NO_DATA: "?", DATA_UNAVAILABLE_RETRY: "↻",
   WATCH: "!", DATA_MISSING: "?", INVENTORY_UNAVAILABLE: "⊘", SKIPPED: "↻", NOT_RUN: "–" };
 const SRCTAG = { SEC_VERIFIED: "up", CONFIG_ESTIMATE: "blue", DATA_MISSING: "warn" };
-let D = null;
+let D = null, CAT = null;  // CAT: catalyst scanners' files (assets/catalysts.js), loaded next to site.json
 
 // Repo for "Run on GitHub" links: <owner>.github.io/<repo>/, else the default.
 const REPO = (() => {
@@ -341,9 +343,48 @@ function wireTiles() {
 const head = (t, s, right = "") => `<div class="view-head"><div><h2>${t}</h2><p class="sub">${s}</p></div>${right}</div>`;
 const empty = (t, s, btn = "") => `<div class="card empty"><b>${t}</b>${s}${btn ? `<div style="margin-top:14px">${btn}</div>` : ""}</div>`;
 
+// ---- Catalysts tab (data from assets/catalysts.js) ----
+const catRet = v => { const x = Catalysts.num(v); return x == null ? '<span class="hint">—</span>' : `<span class="${pcls(x)}">${pct(x)}</span>`; };
+const gbp = v => Catalysts.num(v) == null ? "—" : `£${Math.round(+v).toLocaleString()}`;
+const safeUrl = u => /^https?:\/\//i.test(u || "") ? esc(u) : "";
+const typeBadge = t => `<span class="badge blue">${esc(t || "—")}</span>`;
+const CAT_DESC = {
+  INSIDER: "SEC Form 4 open-market buys by officers and directors: 2+ insiders buying $100k+ in 30 days, or one CEO / CFO / President / Director buying $250k+",
+  PEAD: "Post-earnings drift: EPS beat of 15%+, a 5%+ reaction on 2.5× volume, within 10% of the 52-week high",
+  UK_RNS: "London RNS: trading ahead of expectations or raised guidance, and open-market director (PDMR) purchases",
+  OPTIONS: "US unusual call buying 1–90 days out: whole-chain calls vs open interest, or one strike swept (stock $2.00+, strike up to 1.25× the price)",
+  CONFLUENCE: "Tickers flagged by two or more independent scanners inside the rolling window",
+};
+const CAT_COLS = {
+  OPTIONS: [["Trigger", r => typeBadge(r.trigger || r.type)], ["Calls", r => esc(r.call_volume || "—")], ["Vol / OI", r => esc(r.volume_oi_ratio || "—")],
+    ["Call / put", r => esc(r.call_put_ratio || "—")], ["Strike", r => r.strike ? `${money(r.strike)} on ${money(r.spot)} · ${fdate(r.strike_expiry)}` : "—"],
+    ["30d before", r => catRet(r.return_30d_pct)]],
+  INSIDER: [["Type", r => typeBadge(r.type)], ["Insiders", r => esc(r.insider_count || "—")], ["Bought", r => money(r.total_usd)],
+    ["Close", r => money(r.close)], ["Stop", r => money(r.stop_loss)], ["Exit by", r => fdate(r.exit_date)]],
+  PEAD: [["EPS surprise", r => catRet(r.eps_surprise_pct)], ["Reaction", r => catRet(r.reaction_gain_pct)],
+    ["Volume", r => r.volume_multiple ? `${esc(r.volume_multiple)}×` : "—"], ["Close", r => money(r.close)], ["Stop", r => money(r.stop_loss)],
+    ["Exit by", r => fdate(r.exit_date)]],
+  UK_RNS: [["Type", r => typeBadge(r.type)],
+    ["Headline", r => safeUrl(r.url) ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener">${esc(r.headline || "announcement")}</a>` : esc(r.headline || "—")],
+    ["Value", r => gbp(r.value_gbp)], ["Source", r => `<span class="hint">${esc(r.source || "—")}</span>`]],
+  CONFLUENCE: [["Label", r => `<span class="badge up">${esc(r.label || "—")}</span>`], ["Scanners", r => esc(r.scanners || "—")],
+    ["Summary", r => `<span class="hint">${esc(r.summary || "")}</span>`], ["Target", r => gbp(r.target_gbp)]],
+};
+function catRunCard(s) {
+  const L = s.last_run;
+  if (!L) return kpi(esc(s.name), "—", "No run recorded yet");
+  return kpi(esc(s.name), `${L.hits ?? 0} hit${L.hits === 1 ? "" : "s"}`,
+    `Last run ${ago(L.run_utc)} · ${L.tickers ?? "?"} tickers${L.data_missing ? ` · <span class="badge warn">${L.data_missing} missing</span>` : ""}`);
+}
+function catRecent(days) {
+  if (!CAT) return 0;
+  const cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  return CAT.scanners.filter(s => s.key !== "COMMERCE").reduce((n, s) => n + s.rows.filter(r => (r.date || "") >= cut).length, 0);
+}
+
 const R = {
   today() {
-    if (D.commerce) return R.commerce() + (D.latest && D.latest.mode === "markers" ? R.markers(true) : "");
+    if (D.commerce) return R.commerce() + R.catalystsStrip() + (D.latest && D.latest.mode === "markers" ? R.markers(true) : "");
     if (D.latest && D.latest.mode === "markers") return R.markers();
     if (D.latest && D.latest.mode === "rank") return head("Today", "The tag ranker has been retired.") +
       empty("Waiting for the first marker scan", "The daily run now scans posts for buying-intent markers. Results appear here after the next run (11:00 or 18:00 UTC).",
@@ -453,6 +494,41 @@ const R = {
       <div class="card"><div class="tscroll"><table><tr><th>Source</th><th>Status</th><th>Documents</th><th>With markers</th><th>Why missing</th></tr>${srcRows}</table></div></div>`}
       ${low.length ? `<div class="section-head"><h3>Dropped as low confidence</h3></div><div class="card hint">${low.map(x => `${esc(x.phrase)} → ${esc(x.ticker)} (${x.posts})`).join(" · ")}</div>` : ""}
       ${un.length ? `<div class="section-head"><h3>Repeated but not in the universe</h3><span class="hint">Candidates to add to config/universe.yaml by hand</span></div><div class="card hint">${un.map(x => `${esc(x.phrase)} (${x.posts})`).join(" · ")}</div>` : ""}`;
+  },
+  catalysts() {
+    const runs = `<a class="btn" href="${wf("options-watch.yml")}" target="_blank" rel="noopener">Options run</a>
+      <a class="btn" href="${wf("catalyst-scan.yml")}" target="_blank" rel="noopener">Insider + PEAD run</a>
+      <a class="btn" href="${wf("uk-rns-watch.yml")}" target="_blank" rel="noopener">UK RNS run</a>`;
+    if (!CAT) return head("Catalysts", "Reading the scanners' files…") + empty("Loading…", "");
+    const day = Catalysts.windowDay(new Date().toISOString());
+    const named = CAT.scanners.filter(s => s.state);
+    const who = b => b ? `<b>${esc(b[2])}</b> <span class="${pcls(b[0])}">${pct(b[0])}</span> <span class="hint">${b[1]}d</span>` : "—";
+    const score = `<div class="section-head"><h3>30-day paper ledger scorecard</h3><span class="hint">Day ${day} of 30 · window ends ${fdate(Catalysts.WINDOW_END)} · win = +5d return above 0%</span></div>
+      <div class="card"><div class="tscroll"><table><tr><th>Scanner</th><th>Alerts</th><th>Scored +5d</th><th>Win rate</th><th>Avg +5d</th><th>Avg +10d</th><th>Avg +20d</th><th>Best</th><th>Worst</th></tr>
+      ${CAT.summary.map((x, i) => `<tr><td><b>${esc(CAT.scanners[i].name)}</b></td><td>${x.alerts}</td><td>${x.scored_5d}</td>
+        <td>${x.win_rate_pct == null ? "—" : `${x.win_rate_pct.toFixed(1)}%`}</td><td>${catRet(x.avg_5d)}</td><td>${catRet(x.avg_10d)}</td><td>${catRet(x.avg_20d)}</td>
+        <td>${who(x.best)}</td><td>${who(x.worst)}</td></tr>`).join("")}</table></div>
+      <p class="hint" style="margin:10px 0 0">Return = close of the alert's entry session to the close N trading sessions later (UK in GBP), filled in by the scorecard run at 22:45 UTC on weekdays. Best and worst use the longest horizon each alert has so far.</p></div>`;
+    const sections = CAT.scanners.filter(s => s.key !== "COMMERCE").map(s => {
+      const cols = CAT_COLS[s.key], rows = s.rows.slice(0, 50);
+      const L = s.last_run;
+      const last = L ? ` · last run ${ago(L.run_utc)}` : "";
+      return `<div class="section-head"><h3>${esc(s.name)}</h3><span class="hint">${CAT_DESC[s.key]}${last} · <a href="${GH}/blob/HEAD/data/${s.ledger}" target="_blank" rel="noopener">CSV ↗</a></span></div>` +
+        (rows.length ? `<div class="card"><div class="tscroll"><table><tr><th>Date</th><th>Ticker</th>${cols.map(c => `<th>${c[0]}</th>`).join("")}<th>Squeeze</th><th>+5d</th><th>+20d</th><th>Pushed</th></tr>
+        ${rows.map(r => `<tr><td>${fdate(r.date)}</td><td><b>${esc(r.ticker)}</b></td>${cols.map(c => `<td>${c[1](r)}</td>`).join("")}
+          <td>${r.squeeze && r.squeeze !== "NO_TENSION" ? `<span class="badge warn">${esc(r.squeeze)}</span>` : `<span class="hint">${esc(r.squeeze || "—")}</span>`}</td>
+          <td>${catRet(r.ret_5d_pct)}</td><td>${catRet(r.ret_20d_pct)}</td><td>${esc(r.alerted || "—")}</td></tr>`).join("")}</table></div>
+          ${s.rows.length > rows.length ? `<p class="hint" style="margin:10px 0 0">Newest ${rows.length} of ${s.rows.length}; the CSV has them all.</p>` : ""}</div>`
+        : empty(`No ${esc(s.name)} alerts yet`, s.ledger_found ? "The ledger has no rows yet." : "Its ledger file is created the first time this scanner fires, so quiet days are normal."));
+    }).join("");
+    return head("Catalysts", "The independent scanners next to the commerce ladder: their last runs, every alert they logged, and how those alerts have done since.", `<div class="btns">${runs}</div>`) +
+      `<div class="grid g4">${named.map(catRunCard).join("")}</div>` + score + sections;
+  },
+  catalystsStrip() {
+    if (!CAT) return "";
+    const recent = catRecent(7);
+    return `<div class="section-head"><h3>Catalyst scanners</h3><a class="hint" href="#catalysts">${recent ? `${recent} alert${recent === 1 ? "" : "s"} in 7 days · ` : ""}See all</a></div>
+      <div class="grid g4">${CAT.scanners.filter(s => s.state).map(catRunCard).join("")}</div>`;
   },
   ledger() {
     const L = D.ledger || {}, rows = L.rows || [], sm = L.summary || {};
@@ -597,7 +673,7 @@ function btTile(ev, i) {
 function render() {
   const view = (location.hash.slice(1) || "today");
   const v = VIEWS.some(x => x[0] === view) ? view : "today";
-  const counts = { signals: (D.signals || []).length, positions: (D.positions || []).length, backtests: (D.backtests || []).length, lookups: (D.lookups || []).length };
+  const counts = { catalysts: catRecent(7), signals: (D.signals || []).length, positions: (D.positions || []).length, backtests: (D.backtests || []).length, lookups: (D.lookups || []).length };
   document.getElementById("tabs").innerHTML = VIEWS.map(([k, t, ic]) =>
     `<a href="#${k}" ${k === v ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24">${ic}</svg>${t}${counts[k] ? `<span class="count">${counts[k]}</span>` : ""}</a>`).join("");
   document.getElementById("main").innerHTML = R[v]();
@@ -608,6 +684,7 @@ function render() {
 async function load() {
   const st = document.getElementById("status");
   try {
+    const cat = Catalysts.load("data/", fetch).then(x => { CAT = x; if (D) render(); }).catch(() => {});
     const res = await fetch(`data/site.json?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error(res.status);
     D = await res.json();
