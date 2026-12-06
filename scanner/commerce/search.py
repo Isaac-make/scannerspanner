@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from statistics import mean
 from typing import Callable, Optional
 
@@ -20,8 +21,17 @@ log = logging.getLogger(__name__)
 
 AUTOCOMPLETE = "https://www.google.com/complete/search"
 DATA_MISSING, SIGNAL, WEAK, SKIPPED = "DATA_MISSING", "SIGNAL", "WEAK", "SKIPPED"
-DEMAND_TERMS = ("restock", "sold out", "back in stock", "in stock", "where to buy", "near me", "out of stock",
+DEMAND_TERMS = ("restock", "sold out", "back in stock", "in stock", "where to buy", "out of stock",
                 "dupe", "viral", "tiktok", "release date", "drop")
+# Store-locator / navigational completions ("<brand> near me", "<brand> hours", "<brand> careers")
+# are routine traffic, not demand: a suggestion containing any of these is ignored outright.
+NAVIGATIONAL_TERMS = ("near me", "store locator", "hours", "locations", "jobs", "careers")
+NAVIGATIONAL_RE = re.compile(r"\b(" + "|".join(re.escape(t) for t in NAVIGATIONAL_TERMS) + r")\b", re.I)
+
+
+def navigational(suggestion: str) -> bool:
+    """Pure: True for store-locator / opening-hours / jobs completions."""
+    return bool(NAVIGATIONAL_RE.search(suggestion or ""))
 
 
 def geo_for(ticker: str, configured: str | None = None) -> str:
@@ -49,8 +59,9 @@ def prescreen(term: str, suggestions: Optional[list[str]], demand_terms=DEMAND_T
     if suggestions is None:
         return {"status": DATA_MISSING, "matched": []}
     t = term.lower()
-    hits = [s for s in suggestions if t in s.lower() and any(d in s.lower() for d in demand_terms)]
-    return {"status": SIGNAL if hits else WEAK, "matched": hits}
+    kept = [s for s in suggestions if not navigational(s)]
+    hits = [s for s in kept if t in s.lower() and any(d in s.lower() for d in demand_terms)]
+    return {"status": SIGNAL if hits else WEAK, "matched": hits, "ignored": len(suggestions) - len(kept)}
 
 
 def trends_params(term: str, ticker: str, geo: str | None = None) -> dict:

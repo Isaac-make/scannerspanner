@@ -6,6 +6,7 @@ import csv
 import json
 import os
 import time
+from pathlib import Path
 from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
@@ -932,7 +933,8 @@ def test_repo_uk_listings_are_complete_and_use_config_revenue():
         got = sec_revenue.trailing_revenue(c, TODAY, facts_fn=lambda k: pytest.fail("SEC called"),
                                            cik_fn=lambda: pytest.fail("SEC called"))
         assert got["source"] == "CONFIG_ESTIMATE" and got["value"] == c["trailing_revenue"]
-    assert {c["ticker"] for c in uk if c["channel"] == "SHOPIFY"} == {"W7L.L", "REVB.L"}
+    assert {c["ticker"] for c in uk if c["channel"] == "SHOPIFY"} == {"W7L.L"}
+    assert "REVB.L" not in {c["ticker"] for c in universe()}   # not tradable on Trading 212
 
 
 def test_expanded_universe_is_100_plus_valid_consumer_tickers():
@@ -1316,3 +1318,87 @@ def test_reddit_counts_as_the_social_vote_in_layer_b(monkeypatch, fresh_social):
     ev = demand.evaluate(ZEVIA, {}, {}, prescreen=pre, news_fn=lambda *a: dict(NEWS_WEAK),
                          social_fn=lambda c, cfg: social.layer_c(c, cfg, get=h.get, post=h.post))
     assert ev["layer_b"]["hits"] == ["autocomplete", "social"] and ev["layer_b"]["status"] == "SIGNAL"
+
+
+# ================================================================ cleanup: freebies, navigational autocomplete, removed tickers
+def _prod(handle, prices, available=False, **kw):
+    return {"handle": handle, "title": handle.title(), "updated_at": "2026-12-05T10:00:00Z",
+            "variants": [{"id": f"{handle}-{i}", "title": f"v{i}", "available": available, "price": p,
+                          "compare_at": None, "updated_at": "2026-12-05T10:00:00Z"} for i, p in enumerate(prices)], **kw}
+
+
+def test_free_variants_never_count_as_a_stockout():
+    """A $0.00 / £0.00 gift-with-purchase sold out for 2+ runs is not demand."""
+    products = [_prod("free-gift", [0.0]), _prod("free-sample", [0.0, 0.0]), _prod("no-price", [None]),
+                _prod("cherry-lime", [6.99])]
+    events, st = shopify.detect(products, {}, TODAY, min_runs=1)
+    assert [e["handle"] for e in events] == ["cherry-lime"]
+    assert set(st["products"]) == {"cherry-lime"}
+    events2, _ = shopify.detect(products, st, TODAY + timedelta(days=1), min_runs=2)
+    assert [e["handle"] for e in events2] == ["cherry-lime"] and events2[0]["price"] == 6.99
+
+
+def test_free_variant_of_a_paid_product_is_ignored_not_counted():
+    """A free variant beside priced ones: the product's stockout is judged on its priced variants."""
+    in_stock_paid = {"id": "p-paid", "title": "full", "available": True, "price": 12.0, "compare_at": None}
+    mixed = _prod("palette", [0.0])
+    mixed["variants"].append(in_stock_paid)
+    events, st = shopify.detect([mixed], {}, TODAY, min_runs=1)
+    assert events == [] and st["products"] == {}                       # paid variant still in stock
+    hero_free = _prod("hero", [0.0, 15.0])                              # hero product: free variant out, paid out
+    events, st = shopify.detect([hero_free], {}, TODAY, hero_handles=["hero"], min_runs=1)
+    assert [e["price"] for e in events] == [15.0]
+
+
+def test_layer_a_skips_free_items_end_to_end(monkeypatch):
+    body = json.dumps({"products": [{"handle": "gift", "title": "Free Gift", "updated_at": "2026-12-05T10:00:00Z",
+                                     "variants": [{"id": 1, "title": "Default", "available": False, "price": "0.00",
+                                                   "updated_at": "2026-12-05T10:00:00Z"}]}]})
+    monkeypatch.setattr(shopify.http, "session", lambda: FakeSession([FakeResp(200, body), FakeResp(200, '{"products": []}')]))
+    prev = {"products": {"gift": {"first_out": "2026-12-05", "runs": 1, "price": 0.0, "title": "Free Gift"}}}
+    a = shopify.layer_a(co(), prev, TODAY, {"max_pages": 10, "min_runs_out": 2}, sleep=lambda s: None)
+    assert a["status"] == "OK" and a["events"] == [] and a["state"]["products"] == {}
+
+
+@pytest.mark.parametrize("suggestion", [
+    "zevia near me", "zevia store locator", "zevia hours", "zevia locations", "zevia jobs", "zevia careers",
+    "zevia restock near me", "Zevia Store Hours", "zevia sold out near me",
+])
+def test_navigational_autocomplete_is_ignored(suggestion):
+    assert search.navigational(suggestion)
+    out = search.prescreen("Zevia", [suggestion])
+    assert out["status"] == "WEAK" and out["matched"] == [] and out["ignored"] == 1
+
+
+@pytest.mark.parametrize("suggestion", ["zevia restock", "zevia sold out", "zevia where to buy", "zevia dupe",
+                                        "zevia hourglass flavor restock"])
+def test_real_demand_completions_still_count(suggestion):
+    assert not search.navigational(suggestion)          # "hourglass" is not "hours"
+    assert search.prescreen("Zevia", [suggestion])["status"] == "SIGNAL"
+
+
+def test_near_me_is_no_longer_a_demand_term():
+    assert "near me" not in search.DEMAND_TERMS
+    out = search.prescreen("Warby Parker", ["warby parker near me", "warby parker hours", "warby parker careers"])
+    assert out == {"status": "WEAK", "matched": [], "ignored": 3}
+
+
+def test_removed_ticker_state_is_pruned_on_the_next_scan(tmp_path):
+    sp = tmp_path / "s.json"
+    state.save({"watch": {"REVB.L": {"first_seen": "2026-12-06", "last_seen": "2026-12-06", "layer": "DTC_STOCKOUT",
+                                     "detail": "x", "alerted_at": None},
+                          "ZVIA": {"first_seen": "2026-12-06", "last_seen": "2026-12-06", "layer": "DTC_STOCKOUT",
+                                   "detail": "y", "alerted_at": None}},
+                "shopify": {"REVB.L": {"products": {"a": {"runs": 2}}}, "ZVIA": {"products": {}}},
+                "trends_checked": {"REVB.L": "2026-12-06"}}, sp)
+    r = run.scan([co("ZVIA", "WHOLESALE_ONLY")], deadline=1e9, deps=fake_deps(layer_c=UNC), now=NOW, state_path=sp,
+                 ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
+    st = json.loads(sp.read_text())
+    assert "REVB.L" in r["pruned"]
+    assert "REVB.L" not in st["watch"] and "REVB.L" not in st["shopify"] and "REVB.L" not in st.get("trends_checked", {})
+    assert "ZVIA" in st["watch"]
+
+
+def test_repo_state_has_no_revb_watch_or_streaks():
+    st = json.loads((Path(__file__).resolve().parent.parent / "data/state.json").read_text(encoding="utf-8"))
+    assert all("REVB.L" not in (st.get(k) or {}) for k in ("watch", "shopify", "trends_checked"))

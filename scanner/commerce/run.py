@@ -137,6 +137,17 @@ def demand_detail(b: dict, c: dict) -> str:
     return f"'{b['term']}' {b['geo']} " + " · ".join(bits)
 
 
+def prune_removed(st: dict, tickers: set) -> list[str]:
+    """Drop WATCH entries and Shopify streaks for tickers no longer in universe.yaml (a removed
+    ticker must not stay on the WATCH list or re-alert). Returns the WATCH tickers dropped."""
+    dropped = sorted(t for t in (st.get("watch") or {}) if t not in tickers)
+    for t in dropped:
+        del st["watch"][t]
+    for t in [t for t in (st.get("shopify") or {}) if t not in tickers]:
+        del st["shopify"][t]
+    return dropped
+
+
 def enrich_trends(watch: list[dict], by_t: dict, st: dict, today: date, cfg: dict, deps: Deps) -> None:
     """SerpApi Google Trends on WATCH finalists only: a tie-breaker, never a gate. Least recently
     checked first; sources.serpapi enforces <= 3 calls/run and <= 100/month. Outcomes don't change."""
@@ -208,6 +219,7 @@ def scan(companies: list[dict], deadline: float, dry_run: bool = False, deps: Op
     sp = state_path or state.PATH
     st = state.load(sp)
     pruned = state.prune_watch(st, today, cfg["watch_ttl_days"])
+    pruned += prune_removed(st, {c["ticker"] for c in companies})
     st.setdefault("shopify", {})  # created up front: discovery threads only assign keys into it
     social.reset_run()  # fresh Bluesky session and Reddit circuit breaker for this run
 

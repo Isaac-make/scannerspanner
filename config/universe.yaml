@@ -391,19 +391,7 @@ companies:
     trailing_revenue_as_of: "2026-03-30"
     products: []
 
-  - ticker: REVB.L
-    name: Revolution Beauty Group
-    relationship: owner
-    currency: GBp
-    geo: GB
-    channel: SHOPIFY                 # products.json -> 200 Shopify JSON (curl)
-    shop_domain: revolutionbeauty.com
-    brands: [Revolution Beauty, Makeup Revolution]
-    search_terms: [Makeup Revolution, Revolution Beauty]
-    trailing_revenue: 101200000
-    trailing_revenue_currency: GBP
-    trailing_revenue_as_of: "2026-08-31"
-    products: []
+  # REVB.L (Revolution Beauty) removed 2026-12-06: not listed / tradable on Trading 212.
 
   # --- Licensing traps (kept here so they are explicitly excluded) ---
   - ticker: XELB

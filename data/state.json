@@ -15239,89 +15239,6 @@
    },
    "variants": {}
   },
-  "REVB.L": {
-   "products": {
-    "i-heart-revolution-love-crush-cherry-bath-fizzer": {
-     "first_out": "2026-12-06",
-     "price": 4.0,
-     "runs": 2,
-     "title": "I Heart Revolution Love Crush Cherry Bath Fizzer"
-    },
-    "i-heart-revolution-watermelon-bath-fizzer": {
-     "first_out": "2026-12-06",
-     "price": 4.0,
-     "runs": 2,
-     "title": "I Heart Revolution Watermelon Bath Fizzer"
-    },
-    "relove-by-revolution-h2o-hydrate-primer": {
-     "first_out": "2026-12-06",
-     "price": 4.0,
-     "runs": 2,
-     "title": "Relove H2O Hydrate Primer"
-    },
-    "relove-by-revolution-super-bronzer": {
-     "first_out": "2026-12-06",
-     "price": 3.0,
-     "runs": 2,
-     "title": "Relove Super Bronzer"
-    },
-    "relove-pocket-palette-wild-berry": {
-     "first_out": "2026-12-06",
-     "price": 2.5,
-     "runs": 2,
-     "title": "Relove Pocket Palette Wild Berry"
-    },
-    "revolution-forever-flawless-eyeshadow-palette-cherry-rebel-red": {
-     "first_out": "2026-12-06",
-     "price": 12.0,
-     "runs": 2,
-     "title": "Revolution Forever Flawless Eyeshadow Palette Cherry Rebel Red"
-    },
-    "revolution-forever-flawless-lace-luster-eyeshadow-palette": {
-     "first_out": "2026-12-06",
-     "price": 11.99,
-     "runs": 2,
-     "title": "Revolution Forever Flawless Lace & Luster Eyeshadow Palette"
-    },
-    "revolution-haircare-keep-it-slick-tail-comb": {
-     "first_out": "2026-12-06",
-     "price": 3.0,
-     "runs": 2,
-     "title": "Revolution Haircare Keep It Slick Tail Comb"
-    },
-    "revolution-icon-edit-mini-shadow-palette-with-charm-blissful-blue": {
-     "first_out": "2026-12-06",
-     "price": 4.99,
-     "runs": 2,
-     "title": "Revolution Icon Edit Mini Shadow Palette With Charm Blissful Blue"
-    },
-    "revolution-mini-favourite-gwp": {
-     "first_out": "2026-12-06",
-     "price": 10.0,
-     "runs": 2,
-     "title": "Revolution Mini Favourite"
-    },
-    "revolution-pro-miracle-instant-radiance-eye-renewal-under-eye-patches": {
-     "first_out": "2026-12-06",
-     "price": 15.0,
-     "runs": 2,
-     "title": "Revolution Pro Miracle Instant Radiance Eye Renewal Under Eye Patches"
-    },
-    "revolution-skin-soothing-skincare-bundle": {
-     "first_out": "2026-12-06",
-     "price": 20.0,
-     "runs": 2,
-     "title": "Revolution Skin Soothing Skincare Bundle"
-    },
-    "revolution-superfix-bake-set-makeup-gift-set": {
-     "first_out": "2026-12-06",
-     "price": 15.0,
-     "runs": 2,
-     "title": "Revolution Superfix Bake & Set Makeup Gift Set"
-    }
-   },
-   "variants": {}
-  },
   "SHOO": {
    "products": {
     "astor-w-brown-leather": {
@@ -16767,16 +16684,7 @@
  "trends_checked": {
   "BBW": "2026-12-06",
   "BRCC": "2026-12-06",
-  "CARD.L": "2026-12-06",
-  "REVB.L": "2026-12-06"
+  "CARD.L": "2026-12-06"
  },
- "watch": {
-  "REVB.L": {
-   "alerted_at": null,
-   "detail": "FULL_PRODUCT Revolution Forever Flawless Lace & Luster Eyeshadow Palette out 2 runs at 11.99",
-   "first_seen": "2026-12-06",
-   "last_seen": "2026-12-06",
-   "layer": "DTC_STOCKOUT"
-  }
- }
+ "watch": {}
 }

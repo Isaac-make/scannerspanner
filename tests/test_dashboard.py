@@ -159,7 +159,7 @@ def test_payload_has_a_valid_card_for_every_universe_ticker(data_dir):
         assert c["market"] == ("UK" if c["ticker"].endswith(".L") else "US")
     u = back["commerce"]["universe"]
     assert (u["total"], u["us"], u["uk"]) == (N, N - N_UK, N_UK)
-    assert set(u["config_revenue"]) >= {"FEVR.L", "DOCS.L", "CARD.L", "W7L.L", "WINE.L", "REVB.L"}
+    assert set(u["config_revenue"]) >= {"FEVR.L", "DOCS.L", "CARD.L", "W7L.L", "WINE.L"}
     assert back["commerce"]["in_universe_not_in_run"] == [] and back["commerce"]["in_run_not_in_universe"] == []
 
 
@@ -272,9 +272,9 @@ def test_site_check_validates_without_writing(data_dir, capsys):
 
 
 def test_site_check_fails_when_a_universe_ticker_has_no_card(data_dir, capsys):
-    write_run(data_dir, com_result([r for r in records() if r["ticker"] != "REVB.L"]))
+    write_run(data_dir, com_result([r for r in records() if r["ticker"] != "WINE.L"]))
     assert cli.main(["site", "--check"]) == 1
-    assert "missing ['REVB.L']" in capsys.readouterr().out
+    assert "missing ['WINE.L']" in capsys.readouterr().out
 
 
 def test_dry_run_payload_uses_the_in_memory_result_and_writes_nothing(data_dir):

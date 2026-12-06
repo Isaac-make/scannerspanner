@@ -8,7 +8,8 @@ A signal is a stockout that has lasted 2+ runs while the price held firm:
                 updated in the last `recent_days`, so long-dead listings don't count)
   HERO_VARIANT  a variant of a configured hero product unavailable
 Clearance is excluded: a variant with compare_at_price above its price is a markdown, and a
-price cut since the stockout started resets the streak.
+price cut since the stockout started resets the streak. Free items are excluded: a variant must
+have price > 0 (a $0.00 / £0.00 gift-with-purchase or sample going out of stock is not demand).
 
 Anything that is not a Shopify JSON answer (non-200, HTML, bot wall, other JSON) is returned
 as INVENTORY_UNAVAILABLE with the reason, and the caller routes the ticker to Layer B.
@@ -135,6 +136,11 @@ def _firm(v: dict, first_price: Optional[float]) -> bool:
     return first_price is None or p >= first_price - 0.005
 
 
+def paid(v: dict) -> bool:
+    """Pure: the variant has a real price (> 0). Free promotional items are ignored."""
+    return isinstance(v.get("price"), (int, float)) and v["price"] > 0
+
+
 def detect(products: list[dict], prev: dict, today: date, hero_handles: Optional[list[str]] = None,
            min_runs: int = 2, recent_days: int = 14) -> tuple[list[dict], dict]:
     """Pure. prev/new state: {"products": {handle: streak}, "variants": {variant_id: streak}},
@@ -145,9 +151,9 @@ def detect(products: list[dict], prev: dict, today: date, hero_handles: Optional
     events: list[dict] = []
     hero = set(hero_handles or [])
     for p in products:
-        vs = [v for v in p["variants"] if v.get("available") is not None]
+        vs = [v for v in p["variants"] if v.get("available") is not None and paid(v)]
         if not vs:
-            continue
+            continue  # no priced variants (free gift / sample): never a stockout
         h = p["handle"]
         all_out = all(v["available"] is False for v in vs)
         if all_out:
