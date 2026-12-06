@@ -1,10 +1,76 @@
 {
  "alerted": {},
- "form4_seen": {
-  "0001709164-26-000202": "2026-12-06",
-  "0001709164-26-000203": "2026-12-06",
-  "0001883345-26-000024": "2026-12-06",
-  "0001883353-26-000012": "2026-12-06"
+ "insider_buys": {
+  "BGS": [
+   {
+    "date": "2026-11-18",
+    "owner": "Mills Robert D",
+    "owner_cik": "0001601974",
+    "price": 3.5959,
+    "role": "President & CEO",
+    "shares": 69444.0,
+    "usd": 249713.68
+   }
+  ],
+  "NOMD": [
+   {
+    "date": "2026-11-09",
+    "owner": "BALDEW RUBEN",
+    "owner_cik": "0002111999",
+    "price": 11.9538,
+    "role": "Chief Financial Officer",
+    "shares": 8379.0,
+    "usd": 100160.89
+   }
+  ],
+  "SONO": [
+   {
+    "date": "2026-11-12",
+    "owner": "Kennedy Joseph Jude",
+    "owner_cik": "0001806159",
+    "price": 18.77,
+    "role": "Director",
+    "shares": 89810.0,
+    "usd": 1685733.7
+   },
+   {
+    "date": "2026-11-13",
+    "owner": "Kennedy Joseph Jude",
+    "owner_cik": "0001806159",
+    "price": 18.23,
+    "role": "Director",
+    "shares": 10190.0,
+    "usd": 185763.7
+   }
+  ],
+  "WEST": [
+   {
+    "date": "2026-11-19",
+    "owner": "Pledger Thomas Christopher",
+    "owner_cik": "0001933995",
+    "price": 7.43,
+    "role": "CHIEF FINANCIAL OFFICER",
+    "shares": 3300.0,
+    "usd": 24519.0
+   }
+  ],
+  "ZVIA": [
+   {
+    "date": "2026-11-09",
+    "owner": "Ruberti Alexandre",
+    "owner_cik": "0001847944",
+    "price": 1.2289,
+    "role": "President & CEO",
+    "shares": 81300.0,
+    "usd": 99909.57
+   }
+  ]
  },
- "insider_buys": {}
+ "last_run": {
+  "data_missing": 19,
+  "hits": 0,
+  "new_signals": [],
+  "run_utc": "2026-12-06T18:25+00:00",
+  "tickers": 101
+ }
 }

@@ -1,0 +1,2 @@
+date,run_utc,ticker,type,eps_surprise_pct,reaction_gain_pct,volume_multiple,insider_count,total_usd,close,stop_loss,exit_date,days_to_earnings,timing,squeeze,reason,alerted
+2026-12-06,2026-12-06T18:25+00:00,AOUT,PEAD_BREAKOUT,54.55,13.45,3.53,,,19.25,18.78,2027-02-01,,,NO_TENSION,all four PEAD gates pass,True
