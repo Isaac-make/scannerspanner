@@ -33,6 +33,9 @@ on:
 permissions:
   contents: write
 
+# Concurrency is per job (scanner-fast-watch-<job>), not one workflow-wide group: the 21:00 UTC
+# earnings window must start while the 18:15-22:30 insider loop is still running.
+
 env:
   SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
   NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
@@ -46,7 +49,7 @@ jobs:
     if: github.event.schedule == '0 6 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare-reporters')
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    concurrency: { group: fast-watch-reporters, cancel-in-progress: false }
+    concurrency: { group: scanner-fast-watch-reporters, cancel-in-progress: false }
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
@@ -67,7 +70,7 @@ jobs:
     if: github.event.schedule == '30 11 * * 1-5' || github.event.schedule == '0 21 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'watch-earnings')
     runs-on: ubuntu-latest
     timeout-minutes: 135
-    concurrency: { group: fast-watch-earnings, cancel-in-progress: false }
+    concurrency: { group: scanner-fast-watch-earnings, cancel-in-progress: false }
     env:
       DURATION: ${{ github.event_name == 'workflow_dispatch' && inputs.duration_minutes || (github.event.schedule == '0 21 * * 1-5' && '75' || '120') }}
       UNTIL: ${{ github.event_name == 'workflow_dispatch' && '23:59' || (github.event.schedule == '0 21 * * 1-5' && '22:15' || '13:30') }}
@@ -126,7 +129,7 @@ jobs:
     if: github.event.schedule == '0 14 * * 1-5' || github.event.schedule == '15 18 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'watch-insiders')
     runs-on: ubuntu-latest
     timeout-minutes: 280
-    concurrency: { group: fast-watch-insiders, cancel-in-progress: false }
+    concurrency: { group: scanner-fast-watch-insiders, cancel-in-progress: false }
     env:
       DURATION: ${{ github.event_name == 'workflow_dispatch' && inputs.duration_minutes || '255' }}
       UNTIL: ${{ github.event_name == 'workflow_dispatch' && '23:59' || (github.event.schedule == '0 14 * * 1-5' && '18:15' || '22:30') }}

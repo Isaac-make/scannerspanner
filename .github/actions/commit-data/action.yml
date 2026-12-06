@@ -1,5 +1,8 @@
 name: Commit scanner data
-description: Commit data/ and watchlist.json back to the repo (retries on concurrent pushes)
+description: >-
+  Commit data/ and watchlist.json and push to main. Safe when several scanners push at the same
+  second: up to 5 rounds of `git pull --rebase --autostash` + push with jittered backoff; a
+  conflicting data file is merged three-way by merge3.py so neither run's rows are lost.
 inputs:
   message:
     description: Commit message
@@ -10,6 +13,7 @@ runs:
     - shell: bash
       env:
         MSG: ${{ inputs.message }}
+        MERGE3: ${{ github.action_path }}/merge3.py
       run: |
         git config user.name "scanner-bot"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -18,12 +22,31 @@ runs:
           echo "nothing to commit"
           exit 0
         fi
-        git commit -m "$MSG"
+        git commit -q -m "$MSG"
+        BRANCH="${GITHUB_REF_NAME:-main}"
+        resolve() {  # the rebase stopped on conflicts: merge each conflicted file, continue, repeat
+          for n in 1 2 3 4 5 6 7 8 9 10; do
+            [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ] || return 0
+            for f in $(git diff --name-only --diff-filter=U); do
+              "${PYTHON:-python3}" "$MERGE3" "$f" && git add -- "$f" || return 1
+            done
+            GIT_EDITOR=true git rebase --continue >/dev/null 2>&1 || true
+          done
+          return 1
+        }
         for i in 1 2 3 4 5; do
-          if git pull --rebase -X theirs origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
-            exit 0
+          if git pull --rebase --autostash origin "$BRANCH" || resolve; then
+            if git push origin "HEAD:$BRANCH"; then
+              echo "pushed on attempt $i"
+              exit 0
+            fi
+          else
+            echo "attempt $i: rebase could not be completed; aborting it and retrying"
+            git rebase --abort 2>/dev/null || true
           fi
-          sleep $((i * 5))
+          delay=$(( i * 2 + RANDOM % 5 ))   # jittered backoff: 2-6 s, 4-8 s, ... 10-14 s
+          echo "attempt $i: push rejected (another scanner pushed first); retrying in ${delay}s"
+          sleep "$delay"
         done
-        echo "push failed after retries"
+        echo "push failed after 5 attempts"
         exit 1

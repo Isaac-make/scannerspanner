@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: scanner-data   # shares the data/ commit lane with the daily scan: never two pushers at once
+  group: scanner-catalysts   # own lane: only a second run of this workflow queues behind it
   cancel-in-progress: false
 
 jobs:

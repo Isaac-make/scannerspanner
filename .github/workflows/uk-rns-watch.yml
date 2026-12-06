@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: scanner-data   # shares the data/ commit lane with the other scanners
+  group: scanner-uk-rns   # own lane: only a second run of this workflow queues behind it
   cancel-in-progress: false
 
 jobs:
