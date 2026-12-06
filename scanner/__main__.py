@@ -222,6 +222,36 @@ def cmd_track(args) -> int:
     return 0
 
 
+def cmd_fast_watch(args) -> int:
+    """Warm-loop intraday catalyst watcher (scanner/catalysts/fast_watch.py)."""
+    import json
+    from .catalysts import fast_watch, store
+    if args.command == "merge-catalyst-state":  # fold a job's state into the latest committed one
+        if not args.arg:
+            print("merge-catalyst-state needs the path of the job's catalyst_state.json")
+            return 2
+        merged = store.merge(store.load(), store.load(args.arg))
+        store.save(merged)
+        print(f"merged {args.arg} into {store.state_path()}")
+        return 0
+    if args.command == "prepare-reporters":
+        doc = fast_watch.prepare_reporters(dry_run=args.dry_run)
+        print(f"{doc['date']}: {len(doc['tickers'])} reporter(s) {[t['ticker'] for t in doc['tickers']]}"
+              f" | skipped {[s['ticker'] for s in doc['skipped']]} | lookup failed {doc['earnings_lookup_failed']}"
+              + (" (dry run: not written)" if args.dry_run else f" -> {fast_watch.reporters_path()}"))
+        return 0
+    kw = {k: v for k, v in (("duration_minutes", args.duration_minutes), ("interval_seconds", args.interval_seconds),
+                            ("max_iterations", args.max_iterations), ("until_utc", args.until_utc)) if v is not None}
+    fn = fast_watch.watch_earnings if args.command == "watch-earnings" else fast_watch.watch_insiders
+    out = fn(dry_run=args.dry_run, **kw)
+    print(json.dumps(out, sort_keys=True, default=str))
+    gh = os.environ.get("GITHUB_OUTPUT")
+    if gh:
+        with open(gh, "a", encoding="utf-8") as f:
+            f.write(f"changed={'true' if out.get('changed') else 'false'}\n")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252
         if hasattr(stream, "reconfigure"):
@@ -231,7 +261,8 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="scanner", description="Social Arbitrage Stock Scanner")
     p.add_argument("command", nargs="?", default=None,
                    choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site",
-                            "catalysts"])
+                            "catalysts", "prepare-reporters", "watch-earnings", "watch-insiders",
+                            "merge-catalyst-state"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
@@ -250,6 +281,13 @@ def main(argv: list[str] | None = None) -> int:
                    help="scan: full run without writing state/ledger, sending pushes or spending SerpApi credits")
     p.add_argument("--check", action="store_true",
                    help="site: build and validate data/site.json in memory without writing it")
+    p.add_argument("--duration-minutes", dest="duration_minutes", type=float,
+                   help="watch-earnings / watch-insiders: how long to stay warm (default 120 / 510)")
+    p.add_argument("--interval-seconds", dest="interval_seconds", type=float,
+                   help="watch-earnings / watch-insiders: seconds between polls (default 15 / 30)")
+    p.add_argument("--max-iterations", dest="max_iterations", type=int,
+                   help="watch-*: stop after this many polls (--dry-run forces 1)")
+    p.add_argument("--until-utc", dest="until_utc", help="watch-*: hard stop at HH:MM UTC today")
     p.add_argument("--no-discovery", action="store_true", help="curated universe.yaml products only")
     p.add_argument("--refresh-universe", action="store_true", help="rebuild the full-market universe now")
     p.add_argument("--enrich-brands", action="store_true", help="ask Claude for flagship brands (monthly)")
@@ -281,6 +319,8 @@ def main(argv: list[str] | None = None) -> int:
         from .catalysts import run as catalysts
         print(catalysts.report(catalysts.scan(dry_run=args.dry_run)))
         return 0
+    if args.command in ("prepare-reporters", "watch-earnings", "watch-insiders", "merge-catalyst-state"):
+        return cmd_fast_watch(args)
     if args.command == "notify-test":
         sent = notify.test_notification()
         print(f"sent to {sent} channel(s)" if sent else "no channel configured: set NTFY_TOPIC or WEBHOOK_URL")

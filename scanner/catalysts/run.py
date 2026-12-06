@@ -71,6 +71,13 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
             results += res
 
     run_utc = now.isoformat(timespec="minutes")
+    # seed the intraday Form 4 watcher's rolling 30-day tracker (fast_watch.watch_insiders)
+    for r in results:
+        if r["type"] == INSIDER_CLUSTER and r["status"] != DATA_MISSING:
+            if r.get("buys"):
+                st.setdefault("insider_buys", {})[r["ticker"]] = r["buys"]
+            else:
+                st.setdefault("insider_buys", {}).pop(r["ticker"], None)
     hits = [r for r in results if r["status"] == HIT]
     new, dupes, rows, sent = [], [], [], 0
     for s in hits:

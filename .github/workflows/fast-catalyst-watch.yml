@@ -1,0 +1,146 @@
+name: Fast catalyst watch
+
+# Warm-loop intraday watcher (scanner/catalysts/fast_watch.py): SEC filing -> urgent ntfy push
+# in seconds. Pushes fire inside the loop, before any state write or git commit; the state file
+# is committed once at the end of a job, and only if it changed.
+on:
+  schedule:
+    - cron: "0 6 * * 1-5"     # prepare-reporters: today's earnings shortlist
+    - cron: "30 11 * * 1-5"   # watch-earnings, pre-market window: 11:30-13:30 UTC (120 min)
+    - cron: "0 21 * * 1-5"    # watch-earnings, after-close window: 21:00-22:15 UTC (75 min)
+    - cron: "0 14 * * 1-5"    # watch-insiders, part 1: 14:00-18:15 UTC
+    - cron: "15 18 * * 1-5"   # watch-insiders, part 2: 18:15-22:30 UTC (a GitHub-hosted job is capped at 6 h)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Which watcher to run
+        type: choice
+        options: [prepare-reporters, watch-earnings, watch-insiders]
+        default: watch-earnings
+      dry_run:
+        description: One read-only pass, no pushes, no commit
+        type: boolean
+        default: true
+      duration_minutes:
+        description: Minutes to stay warm (watch-* only)
+        type: string
+        default: "30"
+
+permissions:
+  contents: write
+
+env:
+  SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+  NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+  WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+  DRY: ${{ inputs.dry_run }}
+
+jobs:
+  prepare-reporters:
+    if: github.event.schedule == '0 6 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare-reporters')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: { group: fast-watch-reporters, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Shortlist today's reporters
+        run: |
+          set -- prepare-reporters
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
+      - uses: ./.github/actions/commit-data
+        if: inputs.dry_run != true
+        with:
+          message: "reporters: ${{ github.run_id }} [skip ci]"
+
+  watch-earnings:
+    if: github.event.schedule == '30 11 * * 1-5' || github.event.schedule == '0 21 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'watch-earnings')
+    runs-on: ubuntu-latest
+    timeout-minutes: 135
+    concurrency: { group: fast-watch-earnings, cancel-in-progress: false }
+    env:
+      DURATION: ${{ github.event_name == 'workflow_dispatch' && inputs.duration_minutes || (github.event.schedule == '0 21 * * 1-5' && '75' || '120') }}
+      UNTIL: ${{ github.event_name == 'workflow_dispatch' && '23:59' || (github.event.schedule == '0 21 * * 1-5' && '22:15' || '13:30') }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      # Zero-cost gate on the runner's own python3 (stdlib only): no reporters today -> every later
+      # step is skipped (no pip install, no SEC / yfinance call, no commit).
+      - name: Any reporters today?
+        id: gate
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import datetime, json
+          try:
+              d = json.load(open("data/todays_reporters.json", encoding="utf-8"))
+          except Exception:
+              d = {}
+          today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+          print("has=" + ("true" if isinstance(d, dict) and d.get("date") == today and d.get("tickers") else "false"))
+          EOF
+          cat "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.has == 'true'
+        with: { python-version: "3.12", cache: pip }
+      - if: steps.gate.outputs.has == 'true'
+        run: pip install -r requirements.txt
+      - name: Warm loop (15 s)
+        if: steps.gate.outputs.has == 'true'
+        run: |
+          set -- watch-earnings --duration-minutes "$DURATION" --interval-seconds 15 --until-utc "$UNTIL"
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
+      - name: Merge state onto latest main (only if it changed)
+        id: merge
+        if: always() && steps.gate.outputs.has == 'true' && inputs.dry_run != true
+        run: |
+          if git diff --quiet HEAD -- data/catalyst_state.json && [ -z "$(git ls-files --others --exclude-standard data/catalyst_state.json)" ]; then
+            echo "state unchanged: nothing to commit"; echo "commit=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          cp data/catalyst_state.json "$RUNNER_TEMP/ours.json"
+          git fetch -q origin main && git reset -q --hard origin/main
+          python -m scanner merge-catalyst-state "$RUNNER_TEMP/ours.json"
+          echo "commit=true" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/commit-data
+        if: always() && steps.merge.outputs.commit == 'true'
+        with:
+          message: "earnings watch: ${{ github.run_id }} [skip ci]"
+
+  watch-insiders:
+    if: github.event.schedule == '0 14 * * 1-5' || github.event.schedule == '15 18 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'watch-insiders')
+    runs-on: ubuntu-latest
+    timeout-minutes: 280
+    concurrency: { group: fast-watch-insiders, cancel-in-progress: false }
+    env:
+      DURATION: ${{ github.event_name == 'workflow_dispatch' && inputs.duration_minutes || '255' }}
+      UNTIL: ${{ github.event_name == 'workflow_dispatch' && '23:59' || (github.event.schedule == '0 14 * * 1-5' && '18:15' || '22:30') }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Warm loop (30 s)
+        run: |
+          set -- watch-insiders --duration-minutes "$DURATION" --interval-seconds 30 --until-utc "$UNTIL"
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
+      - name: Merge state onto latest main (only if it changed)
+        id: merge
+        if: always() && inputs.dry_run != true
+        run: |
+          if git diff --quiet HEAD -- data/catalyst_state.json && [ -z "$(git ls-files --others --exclude-standard data/catalyst_state.json)" ]; then
+            echo "state unchanged: nothing to commit"; echo "commit=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          cp data/catalyst_state.json "$RUNNER_TEMP/ours.json"
+          git fetch -q origin main && git reset -q --hard origin/main
+          python -m scanner merge-catalyst-state "$RUNNER_TEMP/ours.json"
+          echo "commit=true" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/commit-data
+        if: always() && steps.merge.outputs.commit == 'true'
+        with:
+          message: "insider watch: ${{ github.run_id }} [skip ci]"

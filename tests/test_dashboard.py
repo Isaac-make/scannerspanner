@@ -327,14 +327,17 @@ def test_page_shows_commerce_source_table_and_only_a_line_for_marker_sources():
 
 def test_no_workflow_runs_a_separate_legacy_marker_scan():
     """daily-scan.yml runs the one combined scan command once; the only other scheduled workflow is
-    the standalone catalyst scanner, which runs nothing but `scanner catalysts`."""
+    the standalone catalyst scanner (`scanner catalysts`) and the intraday catalyst watcher."""
     scheduled = []
     for f in sorted((ROOT / ".github/workflows").glob("*.yml")):
         wf = yaml.safe_load(f.read_text(encoding="utf-8"))
         on = wf.get("on") or wf.get(True) or {}
         if isinstance(on, dict) and "schedule" in on:
             scheduled.append(f.name)
-    assert scheduled == ["catalyst-scan.yml", "daily-scan.yml"]
+    assert scheduled == ["catalyst-scan.yml", "daily-scan.yml", "fast-catalyst-watch.yml"]
+    fast = yaml.safe_load((ROOT / ".github/workflows/fast-catalyst-watch.yml").read_text(encoding="utf-8"))
+    fast_runs = [s.get("run", "") for j in fast["jobs"].values() for s in j["steps"]]
+    assert not any("set -- scan" in r or "scanner scan" in r for r in fast_runs)
     cat = [s.get("run", "") for s in yaml.safe_load((ROOT / ".github/workflows/catalyst-scan.yml")
                                                     .read_text(encoding="utf-8"))["jobs"]["catalysts"]["steps"]]
     cat_runs = [r for r in cat if "python -m scanner" in r]

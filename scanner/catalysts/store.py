@@ -71,3 +71,23 @@ def append_ledger(rows: list[dict], path: Optional[Path] = None) -> None:
     for r in rows:
         w.writerow({f: ("" if r.get(f) is None else r.get(f)) for f in LEDGER_FIELDS})
     atomic_write_text(p, old + buf.getvalue())
+
+
+def merge(base: dict, ours: dict) -> dict:
+    """Pure: fold one job's catalyst state (`ours`) into the latest committed one (`base`), so two
+    jobs that both touched data/catalyst_state.json never drop each other's dedupe stamps.
+    alerted / form4_seen: union, latest date wins. insider_buys: union per ticker, de-duplicated.
+    Anything else: base wins (e.g. the evening scan's last_run)."""
+    out = {**ours, **base}
+    for k in ("alerted", "form4_seen"):
+        m = dict(base.get(k) or {})
+        for key, d in (ours.get(k) or {}).items():
+            m[key] = max(m.get(key) or d, d)
+        out[k] = m
+    buys = {t: list(v) for t, v in (base.get("insider_buys") or {}).items()}
+    for t, rows in (ours.get("insider_buys") or {}).items():
+        seen = {json.dumps(r, sort_keys=True) for r in buys.get(t, [])}
+        buys.setdefault(t, []).extend(r for r in rows if json.dumps(r, sort_keys=True) not in seen)
+    if buys or "insider_buys" in base or "insider_buys" in ours:
+        out["insider_buys"] = {t: sorted(v, key=lambda r: r.get("date", "")) for t, v in buys.items()}
+    return out

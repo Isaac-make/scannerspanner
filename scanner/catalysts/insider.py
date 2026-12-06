@@ -103,6 +103,14 @@ def purchases(form: dict) -> list[dict]:
     return out
 
 
+def to_json(b: dict) -> dict:
+    return {**b, "date": b["date"].isoformat()}
+
+
+def from_json(b: dict) -> dict:
+    return {**b, "date": date.fromisoformat(b["date"][:10])}
+
+
 def cluster(ticker: str, buys: list[dict], today: date, cfg: Optional[dict] = None) -> dict:
     """Pure: the INSIDER_CLUSTER verdict from open-market purchases."""
     c = {**DEFAULTS, **(cfg or {})}
@@ -117,7 +125,8 @@ def cluster(ticker: str, buys: list[dict], today: date, cfg: Optional[dict] = No
     total = round(sum(b["usd"] for b in recent), 2)
     out = {"ticker": ticker, "type": INSIDER_CLUSTER, "status": NO_SIGNAL, "insider_count": len(insiders),
            "total_usd": total, "purchases": len(recent),
-           "insiders": sorted({f"{b['owner']} ({b['role']})" for b in recent})}
+           "insiders": sorted({f"{b['owner']} ({b['role']})" for b in recent}),
+           "buys": [to_json(b) for b in sorted(recent, key=lambda b: b["date"])]}
     if not recent:
         return {**out, "reason": f"no open-market officer/director purchases in {c['window_days']} days"}
     shares = sum(b["shares"] for b in recent)
