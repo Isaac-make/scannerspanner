@@ -26,6 +26,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Optional
 
 from .. import ledger, state, timing
+from ..catalysts import squeeze
 from ..config import settings
 from . import demand, earnings, lag, search, sec_revenue, shopify, sizing, social
 
@@ -271,6 +272,7 @@ def scan(companies: list[dict], deadline: float, dry_run: bool = False, deps: Op
         state.upsert_watch(st, r["ticker"], today, r["discovery"], r["detail"], r["alert"])
         if r["alert"]:
             r["pre_earnings"] = timing.pre_earnings(timing.days_until(r.get("earnings"), today))
+            r["squeeze"] = squeeze.check(r["ticker"])  # multiplier tag, never a gate
             alerts.append(r)
     rows = []
     st["runs"] = {"last": now.isoformat(timespec="seconds"), "dry_run": bool(dry_run)}
@@ -298,7 +300,8 @@ def ledger_hit(r: dict) -> dict:
             "move_30d_pct": pv.get("move_30d_pct"), "flags": [], "layer": r["discovery"],
             "revenue_band": rv.get("band"), "revenue_source": rv.get("source"),
             "next_earnings": e.get("earnings_utc") or e.get("status"), "t48_exit": e.get("t48_exit_utc") or "DATA_MISSING",
-            "target_shares": s.get("shares"), "quote_currency": s.get("quoted_in")}
+            "target_shares": s.get("shares"), "quote_currency": s.get("quoted_in"),
+            "squeeze": squeeze.ledger_value(r.get("squeeze"))}
 
 
 def trends_line(t: dict | None) -> str:
@@ -318,12 +321,14 @@ def alert_text(r: dict) -> tuple[str, str]:
             + (f" (quoted {s['quoted_in']})" if s.get("quoted_in") != s.get("currency") else "") + f" · {s['note']}") \
         if s.get("status") == "OK" else f"DATA_MISSING ({s.get('reason')})"
     pe = r.get("pre_earnings") or {}
-    title = f"{timing.PREFIX[timing.COMMERCE]} WATCH {r['ticker']}: {r['discovery']}" + (f" · {pe['timing']}" if pe.get("timing") else "")
+    title = (f"{timing.PREFIX[timing.COMMERCE]} WATCH {r['ticker']}: {r['discovery']}" + (f" · {pe['timing']}" if pe.get("timing") else "")
+             + squeeze.suffix(r.get("squeeze")))
     body = "\n".join([f"{r['name']} ({r['ticker']}) · layer {r['discovery']}", f"Signal: {r['detail']}",
                       f"Revenue impact: {rev}", f"Next earnings: {ern}"
                       + (f" · {pe['timing']}" if pe.get("timing") else
                          f" ({pe['days_to_earnings']}d away)" if pe.get("days_to_earnings") is not None else ""),
                       f"Target size: {size}",
                       f"Social: {(r.get('layer_c') or {}).get('status')} · lag gate {r['lag']['status']}",
-                      f"Trends (enrichment): {trends_line(r.get('trends'))}"])
+                      f"Trends (enrichment): {trends_line(r.get('trends'))}"]
+                     + ([squeeze.line(r["squeeze"])] if r.get("squeeze") else []))
     return title, body

@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from typing import Callable, Optional
 
 from .. import config, timing
-from . import DATA_MISSING, HIT, INSIDER_CLUSTER, PEAD_BREAKOUT, insider, pead, store
+from . import DATA_MISSING, HIT, INSIDER_CLUSTER, PEAD_BREAKOUT, insider, pead, squeeze, store
 
 log = logging.getLogger(__name__)
 
@@ -46,12 +46,16 @@ def alert_text(s: dict) -> tuple[str, str]:
                  f"{stop} | Exit {s['exit_date']} (60d)"]
         if "days_to_earnings" in s:
             lines.append(timing.line(s))
+    if s.get("squeeze"):
+        lines.append(squeeze.line(s["squeeze"]))
     tag = f" · {s['timing']}" if s.get("timing") else ""
-    return f"{timing.PREFIX[SCANNER[s['type']]]} {s['ticker']}{tag}", "\n".join(l for l in lines if l)
+    return (f"{timing.PREFIX[SCANNER[s['type']]]} {s['ticker']}{tag}{squeeze.suffix(s.get('squeeze'))}",
+            "\n".join(l for l in lines if l))
 
 
 def ledger_row(s: dict, today: str, run_utc: str, alerted: bool) -> dict:
-    return {**{k: s.get(k) for k in store.LEDGER_FIELDS}, "date": today, "run_utc": run_utc, "alerted": alerted}
+    return {**{k: s.get(k) for k in store.LEDGER_FIELDS}, "date": today, "run_utc": run_utc, "alerted": alerted,
+            "squeeze": squeeze.ledger_value(s.get("squeeze"))}
 
 
 def _check_one(c: dict, now: datetime, cfg: dict, pead_fn: Callable, insider_fn: Callable) -> list[dict]:
@@ -113,6 +117,7 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
             continue
         if s["type"] == INSIDER_CLUSTER:
             tag_pre_earnings(s, now, earnings_fn)
+        s["squeeze"] = squeeze.check(s["ticker"])  # multiplier tag, never a gate
         new.append(s)
         title, body = alert_text(s)
         if dry_run:

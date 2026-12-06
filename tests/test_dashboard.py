@@ -334,7 +334,12 @@ def test_no_workflow_runs_a_separate_legacy_marker_scan():
         on = wf.get("on") or wf.get(True) or {}
         if isinstance(on, dict) and "schedule" in on:
             scheduled.append(f.name)
-    assert scheduled == ["catalyst-scan.yml", "daily-scan.yml", "fast-catalyst-watch.yml"]
+    assert scheduled == ["catalyst-scan.yml", "daily-scan.yml", "fast-catalyst-watch.yml", "options-watch.yml",
+                         "uk-rns-watch.yml"]
+    for f, cmd in (("options-watch.yml", "watch-options"), ("uk-rns-watch.yml", "watch-rns")):
+        w = yaml.safe_load((ROOT / ".github/workflows" / f).read_text(encoding="utf-8"))
+        rs = [s.get("run", "") for j in w["jobs"].values() for s in j["steps"] if "python -m scanner" in s.get("run", "")]
+        assert [r.split("\n")[0] for r in rs] == [f"set -- {cmd}", "set -- confluence"]   # own command, then confluence
     fast = yaml.safe_load((ROOT / ".github/workflows/fast-catalyst-watch.yml").read_text(encoding="utf-8"))
     fast_runs = [s.get("run", "") for j in fast["jobs"].values() for s in j["steps"]]
     assert not any("set -- scan" in r or "scanner scan" in r for r in fast_runs)

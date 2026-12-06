@@ -1,0 +1,52 @@
+name: UK RNS watch
+
+# UK RNS wire checker (scanner/catalysts/uk_rns.py): UK_RNS_UPGRADE + UK_PDMR_BUY -> data/uk_rns_state.json, data/uk_rns_ledger.csv.
+on:
+  schedule:
+    - cron: "5 7 * * 1-5"   # 07:05 UTC Mon-Fri: 55 min before the LSE 08:00 open in GMT (in BST it is 08:05 London, 5 min after)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Read-only pass, no pushes, no commit
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scanner-data   # shares the data/ commit lane with the other scanners
+  cancel-in-progress: false
+
+jobs:
+  uk-rns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      DRY: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: UK RNS wire check (16 London tickers)
+        run: |
+          set -- watch-rns
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
+      # Read-only cross-compare of all sources (writes only data/confluence_*)
+      - name: Confluence cross-compare
+        if: always()
+        run: |
+          set -- confluence
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
+      - uses: ./.github/actions/commit-data
+        if: always() && inputs.dry_run != true
+        with:
+          message: "uk rns: run ${{ github.run_id }} [skip ci]"

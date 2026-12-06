@@ -25,7 +25,7 @@ INSIDER, PEAD = "insider", "pead"
 KIND = {INSIDER_CLUSTER: INSIDER, PEAD_BREAKOUT: PEAD}
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "type", "eps_surprise_pct", "reaction_gain_pct", "volume_multiple",
                  "insider_count", "total_usd", "close", "stop_loss", "exit_date", "days_to_earnings", "timing",
-                 "reason", "alerted"]
+                 "squeeze", "reason", "alerted"]
 
 
 def _dir(data_dir=None) -> Path:
@@ -80,18 +80,19 @@ def read_ledger(path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def append_ledger(rows: list[dict], path) -> None:
+def append_ledger(rows: list[dict], path, fields: Optional[list[str]] = None) -> None:
     """Rewrites the whole CSV through a temp file, so a crash never leaves half a row."""
+    fields = fields or LEDGER_FIELDS
     if not rows:
         return
     p = Path(path)
     old = p.read_text(encoding="utf-8") if p.exists() else ""
     buf = io.StringIO()
-    w = csv.DictWriter(buf, fieldnames=LEDGER_FIELDS, extrasaction="ignore", lineterminator="\n")
+    w = csv.DictWriter(buf, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
     if not old:
         w.writeheader()
     for r in rows:
-        w.writerow({f: ("" if r.get(f) is None else r.get(f)) for f in LEDGER_FIELDS})
+        w.writerow({f: ("" if r.get(f) is None else r.get(f)) for f in fields})
     atomic_write_text(p, old + buf.getvalue())
 
 
@@ -140,3 +141,31 @@ def merge_dir(ours_dir, data_dir=None) -> list[str]:
                                            o.read_text(encoding="utf-8")))
             done.append(o.name)
     return done
+
+
+def alert_new(hits: list[dict], st: dict, today: date, ttl_days: int, dry_run: bool, send, text_fn, row_fn,
+              log=None) -> dict:
+    """Shared push-then-record loop for the single-signal checkers (UK RNS, options): each new
+    type:ticker (not alerted within ttl_days) gets one push, then a dedupe stamp and a ledger row.
+    A dry run prints the push and records nothing."""
+    new, dupes, rows, sent = [], [], [], 0
+    for s in hits:
+        k = key(s)
+        if recently_alerted(st, k, today, ttl_days):
+            dupes.append(k)
+            continue
+        new.append(k)
+        title, body = text_fn(s)
+        if dry_run:
+            print(f"[dry-run] would push: {title}\n  " + body.replace("\n", "\n  "))
+            continue
+        try:
+            n = send(title, body)  # alert first ...
+        except Exception as exc:
+            if log:
+                log.error("push failed for %s: %s", k, exc)
+            n = 0
+        sent += n
+        st["alerted"][k] = today.isoformat()  # ... record second
+        rows.append(row_fn(s, bool(n)))
+    return {"new": new, "duplicates_suppressed": dupes, "rows": rows, "pushes_sent": sent}

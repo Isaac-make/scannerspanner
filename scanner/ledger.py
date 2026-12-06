@@ -28,7 +28,8 @@ REVIEW_PATH = DATA_DIR / "paper_ledger_review.json"
 FIELDS = ["entry_date", "ticker", "phrase", "confidence", "matched_alias", "posts", "communities", "markers",
           "sources", "entry_price", "move_30d_pct", "flags", "alerted",
           # commerce-first columns (blank for marker rows)
-          "layer", "revenue_band", "revenue_source", "next_earnings", "t48_exit", "target_shares", "quote_currency"]
+          "layer", "revenue_band", "revenue_source", "next_earnings", "t48_exit", "target_shares", "quote_currency",
+          "squeeze"]  # [SQUEEZE_TENSION: ..] / NO_TENSION / DATA_MISSING (blank for rows written before it)
 EXTRA = FIELDS[FIELDS.index("layer"):]
 
 

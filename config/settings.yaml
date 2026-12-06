@@ -187,8 +187,23 @@ confluence:                      # python -m scanner confluence (read-only cross
     max_days: 45
   sizing_gbp:                    # paper target size per confluence label
     PRE_JUMP_DOUBLE: 2000        # COMMERCE + INSIDER_CLUSTER (highest pre-earnings conviction)
-    "3/3": 2500                  # all three scanners
-    "2/3": 1500                  # any other pair
+    "3/3": 2500                  # all three original scanners
+    "2/3": 1500                  # any other pair of the original three
+    PRE_JUMP_PAIR: 2000          # two PRE-JUMP sources incl. UK_RNS / OPTIONS_SWEEP (e.g. COMMERCE + OPTIONS_SWEEP)
+    "2/5": 1500                  # any other pair incl. UK_RNS / OPTIONS_SWEEP
+    "3/5": 2500                  # three of the five sources
+    "4/5": 3000
+    "5/5": 3500
+
+options:                         # python -m scanner watch-options (19:45 UTC, US tickers)
+  min_dte: 7                     # near-term expiries only: 7-45 days to expiry
+  max_dte: 45
+  min_call_volume: 500           # a) >= 500 calls traded today across those expiries ...
+  min_volume_oi_ratio: 3.0       # ... and >= 3.0x their combined call open interest
+  min_call_put_ratio: 3.0        # b) call / put volume > 3.0
+  max_return_30d_pct: 10.0       # c) 30-day stock return still <= +10% (before the move)
+  workers: 4
+  timeout: 60                    # seconds per ticker (all its chains + price history)
 
 markers:                         # daily marker-first scan (python -m scanner scan)
   window_days: 7                 # posts / articles from the last 7 days

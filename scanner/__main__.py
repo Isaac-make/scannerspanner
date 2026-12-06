@@ -260,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("command", nargs="?", default=None,
                    choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site",
                             "catalysts", "prepare-reporters", "watch-earnings", "watch-insiders",
-                            "merge-catalyst-state", "confluence"])
+                            "merge-catalyst-state", "confluence", "watch-rns", "watch-options"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
@@ -317,7 +317,15 @@ def main(argv: list[str] | None = None) -> int:
         from .catalysts import run as catalysts
         print(catalysts.report(catalysts.scan(dry_run=args.dry_run)))
         return 0
-    if args.command == "confluence":  # read-only cross-compare of the three independent scanners
+    if args.command == "watch-rns":  # UK 07:05 UTC RNS wire checker (uk-rns-watch.yml)
+        from .catalysts import uk_rns
+        print(uk_rns.report(uk_rns.scan(dry_run=args.dry_run)))
+        return 0
+    if args.command == "watch-options":  # US unusual call volume checker (options-watch.yml)
+        from .catalysts import options_flow
+        print(options_flow.report(options_flow.scan(dry_run=args.dry_run)))
+        return 0
+    if args.command == "confluence":  # read-only cross-compare of the independent scanners
         from . import confluence
         print(confluence.report(confluence.run(dry_run=args.dry_run)))
         return 0

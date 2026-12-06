@@ -390,6 +390,8 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
             if res["status"] != HIT or store.recently_alerted(st, k, today, 30):
                 continue
             tag_pre_earnings(res, now_fn(), earnings_fn)
+            from . import squeeze
+            res["squeeze"] = squeeze.check(t, timeout=5.0)  # bounded: the push must stay fast
             title, body = alert_text(res)
             if dry_run:
                 print(f"[dry-run] would push (urgent): {title}\n  " + body.replace("\n", "\n  "))
