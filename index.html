@@ -244,12 +244,12 @@ function tile(ev, i, src) {
 
 function comTile(c, i) {
   const val = c.discovery ? c.discovery.replace("_", " ") : c.verdict === "RETRY" ? "Search hit · waiting" :
-    c.verdict === "INVENTORY_UNAVAILABLE" ? "Store unreadable" : c.verdict === "REJECTED" ? (c.first_issue || "Rejected") :
+    c.verdict === "INVENTORY_UNAVAILABLE" ? "Store unreadable" : c.verdict === "REJECTED" ? (c.reject_reason || c.first_issue || "Rejected") :
     c.verdict === "DATA_MISSING" ? "Data missing" : "Quiet";
   return `<button class="tile" data-src="com" data-i="${i}">
     <div class="tile-top"><span class="tile-name">${esc(c.ticker)}</span>${badge(c.verdict)}</div>
     <div class="tile-val" title="${esc(val)}">${esc(val)}</div>
-    <div class="tile-note">${esc(c.name)} · ${c.market === "UK" ? "LSE · GBp" : "US · USD"} · ${c.channel === "SHOPIFY" ? "Shopify" : "wholesale"}</div>
+    <div class="tile-note">${esc(c.name)} · ${c.market === "UK" ? "LSE · GBp" : "US · USD"} · ${c.channel === "SHOPIFY" ? "Shopify" : "wholesale"}${c.credit_saved ? " · no credit spent" : ""}</div>
     <div class="pips">${(c.gates || []).map(g => `<i class="${esc(g.status)}" title="${esc(g.name)}: ${esc(g.status)}"></i>`).join("")}</div>
   </button>`;
 }
@@ -513,9 +513,9 @@ const R = {
   history() {
     const h = D.history || [];
     return head("History", "One row per daily scan.") + (h.length ? `<div class="card"><div class="tscroll"><table>
-      <tr><th>Date</th><th>Commerce found</th><th>WATCH</th><th>Trends retry</th><th>Marker hits</th><th>Signals</th><th>Late</th><th>Missing / retry</th><th>Exit alerts</th><th>Run time</th></tr>
+      <tr><th>Date</th><th>Commerce found</th><th>WATCH</th><th>Trends retry</th><th>Credits saved</th><th>Marker hits</th><th>Signals</th><th>Late</th><th>Missing / retry</th><th>Exit alerts</th><th>Run time</th></tr>
       ${h.map(r => `<tr><td><a href="${GH}/blob/HEAD/data/runs/${esc(r.date)}.json" target="_blank" rel="noopener">${fdate(r.date)}</a></td>
-        <td>${r.commerce_found ?? "—"}</td><td>${r.commerce_watch ? `<span class="badge warn">${r.commerce_watch}</span>` : r.commerce_watch ?? "—"}</td><td>${r.commerce_retry ?? "—"}</td><td>${r.candidates}</td>
+        <td>${r.commerce_found ?? "—"}</td><td>${r.commerce_watch ? `<span class="badge warn">${r.commerce_watch}</span>` : r.commerce_watch ?? "—"}</td><td>${r.commerce_retry ?? "—"}</td><td>${r.commerce_saved ?? "—"}</td><td>${r.candidates}</td>
         <td>${r.alerts ? `<span class="badge up">${r.alerts}</span>` : "0"}</td><td>${r.late ?? "—"}</td><td>${r.retry ?? "—"}</td><td>${r.exit_events}</td>
         <td class="hint">${r.runtime_sec ? Math.round(r.runtime_sec / 60) + " min" : "—"}</td></tr>`).join("")}</table></div></div>`
       : empty("No scans yet", "The first daily run will appear here."));
@@ -548,7 +548,7 @@ const R = {
     const com = [
       ["Order of a run (11:00 UTC)", `Config check of config/universe.yaml before any network call (a bad file stops the run, exits 2 and sends one ping), then exit checks on positions, then the commerce ladder for up to ${c.budget_minutes} minutes over every ticker (late ones are NOT_CHECKED, never dropped), then the marker scan.`],
       ["Layer A · Shopify / DTC", `channel SHOPIFY: /products.json (max ${c.shopify.max_pages} pages × ${c.shopify.page_limit}) or hero /products/&lt;handle&gt;.js. A whole product or hero variant must stay sold out ${c.shopify.min_runs_out}+ runs at a firm price (no markdown vs compare-at, no price cut). An unreadable store is INVENTORY_UNAVAILABLE (amber) and goes on to Layer B.`],
-      ["Layer B · Search", `WHOLESALE_ONLY and unreadable stores: free Google Autocomplete pre-screen (restock / sold out / where to buy / near me), then SerpApi Google Trends “now 7-d”, geo GB for London listings and US otherwise. Surge = last day ≥ ${c.search.surge_ratio}× the start of the week and ≥ ${c.search.min_recent}/100. At most ${r.serpapi_per_run} credits per run and ${r.serpapi_per_month} a month; hits waiting for a credit are the retry queue, oldest-checked first.`],
+      ["Layer B · Search", `WHOLESALE_ONLY and unreadable stores: free Google Autocomplete pre-screen (restock / sold out / where to buy / near me), then SerpApi Google Trends “now 7-d”, geo GB for London listings and US otherwise. Surge = last day ≥ ${c.search.surge_ratio}× the start of the week and ≥ ${c.search.min_recent}/100. Before a credit is spent, each hit takes the free checks below (30-day price/volume, then revenue scale): a stock that already ran or a company too big to move is rejected on the spot, with no credit spent and no place in the queue. At most ${r.serpapi_per_run} credits per run and ${r.serpapi_per_month} a month go to the survivors, least recently checked first; the rest wait in the retry queue.`],
       ["Layer C · Social / recall", `Bluesky + YouTube, ${c.social.window_days} days: ≥ ${c.social.min_unique_authors} independent buyers confirms (or finds a blocked store's names as SPILLOVER). Recall, shipping-delay or discontinued chatter from ≥ ${Math.round(100 * c.social.negative_share)}% of authors rejects.`],
       ["Wall Street lag", `|30-day move| ≤ ${c.lag.max_move_30d_pct}% and volume ≤ ${c.lag.max_volume_ratio}× the prior 60 days, then ≤ ${c.lag.max_mainstream_stories} mainstream finance story in 30 days. Missing price or news is DATA_MISSING (amber), not a rejection.`],
       ["Revenue scale", `SEC_VERIFIED: US filers from SEC companyfacts (USD, latest 10-K or 4 newer non-overlapping quarters, filed within ${Math.round(c.revenue.max_age_days / 30.4)} months). CONFIG_ESTIMATE: London listings and foreign filers use trailing revenue from config/universe.yaml${(D.commerce && D.commerce.universe) ? ` (${D.commerce.universe.config_revenue.length} tickers: ${esc(D.commerce.universe.config_revenue.join(", "))})` : ""}. Bands: ${bands}; above that TOO_LARGE is rejected.`],

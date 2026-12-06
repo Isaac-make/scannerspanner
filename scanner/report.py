@@ -209,7 +209,9 @@ def commerce_table(com: dict) -> str:
     out = ["## Commerce ladder (DTC stockouts → search surge → social spillover)\n",
            f"Sources answered: {com['sources_ok']} · WATCH: {len(com['watch'])} · new alerts: {len(com['alerts'])} · "
            f"pruned stale WATCH: {', '.join(com['pruned']) or 'none'} · SerpApi {com['serpapi_month']['calls']}"
-           f" calls in {com['serpapi_month']['month']} · GBPUSD {com['fx'][0]} ({com['fx'][1]})\n",
+           f" calls in {com['serpapi_month']['month']} · GBPUSD {com['fx'][0]} ({com['fx'][1]}) · "
+           f"rejected before Trends (no credit spent): "
+           f"{', '.join(r['ticker'] for r in com['records'] if (r.get('layer_b') or {}).get('status') == 'NOT_SPENT') or 'none'}\n",
            "| Ticker | Channel | Layer A (DTC) | Layer B (search) | Layer C (social) | Discovery | Outcome |",
            "|---|---|---|---|---|---|---|"]
     for r in com["records"]:

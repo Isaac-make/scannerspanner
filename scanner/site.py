@@ -60,11 +60,13 @@ def _logged(kind: str, limit: int = 40) -> list[dict]:
 def _commerce_counts(com: Optional[dict]) -> dict:
     """History columns for a run with a commerce ladder (None for older runs)."""
     if not com:
-        return {"commerce_found": None, "commerce_watch": None, "commerce_retry": None, "commerce_alerts": None}
+        return {"commerce_found": None, "commerce_watch": None, "commerce_retry": None, "commerce_alerts": None,
+                "commerce_saved": None}
     recs = com.get("records") or []
     return {"commerce_found": sum(bool(r.get("discovery")) for r in recs),
             "commerce_watch": len(com.get("watch") or []),
             "commerce_retry": sum((r.get("layer_b") or {}).get("status") == "SKIPPED" for r in recs),
+            "commerce_saved": sum((r.get("layer_b") or {}).get("status") == "NOT_SPENT" for r in recs),
             "commerce_alerts": len(com.get("alerts") or [])}
 
 

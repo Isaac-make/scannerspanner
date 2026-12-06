@@ -828,3 +828,94 @@ def test_repo_uk_listings_are_complete_and_use_config_revenue():
                                            cik_fn=lambda: pytest.fail("SEC called"))
         assert got["source"] == "CONFIG_ESTIMATE" and got["value"] == c["trailing_revenue"]
     assert {c["ticker"] for c in uk if c["channel"] == "SHOPIFY"} == {"W7L.L", "REVB.L"}
+
+
+# ================================================================ free checks before a Trends credit
+def _hit(c, cfg):
+    return {"status": "SIGNAL", "term": c["ticker"], "geo": "US", "reason": None, "trends": None,
+            "prescreen": {"status": "SIGNAL", "matched": [c["ticker"].lower() + " restock"]}}
+
+
+FLAT = [(TODAY - timedelta(days=i), 10.0, 1000.0) for i in range(80, -1, -1)]
+RAN = [(TODAY - timedelta(days=i), 10.0 if i >= 30 else 14.0, 1000.0) for i in range(80, -1, -1)]   # +40% in 30d
+SPIKE = [(TODAY - timedelta(days=i), 10.0, 1000.0 if i >= 30 else 5000.0) for i in range(80, -1, -1)]  # volume x5
+UNC = lambda c, cfg: {"status": social.UNCONFIRMED, "positive_authors": 0, "negative_authors": 0, "brand": "x", "sources": {}}
+
+
+def _scan_hits(tmp_path, names, series, **over):
+    kw = dict(prescreen=_hit, trends=search.trends_check, layer_c=UNC,
+              market=lambda ts, today: {t: series.get(t, FLAT) for t in ts})
+    kw.update(over)
+    return run.scan([co(n, "WHOLESALE_ONLY") for n in names], deadline=1e9, deps=fake_deps(**kw), now=NOW,
+                    state_path=tmp_path / "s.json", ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
+
+
+def test_price_already_moved_is_rejected_without_spending_a_serpapi_credit(budget, tmp_path):
+    path, fake = budget
+    revenue_calls = []
+    r = _scan_hits(tmp_path, ["RUNUP"], {"RUNUP": RAN},
+                   revenue=lambda c, t, a: revenue_calls.append(c["ticker"]) or {"value": 1e8, "currency": "USD", "source": "SEC_VERIFIED"})
+    rec = r["records"][0]
+    assert fake.serp == []                                            # no SerpApi request at all
+    assert serpapi.run_calls() == 0 and serpapi.usage()["calls"] == 0  # nothing counted against 3/run or 100/month
+    assert rec["outcome"].startswith("REJECTED_LAG: price already moved +40.0% in 30d")
+    assert "no credit spent" in rec["outcome"]
+    assert rec["layer_b"]["status"] == run.NOT_SPENT                  # not SKIPPED: never in the retry queue
+    assert "trends_checked" not in json.loads((tmp_path / "s.json").read_text()) or \
+        "RUNUP" not in json.loads((tmp_path / "s.json").read_text())["trends_checked"]
+    assert revenue_calls == []                                        # lag fails first: revenue not even fetched
+    assert r["watch"] == [] and r["alerts"] == []
+
+
+def test_volume_spike_is_rejected_before_trends_too(budget, tmp_path):
+    _, fake = budget
+    r = _scan_hits(tmp_path, ["LOUD"], {"LOUD": SPIKE})
+    assert fake.serp == [] and r["records"][0]["outcome"].startswith("REJECTED_LAG: volume 5.0x")
+
+
+def test_company_too_large_is_rejected_before_trends(budget, tmp_path):
+    _, fake = budget
+    big = lambda c, t, a: {"value": 9e9, "currency": "USD", "source": "SEC_VERIFIED", "basis": "annual"}
+    r = _scan_hits(tmp_path, ["HUGE"], {}, revenue=big)
+    rec = r["records"][0]
+    assert fake.serp == [] and rec["layer_b"]["status"] == run.NOT_SPENT
+    assert rec["outcome"].startswith("REJECTED_SCALE: trailing revenue $9.0B") and "no credit spent" in rec["outcome"]
+
+
+def test_credits_go_only_to_survivors_oldest_checked_first(budget, tmp_path):
+    """6 autocomplete hits, 2 already ran: the 3 credits go to 3 of the 4 muted names, least
+    recently checked first; the 4th waits in the retry queue; the 2 movers never queue."""
+    path, fake = budget
+    state.save({"trends_checked": {"AAA": "2026-12-05", "BBB": "2026-12-01", "CCC": "2026-11-20", "DDD": "2026-12-04"}},
+               tmp_path / "s.json")
+    r = _scan_hits(tmp_path, ["AAA", "BBB", "CCC", "DDD", "MOV1", "MOV2"], {"MOV1": RAN, "MOV2": RAN})
+    assert [p["q"] for p in fake.serp] == ["CCC", "BBB", "DDD"]        # oldest last_checked first
+    out = {x["ticker"]: x for x in r["records"]}
+    assert out["AAA"]["layer_b"]["status"] == search.SKIPPED and "run cap of 3" in out["AAA"]["layer_b"]["reason"]
+    assert {t: out[t]["layer_b"]["status"] for t in ("MOV1", "MOV2")} == {"MOV1": run.NOT_SPENT, "MOV2": run.NOT_SPENT}
+    st = json.loads((tmp_path / "s.json").read_text())
+    assert st["trends_checked"] == {"AAA": "2026-12-05", "BBB": "2026-12-06", "CCC": "2026-12-06", "DDD": "2026-12-06"}
+
+
+def test_missing_price_data_is_not_a_rejection(budget, tmp_path):
+    _, fake = budget
+    r = _scan_hits(tmp_path, ["NODATA"], {"NODATA": []})
+    assert [p["q"] for p in fake.serp] == ["NODATA"]
+    assert r["records"][0]["lag_precheck"]["status"] == lag.DATA_MISSING
+
+
+def test_revenue_from_the_precheck_is_reused_by_finalize(tmp_path):
+    calls = []
+    deps = fake_deps(revenue=lambda c, t, a: calls.append(1) or {"value": 1.6e8, "currency": "USD", "source": "SEC_VERIFIED"})
+    r = run.scan([co("ZVIA", "WHOLESALE_ONLY")], deadline=1e9, deps=deps, now=NOW, state_path=tmp_path / "s.json",
+                 ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
+    assert r["watch"][0]["revenue"]["band"] == "HIGH" and calls == [1]
+
+
+def test_dashboard_shows_price_already_moved_with_no_credit_spent(budget, tmp_path):
+    from scanner import dashboard
+    r = _scan_hits(tmp_path, ["RUNUP"], {"RUNUP": RAN})
+    c = dashboard.card(r["records"][0])
+    assert (c["verdict"], c["reject_reason"], c["credit_saved"]) == ("REJECTED", "Price already moved", True)
+    assert [g["status"] for g in c["gates"]] == ["NOT_RUN", "NOT_RUN", "NOT_RUN", "FAIL", "NOT_RUN"]
+    assert "not spent" in c["gates"][1]["summary"] and "+40.0%" in c["gates"][3]["summary"]

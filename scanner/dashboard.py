@@ -75,6 +75,8 @@ def gate_b(r: dict, surge_ratio: float = 2.0) -> dict:
                              f"(needs ×{surge_ratio}).")
     if st == "WEAK":
         return _g(1, "FAIL", f"Autocomplete ({geo}): no restock / sold-out / where-to-buy suggestion for '{term}'.")
+    if st == "NOT_SPENT":
+        return _g(1, "NOT_RUN", f"Autocomplete hit ({matched}); Trends credit not spent: {b.get('reason')}.")
     if st == "SKIPPED":
         return _g(1, "SKIPPED", f"Autocomplete hit ({matched}); paid Trends check waiting: {b.get('reason')}.")
     return _g(1, "DATA_MISSING", f"Search unreadable: {b.get('reason') or 'no answer'}.")
@@ -96,7 +98,7 @@ def gate_c(r: dict) -> dict:
 
 
 def gate_lag_revenue(r: dict) -> dict:
-    lg, rv = r.get("lag"), r.get("revenue") or {}
+    lg, rv = r.get("lag") or r.get("lag_precheck"), r.get("revenue") or {}
     if not lg:
         return _g(3, "NOT_RUN", "Runs only for names a layer discovered.")
     pv = lg.get("price_volume") or {}
@@ -148,16 +150,29 @@ def verdict(r: dict) -> str:
     return "NO_SIGNAL"
 
 
+def reject_reason(r: dict) -> Optional[str]:
+    out = str(r.get("outcome") or "")
+    if out.startswith("REJECTED_LAG"):
+        return "Price already moved" if "price already moved" in out else "Volume already spiking"
+    if out.startswith("REJECTED_SCALE"):
+        return "Too large to move"
+    if out.startswith("REJECTED_SOCIAL"):
+        return "Recall / delay chatter"
+    return None
+
+
 def card(r: dict, company: Optional[dict] = None, surge_ratio: float = 2.0) -> dict:
     co = company or {}
     t = r["ticker"]
     gates = [gate_a(r), gate_b(r, surge_ratio), gate_c(r), gate_lag_revenue(r), gate_earnings(r)]
     e, s, rv = r.get("earnings") or {}, r.get("sizing") or {}, r.get("revenue") or {}
-    pv = (r.get("lag") or {}).get("price_volume") or {}
+    pv = (r.get("lag") or r.get("lag_precheck") or {}).get("price_volume") or {}
     return clean({
         "ticker": t, "name": r.get("name"), "market": "UK" if t.endswith(".L") else "US",
         "channel": r.get("channel"), "currency": co.get("currency"),
-        "verdict": verdict(r), "discovery": r.get("discovery"), "detail": r.get("detail"),
+        "verdict": verdict(r), "reject_reason": reject_reason(r),
+        "credit_saved": (r.get("layer_b") or {}).get("status") == "NOT_SPENT",
+        "discovery": r.get("discovery"), "detail": r.get("detail"),
         "outcome": r.get("outcome"), "gates": gates,
         "first_issue": next((g["name"] for g in gates if g["status"] not in ("PASS", "NOT_RUN")), None),
         "price": pv.get("price"), "move_30d_pct": pv.get("move_30d_pct"),

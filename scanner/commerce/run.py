@@ -4,7 +4,10 @@ Per ticker (never dropped silently: every ticker ends with a recorded outcome):
   Layer A  channel SHOPIFY -> storefront stockouts (DTC_STOCKOUT). Store unreadable ->
            INVENTORY_UNAVAILABLE, and the ticker is routed to Layer B.
   Layer B  WHOLESALE_ONLY (or routed) -> autocomplete pre-screen -> SerpApi 7-day trends
-           (SEARCH_SURGE).
+           (SEARCH_SURGE). Before a credit is spent, each autocomplete hit takes the free checks
+           (muted 30-day price/volume, then revenue scale); a fail is rejected on the spot
+           with no credit spent and never sits in the retry queue. Credits (<= 3/run) go to
+           the survivors, least recently checked first.
   Layer C  radar for INVENTORY_UNAVAILABLE names when SerpApi can't be spent (SPILLOVER),
            and confirmation of every WATCH finalist (recalls / delays / discontinued discard).
 Finalists pass the Wall Street lag gate (muted price/volume, then thin news) and the revenue
@@ -28,6 +31,7 @@ log = logging.getLogger(__name__)
 
 DTC_STOCKOUT, SEARCH_SURGE, SPILLOVER = "DTC_STOCKOUT", "SEARCH_SURGE", "SPILLOVER"
 NOT_CHECKED = "NOT_CHECKED"
+NOT_SPENT = "NOT_SPENT"  # Layer B: autocomplete hit, but rejected by a free check before Trends
 
 
 def market_rows(tickers: list[str], today: date) -> dict[str, list]:
@@ -139,6 +143,37 @@ def resolve_trends(rec: dict, co: dict, st: dict, today: date, cfg: dict, deps: 
     return rec
 
 
+def revenue_scale(co: dict, today: date, cfg: dict, deps: Deps, fx: tuple[float, str]) -> dict:
+    rv = deps.revenue(co, today, int(cfg["revenue"]["max_age_days"]))
+    usd = rv["value"] * (fx[0] if rv.get("currency") == "GBP" else 1.0) if rv.get("value") else None
+    if rv.get("value") and rv.get("currency") not in ("USD", "GBP"):
+        usd = None  # no FX path: band unknown rather than wrong
+    return {**rv, "value_usd": usd, "band": sec_revenue.band(usd, cfg["revenue"]["bands"])}
+
+
+def precheck(rec: dict, co: dict, pv: dict, today: date, cfg: dict, deps: Deps, fx: tuple[float, str]) -> bool:
+    """Zero-cost gates for an autocomplete hit BEFORE a SerpApi Trends credit is spent.
+    True = still eligible for a credit. A price that already ran (or a volume spike) or a
+    company too large to move is rejected now: no credit, no retry queue. Missing price or
+    revenue data is not a rejection (it stays eligible, flagged DATA_MISSING)."""
+    lc = cfg["lag"]
+    m = lag.muted(pv, lc["max_move_30d_pct"], lc["max_volume_ratio"])
+    rec["lag_precheck"] = {"status": m["status"], "price_volume": pv, "news": None, "reason": m.get("reason")}
+    b = rec["layer_b"]
+    if m["status"] == lag.FAIL:
+        rec["lag"] = dict(rec["lag_precheck"])
+        b.update({"status": NOT_SPENT, "reason": f"rejected before Trends: {m['reason']}"})
+        rec["outcome"] = f"REJECTED_LAG: {m['reason']} (checked before Trends; no credit spent)"
+        return False
+    rec["revenue"] = revenue_scale(co, today, cfg, deps, fx)
+    if rec["revenue"]["band"] == "TOO_LARGE":
+        b.update({"status": NOT_SPENT, "reason": "rejected before Trends: revenue too large"})
+        rec["outcome"] = (f"REJECTED_SCALE: trailing revenue ${rec['revenue']['value_usd'] / 1e9:.1f}B too large to move "
+                          "(checked before Trends; no credit spent)")
+        return False
+    return True
+
+
 def finalize(rec: dict, co: dict, pv: dict, today: date, now: datetime, cfg: dict, deps: Deps,
              fx: tuple[float, str]) -> dict:
     """Lag gate -> social confirmation -> revenue gate -> earnings -> sizing."""
@@ -155,11 +190,9 @@ def finalize(rec: dict, co: dict, pv: dict, today: date, now: datetime, cfg: dic
     if c["status"] == social.NEGATIVE:
         rec["outcome"] = "REJECTED_SOCIAL: recall / delay / discontinued chatter"
         return rec
-    rv = deps.revenue(co, today, int(cfg["revenue"]["max_age_days"]))
-    usd = rv["value"] * (fx[0] if rv.get("currency") == "GBP" else 1.0) if rv.get("value") else None
-    if rv.get("value") and rv.get("currency") not in ("USD", "GBP"):
-        usd = None  # no FX path: band unknown rather than wrong
-    rec["revenue"] = {**rv, "value_usd": usd, "band": sec_revenue.band(usd, cfg["revenue"]["bands"])}
+    if not rec.get("revenue"):  # already fetched by precheck() for search hits
+        rec["revenue"] = revenue_scale(co, today, cfg, deps, fx)
+    usd = rec["revenue"].get("value_usd")
     if rec["revenue"]["band"] == "TOO_LARGE":
         rec["outcome"] = f"REJECTED_SCALE: trailing revenue ${usd / 1e9:.1f}B too large to move"
         return rec
@@ -197,8 +230,24 @@ def scan(companies: list[dict], deadline: float, dry_run: bool = False, deps: Op
     checked = st.setdefault("trends_checked", {})
     for k in [k for k in checked if k not in by_t]:
         del checked[k]  # bounded: only tickers still in the universe
-    pending = sorted((r for r in records if r.get("pending_trends")), key=lambda r: (checked.get(r["ticker"], ""), r["ticker"]))
-    for r in pending:
+    pending = [r for r in records if r.get("pending_trends")]
+    # Prices (one batched download) and FX are needed for the free pre-checks AND for finalists.
+    need = [r for r in records if r.get("pending_trends") or r.get("discovery")]
+    fx = (sizing.gbpusd(deps.gbpusd, cfg["sizing"]["fallback_gbpusd"]) if need
+          else (cfg["sizing"]["fallback_gbpusd"], "CONFIG_FALLBACK"))
+    mk = deps.market([r["ticker"] for r in need], today) if need else {}
+    eligible = []
+    for r in pending:  # free checks first: a stock that already ran never costs a credit
+        try:
+            if precheck(r, by_t[r["ticker"]], lag.price_volume(mk.get(r["ticker"]) or [], today), today, cfg, deps, fx):
+                eligible.append(r)
+            else:
+                r.pop("pending_trends", None)
+        except Exception as exc:
+            log.exception("precheck failed for %s", r["ticker"])
+            eligible.append(r)  # a failed free check never blocks the paid one
+    eligible.sort(key=lambda r: (checked.get(r["ticker"], ""), r["ticker"]))  # least recently checked first
+    for r in eligible:
         try:
             resolve_trends(r, by_t[r["ticker"]], st, today, cfg, deps)
         except Exception as exc:
@@ -206,8 +255,6 @@ def scan(companies: list[dict], deadline: float, dry_run: bool = False, deps: Op
             r["outcome"] = f"DATA_MISSING (error: {type(exc).__name__})"
         r.pop("pending_trends", None)
     found = [r for r in records if r.get("discovery")]
-    fx = sizing.gbpusd(deps.gbpusd, cfg["sizing"]["fallback_gbpusd"]) if found else (cfg["sizing"]["fallback_gbpusd"], "CONFIG_FALLBACK")
-    mk = deps.market([r["ticker"] for r in found], today) if found else {}
     for r in found:
         try:
             finalize(r, by_t[r["ticker"]], lag.price_volume(mk.get(r["ticker"]) or [], today), today, now, cfg, deps, fx)
