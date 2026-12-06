@@ -226,13 +226,11 @@ def cmd_fast_watch(args) -> int:
     """Warm-loop intraday catalyst watcher (scanner/catalysts/fast_watch.py)."""
     import json
     from .catalysts import fast_watch, store
-    if args.command == "merge-catalyst-state":  # fold a job's state into the latest committed one
+    if args.command == "merge-catalyst-state":  # fold a job's insider/pead files into the latest committed ones
         if not args.arg:
-            print("merge-catalyst-state needs the path of the job's catalyst_state.json")
+            print("merge-catalyst-state needs the folder holding the job's insider_/pead_ state and ledger files")
             return 2
-        merged = store.merge(store.load(), store.load(args.arg))
-        store.save(merged)
-        print(f"merged {args.arg} into {store.state_path()}")
+        print(f"merged {store.merge_dir(args.arg) or 'nothing'} from {args.arg} into data/")
         return 0
     if args.command == "prepare-reporters":
         doc = fast_watch.prepare_reporters(dry_run=args.dry_run)
@@ -262,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("command", nargs="?", default=None,
                    choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site",
                             "catalysts", "prepare-reporters", "watch-earnings", "watch-insiders",
-                            "merge-catalyst-state"])
+                            "merge-catalyst-state", "confluence"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
@@ -318,6 +316,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "catalysts":  # standalone PEAD + insider-cluster scanner (catalyst-scan.yml)
         from .catalysts import run as catalysts
         print(catalysts.report(catalysts.scan(dry_run=args.dry_run)))
+        return 0
+    if args.command == "confluence":  # read-only cross-compare of the three independent scanners
+        from . import confluence
+        print(confluence.report(confluence.run(dry_run=args.dry_run)))
         return 0
     if args.command in ("prepare-reporters", "watch-earnings", "watch-insiders", "merge-catalyst-state"):
         return cmd_fast_watch(args)

@@ -2,9 +2,9 @@
 open-market insider buying, over every ticker in config/universe.yaml.
 
 Standalone from the commerce scanner: its own CLI command (`python -m scanner catalysts`), its own
-workflow (.github/workflows/catalyst-scan.yml, 21:30 UTC Mon-Fri), its own state file
-(data/catalyst_state.json) and ledger (data/catalyst_ledger.csv). It never reads or writes
-data/state.json and never spends SerpApi credits.
+workflow (.github/workflows/catalyst-scan.yml, 21:30 UTC Mon-Fri), and separate files per
+detector: data/insider_state.json + data/insider_ledger.csv, data/pead_state.json +
+data/pead_ledger.csv. It never reads or writes data/state.json and never spends SerpApi credits.
 """
 from datetime import date, timedelta
 

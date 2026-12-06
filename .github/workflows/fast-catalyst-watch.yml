@@ -98,13 +98,18 @@ jobs:
         id: merge
         if: always() && steps.gate.outputs.has == 'true' && inputs.dry_run != true
         run: |
-          if git diff --quiet HEAD -- data/catalyst_state.json && [ -z "$(git ls-files --others --exclude-standard data/catalyst_state.json)" ]; then
+          FILES="data/insider_state.json data/insider_ledger.csv data/pead_state.json data/pead_ledger.csv"
+          if git diff --quiet HEAD -- $FILES && [ -z "$(git ls-files --others --exclude-standard $FILES)" ]; then
             echo "state unchanged: nothing to commit"; echo "commit=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          cp data/catalyst_state.json "$RUNNER_TEMP/ours.json"
+          mkdir -p "$RUNNER_TEMP/ours" && for f in $FILES; do [ -f "$f" ] && cp "$f" "$RUNNER_TEMP/ours/"; done
           git fetch -q origin main && git reset -q --hard origin/main
-          python -m scanner merge-catalyst-state "$RUNNER_TEMP/ours.json"
+          python -m scanner merge-catalyst-state "$RUNNER_TEMP/ours"
           echo "commit=true" >> "$GITHUB_OUTPUT"
+      # new hits were recorded: cross-compare now (read-only; writes only data/confluence_*)
+      - name: Confluence cross-compare
+        if: always() && steps.merge.outputs.commit == 'true'
+        run: python -m scanner confluence
       - uses: ./.github/actions/commit-data
         if: always() && steps.merge.outputs.commit == 'true'
         with:
@@ -133,13 +138,18 @@ jobs:
         id: merge
         if: always() && inputs.dry_run != true
         run: |
-          if git diff --quiet HEAD -- data/catalyst_state.json && [ -z "$(git ls-files --others --exclude-standard data/catalyst_state.json)" ]; then
+          FILES="data/insider_state.json data/insider_ledger.csv data/pead_state.json data/pead_ledger.csv"
+          if git diff --quiet HEAD -- $FILES && [ -z "$(git ls-files --others --exclude-standard $FILES)" ]; then
             echo "state unchanged: nothing to commit"; echo "commit=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          cp data/catalyst_state.json "$RUNNER_TEMP/ours.json"
+          mkdir -p "$RUNNER_TEMP/ours" && for f in $FILES; do [ -f "$f" ] && cp "$f" "$RUNNER_TEMP/ours/"; done
           git fetch -q origin main && git reset -q --hard origin/main
-          python -m scanner merge-catalyst-state "$RUNNER_TEMP/ours.json"
+          python -m scanner merge-catalyst-state "$RUNNER_TEMP/ours"
           echo "commit=true" >> "$GITHUB_OUTPUT"
+      # new hits were recorded: cross-compare now (read-only; writes only data/confluence_*)
+      - name: Confluence cross-compare
+        if: always() && steps.merge.outputs.commit == 'true'
+        run: python -m scanner confluence
       - uses: ./.github/actions/commit-data
         if: always() && steps.merge.outputs.commit == 'true'
         with:

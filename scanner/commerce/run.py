@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Optional
 
-from .. import ledger, state
+from .. import ledger, state, timing
 from ..config import settings
 from . import demand, earnings, lag, search, sec_revenue, shopify, sizing, social
 
@@ -270,6 +270,7 @@ def scan(companies: list[dict], deadline: float, dry_run: bool = False, deps: Op
                                                    else "social UNCONFIRMED: watching, not pushed")
         state.upsert_watch(st, r["ticker"], today, r["discovery"], r["detail"], r["alert"])
         if r["alert"]:
+            r["pre_earnings"] = timing.pre_earnings(timing.days_until(r.get("earnings"), today))
             alerts.append(r)
     rows = []
     st["runs"] = {"last": now.isoformat(timespec="seconds"), "dry_run": bool(dry_run)}
@@ -316,9 +317,13 @@ def alert_text(r: dict) -> tuple[str, str]:
     size = (f"{s['shares']} shares @ {s['price']} {s['currency']}"
             + (f" (quoted {s['quoted_in']})" if s.get("quoted_in") != s.get("currency") else "") + f" · {s['note']}") \
         if s.get("status") == "OK" else f"DATA_MISSING ({s.get('reason')})"
-    title = f"WATCH {r['ticker']}: {r['discovery']}"
+    pe = r.get("pre_earnings") or {}
+    title = f"{timing.PREFIX[timing.COMMERCE]} WATCH {r['ticker']}: {r['discovery']}" + (f" · {pe['timing']}" if pe.get("timing") else "")
     body = "\n".join([f"{r['name']} ({r['ticker']}) · layer {r['discovery']}", f"Signal: {r['detail']}",
-                      f"Revenue impact: {rev}", f"Next earnings: {ern}", f"Target size: {size}",
+                      f"Revenue impact: {rev}", f"Next earnings: {ern}"
+                      + (f" · {pe['timing']}" if pe.get("timing") else
+                         f" ({pe['days_to_earnings']}d away)" if pe.get("days_to_earnings") is not None else ""),
+                      f"Target size: {size}",
                       f"Social: {(r.get('layer_c') or {}).get('status')} · lag gate {r['lag']['status']}",
                       f"Trends (enrichment): {trends_line(r.get('trends'))}"])
     return title, body

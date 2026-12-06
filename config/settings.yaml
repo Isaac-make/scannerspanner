@@ -179,6 +179,17 @@ commerce:                        # commerce-first ladder (python -m scanner scan
     target_position_gbp: 1000    # paper position size per WATCH alert
     fallback_gbpusd: 1.27        # used only when GBPUSD=X can't be fetched (tagged CONFIG_FALLBACK)
 
+confluence:                      # python -m scanner confluence (read-only cross-compare of the 3 scanners)
+  window_days: 45                # hits from COMMERCE / INSIDER_CLUSTER / PEAD inside this rolling window
+  min_scanners: 2                # >= 2 distinct scanners on one ticker = confluence
+  pre_earnings_window:           # PRE-JUMP hits this many days before the next earnings date are tagged
+    min_days: 7                  # PRE_EARNINGS_WINDOW (Xd to earnings)
+    max_days: 45
+  sizing_gbp:                    # paper target size per confluence label
+    PRE_JUMP_DOUBLE: 2000        # COMMERCE + INSIDER_CLUSTER (highest pre-earnings conviction)
+    "3/3": 2500                  # all three scanners
+    "2/3": 1500                  # any other pair
+
 markers:                         # daily marker-first scan (python -m scanner scan)
   window_days: 7                 # posts / articles from the last 7 days
   min_posts: 3                   # a phrase must appear in >= 3 distinct marker posts ...

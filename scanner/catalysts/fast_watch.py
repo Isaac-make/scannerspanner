@@ -19,8 +19,10 @@ Three commands (all driven by .github/workflows/fast-catalyst-watch.yml, Mon-Fri
                      >= 2 insider / >= $100k cluster -> urgent push FIRST, then state.
 
 Every SEC request goes through the shared limiter (0.15 s gap: < 8 req/s) with the declared
-SEC_USER_AGENT. Dedupe lives in memory for the session and in data/catalyst_state.json
-("EARNINGS_8K:<ticker>:<accession>", "INSIDER_CLUSTER:<ticker>"), so each filing alerts once.
+SEC_USER_AGENT. Dedupe lives in memory for the session and in each scanner's own state file:
+data/pead_state.json ("EARNINGS_8K:<ticker>:<accession>", the post-jump family) and
+data/insider_state.json ("INSIDER_CLUSTER:<ticker>"), so each filing alerts once. Insider
+clusters are also appended to data/insider_ledger.csv.
 --dry-run = one pass, nothing written, nothing sent.
 """
 from __future__ import annotations
@@ -37,7 +39,7 @@ from pathlib import Path
 from typing import Callable, Optional
 from zoneinfo import ZoneInfo
 
-from .. import config
+from .. import config, timing
 from ..state import atomic_write_text
 from . import HIT, store
 
@@ -227,7 +229,7 @@ def prepare_reporters(now: Optional[datetime] = None, companies: Optional[list[d
 # ---------------------------------------------------------------- 2) earnings releases
 
 def earnings_alert(r: dict, filing: dict, move: dict) -> tuple[str, str]:
-    title = f"EARNINGS 8-K {r['ticker']} {move['pct']:+.1f}%"
+    title = f"{timing.PREFIX[timing.PEAD]} EARNINGS 8-K {r['ticker']} {move['pct']:+.1f}%"
     body = "\n".join([f"{r.get('name') or r['ticker']}: 8-K Item 2.02 filed {filing.get('updated') or filing['filed']}",
                       f"Price {move['last']:,.2f} vs prior close {move['ref_close']:,.2f} ({move['pct']:+.1f}%) at {move['as_of']}",
                       f"AccNo {filing['accession']}"])
@@ -247,6 +249,7 @@ def watch_earnings(*, duration_minutes: float = 120, interval_seconds: float = 1
     reporters = [r for r in read_reporters(reporters_file, today) if r.get("cik")]
     if not reporters:  # zero-cost exit: no network, no state file, nothing to commit
         return {"status": "NO_REPORTERS", "iterations": 0, "alerts": [], "changed": False}
+    state_path = state_path or store.state_path(store.PEAD)
     st = store.load(state_path)
     before = json.dumps(st, sort_keys=True, default=str)
     pending = {r["ticker"]: r for r in reporters}
@@ -320,11 +323,14 @@ def _form4_xml(link: str, get: Callable) -> str:
 def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 30, max_iterations: Optional[int] = None,
                    until_utc: Optional[str] = None, dry_run: bool = False, now_fn: Callable = _utcnow,
                    companies: Optional[list[dict]] = None, cik_lookup: Callable = _cik_map,
-                   state_path: Optional[Path] = None, get: Callable = _sec_get, send: Callable = _urgent_send,
+                   state_path: Optional[Path] = None, ledger_path: Optional[Path] = None,
+                   get: Callable = _sec_get, send: Callable = _urgent_send,
                    clock: Callable = time.monotonic, sleep: Callable = time.sleep, max_pages: int = 3,
-                   cfg: Optional[dict] = None) -> dict:
+                   cfg: Optional[dict] = None, earnings_fn: Optional[Callable] = None) -> dict:
     from . import insider
-    from .run import alert_text
+    from .run import alert_text, ledger_row, tag_pre_earnings
+    state_path = Path(state_path or store.state_path(store.INSIDER))
+    ledger_path = ledger_path or state_path.parent / store.ledger_path(store.INSIDER).name  # beside its state
     if dry_run:
         max_iterations = 1
     now = now_fn()
@@ -383,16 +389,20 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
             k = store.key(res)
             if res["status"] != HIT or store.recently_alerted(st, k, today, 30):
                 continue
+            tag_pre_earnings(res, now_fn(), earnings_fn)
             title, body = alert_text(res)
             if dry_run:
                 print(f"[dry-run] would push (urgent): {title}\n  " + body.replace("\n", "\n  "))
             else:
                 try:
-                    send(title, body)  # alert first ...
+                    n = send(title, body)  # alert first ...
                 except Exception as exc:
                     log.error("push failed for %s: %s", k, exc)
-                st["alerted"][k] = today.isoformat()  # ... state second
+                    n = 0
+                st["alerted"][k] = today.isoformat()  # ... state + ledger second
                 store.save(st, state_path)
+                store.append_ledger([ledger_row(res, today.isoformat(), now_fn().isoformat(timespec="minutes"),
+                                                bool(n))], ledger_path)
             alerts.append(k)
         return False
 

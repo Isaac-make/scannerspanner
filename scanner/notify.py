@@ -75,7 +75,8 @@ def alert_markers(hits: list[dict], repo_url: str | None = None) -> int:
                      f"{h.get('move_30d_pct')}%. Logged to the paper ledger.")
     if repo_url:
         lines.append(f"Ledger: {repo_url}/blob/HEAD/data/paper_ledger.csv")
-    return _send(f"Buying-intent markers: {len(send)} hit(s)", "\n\n".join(lines))
+    from .timing import COMMERCE, PREFIX
+    return _send(f"{PREFIX[COMMERCE]} Buying-intent markers: {len(send)} hit(s)", "\n\n".join(lines))
 
 
 def alert_commerce(watch: list[dict], repo_url: str | None = None) -> int:

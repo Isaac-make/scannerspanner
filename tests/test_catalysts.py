@@ -244,36 +244,45 @@ INS_HIT = {"ticker": "ELF", "type": INSIDER_CLUSTER, "status": HIT, "reason": "2
            "avg_price": 57.5, "stop_loss": 51.75, "exit_date": "2027-01-29"}
 
 
-def fake_run(tmp_path, now, dry_run=False, sent=None, send=None):
+def fake_run(tmp_path, now, dry_run=False, sent=None, send=None, days_to_earnings=20):
     sent = [] if sent is None else sent
     return run.scan(dry_run=dry_run, now=now, companies=[{"ticker": "ELF", "geo": "US"}, {"ticker": "W7L.L", "geo": "GB"}],
-                    cfg={}, pead_fn=lambda c, n, cfg: PEAD_HIT if c["ticker"] == "ELF" else
+                    cfg={}, pead_fn=lambda c, n, cfg: dict(PEAD_HIT) if c["ticker"] == "ELF" else
                     {"ticker": c["ticker"], "type": PEAD_BREAKOUT, "status": NO_SIGNAL},
-                    insider_fn=lambda c, d, cfg: INS_HIT if c["ticker"] == "ELF" else insider.check(c, d),
-                    send=send or (lambda t, b: sent.append((t, b)) or 1),
-                    state_path=tmp_path / "catalyst_state.json", ledger_path=tmp_path / "catalyst_ledger.csv")
+                    insider_fn=lambda c, d, cfg: dict(INS_HIT) if c["ticker"] == "ELF" else insider.check(c, d),
+                    send=send or (lambda t, b: sent.append((t, b)) or 1), data_dir=tmp_path,
+                    earnings_fn=lambda t, n: days_to_earnings)
+
+
+def lines(p):
+    return p.read_text().splitlines() if p.exists() else []
 
 
 def test_alerts_once_then_dedupes_for_30_days(tmp_path):
     sent = []
     out = fake_run(tmp_path, NOW, sent=sent)
     assert out["summary"]["new_signals"] == ["PEAD_BREAKOUT:ELF", "INSIDER_CLUSTER:ELF"]
-    assert [t for t, _ in sent] == ["PEAD_BREAKOUT ELF", "INSIDER_CLUSTER ELF"]
+    assert [t for t, _ in sent] == ["[POST-JUMP | PEAD] ELF",
+                                    "[PRE-JUMP | INSIDER_CLUSTER] ELF · PRE_EARNINGS_WINDOW (20d to earnings)"]
+    assert "Next earnings: in 20d · PRE_EARNINGS_WINDOW (20d to earnings)" in sent[1][1]
     pead_body = sent[0][1]
     assert "EPS surprise +25.0%" in pead_body and "reaction +8.0%" in pead_body and "volume 3.0x" in pead_body
     assert "Stop 102.50" in pead_body and "Exit 2027-02-01" in pead_body
     assert "2 insiders bought $115,000" in sent[1][1] and "Stop 51.75" in sent[1][1] and "Exit 2027-01-29" in sent[1][1]
-    assert len((tmp_path / "catalyst_ledger.csv").read_text().splitlines()) == 3   # header + 2 rows
+    assert len(lines(tmp_path / "pead_ledger.csv")) == 2 and len(lines(tmp_path / "insider_ledger.csv")) == 2
     assert out["summary"]["insider"]["data_missing"] == 1                           # W7L.L, cleanly
+    assert set(store.load(tmp_path / "pead_state.json")["alerted"]) == {"PEAD_BREAKOUT:ELF"}
+    assert set(store.load(tmp_path / "insider_state.json")["alerted"]) == {"INSIDER_CLUSTER:ELF"}
+    assert "PRE_EARNINGS_WINDOW (20d to earnings)" in lines(tmp_path / "insider_ledger.csv")[1]
 
     sent.clear()
     out = fake_run(tmp_path, NOW + timedelta(days=29), sent=sent)
     assert sent == [] and out["summary"]["duplicates_suppressed"] == ["PEAD_BREAKOUT:ELF", "INSIDER_CLUSTER:ELF"]
-    assert len((tmp_path / "catalyst_ledger.csv").read_text().splitlines()) == 3   # no duplicate rows
+    assert len(lines(tmp_path / "pead_ledger.csv")) == 2 and len(lines(tmp_path / "insider_ledger.csv")) == 2
 
     out = fake_run(tmp_path, NOW + timedelta(days=30), sent=sent)
     assert len(sent) == 2 and out["summary"]["duplicates_suppressed"] == []
-    assert len((tmp_path / "catalyst_ledger.csv").read_text().splitlines()) == 5
+    assert len(lines(tmp_path / "pead_ledger.csv")) == 3 and len(lines(tmp_path / "insider_ledger.csv")) == 3
 
 
 def test_dry_run_writes_nothing_and_sends_nothing(tmp_path, monkeypatch, capsys):
@@ -287,7 +296,7 @@ def test_dry_run_writes_nothing_and_sends_nothing(tmp_path, monkeypatch, capsys)
     assert out["summary"]["new_signals"] == ["PEAD_BREAKOUT:ELF", "INSIDER_CLUSTER:ELF"]
     assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
     assert not (tmp_path / "state.json").exists()  # never touches the commerce state file
-    assert "[dry-run] would push: PEAD_BREAKOUT ELF" in capsys.readouterr().out
+    assert "[dry-run] would push: [POST-JUMP | PEAD] ELF" in capsys.readouterr().out
 
     fresh = tmp_path / "fresh"
     fresh.mkdir()
@@ -300,9 +309,11 @@ def test_push_failure_still_records_the_signal(tmp_path):
         raise ConnectionError("ntfy down")
     out = fake_run(tmp_path, NOW, send=boom)
     assert out["summary"]["pushes_sent"] == 0
-    rows = (tmp_path / "catalyst_ledger.csv").read_text().splitlines()
-    assert len(rows) == 3 and rows[1].endswith(",False")
-    assert set(store.load(tmp_path / "catalyst_state.json")["alerted"]) == {"PEAD_BREAKOUT:ELF", "INSIDER_CLUSTER:ELF"}
+    for kind in ("pead", "insider"):
+        rows = lines(tmp_path / f"{kind}_ledger.csv")
+        assert len(rows) == 2 and rows[1].endswith(",False")
+    assert set(store.load(tmp_path / "pead_state.json")["alerted"]) == {"PEAD_BREAKOUT:ELF"}
+    assert set(store.load(tmp_path / "insider_state.json")["alerted"]) == {"INSIDER_CLUSTER:ELF"}
 
 
 def test_state_and_ledger_are_written_atomically(tmp_path, monkeypatch):
@@ -310,7 +321,7 @@ def test_state_and_ledger_are_written_atomically(tmp_path, monkeypatch):
     real = store.atomic_write_text
     monkeypatch.setattr(store, "atomic_write_text", lambda p, t: (written.append(p.name), real(p, t)))
     fake_run(tmp_path, NOW)
-    assert written == ["catalyst_ledger.csv", "catalyst_state.json"]
+    assert written == ["insider_ledger.csv", "insider_state.json", "pead_ledger.csv", "pead_state.json"]
     assert not [p for p in tmp_path.iterdir() if p.suffix == ".tmp"]
 
 

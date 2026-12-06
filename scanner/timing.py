@@ -1,0 +1,67 @@
+"""Alert prefixes of the three independent scanners, and the shared pre-earnings timing tag.
+
+  [PRE-JUMP | COMMERCE]          commerce / marker scan  -> data/paper_ledger.csv, data/state.json
+  [PRE-JUMP | INSIDER_CLUSTER]   Form 4 insider clusters -> data/insider_ledger.csv, data/insider_state.json
+  [POST-JUMP | PEAD]             post-earnings drift     -> data/pead_ledger.csv, data/pead_state.json
+
+A PRE-JUMP hit whose next earnings date (yfinance, only when it is a valid future date) is
+7-45 days away is tagged PRE_EARNINGS_WINDOW (Xd to earnings). The window comes from
+config/settings.yaml `confluence.pre_earnings_window` (defaults 7 and 45).
+"""
+from __future__ import annotations
+
+from datetime import date, datetime, timezone
+from typing import Optional
+
+COMMERCE, INSIDER_CLUSTER, PEAD = "COMMERCE", "INSIDER_CLUSTER", "PEAD"
+PREFIX = {COMMERCE: "[PRE-JUMP | COMMERCE]", INSIDER_CLUSTER: "[PRE-JUMP | INSIDER_CLUSTER]",
+          PEAD: "[POST-JUMP | PEAD]"}
+PRE_EARNINGS_WINDOW = "PRE_EARNINGS_WINDOW"
+DEFAULT_WINDOW = (7, 45)
+
+
+def window() -> tuple[int, int]:
+    try:
+        from .config import settings
+        w = (settings().get("confluence") or {}).get("pre_earnings_window") or {}
+        return int(w.get("min_days", DEFAULT_WINDOW[0])), int(w.get("max_days", DEFAULT_WINDOW[1]))
+    except Exception:
+        return DEFAULT_WINDOW
+
+
+def days_until(earnings: Optional[dict], today: date) -> Optional[int]:
+    """Pure: whole days from `today` to a next_earnings() result; None unless it is a valid future date."""
+    if not earnings or earnings.get("status") != "OK" or not earnings.get("earnings_utc"):
+        return None
+    try:
+        d = datetime.fromisoformat(str(earnings["earnings_utc"]).replace("Z", "+00:00")).astimezone(timezone.utc).date()
+    except ValueError:
+        return None
+    n = (d - today).days
+    return n if n >= 0 else None
+
+
+def pre_earnings(days: Optional[int], lo: Optional[int] = None, hi: Optional[int] = None) -> dict:
+    """Pure (given lo/hi): {"days_to_earnings", "timing"}; timing is the tag inside the window, else None."""
+    if lo is None or hi is None:
+        lo, hi = window()
+    tag = f"{PRE_EARNINGS_WINDOW} ({days}d to earnings)" if days is not None and lo <= days <= hi else None
+    return {"days_to_earnings": days, "timing": tag}
+
+
+def line(p: Optional[dict]) -> str:
+    """Pure: the alert line for a pre_earnings() result."""
+    days = (p or {}).get("days_to_earnings")
+    if days is None:
+        return "Next earnings: DATA_MISSING (no valid future date)"
+    if (p or {}).get("timing"):
+        return f"Next earnings: in {days}d · {p['timing']}"
+    lo, hi = window()
+    return f"Next earnings: in {days}d (outside the {lo}-{hi}d pre-earnings window)"
+
+
+def next_earnings_days(ticker: str, now: Optional[datetime] = None) -> Optional[int]:
+    """yfinance next earnings date -> days from today (None when not a valid future date)."""
+    from .commerce.earnings import next_earnings
+    now = now or datetime.now(timezone.utc)
+    return days_until(next_earnings(ticker, now), now.astimezone(timezone.utc).date())

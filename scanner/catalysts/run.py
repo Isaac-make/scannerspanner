@@ -1,8 +1,15 @@
 """`python -m scanner catalysts [--dry-run]`: PEAD + insider-cluster scan over the whole universe.
 
+The two detectors share one evening job but nothing else: each has its own alert prefix, state
+file and ledger (see store.py), and neither triggers or gates the other.
+
+  [PRE-JUMP | INSIDER_CLUSTER]  -> data/insider_state.json + data/insider_ledger.csv
+  [POST-JUMP | PEAD]            -> data/pead_state.json    + data/pead_ledger.csv
+
 New HITs not alerted in the last 30 days get one ntfy / webhook push each, a ledger row and a
-de-duplication stamp. --dry-run does every read and prints what it would send, but writes no
-file and sends nothing.
+de-duplication stamp. Insider hits also get the days to the next earnings date and, 7-45 days
+out, the PRE_EARNINGS_WINDOW tag. --dry-run does every read and prints what it would send, but
+writes no file and sends nothing.
 """
 from __future__ import annotations
 
@@ -11,12 +18,13 @@ import logging
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
-from .. import config
+from .. import config, timing
 from . import DATA_MISSING, HIT, INSIDER_CLUSTER, PEAD_BREAKOUT, insider, pead, store
 
 log = logging.getLogger(__name__)
 
 DEDUP_DAYS = 30
+SCANNER = {PEAD_BREAKOUT: timing.PEAD, INSIDER_CLUSTER: timing.INSIDER_CLUSTER}
 
 
 def _default_send(title: str, body: str) -> int:
@@ -36,7 +44,10 @@ def alert_text(s: dict) -> tuple[str, str]:
         lines = [f"{s['insider_count']} insiders bought ${s['total_usd']:,.0f} (open market, 30d)",
                  ", ".join(s.get("insiders", [])[:4]),
                  f"{stop} | Exit {s['exit_date']} (60d)"]
-    return f"{s['type']} {s['ticker']}", "\n".join(l for l in lines if l)
+        if "days_to_earnings" in s:
+            lines.append(timing.line(s))
+    tag = f" · {s['timing']}" if s.get("timing") else ""
+    return f"{timing.PREFIX[SCANNER[s['type']]]} {s['ticker']}{tag}", "\n".join(l for l in lines if l)
 
 
 def ledger_row(s: dict, today: str, run_utc: str, alerted: bool) -> dict:
@@ -55,15 +66,27 @@ def _check_one(c: dict, now: datetime, cfg: dict, pead_fn: Callable, insider_fn:
     return out
 
 
+def tag_pre_earnings(s: dict, now: datetime, earnings_fn: Optional[Callable] = None) -> dict:
+    """Adds days_to_earnings / timing to a PRE-JUMP signal. Never raises."""
+    try:
+        days = (earnings_fn or timing.next_earnings_days)(s["ticker"], now)
+    except Exception as exc:
+        log.info("next earnings failed for %s: %s", s["ticker"], type(exc).__name__)
+        days = None
+    s.update(timing.pre_earnings(days))
+    return s
+
+
 def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optional[list[dict]] = None,
          cfg: Optional[dict] = None, pead_fn: Callable = pead.check, insider_fn: Callable = insider.check,
-         send: Callable = _default_send, state_path=None, ledger_path=None) -> dict:
+         send: Callable = _default_send, data_dir=None, earnings_fn: Optional[Callable] = None) -> dict:
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     today = now.date()
     cfg = cfg if cfg is not None else (config.settings().get("catalysts") or {})
     companies = companies if companies is not None else config.universe()
-    st = store.load(state_path)
-    store.prune(st, today, DEDUP_DAYS)
+    states = {k: store.load(store.state_path(k, data_dir)) for k in (store.INSIDER, store.PEAD)}
+    for st in states.values():
+        store.prune(st, today, DEDUP_DAYS)
 
     results: list[dict] = []
     with cf.ThreadPoolExecutor(max_workers=int(cfg.get("workers", 4))) as ex:
@@ -71,20 +94,25 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
             results += res
 
     run_utc = now.isoformat(timespec="minutes")
+    ins = states[store.INSIDER]
     # seed the intraday Form 4 watcher's rolling 30-day tracker (fast_watch.watch_insiders)
     for r in results:
         if r["type"] == INSIDER_CLUSTER and r["status"] != DATA_MISSING:
             if r.get("buys"):
-                st.setdefault("insider_buys", {})[r["ticker"]] = r["buys"]
+                ins.setdefault("insider_buys", {})[r["ticker"]] = r["buys"]
             else:
-                st.setdefault("insider_buys", {}).pop(r["ticker"], None)
+                ins.setdefault("insider_buys", {}).pop(r["ticker"], None)
     hits = [r for r in results if r["status"] == HIT]
-    new, dupes, rows, sent = [], [], [], 0
+    new, dupes, sent = [], [], 0
+    rows = {store.INSIDER: [], store.PEAD: []}
     for s in hits:
-        k = store.key(s)
+        kind, k = store.KIND[s["type"]], store.key(s)
+        st = states[kind]
         if store.recently_alerted(st, k, today, DEDUP_DAYS):
             dupes.append(k)
             continue
+        if s["type"] == INSIDER_CLUSTER:
+            tag_pre_earnings(s, now, earnings_fn)
         new.append(s)
         title, body = alert_text(s)
         if dry_run:
@@ -97,7 +125,7 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
             n = 0
         sent += n
         st["alerted"][k] = today.isoformat()
-        rows.append(ledger_row(s, today.isoformat(), run_utc, bool(n)))
+        rows[kind].append(ledger_row(s, today.isoformat(), run_utc, bool(n)))
 
     by = lambda typ, status: sum(1 for r in results if r["type"] == typ and r["status"] == status)
     summary = {"run_utc": run_utc, "tickers": len(companies), "dry_run": dry_run,
@@ -105,9 +133,12 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
                "insider": {"hits": by(INSIDER_CLUSTER, HIT), "data_missing": by(INSIDER_CLUSTER, DATA_MISSING)},
                "new_signals": [store.key(s) for s in new], "duplicates_suppressed": dupes, "pushes_sent": sent}
     if not dry_run:
-        st["last_run"] = summary
-        store.append_ledger(rows, ledger_path)
-        store.save(st, state_path)
+        for kind, typ in ((store.INSIDER, INSIDER_CLUSTER), (store.PEAD, PEAD_BREAKOUT)):
+            states[kind]["last_run"] = {"run_utc": run_utc, "tickers": len(companies),
+                                        "hits": by(typ, HIT), "data_missing": by(typ, DATA_MISSING),
+                                        "new_signals": [store.key(s) for s in new if s["type"] == typ]}
+            store.append_ledger(rows[kind], store.ledger_path(kind, data_dir))
+            store.save(states[kind], store.state_path(kind, data_dir))
     return {"summary": summary, "results": results}
 
 

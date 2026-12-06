@@ -340,12 +340,14 @@ def test_no_workflow_runs_a_separate_legacy_marker_scan():
     assert not any("set -- scan" in r or "scanner scan" in r for r in fast_runs)
     cat = [s.get("run", "") for s in yaml.safe_load((ROOT / ".github/workflows/catalyst-scan.yml")
                                                     .read_text(encoding="utf-8"))["jobs"]["catalysts"]["steps"]]
-    cat_runs = [r for r in cat if "python -m scanner" in r]
+    cat_runs = [r for r in cat if "python -m scanner" in r and "set -- confluence" not in r]
     assert len(cat_runs) == 1 and "set -- catalysts" in cat_runs[0] and "set -- scan" not in cat_runs[0]
+    assert sum("set -- confluence" in r for r in cat) == 1    # read-only cross-compare after the scan
     runs = [s.get("run", "") for s in
             yaml.safe_load((ROOT / ".github/workflows/daily-scan.yml").read_text(encoding="utf-8"))["jobs"]["scan"]["steps"]]
-    scans = [r for r in runs if "python -m scanner" in r and "scanner site" not in r]
+    scans = [r for r in runs if "python -m scanner" in r and "scanner site" not in r and "set -- confluence" not in r]
     assert len(scans) == 1 and "set -- scan" in scans[0]
+    assert sum("set -- confluence" in r for r in runs) == 1   # read-only cross-compare after the scan
 
 
 def test_free_source_watch_card_shows_sources_and_trends_as_enrichment(data_dir):

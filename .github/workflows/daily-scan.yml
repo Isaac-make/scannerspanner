@@ -56,6 +56,13 @@ jobs:
       - name: Check dashboard payload
         if: always()
         run: python -m scanner site --check
+      # Read-only cross-compare of the three independent scanners (writes only data/confluence_*)
+      - name: Confluence cross-compare
+        if: always()
+        run: |
+          set -- confluence
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
       - uses: ./.github/actions/commit-data
         if: always()
         with:

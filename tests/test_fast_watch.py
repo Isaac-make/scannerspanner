@@ -15,6 +15,13 @@ from scanner.catalysts import fast_watch as fw
 from scanner.catalysts import insider, run, store
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture(autouse=True)
+def no_yfinance_earnings(monkeypatch):
+    """Insider hits look up the next earnings date: never over the network in tests."""
+    from scanner import timing
+    monkeypatch.setattr(timing, "next_earnings_days", lambda t, now=None: None)
 NOW = datetime(2026, 12, 7, 21, 0, tzinfo=timezone.utc)   # Monday, after-close window
 TODAY = NOW.date()
 NY = ZoneInfo("America/New_York")
@@ -204,8 +211,8 @@ def test_8k_item_202_plus_5pct_pushes_before_saving_and_loop_exits_when_all_aler
     assert out["iterations"] == 4                     # early exit on the 4th pass, not 75 minutes of polling
     assert c.sleeps == [15, 15, 15]                   # warm 15 s cadence
     key = [e for e in events if e[0] in ("send", "save")]
-    assert key == [("send", "EARNINGS 8-K ELF +6.2%"), ("save", [k_elf]),
-                   ("send", "EARNINGS 8-K CROX +7.5%"), ("save", [k_crox, k_elf])]   # push first, then state
+    assert key == [("send", "[POST-JUMP | PEAD] EARNINGS 8-K ELF +6.2%"), ("save", [k_elf]),
+                   ("send", "[POST-JUMP | PEAD] EARNINGS 8-K CROX +7.5%"), ("save", [k_crox, k_elf])]  # push, then state
     assert [e for e in events if e == ("quote", "ELF")] == [("quote", "ELF")]          # ELF dropped once alerted
     assert not any(f"CIK{ELF:010d}" in e[1] for e in events if e[0] == "get")          # Atom hit: no extra request
     assert set(store.load(sp)["alerted"]) == {k_elf, k_crox}
@@ -287,7 +294,10 @@ def test_form4_atom_loop_matches_universe_ciks_and_fires_on_completed_cluster(tm
                             clock=c, sleep=c.sleep, duration_minutes=2, interval_seconds=30)
     assert out["iterations"] == 4 and c.sleeps == [30, 30, 30]
     sends = [e for e in events if e[0] == "send"]
-    assert len(sends) == 1 and sends[0][1] == "INSIDER_CLUSTER ELF"
+    assert len(sends) == 1 and sends[0][1] == "[PRE-JUMP | INSIDER_CLUSTER] ELF"
+    assert "Next earnings: DATA_MISSING" in sends[0][2]
+    rows = (tmp_path / "insider_ledger.csv").read_text().splitlines()      # beside insider state, not data/
+    assert len(rows) == 2 and ",ELF,INSIDER_CLUSTER," in rows[1]
     assert "2 insiders bought $115,000" in sends[0][2] and "Exit 2027-02-05" in sends[0][2]
     assert order[:2] == ["send", "save"]                                             # push before state
     fetched = [e[1] for e in events if e[0] == "get" and "Archives" in e[1]]
@@ -337,7 +347,7 @@ def test_dry_run_is_one_read_only_pass_with_no_pushes(tmp_path, capsys):
     out = fw.watch_earnings(now_fn=lambda: NOW, reporters_file=rp, state_path=sp, get=get, quote_fn=quote, send=never,
                             clock=c, sleep=never, dry_run=True, duration_minutes=120, max_iterations=50)
     assert out["iterations"] == 1 and out["alerts"] == ["EARNINGS_8K:ELF:0001600033-26-000042"]
-    assert "[dry-run] would push (urgent): EARNINGS 8-K ELF +6.2%" in capsys.readouterr().out
+    assert "[dry-run] would push (urgent): [POST-JUMP | PEAD] EARNINGS 8-K ELF +6.2%" in capsys.readouterr().out
 
     docs = {A1: form4_xml("0001", "Jane Doe", "2026-12-05", "P", 1000, 60.0),
             A2: form4_xml("0002", "John Roe", "2026-12-07", "P", 1000, 55.0)}
@@ -371,6 +381,6 @@ def test_evening_scan_seeds_the_insider_tracker(tmp_path):
                                    "shares": 100.0, "price": 50.0, "usd": 5000.0}], TODAY)
     run.scan(now=NOW, companies=[{"ticker": "ELF", "geo": "US"}], cfg={},
              pead_fn=lambda c, n, cfg: {"ticker": "ELF", "type": "PEAD_BREAKOUT", "status": "NO_SIGNAL"},
-             insider_fn=lambda c, d, cfg: res, send=never,
-             state_path=tmp_path / "s.json", ledger_path=tmp_path / "l.csv")
-    assert store.load(tmp_path / "s.json")["insider_buys"]["ELF"][0]["date"] == "2026-12-01"
+             insider_fn=lambda c, d, cfg: res, send=never, data_dir=tmp_path)
+    assert store.load(tmp_path / "insider_state.json")["insider_buys"]["ELF"][0]["date"] == "2026-12-01"
+    assert "insider_buys" not in store.load(tmp_path / "pead_state.json")

@@ -1,6 +1,13 @@
-"""The catalyst scanner's own files: data/catalyst_state.json (30-day alert de-duplication and the
-last run's summary) and data/catalyst_ledger.csv (one row per new signal). Both are written
-atomically (temp file + os.replace). Nothing here touches data/state.json or SerpApi counters."""
+"""The two catalyst scanners' own files, kept apart:
+
+  insider:  data/insider_state.json  (30-day dedupe stamps, rolling Form 4 tracker, last run)
+            data/insider_ledger.csv  (one row per new INSIDER_CLUSTER signal)
+  pead:     data/pead_state.json     (30-day dedupe stamps incl. the intraday 8-K watcher, last run)
+            data/pead_ledger.csv     (one row per new PEAD_BREAKOUT signal)
+
+All written atomically (temp file + os.replace). Nothing here touches data/state.json,
+data/paper_ledger.csv or the SerpApi counters.
+"""
 from __future__ import annotations
 
 import csv
@@ -12,31 +19,38 @@ from typing import Optional
 
 from .. import config
 from ..state import atomic_write_text
+from . import INSIDER_CLUSTER, PEAD_BREAKOUT
 
+INSIDER, PEAD = "insider", "pead"
+KIND = {INSIDER_CLUSTER: INSIDER, PEAD_BREAKOUT: PEAD}
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "type", "eps_surprise_pct", "reaction_gain_pct", "volume_multiple",
-                 "insider_count", "total_usd", "close", "stop_loss", "exit_date", "reason", "alerted"]
+                 "insider_count", "total_usd", "close", "stop_loss", "exit_date", "days_to_earnings", "timing",
+                 "reason", "alerted"]
 
 
-def state_path() -> Path:
-    return Path(config.DATA_DIR) / "catalyst_state.json"
+def _dir(data_dir=None) -> Path:
+    return Path(data_dir or config.DATA_DIR)
 
 
-def ledger_path() -> Path:
-    return Path(config.DATA_DIR) / "catalyst_ledger.csv"
+def state_path(kind: str, data_dir=None) -> Path:
+    return _dir(data_dir) / f"{kind}_state.json"
 
 
-def load(path: Optional[Path] = None) -> dict:
-    p = Path(path or state_path())
+def ledger_path(kind: str, data_dir=None) -> Path:
+    return _dir(data_dir) / f"{kind}_ledger.csv"
+
+
+def load(path) -> dict:
     try:
-        data = json.loads(p.read_text(encoding="utf-8"))
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (FileNotFoundError, ValueError):
         data = {}
     data.setdefault("alerted", {})
     return data
 
 
-def save(data: dict, path: Optional[Path] = None) -> None:
-    atomic_write_text(Path(path or state_path()), json.dumps(data, indent=1, sort_keys=True, default=str) + "\n")
+def save(data: dict, path) -> None:
+    atomic_write_text(Path(path), json.dumps(data, indent=1, sort_keys=True, default=str) + "\n")
 
 
 def key(signal: dict) -> str:
@@ -58,11 +72,19 @@ def prune(data: dict, today: date, ttl_days: int = 30) -> list[str]:
     return gone
 
 
-def append_ledger(rows: list[dict], path: Optional[Path] = None) -> None:
+def read_ledger(path) -> list[dict]:
+    p = Path(path)
+    if not p.exists():
+        return []
+    with open(p, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def append_ledger(rows: list[dict], path) -> None:
     """Rewrites the whole CSV through a temp file, so a crash never leaves half a row."""
     if not rows:
         return
-    p = Path(path or ledger_path())
+    p = Path(path)
     old = p.read_text(encoding="utf-8") if p.exists() else ""
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=LEDGER_FIELDS, extrasaction="ignore", lineterminator="\n")
@@ -74,15 +96,15 @@ def append_ledger(rows: list[dict], path: Optional[Path] = None) -> None:
 
 
 def merge(base: dict, ours: dict) -> dict:
-    """Pure: fold one job's catalyst state (`ours`) into the latest committed one (`base`), so two
-    jobs that both touched data/catalyst_state.json never drop each other's dedupe stamps.
+    """Pure: fold one job's state (`ours`) into the latest committed one (`base`), so two jobs that
+    both touched the same state file never drop each other's dedupe stamps.
     alerted / form4_seen: union, latest date wins. insider_buys: union per ticker, de-duplicated.
     Anything else: base wins (e.g. the evening scan's last_run)."""
     out = {**ours, **base}
     for k in ("alerted", "form4_seen"):
         m = dict(base.get(k) or {})
-        for key, d in (ours.get(k) or {}).items():
-            m[key] = max(m.get(key) or d, d)
+        for key_, d in (ours.get(k) or {}).items():
+            m[key_] = max(m.get(key_) or d, d)
         out[k] = m
     buys = {t: list(v) for t, v in (base.get("insider_buys") or {}).items()}
     for t, rows in (ours.get("insider_buys") or {}).items():
@@ -91,3 +113,30 @@ def merge(base: dict, ours: dict) -> dict:
     if buys or "insider_buys" in base or "insider_buys" in ours:
         out["insider_buys"] = {t: sorted(v, key=lambda r: r.get("date", "")) for t, v in buys.items()}
     return out
+
+
+def merge_csv(base_text: str, ours_text: str) -> str:
+    """Pure: base lines + our lines that base lacks (same header), order kept: append-only ledgers."""
+    base = base_text.splitlines()
+    ours = ours_text.splitlines()
+    if not base:
+        return ours_text
+    have = set(base)
+    return "\n".join(base + [l for l in ours[1:] if l not in have]) + "\n"
+
+
+def merge_dir(ours_dir, data_dir=None) -> list[str]:
+    """Fold a job's copies of the four catalyst files into data/ (the merge-catalyst-state step)."""
+    done = []
+    for kind in (INSIDER, PEAD):
+        o = state_path(kind, ours_dir)
+        if o.exists():
+            save(merge(load(state_path(kind, data_dir)), load(o)), state_path(kind, data_dir))
+            done.append(o.name)
+        o = ledger_path(kind, ours_dir)
+        if o.exists():
+            b = ledger_path(kind, data_dir)
+            atomic_write_text(b, merge_csv(b.read_text(encoding="utf-8") if b.exists() else "",
+                                           o.read_text(encoding="utf-8")))
+            done.append(o.name)
+    return done
