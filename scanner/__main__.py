@@ -230,7 +230,8 @@ def main(argv: list[str] | None = None) -> int:
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     p = argparse.ArgumentParser(prog="scanner", description="Social Arbitrage Stock Scanner")
     p.add_argument("command", nargs="?", default=None,
-                   choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site"])
+                   choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site",
+                            "catalysts"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
@@ -275,6 +276,10 @@ def main(argv: list[str] | None = None) -> int:
             print(site.summary(data, problems))
             return 1 if problems else 0
         print(f"wrote {site.build()}")
+        return 0
+    if args.command == "catalysts":  # standalone PEAD + insider-cluster scanner (catalyst-scan.yml)
+        from .catalysts import run as catalysts
+        print(catalysts.report(catalysts.scan(dry_run=args.dry_run)))
         return 0
     if args.command == "notify-test":
         sent = notify.test_notification()

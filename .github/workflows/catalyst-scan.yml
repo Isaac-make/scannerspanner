@@ -1,0 +1,46 @@
+name: Catalyst scan
+
+# Fundamental Catalyst Scanner (PEAD breakouts + clustered insider buying). Standalone from the
+# commerce scan: own command, own files (data/catalyst_state.json, data/catalyst_ledger.csv).
+on:
+  schedule:
+    - cron: "30 21 * * 1-5"   # 21:30 UTC Mon-Fri: after the US close, daily bars and Form 4s are in
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Run without writing files or sending notifications
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scanner-data   # shares the data/ commit lane with the daily scan: never two pushers at once
+  cancel-in-progress: false
+
+jobs:
+  catalysts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      DRY: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: PEAD + insider-cluster scan
+        run: |
+          set -- catalysts
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
+      - uses: ./.github/actions/commit-data
+        if: always() && inputs.dry_run != true
+        with:
+          message: "catalysts: run ${{ github.run_id }} [skip ci]"

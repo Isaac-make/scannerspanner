@@ -1,0 +1,20 @@
+"""Fundamental Catalyst Scanner: post-earnings announcement drift (PEAD) breakouts and clustered
+open-market insider buying, over every ticker in config/universe.yaml.
+
+Standalone from the commerce scanner: its own CLI command (`python -m scanner catalysts`), its own
+workflow (.github/workflows/catalyst-scan.yml, 21:30 UTC Mon-Fri), its own state file
+(data/catalyst_state.json) and ledger (data/catalyst_ledger.csv). It never reads or writes
+data/state.json and never spends SerpApi credits.
+"""
+from datetime import date, timedelta
+
+PEAD_BREAKOUT, INSIDER_CLUSTER = "PEAD_BREAKOUT", "INSIDER_CLUSTER"
+HIT, NO_SIGNAL, DATA_MISSING = "HIT", "NO_SIGNAL", "DATA_MISSING"
+
+
+def exit_date(start: date, days: int = 60) -> date:
+    """start + `days` calendar days, rolled back to the Friday before if it lands on a weekend."""
+    d = start + timedelta(days=days)
+    while d.weekday() >= 5:  # Sat=5, Sun=6
+        d -= timedelta(days=1)
+    return d
