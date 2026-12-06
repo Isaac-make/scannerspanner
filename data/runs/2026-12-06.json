@@ -1,0 +1,939 @@
+{
+  "timestamp": "2026-12-06T14:21:21.372829+00:00",
+  "mode": "markers",
+  "meta": {
+    "runtime_sec": 195,
+    "soft_budget_minutes": 9,
+    "dry_run": false,
+    "serpapi_credits_this_run": 3,
+    "serpapi_credits_this_month": 3,
+    "ledger_summary": {},
+    "commerce_sources_ok": 36,
+    "marker_sources_ok": 2,
+    "source_status": {
+      "arctic_shift": {
+        "status": "SIGNAL",
+        "docs": 2502,
+        "marker_docs": 20,
+        "reason": null
+      },
+      "google_news": {
+        "status": "SIGNAL",
+        "docs": 475,
+        "marker_docs": 134,
+        "reason": null
+      },
+      "serpapi_reddit": {
+        "status": "DATA_MISSING",
+        "docs": 0,
+        "marker_docs": 0,
+        "reason": "candidate has not passed the priority gates"
+      }
+    },
+    "docs_with_markers": 95,
+    "repeated_phrases": 5,
+    "ledger_rows_added": 0
+  },
+  "hits": [],
+  "dropped_low": [],
+  "unmatched_top": [
+    {
+      "phrase": "ps5",
+      "posts": 9
+    },
+    {
+      "phrase": "zelda switch 2",
+      "posts": 5
+    },
+    {
+      "phrase": "zelda",
+      "posts": 5
+    },
+    {
+      "phrase": "lego",
+      "posts": 4
+    },
+    {
+      "phrase": "dexter obsessed",
+      "posts": 3
+    }
+  ],
+  "commerce": {
+    "records": [
+      {
+        "ticker": "FNKO",
+        "name": "Funko",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Funko",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "funko pops near me"
+            ]
+          },
+          "trends": null,
+          "status": "SKIPPED",
+          "reason": "serpapi: run cap of 3 reached"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH SKIPPED",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "JAKK",
+        "name": "JAKKS Pacific",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "JAKKS",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "COCO",
+        "name": "The Vita Coco Company",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 17,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "ZVIA",
+        "name": "Zevia",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 48,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "LWAY",
+        "name": "Lifeway Foods",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Lifeway kefir",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "lifeway kefir near me"
+            ]
+          },
+          "trends": null,
+          "status": "SKIPPED",
+          "reason": "serpapi: run cap of 3 reached"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH SKIPPED",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "VITL",
+        "name": "Vital Farms",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Vital Farms",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "vital farms butter where to buy"
+            ]
+          },
+          "trends": null,
+          "status": "SKIPPED",
+          "reason": "serpapi: run cap of 3 reached"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH SKIPPED",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "BRCC",
+        "name": "BRC Inc. (Black Rifle Coffee)",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Black Rifle Coffee",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "black rifle coffee near me"
+            ]
+          },
+          "trends": {
+            "status": "WEAK",
+            "ratio": 0.92,
+            "recent": 34.6,
+            "base": 37.5,
+            "reason": null
+          },
+          "status": "WEAK",
+          "reason": null
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "MAMA",
+        "name": "Mama's Creations",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "MamaMancini's",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "mamamancini's meatball where to buy"
+            ]
+          },
+          "trends": null,
+          "status": "SKIPPED",
+          "reason": "serpapi: run cap of 3 reached"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH SKIPPED",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "HELE",
+        "name": "Helen of Troy",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "OXO",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "HNST",
+        "name": "The Honest Company",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 204,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "LOVE",
+        "name": "The Lovesac Company",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Sactionals",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "COOK",
+        "name": "Traeger",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "MEATER",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "SONO",
+        "name": "Sonos",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Sonos",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "GPRO",
+        "name": "GoPro",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "GoPro",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "TBCH",
+        "name": "Turtle Beach",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "PDP",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "CRSR",
+        "name": "Corsair Gaming",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Elgato",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "BBW",
+        "name": "Build-A-Bear Workshop",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Build-A-Bear",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "build-a-bear near me",
+              "build-a-bear workshop near me"
+            ]
+          },
+          "trends": {
+            "status": "WEAK",
+            "ratio": 1.66,
+            "recent": 18.2,
+            "base": 11.0,
+            "reason": null
+          },
+          "status": "WEAK",
+          "reason": null
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "FIGS",
+        "name": "FIGS",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "FIGS scrubs",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "figs scrubs near me"
+            ]
+          },
+          "trends": null,
+          "status": "SKIPPED",
+          "reason": "serpapi: run cap of 3 reached"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH SKIPPED",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "ODD",
+        "name": "Oddity Tech",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "IL MAKIAGE",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "il makiage where to buy"
+            ]
+          },
+          "trends": null,
+          "status": "SKIPPED",
+          "reason": "serpapi: run cap of 3 reached"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH SKIPPED",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "CLAR",
+        "name": "Clarus",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Rhino-Rack",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "FOSL",
+        "name": "Fossil Group",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Fossil",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "fossil outlet near me"
+            ]
+          },
+          "trends": null,
+          "status": "SKIPPED",
+          "reason": "serpapi: run cap of 3 reached"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH SKIPPED",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "VRA",
+        "name": "Vera Bradley",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Vera Bradley",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "SOWG",
+        "name": "Sow Good",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Sow Good freeze dried candy",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "NATR",
+        "name": "Nature's Sunshine",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Nature's Sunshine",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "BYND",
+        "name": "Beyond Meat",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Beyond Meat",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "CROX",
+        "name": "Crocs",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Crocs",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "crocs near me"
+            ]
+          },
+          "trends": null,
+          "status": "SKIPPED",
+          "reason": "serpapi: run cap of 3 reached"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH SKIPPED",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "ELF",
+        "name": "e.l.f. Beauty",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "elf cosmetics",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "LULU",
+        "name": "Lululemon Athletica",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Lululemon",
+          "geo": "US",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "lululemon near me"
+            ]
+          },
+          "trends": null,
+          "status": "SKIPPED",
+          "reason": "serpapi: run cap of 3 reached"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH SKIPPED",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "YETI",
+        "name": "YETI Holdings",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "YETI",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "FEVR.L",
+        "name": "Fevertree Drinks",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Fever Tree tonic",
+          "geo": "GB",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "fever tree tonic water near me"
+            ]
+          },
+          "trends": null,
+          "status": "SKIPPED",
+          "reason": "serpapi: run cap of 3 reached"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH SKIPPED",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "DOCS.L",
+        "name": "Dr. Martens",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Dr Martens boots",
+          "geo": "GB",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "dr martens boots near me"
+            ]
+          },
+          "trends": null,
+          "status": "SKIPPED",
+          "reason": "serpapi: run cap of 3 reached"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH SKIPPED",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "CARD.L",
+        "name": "Card Factory",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Card Factory",
+          "geo": "GB",
+          "prescreen": {
+            "status": "SIGNAL",
+            "matched": [
+              "card factory near me"
+            ]
+          },
+          "trends": {
+            "status": "WEAK",
+            "ratio": 1.2,
+            "recent": 43.4,
+            "base": 36.3,
+            "reason": null
+          },
+          "status": "WEAK",
+          "reason": null
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "W7L.L",
+        "name": "Warpaint London",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 93,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "WINE.L",
+        "name": "Naked Wines",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Naked Wines",
+          "geo": "GB",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      },
+      {
+        "ticker": "REVB.L",
+        "name": "Revolution Beauty Group",
+        "channel": "SHOPIFY",
+        "layer_a": {
+          "status": "OK",
+          "reason": null,
+          "products": 633,
+          "events": []
+        },
+        "layer_b": null,
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "NO_STOCKOUT"
+      },
+      {
+        "ticker": "XELB",
+        "name": "Xcel Brands",
+        "channel": "WHOLESALE_ONLY",
+        "layer_a": null,
+        "layer_b": {
+          "term": "Judith Ripka",
+          "geo": "US",
+          "prescreen": {
+            "status": "WEAK",
+            "matched": []
+          },
+          "trends": null,
+          "status": "WEAK",
+          "reason": "autocomplete weak"
+        },
+        "layer_c": null,
+        "discovery": null,
+        "detail": null,
+        "sources_ok": 1,
+        "outcome": "SEARCH WEAK",
+        "routed_from_a": false
+      }
+    ],
+    "watch": [],
+    "alerts": [],
+    "ledger_rows": [],
+    "pruned": [],
+    "sources_ok": 36,
+    "fx": [
+      1.27,
+      "CONFIG_FALLBACK"
+    ],
+    "serpapi_month": {
+      "calls": 3,
+      "month": "2026-12",
+      "recent": [
+        {
+          "at": "2026-12-06T14:18:18+00:00",
+          "purpose": "trends:CARD.L:Card Factory"
+        },
+        {
+          "at": "2026-12-06T14:18:12+00:00",
+          "purpose": "trends:BRCC:Black Rifle Coffee"
+        },
+        {
+          "at": "2026-12-06T14:18:10+00:00",
+          "purpose": "trends:BBW:Build-A-Bear"
+        }
+      ]
+    }
+  },
+  "positions": [],
+  "exit_events": []
+}

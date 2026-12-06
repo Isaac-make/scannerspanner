@@ -1,0 +1,446 @@
+{
+ "runs": {
+  "dry_run": false,
+  "last": "2026-12-06T14:18:06+00:00"
+ },
+ "serpapi": {
+  "calls": 3,
+  "month": "2026-12",
+  "recent": [
+   {
+    "at": "2026-12-06T14:18:18+00:00",
+    "purpose": "trends:CARD.L:Card Factory"
+   },
+   {
+    "at": "2026-12-06T14:18:12+00:00",
+    "purpose": "trends:BRCC:Black Rifle Coffee"
+   },
+   {
+    "at": "2026-12-06T14:18:10+00:00",
+    "purpose": "trends:BBW:Build-A-Bear"
+   }
+  ]
+ },
+ "shopify": {
+  "COCO": {
+   "products": {
+    "agua-de-coco-baseball-cap": {
+     "first_out": "2026-12-06",
+     "price": 29.99,
+     "runs": 1,
+     "title": "Agua de Coco Baseball Cap"
+    },
+    "farmers-organic": {
+     "first_out": "2026-12-06",
+     "price": 34.99,
+     "runs": 1,
+     "title": "Farmers Organic"
+    },
+    "kids": {
+     "first_out": "2026-12-06",
+     "price": 0.0,
+     "runs": 1,
+     "title": "Kids"
+    },
+    "vita-coco-x-fruit-of-the-loom-bra": {
+     "first_out": "2026-12-06",
+     "price": 5.0,
+     "runs": 1,
+     "title": "Coconut Nursing Bra"
+    }
+   },
+   "variants": {}
+  },
+  "HNST": {
+   "products": {},
+   "variants": {}
+  },
+  "REVB.L": {
+   "products": {
+    "i-heart-revolution-love-crush-cherry-bath-fizzer": {
+     "first_out": "2026-12-06",
+     "price": 4.0,
+     "runs": 1,
+     "title": "I Heart Revolution Love Crush Cherry Bath Fizzer"
+    },
+    "i-heart-revolution-watermelon-bath-fizzer": {
+     "first_out": "2026-12-06",
+     "price": 4.0,
+     "runs": 1,
+     "title": "I Heart Revolution Watermelon Bath Fizzer"
+    },
+    "relove-by-revolution-h2o-hydrate-primer": {
+     "first_out": "2026-12-06",
+     "price": 4.0,
+     "runs": 1,
+     "title": "Relove H2O Hydrate Primer"
+    },
+    "relove-by-revolution-super-bronzer": {
+     "first_out": "2026-12-06",
+     "price": 3.0,
+     "runs": 1,
+     "title": "Relove Super Bronzer"
+    },
+    "relove-pocket-palette-wild-berry": {
+     "first_out": "2026-12-06",
+     "price": 2.5,
+     "runs": 1,
+     "title": "Relove Pocket Palette Wild Berry"
+    },
+    "revolution-forever-flawless-eyeshadow-palette-cherry-rebel-red": {
+     "first_out": "2026-12-06",
+     "price": 12.0,
+     "runs": 1,
+     "title": "Revolution Forever Flawless Eyeshadow Palette Cherry Rebel Red"
+    },
+    "revolution-forever-flawless-lace-luster-eyeshadow-palette": {
+     "first_out": "2026-12-06",
+     "price": 11.99,
+     "runs": 1,
+     "title": "Revolution Forever Flawless Lace & Luster Eyeshadow Palette"
+    },
+    "revolution-haircare-keep-it-slick-tail-comb": {
+     "first_out": "2026-12-06",
+     "price": 3.0,
+     "runs": 1,
+     "title": "Revolution Haircare Keep It Slick Tail Comb"
+    },
+    "revolution-icon-edit-mini-shadow-palette-with-charm-blissful-blue": {
+     "first_out": "2026-12-06",
+     "price": 4.99,
+     "runs": 1,
+     "title": "Revolution Icon Edit Mini Shadow Palette With Charm Blissful Blue"
+    },
+    "revolution-mini-favourite-gwp": {
+     "first_out": "2026-12-06",
+     "price": 10.0,
+     "runs": 1,
+     "title": "Revolution Mini Favourite"
+    },
+    "revolution-pro-miracle-instant-radiance-eye-renewal-under-eye-patches": {
+     "first_out": "2026-12-06",
+     "price": 15.0,
+     "runs": 1,
+     "title": "Revolution Pro Miracle Instant Radiance Eye Renewal Under Eye Patches"
+    },
+    "revolution-skin-soothing-skincare-bundle": {
+     "first_out": "2026-12-06",
+     "price": 20.0,
+     "runs": 1,
+     "title": "Revolution Skin Soothing Skincare Bundle"
+    },
+    "revolution-superfix-bake-set-makeup-gift-set": {
+     "first_out": "2026-12-06",
+     "price": 15.0,
+     "runs": 1,
+     "title": "Revolution Superfix Bake & Set Makeup Gift Set"
+    }
+   },
+   "variants": {}
+  },
+  "W7L.L": {
+   "products": {
+    "banana-dreams-loose-powder-2-pack": {
+     "first_out": "2026-12-06",
+     "price": 7.95,
+     "runs": 1,
+     "title": "Banana Dreams Loose Powder 2 Pack Set"
+    },
+    "beauty-blast-advent-calendar-2026": {
+     "first_out": "2026-12-06",
+     "price": 32.0,
+     "runs": 1,
+     "title": "Beauty Blast Advent Calendar 2026"
+    },
+    "berry-clean-makeup-remover-and-cleansing-balm": {
+     "first_out": "2026-12-06",
+     "price": 7.95,
+     "runs": 1,
+     "title": "Berry Clean Makeup Remover and Cleansing Balm"
+    },
+    "blueberry-burst-face-cleansing-gel": {
+     "first_out": "2026-12-06",
+     "price": 6.95,
+     "runs": 1,
+     "title": "Blueberry Burst Face Cleansing Gel"
+    },
+    "brighten-up-skincare-gift-set": {
+     "first_out": "2026-12-06",
+     "price": 14.95,
+     "runs": 1,
+     "title": "Brighten Up Skincare Gift Set"
+    },
+    "brow-king-ultimate-eye-and-brow-palette": {
+     "first_out": "2026-12-06",
+     "price": 16.5,
+     "runs": 1,
+     "title": "Brow King Ultimate Eye and Brow Palette"
+    },
+    "cheeky-dip-liquid-blusher": {
+     "first_out": "2026-12-06",
+     "price": 7.95,
+     "runs": 1,
+     "title": "Cheeky Dip Liquid Blusher"
+    },
+    "cheeky-dip-liquid-bronzer-contour": {
+     "first_out": "2026-12-06",
+     "price": 7.95,
+     "runs": 1,
+     "title": "Cheeky Dip Liquid Bronzer"
+    },
+    "cool-down-pressed-pigment-palette": {
+     "first_out": "2026-12-06",
+     "price": 9.95,
+     "runs": 1,
+     "title": "Cool Down Pressed Pigment Palette"
+    },
+    "dew-over-hydrating-face-mist": {
+     "first_out": "2026-12-06",
+     "price": 6.95,
+     "runs": 1,
+     "title": "Dew Over! Hydrating Face Mist"
+    },
+    "fresh-grip-soothing-setting-spray": {
+     "first_out": "2026-12-06",
+     "price": 9.95,
+     "runs": 1,
+     "title": "Fresh Grip Soothing Setting Spray 100ml"
+    },
+    "gloss-away-lip-balm": {
+     "first_out": "2026-12-06",
+     "price": 9.95,
+     "runs": 1,
+     "title": "Gloss Away Lip Balm - 2 Pack"
+    },
+    "gloss-away-lip-balm-trio": {
+     "first_out": "2026-12-06",
+     "price": 14.95,
+     "runs": 1,
+     "title": "Gloss Away Lip Balm Trio"
+    },
+    "holiday-haul-full-size-advent-calendar-2026": {
+     "first_out": "2026-12-06",
+     "price": 60.0,
+     "runs": 1,
+     "title": "Holiday Haul Full-Size Advent Calendar 2026"
+    },
+    "hollywood-blush-and-glow-gift-set": {
+     "first_out": "2026-12-06",
+     "price": 10.0,
+     "runs": 1,
+     "title": "Hollywood Blush and Glow Gift Set"
+    },
+    "hollywood-bronze-glow-duo-compact": {
+     "first_out": "2026-12-06",
+     "price": 6.95,
+     "runs": 1,
+     "title": "Hollywood Bronze & Glow Duo Compact"
+    },
+    "hot-shot-lip-plumping-gloss-clear": {
+     "first_out": "2026-12-06",
+     "price": 4.5,
+     "runs": 1,
+     "title": "Hot Shot Lip Plumping Gloss - Clear"
+    },
+    "hydrate-revive-skincare-set": {
+     "first_out": "2026-12-06",
+     "price": 16.99,
+     "runs": 1,
+     "title": "Hydrate & Revive Skincare Set"
+    },
+    "its-glow-prime-radiant-primer": {
+     "first_out": "2026-12-06",
+     "price": 5.95,
+     "runs": 1,
+     "title": "It's Glow Prime Radiant Primer"
+    },
+    "just-mattes-eyeshadow-palette": {
+     "first_out": "2026-12-06",
+     "price": 14.95,
+     "runs": 1,
+     "title": "Just Mattes Eyeshadow Palette"
+    },
+    "legend-foundation": {
+     "first_out": "2026-12-06",
+     "price": 6.95,
+     "runs": 1,
+     "title": "Legend Foundation"
+    },
+    "lip-twister-lip-liner": {
+     "first_out": "2026-12-06",
+     "price": 5.95,
+     "runs": 1,
+     "title": "Lip Twister Lip Liner - 2 Pack"
+    },
+    "loose-face-powder-trio": {
+     "first_out": "2026-12-06",
+     "price": 14.95,
+     "runs": 1,
+     "title": "Loose Face Powder Trio"
+    },
+    "love-fest-pressed-pigment-palette": {
+     "first_out": "2026-12-06",
+     "price": 9.95,
+     "runs": 1,
+     "title": "Love Fest Pressed Pigment Palette"
+    },
+    "luminous-skin-vitamin-c-serum": {
+     "first_out": "2026-12-06",
+     "price": 7.95,
+     "runs": 1,
+     "title": "Luminous Skin Vitamin C Serum"
+    },
+    "makeup-remover-cookie": {
+     "first_out": "2026-12-06",
+     "price": 5.0,
+     "runs": 1,
+     "title": "Makeup Remover Cookie"
+    },
+    "mardi-gras-pressed-pigment-palette": {
+     "first_out": "2026-12-06",
+     "price": 14.95,
+     "runs": 1,
+     "title": "Mardi Gras Pressed Pigment Palette"
+    },
+    "matte-dreamer-loose-powder": {
+     "first_out": "2026-12-06",
+     "price": 5.95,
+     "runs": 1,
+     "title": "Matte Dreamer Loose Powder"
+    },
+    "mini-sweet-dreams-overnight-lip-mask-gift-set": {
+     "first_out": "2026-12-06",
+     "price": 9.95,
+     "runs": 1,
+     "title": "Mini Sweet Dreams Overnight Lip Mask Gift Set"
+    },
+    "moisturising-foot-mask": {
+     "first_out": "2026-12-06",
+     "price": 9.95,
+     "runs": 1,
+     "title": "Moisturising Foot Mask 2 Pack"
+    },
+    "moisturising-hand-mask": {
+     "first_out": "2026-12-06",
+     "price": 9.95,
+     "runs": 1,
+     "title": "Moisturising Hand Mask 2 Pack"
+    },
+    "nudification-pressed-pigment-palette": {
+     "first_out": "2026-12-06",
+     "price": 9.95,
+     "runs": 1,
+     "title": "Nudification Pressed Pigment Palette"
+    },
+    "oh-so-sensitive-mascara-2-pack-set": {
+     "first_out": "2026-12-06",
+     "price": 7.95,
+     "runs": 1,
+     "title": "Oh So Sensitive Mascara 2 Pack Set"
+    },
+    "peachy-clean-makeup-remover-and-cleansing-balm": {
+     "first_out": "2026-12-06",
+     "price": 6.95,
+     "runs": 1,
+     "title": "Peachy Clean Makeup Remover and Cleansing Balm"
+    },
+    "princess-potion-primer-drops": {
+     "first_out": "2026-12-06",
+     "price": 6.95,
+     "runs": 1,
+     "title": "Princess Potion Face Primer Drops"
+    },
+    "set-it-up-special-fx-setting-powder": {
+     "first_out": "2026-12-06",
+     "price": 5.5,
+     "runs": 1,
+     "title": "Set It Up! Special FX Finishing Powder"
+    },
+    "skin-refresh-essential-skincare-gift-set": {
+     "first_out": "2026-12-06",
+     "price": 19.95,
+     "runs": 1,
+     "title": "Skin Refresh Essential Skincare Gift Set"
+    },
+    "sweet-dreams-lip-care-trio-blueberry": {
+     "first_out": "2026-12-06",
+     "price": 9.95,
+     "runs": 1,
+     "title": "Sweet Dreams Lip Care Trio - Blueberry"
+    },
+    "sweet-dreams-overnight-lip-mask-watermelon-swirl": {
+     "first_out": "2026-12-06",
+     "price": 6.95,
+     "runs": 1,
+     "title": "Sweet Dreams Overnight Lip Mask - Watermelon Swirl"
+    },
+    "tea-tree-concealer-cover-stick": {
+     "first_out": "2026-12-06",
+     "price": 6.95,
+     "runs": 1,
+     "title": "Tea Tree Concealer Cover Stick"
+    },
+    "the-perfect-tamer-eyebrow-gel": {
+     "first_out": "2026-12-06",
+     "price": 5.95,
+     "runs": 1,
+     "title": "The Perfect Tamer Eyebrow Gel"
+    },
+    "ultra-plush-mascara": {
+     "first_out": "2026-12-06",
+     "price": 5.0,
+     "runs": 1,
+     "title": "Ultra Plush Mascara"
+    },
+    "ultra-plush-mascara-2-pack-set": {
+     "first_out": "2026-12-06",
+     "price": 8.95,
+     "runs": 1,
+     "title": "Ultra Plush Mascara - 2 Pack Set"
+    },
+    "w7-mystery-box": {
+     "first_out": "2026-12-06",
+     "price": 24.95,
+     "runs": 1,
+     "title": "The W7 Mystery Box"
+    },
+    "warm-up-pressed-pigment-palette": {
+     "first_out": "2026-12-06",
+     "price": 9.95,
+     "runs": 1,
+     "title": "Warm Up Pressed Pigment Palette"
+    },
+    "watermelon-wave-hydro-glow-moisturizer": {
+     "first_out": "2026-12-06",
+     "price": 6.95,
+     "runs": 1,
+     "title": "Watermelon Wave Hydro-Glow Moisturizer"
+    },
+    "way-of-life-body-gift-set": {
+     "first_out": "2026-12-06",
+     "price": 19.95,
+     "runs": 1,
+     "title": "Way of Life Body Gift Set"
+    }
+   },
+   "variants": {}
+  },
+  "ZVIA": {
+   "products": {
+    "cherry-lime": {
+     "first_out": "2026-12-06",
+     "price": 0.0,
+     "runs": 1,
+     "title": "Cherry Lime"
+    }
+   },
+   "variants": {}
+  }
+ },
+ "trends_checked": {
+  "BBW": "2026-12-06",
+  "BRCC": "2026-12-06",
+  "CARD.L": "2026-12-06"
+ },
+ "watch": {}
+}
