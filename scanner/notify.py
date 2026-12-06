@@ -78,6 +78,27 @@ def alert_markers(hits: list[dict], repo_url: str | None = None) -> int:
     return _send(f"Buying-intent markers: {len(send)} hit(s)", "\n\n".join(lines))
 
 
+def alert_commerce(watch: list[dict], repo_url: str | None = None) -> int:
+    """One push per new WATCH (state.json dedupes: an active WATCH is never pushed twice)."""
+    from .commerce.run import alert_text
+    sent = 0
+    for r in watch:
+        title, body = alert_text(r)
+        if repo_url:
+            body += f"\nLedger: {repo_url}/blob/HEAD/data/paper_ledger.csv"
+        sent += _send(title, body)
+    return sent
+
+
+def alert_fatal(reason: str, detail: str = "", repo_url: str | None = None) -> int:
+    """Run-level failure. Callers wrap this in try/except so a failed push never hides the
+    original error or its exit code."""
+    body = reason + (f"\n\n{detail[-1500:]}" if detail else "")
+    if repo_url:
+        body += f"\n\nActions: {repo_url}/actions"
+    return _send("Scanner FAILED", body, urgent=True)
+
+
 def alert_exits(events: list[dict], repo_url: str | None = None) -> int:
     from .monitor import URGENT
     if not events:

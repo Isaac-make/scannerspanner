@@ -1,6 +1,6 @@
 """CLI.
 
-  python -m scanner scan                       # daily: position monitor + buying-intent markers + paper ledger
+  python -m scanner scan [--dry-run]           # daily: config check, positions, commerce ladder, markers, ledger
   python -m scanner universe                   # rebuild + preview the NASDAQ/NYSE/LSE consumer universe
   python -m scanner lookup "Product" [--ticker T --msrp 29.99 --asin B0XXXX --url https://...]
   python -m scanner --backtest --ticker CROX --product HEYDUDE --as-of-date 2026-09-25
@@ -17,6 +17,7 @@ import argparse
 import logging
 import os
 import sys
+import traceback
 from datetime import date, datetime, timezone
 
 from . import notify, report
@@ -38,45 +39,101 @@ def _repo_url() -> str | None:
     return f"https://github.com/{repo}" if repo else None
 
 
+class ZeroSources(RuntimeError):
+    """No data source answered for any ticker: the run measured nothing."""
+
+
 def cmd_scan(args) -> int:
-    """Daily run: position monitor first, then marker-first discovery + paper ledger."""
+    """Daily run (11:00 UTC):
+    0. validate config/universe.yaml (fails fast, before any network call)
+    1. position monitor (exits are never starved by discovery's time budget)
+    2. commerce-first ladder: Shopify stockouts -> search surge -> social spillover
+    3. marker-first discovery over free text sources
+    4. paper ledger, run file, alerts
+    --dry-run runs the same scan but writes nothing, sends nothing and spends no SerpApi credit."""
     import time
     from . import ledger, markers
-    from .config import settings
+    from .commerce import config_check
+    from .commerce import run as commerce
+    from .config import settings, universe
     from .monitor import run_monitor
     from .sources import serpapi
 
+    companies = universe()
+    config_check.check(companies)  # raises ConfigError listing every problem; no network yet
+    dry = bool(args.dry_run)
     started = time.time()
-    mc = settings()["markers"]
-    deadline = started + mc["soft_budget_minutes"] * 60
+    serpapi.reset_run()
+    serpapi.set_dry_run(dry)
 
-    # Position monitor first: exit alerts must never be starved by discovery's time budget.
-    reports, events = run_monitor()
+    reports, events = run_monitor(persist=not dry)
 
-    result = markers.scan(deadline)
+    cc, mc = settings()["commerce"], settings()["markers"]
+    com = commerce.scan(companies, started + cc["budget_minutes"] * 60, dry_run=dry)
+
+    result = markers.scan(started + mc["soft_budget_minutes"] * 60)
     today = datetime.now(timezone.utc).date()
     result["hits"] = markers.attach_prices(result["hits"], markers.prices(sorted({h["ticker"] for h in result["hits"]}), today))
     alerted = {h["ticker"] for h in markers.to_alert(result["hits"])}
     # A dry run never writes ledger rows: they would start the cooldown and swallow tomorrow's real push.
-    rows = [] if args.dry_run else ledger.append(result["hits"], today, mc["ledger_cooldown_days"], alerted)
+    rows = [] if dry else ledger.append(result["hits"], today, mc["ledger_cooldown_days"], alerted)
     new_keys = {(r["ticker"], r["phrase"]) for r in rows}
-    review = ledger.review(today)
+    review = {"summary": None} if dry else ledger.review(today)
+    marker_ok = sum(v["status"] in (markers.SIGNAL, markers.WEAK) for v in result["source_status"].values())
     meta = {"runtime_sec": round(time.time() - started), "soft_budget_minutes": mc["soft_budget_minutes"],
-            "serpapi_credits_this_run": serpapi.run_calls(), "serpapi_credits_this_month": serpapi.usage()["calls"],
-            "ledger_summary": review.get("summary")}
-    info = report.write_markers(result, rows, reports, events, meta)
+            "dry_run": dry, "serpapi_credits_this_run": serpapi.run_calls(),
+            "serpapi_credits_this_month": serpapi.usage()["calls"], "ledger_summary": review.get("summary"),
+            "commerce_sources_ok": com["sources_ok"], "marker_sources_ok": marker_ok}
 
-    _summary("## Marker hits\n\n" + report.markers_table(result["hits"]) + "\n### Source status\n\n"
-             + report.status_table(result["source_status"]))
-    if not args.dry_run:
+    _summary(report.commerce_table(com) + "\n## Marker hits\n\n" + report.markers_table(result["hits"])
+             + "\n### Source status\n\n" + report.status_table(result["source_status"])
+             + f"\nRuntime {meta['runtime_sec']}s{' (dry run: nothing written or sent)' if dry else ''}.\n")
+    if not dry:
+        info = report.write_markers(result, rows, reports, events, meta, commerce=com)
+        logging.info("scan written: %s", info)
+        notify.alert_commerce(com["alerts"], _repo_url())
         # only NEW ledger rows are pushed, so a persisting hit doesn't ping every day
         notify.alert_markers([h for h in result["hits"] if (h["ticker"], h["phrase"]) in new_keys], _repo_url())
     if events:
         _summary("## Exit events\n\n" + "\n".join(f"- **{e['type']}** {e['ticker']}: {e['message']}" for e in events))
-        if not args.dry_run:
+        if not dry:
             notify.alert_exits(events, _repo_url())
-    logging.info("scan done in %ss: %s", meta["runtime_sec"], info)
+    if com["sources_ok"] == 0 and marker_ok == 0:
+        raise ZeroSources(f"zero data sources succeeded across {len(companies)} tickers "
+                          "(commerce layers A/B/C and every marker source)")
+    logging.info("scan done in %ss", meta["runtime_sec"])
     return 0
+
+
+def run_scan_guarded(args, send_fatal=None) -> int:
+    """Partial degradation (single tickers INVENTORY_UNAVAILABLE / DATA_MISSING) is normal and
+    never gets here. A crash, or zero working sources, sends ONE fatal push; the push is in its
+    own try/except so a notification failure can never mask the root cause, its traceback or
+    the non-zero exit code."""
+    from .commerce.config_check import ConfigError
+    send_fatal = send_fatal or notify.alert_fatal
+    try:
+        return cmd_scan(args)
+    except ConfigError as exc:  # fail fast, before any network call: no push, exit 2
+        print(str(exc), file=sys.stderr)
+        return 2
+    except ZeroSources as exc:
+        logging.error("FATAL: %s", exc)
+        if not args.dry_run:
+            try:
+                send_fatal(f"Daily scan measured nothing: {exc}", "", _repo_url())
+            except Exception:
+                logging.exception("fatal alert itself failed (root cause above)")
+        return 3
+    except Exception as exc:
+        tb = traceback.format_exc()
+        logging.error("FATAL: unhandled %s: %s\n%s", type(exc).__name__, exc, tb)
+        if not args.dry_run:
+            try:
+                send_fatal(f"Daily scan crashed: {type(exc).__name__}: {exc}", tb, _repo_url())
+            except Exception:
+                logging.exception("fatal alert itself failed (root cause above)")
+        raise
 
 
 def cmd_lookup(args) -> int:
@@ -172,7 +229,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--entry-price", dest="entry_price", type=float)
     p.add_argument("--entry-date", dest="entry_date")
     p.add_argument("--notify", action="store_true", help="lookup: send a push if it passes")
-    p.add_argument("--dry-run", action="store_true", help="never send notifications")
+    p.add_argument("--dry-run", action="store_true",
+                   help="scan: full run without writing state/ledger, sending pushes or spending SerpApi credits")
     p.add_argument("--no-discovery", action="store_true", help="curated universe.yaml products only")
     p.add_argument("--refresh-universe", action="store_true", help="rebuild the full-market universe now")
     p.add_argument("--enrich-brands", action="store_true", help="ask Claude for flagship brands (monthly)")
@@ -208,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{st['ticker']:8} {st['region']} {(st['industry'] or '')[:32]:32} {st['name'][:40]}")
         return 0
     if args.command in (None, "scan"):
-        return cmd_scan(args)
+        return run_scan_guarded(args)
     return 1
 
 

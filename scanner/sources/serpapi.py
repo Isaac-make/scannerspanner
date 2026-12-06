@@ -10,8 +10,9 @@ only when ALL of these hold:
   * this calendar month has spent fewer than `serpapi.max_calls_per_month`.
 Otherwise it returns None and the caller falls back to its free source.
 
-Monthly usage lives in data/cache/serpapi_usage.json (committed by the Action),
-so the monthly cap survives between runs.
+Monthly usage is a YYYY-MM counter under "serpapi" in data/state.json (written atomically,
+committed by the Action), so the monthly cap survives between runs and is shared by every
+caller (commerce Layer B trends and the marker scan). A dry run never spends a credit.
 """
 from __future__ import annotations
 
@@ -21,16 +22,17 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Optional
 
-from .. import http
-from ..config import DATA_DIR, env, settings
+from .. import http, state
+from ..config import env, settings
 
 log = logging.getLogger(__name__)
 
-USAGE = DATA_DIR / "cache" / "serpapi_usage.json"
+STATE_PATH = state.PATH
 ENDPOINT = "https://serpapi.com/search.json"
 
 _run_calls = 0
 _priority = False
+_dry_run = False
 
 
 def _cfg() -> dict:
@@ -42,30 +44,22 @@ def configured() -> bool:
 
 
 def _month() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m")
+    return state.month_key()
 
 
 def usage() -> dict:
-    data = {}
-    if USAGE.exists():
-        try:
-            data = json.loads(USAGE.read_text(encoding="utf-8"))
-        except Exception:
-            data = {}
-    if data.get("month") != _month():
-        data = {"month": _month(), "calls": 0, "recent": []}
-    return data
+    return dict(state.serpapi_usage(state.load(STATE_PATH)))
 
 
 def _record(purpose: str) -> None:
     global _run_calls
     _run_calls += 1
-    data = usage()
-    data["calls"] += 1
-    data["recent"] = ([{"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "purpose": purpose}]
-                      + data.get("recent", []))[:40]
-    USAGE.parent.mkdir(parents=True, exist_ok=True)
-    USAGE.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    data = state.load(STATE_PATH)
+    u = state.serpapi_usage(data)
+    u["calls"] += 1
+    u["recent"] = ([{"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "purpose": purpose}]
+                   + u.get("recent", []))[:40]
+    state.save(data, STATE_PATH)
 
 
 def run_calls() -> int:
@@ -74,7 +68,7 @@ def run_calls() -> int:
 
 def can_spend() -> bool:
     cfg = _cfg()
-    return (configured() and _priority
+    return (configured() and _priority and not _dry_run
             and _run_calls < int(cfg.get("max_calls_per_run", 3))
             and usage()["calls"] < int(cfg.get("max_calls_per_month", 100)))
 
@@ -83,6 +77,8 @@ def why_not() -> str:
     cfg = _cfg()
     if not configured():
         return "no SERPAPI_KEY"
+    if _dry_run:
+        return "dry run (no credits spent)"
     if not _priority:
         return "candidate has not passed the priority gates"
     if _run_calls >= int(cfg.get("max_calls_per_run", 3)):
@@ -122,6 +118,11 @@ def only_if(condition: bool):
         _priority = prev
 
 
+def set_dry_run(on: bool) -> None:
+    global _dry_run
+    _dry_run = bool(on)
+
+
 def reset_run() -> None:
-    global _run_calls, _priority
-    _run_calls, _priority = 0, False
+    global _run_calls, _priority, _dry_run
+    _run_calls, _priority, _dry_run = 0, False, False

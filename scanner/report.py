@@ -200,19 +200,48 @@ def status_table(counts: dict) -> str:
     return "\n".join(out) + "\n"
 
 
+def _short(x, n=60) -> str:
+    return str(x or "—").replace("|", "/")[:n]
+
+
+def commerce_table(com: dict) -> str:
+    """Every ticker's outcome in the commerce ladder (none is dropped silently)."""
+    out = ["## Commerce ladder (DTC stockouts → search surge → social spillover)\n",
+           f"Sources answered: {com['sources_ok']} · WATCH: {len(com['watch'])} · new alerts: {len(com['alerts'])} · "
+           f"pruned stale WATCH: {', '.join(com['pruned']) or 'none'} · SerpApi {com['serpapi_month']['calls']}"
+           f" calls in {com['serpapi_month']['month']} · GBPUSD {com['fx'][0]} ({com['fx'][1]})\n",
+           "| Ticker | Channel | Layer A (DTC) | Layer B (search) | Layer C (social) | Discovery | Outcome |",
+           "|---|---|---|---|---|---|---|"]
+    for r in com["records"]:
+        a, b, c = r.get("layer_a") or {}, r.get("layer_b") or {}, r.get("layer_c") or {}
+        la = "—" if not a else (a["status"] + (f": {a['reason']}" if a.get("reason") else f" ({a.get('products')} products)"))
+        lb = "—" if not b else f"{b.get('status')}" + (f": {b['reason']}" if b.get("reason") else "")
+        lc = "—" if not c else f"{c.get('status')} ({c.get('positive_authors', 0)}+/{c.get('negative_authors', 0)}-)"
+        out.append(f"| {r['ticker']} | {r.get('channel')} | {_short(la)} | {_short(lb)} | {_short(lc, 30)} | "
+                   f"{r.get('discovery') or '—'} | {_short(r.get('outcome'), 80)} |")
+    for r in com["watch"]:
+        from .commerce.run import alert_text
+        title, body = alert_text(r)
+        out.append(f"\n**{title}**{' (pushed)' if r.get('alert') else ' — ' + str(r.get('alert_skip'))}\n\n"
+                   + "\n".join(f"- {line}" for line in body.splitlines()))
+    return "\n".join(out) + "\n"
+
+
 def write_markers(result: dict, ledger_rows: list[dict], monitor_reports: list[dict], new_events: list[dict],
-                  meta: dict) -> dict:
+                  meta: dict, commerce: dict | None = None) -> dict:
     ts = _now()
     run_path = DATA_DIR / "runs" / f"{ts:%Y-%m-%d}.json"
     run_path.parent.mkdir(parents=True, exist_ok=True)
     meta = {**meta, "source_status": result["source_status"], "docs_with_markers": result["docs_with_markers"],
             "repeated_phrases": result["repeated_phrases"], "ledger_rows_added": len(ledger_rows)}
-    run_path.write_text(json.dumps({"timestamp": ts.isoformat(), "mode": "markers", "meta": meta,
-                                    "hits": result["hits"], "dropped_low": result["dropped_low"],
-                                    "unmatched_top": result["unmatched_top"],
-                                    "positions": monitor_reports, "exit_events": new_events},
-                                   indent=2, default=_json_default), encoding="utf-8")
-    block = [f"## {ts:%Y-%m-%d %H:%M} UTC — buying-intent markers\n\n", markers_table(result["hits"]),
+    from .state import atomic_write_text
+    atomic_write_text(run_path, json.dumps({"timestamp": ts.isoformat(), "mode": "markers", "meta": meta,
+                                            "hits": result["hits"], "dropped_low": result["dropped_low"],
+                                            "unmatched_top": result["unmatched_top"],
+                                            "commerce": commerce, "positions": monitor_reports,
+                                            "exit_events": new_events}, indent=2, default=_json_default))
+    block = [f"## {ts:%Y-%m-%d %H:%M} UTC — commerce ladder + buying-intent markers\n\n",
+             commerce_table(commerce) if commerce else "", "\n", markers_table(result["hits"]),
              f"\n{result['docs_with_markers']} marker posts, {result['repeated_phrases']} repeated phrases, "
              f"{len(result['dropped_low'])} low-confidence matches dropped, {len(ledger_rows)} new paper-ledger row(s).\n\n",
              status_table(result["source_status"])]

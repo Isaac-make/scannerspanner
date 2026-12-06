@@ -10,6 +10,19 @@
 #   retailer_urls: optional product pages; schema.org availability is checked
 #                  for OutOfStock / BackOrder / SoldOut
 #
+# Commerce-first ladder fields (validated at startup; the scan refuses to start if invalid):
+#   currency:      REQUIRED quote currency: USD, GBP, GBp/GBX (London pence), EUR, CAD, ...
+#                  London `.L` listings must be GBP, GBp or GBX.
+#   channel:       REQUIRED SHOPIFY (Layer A polls the storefront, falls back to Layer B when
+#                  blocked) or WHOLESALE_ONLY (Layer B search only).
+#   shop_domain:   REQUIRED for SHOPIFY: bare host, e.g. zevia.com
+#   hero_handles:  optional Shopify product handles; polls /products/<handle>.js and also
+#                  watches single-variant (hero variant) stockouts
+#   search_terms:  optional; Layer B/C query terms (default: brands, then name)
+#   trailing_revenue + trailing_revenue_currency: optional CONFIG_ESTIMATE used when SEC
+#                  XBRL has no USD figure (foreign filers, London listings)
+# SHOPIFY is set only where /products.json was confirmed to answer as a Shopify store.
+#
 # Add your own entries. Dynamic discovery (Reddit / Trends / optional Claude)
 # can also map brand-new products to tickers not listed here.
 # ---------------------------------------------------------------------------
@@ -18,6 +31,8 @@ companies:
   - ticker: FNKO
     name: Funko
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Funko, "Funko Pop", Loungefly]
     products:
       - {name: "Funko Pop", msrp: 12.99}
@@ -27,12 +42,17 @@ companies:
   - ticker: JAKK
     name: JAKKS Pacific
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [JAKKS]
     products: []
 
   - ticker: COCO
     name: The Vita Coco Company
     relationship: owner
+    currency: USD
+    channel: SHOPIFY
+    shop_domain: vitacoco.com
     brands: [Vita Coco, Runa]
     products:
       - {name: "Vita Coco", msrp: 2.99}
@@ -40,6 +60,9 @@ companies:
   - ticker: ZVIA
     name: Zevia
     relationship: owner
+    currency: USD
+    channel: SHOPIFY
+    shop_domain: zevia.com
     brands: [Zevia]
     products:
       - {name: "Zevia", msrp: 7.49}
@@ -47,6 +70,8 @@ companies:
   - ticker: LWAY
     name: Lifeway Foods
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Lifeway, "Lifeway kefir"]
     products:
       - {name: "Lifeway kefir", msrp: 4.99}
@@ -54,6 +79,8 @@ companies:
   - ticker: VITL
     name: Vital Farms
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Vital Farms]
     products:
       - {name: "Vital Farms eggs", msrp: 7.99}
@@ -61,6 +88,8 @@ companies:
   - ticker: BRCC
     name: BRC Inc. (Black Rifle Coffee)
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Black Rifle Coffee]
     products:
       - {name: "Black Rifle Coffee", msrp: 14.99}
@@ -68,12 +97,16 @@ companies:
   - ticker: MAMA
     name: Mama's Creations
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Mama's Creations, MamaMancini's]
     products: []
 
   - ticker: HELE
     name: Helen of Troy
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Hydro Flask, OXO, Osprey, Drybar, Curlsmith, Revlon hair tools]
     products:
       - {name: "Hydro Flask", msrp: 44.95}
@@ -83,12 +116,17 @@ companies:
   - ticker: HNST
     name: The Honest Company
     relationship: owner
+    currency: USD
+    channel: SHOPIFY
+    shop_domain: honest.com
     brands: [Honest Company, Honest Beauty]
     products: []
 
   - ticker: LOVE
     name: The Lovesac Company
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Lovesac, Sactionals]
     products:
       - {name: "Sactionals", msrp: 2500.00}
@@ -96,6 +134,8 @@ companies:
   - ticker: COOK
     name: Traeger
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Traeger, MEATER]
     products:
       - {name: "Traeger grill", msrp: 799.00}
@@ -104,6 +144,8 @@ companies:
   - ticker: SONO
     name: Sonos
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Sonos]
     products:
       - {name: "Sonos Ace", msrp: 449.00}
@@ -111,18 +153,24 @@ companies:
   - ticker: GPRO
     name: GoPro
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [GoPro]
     products: []
 
   - ticker: TBCH
     name: Turtle Beach
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Turtle Beach, PDP]
     products: []
 
   - ticker: CRSR
     name: Corsair Gaming
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Corsair, Elgato, SCUF]
     products:
       - {name: "Elgato Stream Deck", msrp: 149.99}
@@ -130,6 +178,8 @@ companies:
   - ticker: BBW
     name: Build-A-Bear Workshop
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Build-A-Bear]
     products:
       - {name: "Build-A-Bear", msrp: 30.00}
@@ -137,12 +187,16 @@ companies:
   - ticker: FIGS
     name: FIGS
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [FIGS scrubs]
     products: []
 
   - ticker: ODD
     name: Oddity Tech
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [IL MAKIAGE, SpoiledChild]
     products:
       - {name: "IL MAKIAGE foundation", msrp: 48.00}
@@ -150,24 +204,32 @@ companies:
   - ticker: CLAR
     name: Clarus
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Black Diamond, Rhino-Rack]
     products: []
 
   - ticker: FOSL
     name: Fossil Group
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Fossil, Skagen]
     products: []
 
   - ticker: VRA
     name: Vera Bradley
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Vera Bradley]
     products: []
 
   - ticker: SOWG
     name: Sow Good
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Sow Good freeze dried candy]
     products:
       - {name: "Sow Good freeze dried candy", msrp: 8.99}
@@ -175,18 +237,24 @@ companies:
   - ticker: NATR
     name: Nature's Sunshine
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Nature's Sunshine]
     products: []
 
   - ticker: BYND
     name: Beyond Meat
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Beyond Meat]
     products: []
 
   - ticker: CROX
     name: Crocs
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Crocs, HEYDUDE, Jibbitz]
     products:
       - {name: "HEYDUDE", msrp: 64.99}
@@ -195,6 +263,8 @@ companies:
   - ticker: ELF
     name: e.l.f. Beauty
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [e.l.f., elf cosmetics, Naturium, Well People, Keys Soulcare]
     products:
       - {name: "Halo Glow", msrp: 14.00}
@@ -203,6 +273,8 @@ companies:
   - ticker: LULU
     name: Lululemon Athletica
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Lululemon]
     products:
       - {name: "Everywhere Belt Bag", msrp: 38.00}
@@ -210,6 +282,8 @@ companies:
   - ticker: YETI
     name: YETI Holdings
     relationship: owner
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [YETI]
     products:
       - {name: "YETI Rambler", msrp: 35.00}
@@ -218,5 +292,7 @@ companies:
   - ticker: XELB
     name: Xcel Brands
     relationship: licensor
+    currency: USD
+    channel: WHOLESALE_ONLY
     brands: [Halston, Judith Ripka, C Wonder]
     products: []

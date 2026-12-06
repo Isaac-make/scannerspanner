@@ -368,7 +368,7 @@ def test_surge_metrics_weekly_twelve_month_baseline():
 # --- SerpApi credit budget ---------------------------------------------------------
 def test_serpapi_budget_caps_and_priority(monkeypatch, tmp_path):
     from scanner.sources import serpapi
-    monkeypatch.setattr(serpapi, "USAGE", tmp_path / "usage.json")
+    monkeypatch.setattr(serpapi, "STATE_PATH", tmp_path / "state.json")
     monkeypatch.setenv("SERPAPI_KEY", "test")
     calls = []
 
@@ -391,9 +391,9 @@ def test_serpapi_budget_caps_and_priority(monkeypatch, tmp_path):
 def test_serpapi_monthly_cap(monkeypatch, tmp_path):
     import json as _json
     from scanner.sources import serpapi
-    monkeypatch.setattr(serpapi, "USAGE", tmp_path / "usage.json")
+    monkeypatch.setattr(serpapi, "STATE_PATH", tmp_path / "state.json")
     monkeypatch.setenv("SERPAPI_KEY", "test")
-    (tmp_path / "usage.json").write_text(_json.dumps({"month": serpapi._month(), "calls": 100, "recent": []}))
+    (tmp_path / "state.json").write_text(_json.dumps({"serpapi": {"month": serpapi._month(), "calls": 100, "recent": []}}))
     serpapi.reset_run()
     serpapi.set_priority(True)
     assert not serpapi.can_spend() and "monthly" in serpapi.why_not()

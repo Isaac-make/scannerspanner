@@ -47,4 +47,4 @@ jobs:
       - uses: ./.github/actions/commit-data
         if: always()
         with:
-          message: "scan: run ${{ github.run_id }}"
+          message: "scan: run ${{ github.run_id }} [skip ci]"

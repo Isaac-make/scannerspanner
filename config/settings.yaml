@@ -138,12 +138,43 @@ topdown:                         # Stock -> Trends sweep
 runtime:
   max_minutes: 18                # hard budget: nothing new starts after this; Action limit is 25
 
+commerce:                        # daily commerce-first ladder (python -m scanner scan), runs before markers
+  budget_minutes: 5              # no new ticker starts after this; the whole daily job stays under 12 min
+  watch_ttl_days: 14             # WATCH entries in data/state.json older than this are pruned (and may re-alert)
+  shopify:                       # Layer A, channel SHOPIFY
+    max_pages: 10                # hard cap: 10 pages x 250 = 2,500 products
+    page_limit: 250
+    min_runs_out: 2              # a stockout must last 2+ runs
+    recent_days: 14              # catalog products must have changed recently (long-dead listings ignored)
+    pause_seconds: 0.5
+  search:                        # Layer B: autocomplete pre-screen -> SerpApi google_trends now 7-d
+    surge_ratio: 2.0             # last ~day vs the first 3 days of the week
+    min_recent: 30               # and the recent level is at least 30/100
+  social:                        # Layer C: Bluesky + YouTube unique authors
+    window_days: 14
+    min_unique_authors: 5
+    negative_share: 0.3          # recall / delay / discontinued authors >= 30% (and >= 2) -> discard
+  lag:                           # Wall Street lag gate
+    max_move_30d_pct: 15         # 1) price must be muted: |30-day move| <= 15%
+    max_volume_ratio: 1.8        #    and 30-day volume <= 1.8x the prior 60 days
+    max_mainstream_stories: 1    # 2) then thin news: <= 1 distinct mainstream finance story in 30 days
+  revenue:
+    max_age_days: 548            # SEC facts filed more than ~18 months ago are rejected
+    bands:                       # trailing revenue (USD) -> how much one breakout product can move it
+      - {max_usd: 250000000, band: HIGH}
+      - {max_usd: 1000000000, band: MEDIUM}
+      - {max_usd: 5000000000, band: LOW}
+                                 # above the last band: TOO_LARGE -> rejected
+  sizing:
+    target_position_gbp: 1000    # paper position size per WATCH alert
+    fallback_gbpusd: 1.27        # used only when GBPUSD=X can't be fetched (tagged CONFIG_FALLBACK)
+
 markers:                         # daily marker-first scan (python -m scanner scan)
   window_days: 7                 # posts / articles from the last 7 days
   min_posts: 3                   # a phrase must appear in >= 3 distinct marker posts ...
   min_communities: 2             # ... across >= 2 subreddits / news outlets
   serpapi_queries: 2             # site:reddit.com marker queries per run (inside serpapi caps below)
-  soft_budget_minutes: 8         # stop starting new sources after this; the whole job must stay under 12
+  soft_budget_minutes: 9         # from job start: stop starting new sources after this; job stays under 12
   ledger_cooldown_days: 30       # the same (ticker, phrase) is logged to the paper ledger once per 30 days
   ambiguous_aliases: []          # extra brand names that are also common words (matched as low -> dropped)
 

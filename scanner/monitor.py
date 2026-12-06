@@ -238,8 +238,9 @@ def migrate_state(v: dict) -> dict:
     return {"events": dict(v or {}), "position": {"remaining": 1.0}}
 
 
-def run_monitor(positions: list[dict] | None = None) -> tuple[list[dict], list[dict]]:
-    """Returns (all position reports, NEW events not alerted before)."""
+def run_monitor(positions: list[dict] | None = None, persist: bool = True) -> tuple[list[dict], list[dict]]:
+    """Returns (all position reports, NEW events not alerted before). persist=False (dry run)
+    leaves data/monitor_state.json untouched."""
     positions = load_positions() if positions is None else positions
     raw = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
     state = {k: migrate_state(v) for k, v in raw.items()}
@@ -263,6 +264,7 @@ def run_monitor(positions: list[dict] | None = None) -> tuple[list[dict], list[d
     # forget state for positions no longer held
     held = {f"{p['ticker'].upper()}|{p['product']}" for p in positions}
     state = {k: v for k, v in state.items() if k in held}
-    STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    if persist:
+        from .state import atomic_write_text
+        atomic_write_text(STATE, json.dumps(state, indent=2) + "\n")
     return reports, new_events
