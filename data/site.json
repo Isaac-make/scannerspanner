@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T16:09:21.007597+00:00",
+ "generated": "2026-12-06T18:24:50.354274+00:00",
  "rules": {
   "cap_min": 150000000,
   "cap_max": 7500000000,
@@ -94,89 +94,9 @@
  },
  "commerce": {
   "date": "2026-12-06",
-  "timestamp": "2026-12-06T16:09:20.589748+00:00",
+  "timestamp": "2026-12-06T18:24:49.896606+00:00",
   "dry_run": false,
   "cards": [
-   {
-    "ticker": "REVB.L",
-    "name": "Revolution Beauty Group",
-    "market": "UK",
-    "channel": "SHOPIFY",
-    "currency": "GBp",
-    "verdict": "WATCH",
-    "reject_reason": null,
-    "credit_saved": false,
-    "free_sources": null,
-    "trends": {
-     "status": "WEAK",
-     "term": "Makeup Revolution",
-     "ratio": 0.35,
-     "reason": null,
-     "spent": true
-    },
-    "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Revolution Forever Flawless Lace & Luster Eyeshadow Palette out 2 runs at 11.99",
-    "outcome": "WATCH",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Revolution Forever Flawless Lace & Luster Eyeshadow Palette out 2 runs at 11.99"
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "NOT_RUN",
-      "summary": "Not needed: found by Layer A. \u00b7 Trends enrichment WEAK \u00d70.35"
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "PASS",
-      "summary": "1 mainstream stories; $131M TTM \u2192 HIGH (CONFIG_ESTIMATE)"
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "DATA_MISSING",
-      "summary": "Earnings date: DATA_MISSING (missing)."
-     }
-    ],
-    "first_issue": "Layer C \u00b7 Social / recall",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": {
-     "band": "HIGH",
-     "source": "CONFIG_ESTIMATE",
-     "value": 101200000.0,
-     "currency": "GBP",
-     "value_usd": 131435398.38790894,
-     "basis": "config"
-    },
-    "earnings": {
-     "status": "DATA_MISSING",
-     "earnings_utc": null,
-     "t48_exit_utc": null,
-     "reason": "missing",
-     "rolled_from_weekend": null
-    },
-    "sizing": {
-     "status": "OK",
-     "shares": 23809,
-     "price": 0.042,
-     "currency": "GBP",
-     "quoted_in": "GBp",
-     "budget": 1000.0,
-     "cost": 999.98,
-     "note": "\u00a31,000",
-     "fx_source": null,
-     "reason": null
-    },
-    "alert": false,
-    "alert_skip": "social UNCONFIRMED: watching, not pushed"
-   },
    {
     "ticker": "W7L.L",
     "name": "Warpaint London",
@@ -189,13 +109,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 2 runs at 60.0",
+    "detail": "FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 3 runs at 60.0",
     "outcome": "REJECTED_LAG: 3 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 2 runs at 60.0"
+      "summary": "Stockout: FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 3 runs at 60.0"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -289,13 +209,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Kids out 2 runs at 0.0",
+    "detail": "FULL_PRODUCT Coconut Nursing Bra out 3 runs at 5.0",
     "outcome": "REJECTED_LAG: 2 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Kids out 2 runs at 0.0"
+      "summary": "Stockout: FULL_PRODUCT Coconut Nursing Bra out 3 runs at 5.0"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -328,37 +248,234 @@
     "alert_skip": null
    },
    {
-    "ticker": "FNKO",
-    "name": "Funko",
+    "ticker": "GIII",
+    "name": "G-III Apparel Group",
     "market": "US",
-    "channel": "WHOLESALE_ONLY",
+    "channel": "SHOPIFY",
     "currency": "USD",
     "verdict": "REJECTED",
     "reject_reason": "Volume already spiking",
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete",
-     "social"
-    ],
+    "free_sources": null,
     "trends": null,
-    "discovery": "SEARCH_SURGE",
-    "detail": "'Funko Pop' US autocomplete: funko pop store near me \u00b7 5 independent buyers on social",
+    "discovery": "DTC_STOCKOUT",
+    "detail": "FULL_PRODUCT VEGAN LEATHER BOMBER JACKET out 2 runs at 250.0",
+    "outcome": "REJECTED_LAG: 2 mainstream finance stories in 30d",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "PASS",
+      "summary": "Stockout: FULL_PRODUCT VEGAN LEATHER BOMBER JACKET out 2 runs at 250.0"
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "NOT_RUN",
+      "summary": "Not needed: found by Layer A."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "FAIL",
+      "summary": "Wall Street already moving: 2 mainstream finance stories in 30d."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Wall Street lag & revenue scale",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "GOOS",
+    "name": "Canada Goose Holdings",
+    "market": "US",
+    "channel": "SHOPIFY",
+    "currency": "USD",
+    "verdict": "REJECTED",
+    "reject_reason": "Volume already spiking",
+    "credit_saved": false,
+    "free_sources": null,
+    "trends": null,
+    "discovery": "DTC_STOCKOUT",
+    "detail": "FULL_PRODUCT Puffer Tote out 2 runs at 595.0",
+    "outcome": "REJECTED_LAG: 3 mainstream finance stories in 30d",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "PASS",
+      "summary": "Stockout: FULL_PRODUCT Puffer Tote out 2 runs at 595.0"
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "NOT_RUN",
+      "summary": "Not needed: found by Layer A."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "FAIL",
+      "summary": "Wall Street already moving: 3 mainstream finance stories in 30d."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Wall Street lag & revenue scale",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "MAT",
+    "name": "Mattel",
+    "market": "US",
+    "channel": "SHOPIFY",
+    "currency": "USD",
+    "verdict": "REJECTED",
+    "reject_reason": "Volume already spiking",
+    "credit_saved": false,
+    "free_sources": null,
+    "trends": null,
+    "discovery": "DTC_STOCKOUT",
+    "detail": "FULL_PRODUCT Helene Fischer Barbie Collectible German Pop Star Fashion Doll, Wearing Iconic Tour Look out 2 runs at 55.0",
+    "outcome": "REJECTED_LAG: 15 mainstream finance stories in 30d",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "PASS",
+      "summary": "Stockout: FULL_PRODUCT Helene Fischer Barbie Collectible German Pop Star Fashion Doll, Wearing Iconic Tour Look out 2 runs at 55.0"
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "NOT_RUN",
+      "summary": "Not needed: found by Layer A."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "FAIL",
+      "summary": "Wall Street already moving: 15 mainstream finance stories in 30d."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Wall Street lag & revenue scale",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "RCKY",
+    "name": "Rocky Brands",
+    "market": "US",
+    "channel": "SHOPIFY",
+    "currency": "USD",
+    "verdict": "REJECTED",
+    "reject_reason": "Volume already spiking",
+    "credit_saved": false,
+    "free_sources": null,
+    "trends": null,
+    "discovery": "DTC_STOCKOUT",
+    "detail": "FULL_PRODUCT Men's Poncho Camp Ankle Deck Boot out 2 runs at 130.0",
+    "outcome": "REJECTED_LAG: 3 mainstream finance stories in 30d",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "PASS",
+      "summary": "Stockout: FULL_PRODUCT Men's Poncho Camp Ankle Deck Boot out 2 runs at 130.0"
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "NOT_RUN",
+      "summary": "Not needed: found by Layer A."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "FAIL",
+      "summary": "Wall Street already moving: 3 mainstream finance stories in 30d."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Wall Street lag & revenue scale",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "SHOO",
+    "name": "Steven Madden",
+    "market": "US",
+    "channel": "SHOPIFY",
+    "currency": "USD",
+    "verdict": "REJECTED",
+    "reject_reason": "Volume already spiking",
+    "credit_saved": false,
+    "free_sources": null,
+    "trends": null,
+    "discovery": "DTC_STOCKOUT",
+    "detail": "FULL_PRODUCT LARINA BLACK MULTI BROCADE out 2 runs at 119.95",
     "outcome": "REJECTED_LAG: 6 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "NOT_RUN",
-      "summary": "Wholesale only: no storefront to poll, straight to search."
+      "status": "PASS",
+      "summary": "Stockout: FULL_PRODUCT LARINA BLACK MULTI BROCADE out 2 runs at 119.95"
      },
      {
       "name": "Layer B \u00b7 Search",
-      "status": "PASS",
-      "summary": "2/3 free sources agree. 'Funko Pop' US: autocomplete SIGNAL (funko pop store near me) \u00b7 news WEAK (0 outlets) \u00b7 social SIGNAL"
+      "status": "NOT_RUN",
+      "summary": "Not needed: found by Layer A."
      },
      {
       "name": "Layer C \u00b7 Social / recall",
-      "status": "PASS",
-      "summary": "5 independent buyers / restock posts, 0 negative."
+      "status": "NOT_RUN",
+      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -381,42 +498,39 @@
     "alert_skip": null
    },
    {
-    "ticker": "WRBY",
-    "name": "Warby Parker",
+    "ticker": "SMPL",
+    "name": "The Simply Good Foods",
     "market": "US",
-    "channel": "WHOLESALE_ONLY",
+    "channel": "SHOPIFY",
     "currency": "USD",
     "verdict": "REJECTED",
     "reject_reason": "Volume already spiking",
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete",
-     "social"
-    ],
+    "free_sources": null,
     "trends": null,
-    "discovery": "SEARCH_SURGE",
-    "detail": "'Warby Parker' US autocomplete: warby parker near me \u00b7 5 independent buyers on social",
-    "outcome": "REJECTED_LAG: 11 mainstream finance stories in 30d",
+    "discovery": "DTC_STOCKOUT",
+    "detail": "FULL_PRODUCT Bento Box out 2 runs at 0.01",
+    "outcome": "REJECTED_LAG: 5 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "NOT_RUN",
-      "summary": "Wholesale only: no storefront to poll, straight to search."
+      "status": "PASS",
+      "summary": "Stockout: FULL_PRODUCT Bento Box out 2 runs at 0.01"
      },
      {
       "name": "Layer B \u00b7 Search",
-      "status": "PASS",
-      "summary": "2/3 free sources agree. 'Warby Parker' US: autocomplete SIGNAL (warby parker near me) \u00b7 news WEAK (0 outlets) \u00b7 social SIGNAL"
+      "status": "NOT_RUN",
+      "summary": "Not needed: found by Layer A."
      },
      {
       "name": "Layer C \u00b7 Social / recall",
-      "status": "PASS",
-      "summary": "5 independent buyers / restock posts, 1 negative."
+      "status": "NOT_RUN",
+      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
      },
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 11 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 5 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -434,8 +548,8 @@
     "alert_skip": null
    },
    {
-    "ticker": "ZVIA",
-    "name": "Zevia",
+    "ticker": "UTZ",
+    "name": "Utz Brands Inc",
     "market": "US",
     "channel": "SHOPIFY",
     "currency": "USD",
@@ -445,13 +559,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Cherry Lime out 2 runs at 0.0",
-    "outcome": "REJECTED_LAG: 4 mainstream finance stories in 30d",
+    "detail": "FULL_PRODUCT Snyder of Berlin Sweet & Sassy Potato Chips out 2 runs at 4.99",
+    "outcome": "REJECTED_LAG: volume 2.82x its prior 60-day average",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Cherry Lime out 2 runs at 0.0"
+      "summary": "Stockout: FULL_PRODUCT Snyder of Berlin Sweet & Sassy Potato Chips out 2 runs at 4.99"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -466,7 +580,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 4 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: volume 2.82x its prior 60-day average."
      },
      {
       "name": "Earnings countdown",
@@ -542,13 +656,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -558,12 +670,12 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Irn-Bru' GB: autocomplete SIGNAL (irn-bru near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Boost energy drink' GB: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 2 independent buyers so far: watched, not pushed."
+      "summary": "Only 1 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -644,13 +756,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -660,7 +770,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Card Factory' GB: autocomplete SIGNAL (card factory near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Card Factory' GB: autocomplete WEAK \u00b7 news DATA_MISSING (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -746,13 +856,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -762,12 +870,12 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Dr Martens boots' GB: autocomplete SIGNAL (dr martens boots near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Dr Martens boots' GB: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 4 independent buyers so far: watched, not pushed."
+      "summary": "Only 3 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -798,13 +906,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -814,7 +920,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Fever Tree tonic' GB: autocomplete SIGNAL (fever tree tonic water near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Fever Tree tonic' GB: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -1052,13 +1158,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1068,7 +1172,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Bisto gravy' GB: autocomplete SIGNAL (bisto gravy near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Bisto gravy' GB: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -1254,13 +1358,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1270,7 +1372,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Grilla Grills' US: autocomplete SIGNAL (grilla grills near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Grilla Grills' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -1356,13 +1458,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1372,12 +1472,12 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Build-A-Bear' US: autocomplete SIGNAL (build-a-bear near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Build-A-Bear' US: autocomplete WEAK \u00b7 news DATA_MISSING (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 2 independent buyers so far: watched, not pushed."
+      "summary": "Only 1 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -1508,13 +1608,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1524,12 +1622,12 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Black Rifle Coffee' US: autocomplete SIGNAL (black rifle coffee near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Black Rifle Coffee' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 2 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -1710,13 +1808,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1726,7 +1822,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Columbia Sportswear' US: autocomplete SIGNAL (columbia sportswear near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Sorel boots' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -1862,13 +1958,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1878,7 +1972,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Carter's baby clothes' US: autocomplete SIGNAL (carter's baby clothes near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'OshKosh' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -1914,13 +2008,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1930,12 +2022,12 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Crocs' US: autocomplete SIGNAL (crocs near me) \u00b7 news WEAK (1 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'HEYDUDE' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 3 independent buyers so far: watched, not pushed."
+      "summary": "Only 2 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -1980,7 +2072,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'Elgato' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Elgato' US: autocomplete WEAK \u00b7 news DATA_MISSING (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -2016,13 +2108,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2032,7 +2122,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Krispy Kreme' US: autocomplete SIGNAL (krispy kreme near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Krispy Kreme' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -2068,13 +2158,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2084,7 +2172,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'elf cosmetics' US: autocomplete SIGNAL (elf cosmetics tiktok) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'elf cosmetics' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -2120,13 +2208,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2136,7 +2222,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Energizer batteries' US: autocomplete SIGNAL (energizer batteries near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Armor All' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -2222,13 +2308,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2238,7 +2322,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Ethan Allen furniture' US: autocomplete SIGNAL (ethan allen furniture near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Ethan Allen furniture' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -2274,13 +2358,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2290,7 +2372,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'FIGS scrubs' US: autocomplete SIGNAL (figs scrubs near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'FIGS scrubs' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -2418,6 +2500,56 @@
     "alert_skip": null
    },
    {
+    "ticker": "FNKO",
+    "name": "Funko",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "reject_reason": null,
+    "credit_saved": false,
+    "free_sources": [],
+    "trends": null,
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "0/3 free sources (needs 2). 'Funko Pop' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "WATCH",
+      "summary": "Only 1 independent buyers so far: watched, not pushed."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
     "ticker": "FOSL",
     "name": "Fossil Group",
     "market": "US",
@@ -2445,7 +2577,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 0 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -2568,56 +2700,6 @@
     "alert_skip": null
    },
    {
-    "ticker": "GIII",
-    "name": "G-III Apparel Group",
-    "market": "US",
-    "channel": "SHOPIFY",
-    "currency": "USD",
-    "verdict": "NO_SIGNAL",
-    "reject_reason": null,
-    "credit_saved": false,
-    "free_sources": null,
-    "trends": null,
-    "discovery": null,
-    "detail": null,
-    "outcome": "NO_STOCKOUT",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "FAIL",
-      "summary": "1354 products read; nothing sold out for 2+ runs at a firm price."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "NOT_RUN",
-      "summary": "Not reached on this run."
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "NOT_RUN",
-      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "NOT_RUN",
-      "summary": "Runs only for names a layer discovered."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Layer A \u00b7 Shopify / DTC",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
     "ticker": "GOLF",
     "name": "Acushnet Holdings",
     "market": "US",
@@ -2659,56 +2741,6 @@
      }
     ],
     "first_issue": "Layer B \u00b7 Search",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
-    "ticker": "GOOS",
-    "name": "Canada Goose Holdings",
-    "market": "US",
-    "channel": "SHOPIFY",
-    "currency": "USD",
-    "verdict": "NO_SIGNAL",
-    "reject_reason": null,
-    "credit_saved": false,
-    "free_sources": null,
-    "trends": null,
-    "discovery": null,
-    "detail": null,
-    "outcome": "NO_STOCKOUT",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "FAIL",
-      "summary": "17 products read; nothing sold out for 2+ runs at a firm price."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "NOT_RUN",
-      "summary": "Not reached on this run."
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "NOT_RUN",
-      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "NOT_RUN",
-      "summary": "Runs only for names a layer discovered."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Layer A \u00b7 Shopify / DTC",
     "price": null,
     "move_30d_pct": null,
     "revenue": null,
@@ -2876,13 +2908,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2892,7 +2922,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Herbalife shake' US: autocomplete SIGNAL (herbalife shake shop near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Herbalife shake' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -3078,13 +3108,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3094,7 +3122,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Fisher nuts' US: autocomplete SIGNAL (fisher nuts near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Fisher nuts' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -3130,13 +3158,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3146,7 +3172,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'J.Jill' US: autocomplete SIGNAL (j.jill near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'J.Jill' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -3182,13 +3208,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3198,7 +3222,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Dippin Dots' US: autocomplete SIGNAL (dippin dots near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'SuperPretzel' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -3284,13 +3308,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3300,7 +3322,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Wrangler jeans' US: autocomplete SIGNAL (wrangler jeans near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Lee jeans' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -3436,13 +3458,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3452,7 +3472,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Lovesac' US: autocomplete SIGNAL (lovesac near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Sactionals' US: autocomplete WEAK \u00b7 news DATA_MISSING (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -3538,13 +3558,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3554,7 +3572,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Lifeway kefir' US: autocomplete SIGNAL (lifeway kefir near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Lifeway kefir' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -3684,56 +3702,6 @@
     "alert_skip": null
    },
    {
-    "ticker": "MAT",
-    "name": "Mattel",
-    "market": "US",
-    "channel": "SHOPIFY",
-    "currency": "USD",
-    "verdict": "NO_SIGNAL",
-    "reject_reason": null,
-    "credit_saved": false,
-    "free_sources": null,
-    "trends": null,
-    "discovery": null,
-    "detail": null,
-    "outcome": "NO_STOCKOUT",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "FAIL",
-      "summary": "2500 products read; nothing sold out for 2+ runs at a firm price."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "NOT_RUN",
-      "summary": "Not reached on this run."
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "NOT_RUN",
-      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "NOT_RUN",
-      "summary": "Runs only for names a layer discovered."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Layer A \u00b7 Shopify / DTC",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
     "ticker": "MGPI",
     "name": "Sempreon",
     "market": "US",
@@ -3792,13 +3760,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3808,7 +3774,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Movado watch' US: autocomplete SIGNAL (movado watch repair near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Movado watch' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -3944,11 +3910,13 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [],
+    "free_sources": [
+     "autocomplete"
+    ],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3958,7 +3926,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'Nu Skin' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources (needs 2). 'Nu Skin' US: autocomplete SIGNAL (nu skin stock) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -4146,13 +4114,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -4162,7 +4128,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Lilly Pulitzer' US: autocomplete SIGNAL (lilly pulitzer near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Tommy Bahama' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -4214,7 +4180,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Clear Eyes drops' US: autocomplete SIGNAL (clear eyes drops near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources (needs 2). 'Clear Eyes drops' US: autocomplete SIGNAL (clear eyes drops recall) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -4292,56 +4258,6 @@
     "alert_skip": null
    },
    {
-    "ticker": "RCKY",
-    "name": "Rocky Brands",
-    "market": "US",
-    "channel": "SHOPIFY",
-    "currency": "USD",
-    "verdict": "NO_SIGNAL",
-    "reject_reason": null,
-    "credit_saved": false,
-    "free_sources": null,
-    "trends": null,
-    "discovery": null,
-    "detail": null,
-    "outcome": "NO_STOCKOUT",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "FAIL",
-      "summary": "606 products read; nothing sold out for 2+ runs at a firm price."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "NOT_RUN",
-      "summary": "Not reached on this run."
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "NOT_RUN",
-      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "NOT_RUN",
-      "summary": "Runs only for names a layer discovered."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Layer A \u00b7 Shopify / DTC",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
     "ticker": "RVLV",
     "name": "Revolve Group",
     "market": "US",
@@ -4350,13 +4266,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -4366,7 +4280,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Revolve clothing' US: autocomplete SIGNAL (revolve clothing near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Revolve clothing' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -4402,13 +4316,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -4418,7 +4330,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Truly hard seltzer' US: autocomplete SIGNAL (truly hard seltzer near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Truly hard seltzer' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -4437,56 +4349,6 @@
      }
     ],
     "first_issue": "Layer B \u00b7 Search",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
-    "ticker": "SHOO",
-    "name": "Steven Madden",
-    "market": "US",
-    "channel": "SHOPIFY",
-    "currency": "USD",
-    "verdict": "NO_SIGNAL",
-    "reject_reason": null,
-    "credit_saved": false,
-    "free_sources": null,
-    "trends": null,
-    "discovery": null,
-    "detail": null,
-    "outcome": "NO_STOCKOUT",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "FAIL",
-      "summary": "2427 products read; nothing sold out for 2+ runs at a firm price."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "NOT_RUN",
-      "summary": "Not reached on this run."
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "NOT_RUN",
-      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "NOT_RUN",
-      "summary": "Runs only for names a layer discovered."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Layer A \u00b7 Shopify / DTC",
     "price": null,
     "move_30d_pct": null,
     "revenue": null,
@@ -4537,56 +4399,6 @@
      }
     ],
     "first_issue": "Layer B \u00b7 Search",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
-    "ticker": "SMPL",
-    "name": "The Simply Good Foods",
-    "market": "US",
-    "channel": "SHOPIFY",
-    "currency": "USD",
-    "verdict": "NO_SIGNAL",
-    "reject_reason": null,
-    "credit_saved": false,
-    "free_sources": null,
-    "trends": null,
-    "discovery": null,
-    "detail": null,
-    "outcome": "NO_STOCKOUT",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "FAIL",
-      "summary": "107 products read; nothing sold out for 2+ runs at a firm price."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "NOT_RUN",
-      "summary": "Not reached on this run."
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "NOT_RUN",
-      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "NOT_RUN",
-      "summary": "Runs only for names a layer discovered."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Layer A \u00b7 Shopify / DTC",
     "price": null,
     "move_30d_pct": null,
     "revenue": null,
@@ -4768,7 +4580,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'PDP' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'PDP' US: autocomplete WEAK \u00b7 news DATA_MISSING (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -4846,56 +4658,6 @@
     "alert_skip": null
    },
    {
-    "ticker": "UTZ",
-    "name": "Utz Brands Inc",
-    "market": "US",
-    "channel": "SHOPIFY",
-    "currency": "USD",
-    "verdict": "NO_SIGNAL",
-    "reject_reason": null,
-    "credit_saved": false,
-    "free_sources": null,
-    "trends": null,
-    "discovery": null,
-    "detail": null,
-    "outcome": "NO_STOCKOUT",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "FAIL",
-      "summary": "608 products read; nothing sold out for 2+ runs at a firm price."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "NOT_RUN",
-      "summary": "Not reached on this run."
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "NOT_RUN",
-      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "NOT_RUN",
-      "summary": "Runs only for names a layer discovered."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Layer A \u00b7 Shopify / DTC",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
     "ticker": "VITL",
     "name": "Vital Farms",
     "market": "US",
@@ -4904,11 +4666,13 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [],
+    "free_sources": [
+     "autocomplete"
+    ],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -4918,7 +4682,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'Vital Farms' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources (needs 2). 'Vital Farms' US: autocomplete SIGNAL (vital farms butter where to buy) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -5104,13 +4868,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -5120,12 +4882,62 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Florsheim' US: autocomplete SIGNAL (florsheim shoes near me) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'BOGS boots' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
       "summary": "Only 0 independent buyers so far: watched, not pushed."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "WRBY",
+    "name": "Warby Parker",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "reject_reason": null,
+    "credit_saved": false,
+    "free_sources": [],
+    "trends": null,
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "0/3 free sources (needs 2). 'Warby Parker' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "WATCH",
+      "summary": "Only 3 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -5296,26 +5108,76 @@
     "sizing": null,
     "alert": null,
     "alert_skip": null
+   },
+   {
+    "ticker": "ZVIA",
+    "name": "Zevia",
+    "market": "US",
+    "channel": "SHOPIFY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "reject_reason": null,
+    "credit_saved": false,
+    "free_sources": null,
+    "trends": null,
+    "discovery": null,
+    "detail": null,
+    "outcome": "NO_STOCKOUT",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "FAIL",
+      "summary": "48 products read; nothing sold out for 2+ runs at a firm price."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "NOT_RUN",
+      "summary": "Not reached on this run."
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "NOT_RUN",
+      "summary": "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer A \u00b7 Shopify / DTC",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
    }
   ],
   "counts": {
-   "WATCH": 1,
+   "WATCH": 0,
    "RETRY": 0,
    "INVENTORY_UNAVAILABLE": 0,
    "DATA_MISSING": 0,
-   "REJECTED": 6,
-   "NO_SIGNAL": 95,
+   "REJECTED": 10,
+   "NO_SIGNAL": 91,
    "NOT_CHECKED": 0
   },
-  "sources_ok": 280,
+  "sources_ok": 274,
   "source_status": [
    {
     "source": "Shopify DTC",
     "layer": "A",
     "status": "SIGNAL",
-    "checked": 13,
-    "answered": 13,
-    "hits": 4,
+    "checked": 12,
+    "answered": 12,
+    "hits": 9,
     "note": ""
    },
    {
@@ -5324,44 +5186,44 @@
     "status": "SIGNAL",
     "checked": 89,
     "answered": 89,
-    "hits": 34,
+    "hits": 6,
     "note": ""
    },
    {
     "source": "Google News RSS",
     "layer": "B (free)",
-    "status": "OK",
+    "status": "PARTIAL",
     "checked": 89,
-    "answered": 89,
+    "answered": 84,
     "hits": 0,
     "note": ""
    },
    {
     "source": "Bluesky / Reddit / YouTube",
     "layer": "B (free) + C",
-    "status": "SIGNAL",
-    "checked": 90,
-    "answered": 90,
-    "hits": 2,
-    "note": "Bluesky answered 90/90, Reddit fallback 0/0, YouTube 35/35 (YouTube only after another source hit)"
+    "status": "OK",
+    "checked": 89,
+    "answered": 89,
+    "hits": 0,
+    "note": "Bluesky answered 89/89, Reddit fallback 0/0, YouTube 6/6 (YouTube only after another source hit)"
    },
    {
     "source": "SerpApi Google Trends",
     "layer": "enrichment",
-    "status": "OK",
-    "checked": 1,
-    "answered": 1,
+    "status": "SKIPPED",
+    "checked": 0,
+    "answered": 0,
     "hits": 0,
     "note": "enrichment on WATCH finalists only; never blocks"
    },
    {
     "source": "yfinance Earnings",
     "layer": "finalists",
-    "status": "DATA_MISSING",
-    "checked": 1,
+    "status": "NOT_RUN",
+    "checked": 0,
     "answered": 0,
     "hits": 0,
-    "note": "DATA_MISSING: missing"
+    "note": ""
    }
   ],
   "alerts": [],
@@ -5392,22 +5254,12 @@
     }
    ]
   },
-  "watch_active": [
-   {
-    "ticker": "REVB.L",
-    "first_seen": "2026-12-06",
-    "last_seen": "2026-12-06",
-    "layer": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Revolution Forever Flawless Lace & Luster Eyeshadow Palette out 2 runs at 11.99",
-    "alerted_at": null,
-    "expires": "2026-12-20"
-   }
-  ],
+  "watch_active": [],
   "universe": {
-   "total": 102,
-   "uk": 17,
+   "total": 101,
+   "uk": 16,
    "us": 85,
-   "shopify": 13,
+   "shopify": 12,
    "config_revenue": [
     "ASC.L",
     "BAG.L",
@@ -5422,7 +5274,6 @@
     "NICL.L",
     "PFD.L",
     "PZC.L",
-    "REVB.L",
     "THG.L",
     "W7L.L",
     "WINE.L"
@@ -5433,7 +5284,7 @@
  },
  "serpapi": {
   "month": "2026-12",
-  "calls": 4,
+  "calls": 6,
   "monthly_cap": 100
  },
  "universe": {
@@ -5446,39 +5297,39 @@
  },
  "latest": {
   "date": "2026-12-06",
-  "run": "2026-12-06T1609",
-  "timestamp": "2026-12-06T16:09:20.589748+00:00",
+  "run": "2026-12-06T1824",
+  "timestamp": "2026-12-06T18:24:49.896606+00:00",
   "mode": "markers",
   "meta": {
-   "runtime_sec": 243,
+   "runtime_sec": 236,
    "soft_budget_minutes": 18,
    "dry_run": false,
-   "serpapi_credits_this_run": 1,
-   "serpapi_credits_this_month": 4,
+   "serpapi_credits_this_run": 2,
+   "serpapi_credits_this_month": 6,
    "ledger_summary": {},
-   "commerce_sources_ok": 280,
-   "marker_sources_ok": 2,
+   "commerce_sources_ok": 274,
+   "marker_sources_ok": 3,
    "source_status": {
     "arctic_shift": {
      "status": "SIGNAL",
-     "docs": 2652,
-     "marker_docs": 21,
+     "docs": 2643,
+     "marker_docs": 22,
      "reason": null
     },
     "google_news": {
      "status": "SIGNAL",
-     "docs": 540,
-     "marker_docs": 163,
+     "docs": 541,
+     "marker_docs": 159,
      "reason": null
     },
     "serpapi_reddit": {
-     "status": "DATA_MISSING",
-     "docs": 0,
-     "marker_docs": 0,
-     "reason": "candidate has not passed the priority gates"
+     "status": "SIGNAL",
+     "docs": 11,
+     "marker_docs": 9,
+     "reason": null
     }
    },
-   "docs_with_markers": 98,
+   "docs_with_markers": 107,
    "repeated_phrases": 5,
    "ledger_rows_added": 0
   },
@@ -5511,6 +5362,24 @@
   "exit_events": []
  },
  "history": [
+  {
+   "date": "2026-12-06",
+   "run": "2026-12-06T1824",
+   "timestamp": "2026-12-06T18:24:49.896606+00:00",
+   "mode": "markers",
+   "candidates": 0,
+   "top_score": null,
+   "alerts": 0,
+   "late": 0,
+   "retry": 0,
+   "commerce_found": 9,
+   "commerce_watch": 0,
+   "commerce_retry": 0,
+   "commerce_saved": 0,
+   "commerce_alerts": 0,
+   "exit_events": 0,
+   "runtime_sec": 236
+  },
   {
    "date": "2026-12-06",
    "run": "2026-12-06T1609",
