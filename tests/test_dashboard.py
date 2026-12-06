@@ -13,6 +13,7 @@ from scanner.config import ROOT, universe
 TODAY = date(2026, 12, 6)
 UNI = universe()
 TICKERS = [c["ticker"] for c in UNI]
+N, N_UK = len(TICKERS), sum(t.endswith(".L") for t in TICKERS)
 
 EARN_OK = {"status": "OK", "earnings_utc": "2027-01-11T21:00:00+00:00", "t48_exit_utc": "2027-01-08T21:00:00+00:00",
            "rolled_from_weekend": True, "source": "get_earnings_dates"}
@@ -74,6 +75,22 @@ def records() -> list[dict]:
                      layer_c={"status": "CONFIRMED", "positive_authors": 9, "negative_authors": 0},
                      revenue={"value": 10.6e9, "currency": "USD", "source": "SEC_VERIFIED", "value_usd": 10.6e9,
                               "band": "TOO_LARGE"}, outcome="REJECTED_SCALE: trailing revenue $10.6B too large to move"),
+        # free multi-source Layer B: news + social agree (no autocomplete) -> SPILLOVER; Trends enrichment skipped
+        "NICL.L": base("NICL.L", layer_b={"term": "Vimto", "geo": "GB", "prescreen": {"status": "WEAK", "matched": []},
+                                          "news": {"status": "SIGNAL", "outlets": 3, "negative": 0, "headlines": ["Vimto sold out"]},
+                                          "sources": {"autocomplete": "WEAK", "news": "SIGNAL", "social": "SIGNAL"},
+                                          "hits": ["news", "social"], "status": "SIGNAL", "min_sources": 2,
+                                          "reason": "2/3 free sources agree: news, social", "trends": None},
+                       layer_c={"status": "CONFIRMED", "positive_authors": 6, "negative_authors": 0, "brand": "Vimto",
+                                "sources": {"bluesky": "ok", "youtube": "ok"}},
+                       discovery="SPILLOVER", detail="'Vimto' GB 3 news outlets", lag=LAG_PASS,
+                       revenue={"value": 179e6, "currency": "GBP", "source": "CONFIG_ESTIMATE", "basis": "config",
+                                "value_usd": 232e6, "band": "HIGH"},
+                       earnings=EARN_OK, outcome="WATCH", alert=True, alert_skip=None,
+                       trends={"status": "SKIPPED", "term": "Vimto", "ratio": None, "reason": "serpapi: run cap of 3 reached",
+                               "spent": False},
+                       sizing={"status": "OK", "shares": 70, "price": 14.2, "currency": "GBP", "quoted_in": "GBp",
+                               "budget": 1000.0, "cost": 994.0, "note": "£1,000", "fx_source": None}),
         "HNST": base("HNST", layer_a={"status": "OK", "reason": None, "products": 204, "events": []}, outcome="NO_STOCKOUT"),
         "YETI": {"ticker": "YETI", "name": "YETI Holdings", "channel": "WHOLESALE_ONLY", "discovery": None,
                  "sources_ok": 0, "outcome": "NOT_CHECKED (time budget)"},
@@ -122,12 +139,12 @@ def write_run(d: Path, com: dict, day="2026-12-06", dry=False):
         default=str), encoding="utf-8")
 
 
-# ================================================================ serializer: all 36 tickers
-def test_universe_is_the_36_ticker_commerce_universe():
-    assert len(TICKERS) == 36 and sum(t.endswith(".L") for t in TICKERS) == 6
+# ================================================================ serializer: every universe ticker
+def test_universe_is_the_100_plus_ticker_commerce_universe():
+    assert N >= 100 and N_UK >= 15
 
 
-def test_payload_has_a_valid_card_for_every_one_of_the_36_tickers(data_dir):
+def test_payload_has_a_valid_card_for_every_universe_ticker(data_dir):
     write_run(data_dir, com_result())
     data = site.payload()
     assert dashboard.validate(data, set(TICKERS)) == []
@@ -135,13 +152,13 @@ def test_payload_has_a_valid_card_for_every_one_of_the_36_tickers(data_dir):
     back = json.loads(text)
     cards = back["commerce"]["cards"]
     assert sorted(c["ticker"] for c in cards) == sorted(TICKERS)
-    assert sum(back["commerce"]["counts"].values()) == 36
+    assert sum(back["commerce"]["counts"].values()) == N
     for c in cards:
         assert [g["name"] for g in c["gates"]] == list(dashboard.GATES)
         assert all(g["status"] in dashboard.GATE_STATUSES and g["summary"] for g in c["gates"])
         assert c["market"] == ("UK" if c["ticker"].endswith(".L") else "US")
     u = back["commerce"]["universe"]
-    assert (u["total"], u["us"], u["uk"]) == (36, 30, 6)
+    assert (u["total"], u["us"], u["uk"]) == (N, N - N_UK, N_UK)
     assert set(u["config_revenue"]) >= {"FEVR.L", "DOCS.L", "CARD.L", "W7L.L", "WINE.L", "REVB.L"}
     assert back["commerce"]["in_universe_not_in_run"] == [] and back["commerce"]["in_run_not_in_universe"] == []
 
@@ -238,9 +255,9 @@ def test_build_writes_strict_json_atomically_and_history_counts_commerce(data_di
     write_run(data_dir, com_result())
     path = site.build()
     data = json.loads(path.read_text(encoding="utf-8"))
-    assert data["commerce"]["date"] == "2026-12-06" and len(data["commerce"]["cards"]) == 36
+    assert data["commerce"]["date"] == "2026-12-06" and len(data["commerce"]["cards"]) == N
     h = data["history"][0]
-    assert (h["commerce_found"], h["commerce_watch"], h["commerce_retry"], h["commerce_alerts"]) == (5, 2, 1, 1)  # ELF, W7L.L, CROX, LULU, ODD
+    assert (h["commerce_found"], h["commerce_watch"], h["commerce_retry"], h["commerce_alerts"]) == (6, 3, 1, 2)  # ELF, W7L.L, NICL.L, CROX, LULU, ODD
     assert data["commerce"]["watch_active"][0]["ticker"] == "ELF" and data["commerce"]["watch_active"][0]["expires"] == "2026-12-20"
     assert data["rules"]["commerce"]["sizing"]["target_position_gbp"] == 1000
     assert not list(data_dir.glob("*.tmp")) and not list(data_dir.glob("tmp*"))
@@ -250,7 +267,7 @@ def test_site_check_validates_without_writing(data_dir, capsys):
     write_run(data_dir, com_result())
     assert cli.main(["site", "--check"]) == 0
     out = capsys.readouterr().out
-    assert "36 commerce cards" in out and "0 problem(s)" in out
+    assert f"{N} commerce cards" in out and "0 problem(s)" in out
     assert not (data_dir / "site.json").exists()
 
 
@@ -262,7 +279,7 @@ def test_site_check_fails_when_a_universe_ticker_has_no_card(data_dir, capsys):
 
 def test_dry_run_payload_uses_the_in_memory_result_and_writes_nothing(data_dir):
     data, problems = site.check(commerce_run=com_result())
-    assert problems == [] and data["commerce"]["dry_run"] is True and len(data["commerce"]["cards"]) == 36
+    assert problems == [] and data["commerce"]["dry_run"] is True and len(data["commerce"]["cards"]) == N
     assert not (data_dir / "site.json").exists()
 
 
@@ -295,10 +312,11 @@ def test_payload_source_status_is_the_commerce_sources_not_marker_sources(data_d
     write_run(data_dir, com_result())
     data = site.payload()
     names = [s["source"] for s in data["commerce"]["source_status"]]
-    assert names == ["Shopify DTC", "Google Autocomplete", "SerpApi Google Trends", "Bluesky / YouTube", "yfinance Earnings"]
+    assert names == ["Shopify DTC", "Google Autocomplete", "Google News RSS", "Bluesky / YouTube",
+                     "SerpApi Google Trends", "yfinance Earnings"]
     assert not {"arctic_shift", "google_news", "serpapi_reddit"} & set(names)
     data["commerce"]["source_status"] = data["commerce"]["source_status"][:2]
-    assert "source_status must list the 5 commerce sources in order" in dashboard.validate(data)
+    assert "source_status must list the 6 commerce sources in order" in dashboard.validate(data)
 
 
 def test_page_shows_commerce_source_table_and_only_a_line_for_marker_sources():
@@ -320,3 +338,42 @@ def test_no_workflow_runs_a_separate_legacy_marker_scan():
             yaml.safe_load((ROOT / ".github/workflows/daily-scan.yml").read_text(encoding="utf-8"))["jobs"]["scan"]["steps"]]
     scans = [r for r in runs if "python -m scanner" in r and "scanner site" not in r]
     assert len(scans) == 1 and "set -- scan" in scans[0]
+
+
+def test_free_source_watch_card_shows_sources_and_trends_as_enrichment(data_dir):
+    write_run(data_dir, com_result())
+    c = next(c for c in site.payload()["commerce"]["cards"] if c["ticker"] == "NICL.L")
+    assert c["verdict"] == "WATCH" and c["free_sources"] == ["news", "social"]
+    gb = c["gates"][1]
+    assert gb["status"] == "PASS" and "2/3 free sources agree" in gb["summary"]
+    assert "Trends enrichment SKIPPED" in gb["summary"]
+    assert c["trends"]["status"] == "SKIPPED"
+
+
+def test_twice_daily_run_files_sort_newest_first_and_history_keeps_the_date(data_dir):
+    """Run files are YYYY-MM-DDTHHMM.json (11:00 and 18:00 UTC); legacy YYYY-MM-DD.json still read."""
+    write_run(data_dir, com_result(), day="2026-12-05")
+    write_run(data_dir, com_result(), day="2026-12-06T1100")
+    write_run(data_dir, com_result(), day="2026-12-06T1800")
+    data = site.payload()
+    assert [h["run"] for h in data["history"]] == ["2026-12-06T1800", "2026-12-06T1100", "2026-12-05"]
+    assert [h["date"] for h in data["history"]] == ["2026-12-06", "2026-12-06", "2026-12-05"]
+    assert data["commerce"]["date"] == "2026-12-06"
+
+
+def test_write_markers_names_run_files_by_time_so_two_runs_a_day_both_survive(monkeypatch, data_dir):
+    tmp_path = data_dir  # write_markers also rebuilds site.json: data_dir keeps that out of the repo
+    from datetime import datetime, timezone
+    from scanner import report
+    monkeypatch.setattr(report, "DATA_DIR", tmp_path)
+    for hh in (11, 18):
+        monkeypatch.setattr(report, "_now", lambda hh=hh: datetime(2026, 12, 6, hh, 0, tzinfo=timezone.utc))
+        report.write_markers({"hits": [], "docs_with_markers": 0, "source_status": {}, "dropped_low": [],
+                              "unmatched_top": [], "repeated_phrases": []}, [], [], [], {"runtime_sec": 1}, commerce=None)
+    assert sorted(p.name for p in (tmp_path / "runs").glob("*.json")) == ["2026-12-06T1100.json", "2026-12-06T1800.json"]
+
+
+def test_workflow_runs_twice_daily():
+    wf = yaml.safe_load((ROOT / ".github/workflows/daily-scan.yml").read_text(encoding="utf-8"))
+    on = wf.get("on") or wf.get(True)
+    assert [s["cron"] for s in on["schedule"]] == ["0 11 * * *", "0 18 * * *"]

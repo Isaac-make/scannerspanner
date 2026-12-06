@@ -1,7 +1,8 @@
 """Layer C (social spillover safety net).
 
-Used (a) to confirm WATCH finalists from Layers A/B and (b) as a secondary radar for
-INVENTORY_UNAVAILABLE names when the SerpApi budget is exhausted.
+Used (a) as one of the three free Layer B sources for every wholesale / blocked-DTC ticker
+(Bluesky always; YouTube only once another free source has hit, to stay inside its quota) and
+(b) to confirm Layer A (DTC stockout) finalists.
 
 Counts UNIQUE authors (Bluesky DIDs, YouTube channel ids) whose recent posts pair the brand
 with buying / restock language, and discards the name when the chatter is about recalls,
@@ -101,8 +102,11 @@ def youtube(brand: str, days: int, get: Callable = http.get) -> Optional[list[di
 def layer_c(company: dict, cfg: dict, get: Callable = http.get) -> dict:
     brand = (company.get("search_terms") or company.get("brands") or [company["name"]])[0]
     days = cfg.get("window_days", 14)
-    sources = {"bluesky": bluesky(brand, days, get=get), "youtube": youtube(brand, days, get=get)}
+    use_yt = cfg.get("youtube", True)  # Layer B passes False until another free source has hit
+    sources = {"bluesky": bluesky(brand, days, get=get), "youtube": youtube(brand, days, get=get) if use_yt else None}
     ok = [p for p in sources.values() if p is not None]
     posts = None if not ok else [x for p in ok for x in p]
     v = verdict(posts, brand, cfg.get("min_unique_authors", 5), cfg.get("negative_share", 0.3))
-    return {**v, "brand": brand, "sources": {k: ("ok" if p is not None else DATA_MISSING) for k, p in sources.items()}}
+    return {**v, "brand": brand,
+            "sources": {k: ("ok" if p is not None else ("NOT_RUN" if k == "youtube" and not use_yt else DATA_MISSING))
+                        for k, p in sources.items()}}

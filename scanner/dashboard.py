@@ -3,13 +3,14 @@
 Every ticker in the latest run becomes one card with five gate bars, in ladder order:
 
   1. Layer A · Shopify / DTC        storefront stockout held 2+ runs at a firm price
-  2. Layer B · Search                autocomplete pre-screen, then SerpApi 7-day Google Trends
+  2. Layer B · Search                free: autocomplete + Google News RSS + Bluesky/YouTube, >= 2 agree
+                                    (SerpApi Trends is shown here as enrichment on WATCH finalists)
   3. Layer C · Social / recall       unique buyers vs recall / delay / discontinued chatter
   4. Wall Street lag & revenue scale muted 30-day price/volume, thin news, revenue band + source tag
   5. Earnings countdown              next report and the T-48h exit (rolled back off weekends)
 
 Gate status -> bar colour on the page: PASS green, FAIL red; WATCH, DATA_MISSING,
-INVENTORY_UNAVAILABLE and SKIPPED (pre-screen hit waiting for a Trends credit) amber;
+INVENTORY_UNAVAILABLE and SKIPPED (legacy runs: pre-screen hit waiting for a Trends credit) amber;
 NOT_RUN grey (the ladder never got that far, or the layer doesn't apply).
 """
 from __future__ import annotations
@@ -58,11 +59,39 @@ def gate_a(r: dict) -> dict:
     return _g(0, "INVENTORY_UNAVAILABLE", f"Store unreadable ({a.get('reason') or 'unknown'}); routed to Layer B.")
 
 
+def _trends_note(r: dict) -> str:
+    t = r.get("trends")
+    if not t:
+        return ""
+    if t.get("status") in ("SIGNAL", "WEAK"):
+        return f" · Trends enrichment {t['status']} ×{t.get('ratio')}"
+    return f" · Trends enrichment {t.get('status')} ({t.get('reason')})"
+
+
+def gate_b_free(r: dict, b: dict) -> dict:
+    """Layer B on the free multi-source design (records that carry `sources`)."""
+    term, geo, srcs, hits = b.get("term"), b.get("geo"), b.get("sources") or {}, b.get("hits") or []
+    pre, nw = b.get("prescreen") or {}, b.get("news") or {}
+    parts = [f"autocomplete {srcs.get('autocomplete')}" + (f" ({'; '.join(pre.get('matched', [])[:1])})" if pre.get("matched") else ""),
+             f"news {srcs.get('news')} ({nw.get('outlets', 0)} outlets)", f"social {srcs.get('social')}"]
+    text = f"'{term}' {geo}: " + " · ".join(parts) + _trends_note(r)
+    st = b.get("status")
+    if st == "SIGNAL":
+        return _g(1, "PASS", f"{len(hits)}/3 free sources agree. {text}")
+    if st == "NEGATIVE":
+        return _g(1, "FAIL", f"Recall / delay chatter. {text}")
+    if st == "DATA_MISSING":
+        return _g(1, "DATA_MISSING", f"No free source answered. {text}")
+    return _g(1, "FAIL", f"{len(hits)}/3 free sources (needs {b.get('min_sources', 2)}). {text}")
+
+
 def gate_b(r: dict, surge_ratio: float = 2.0) -> dict:
     b = r.get("layer_b")
     if not b:
         why = "Not needed: found by Layer A." if r.get("discovery") == "DTC_STOCKOUT" else "Not reached on this run."
-        return _g(1, "NOT_RUN", why)
+        return _g(1, "NOT_RUN", why + _trends_note(r))
+    if "sources" in b:
+        return gate_b_free(r, b)
     term, geo = b.get("term"), b.get("geo")
     pre = b.get("prescreen") or {}
     matched = "; ".join((pre.get("matched") or [])[:2])
@@ -85,7 +114,7 @@ def gate_b(r: dict, surge_ratio: float = 2.0) -> dict:
 def gate_c(r: dict) -> dict:
     c = r.get("layer_c")
     if not c:
-        return _g(2, "NOT_RUN", "Runs for finalists, or as the radar when a store is blocked and no Trends credit is left.")
+        return _g(2, "NOT_RUN", "Runs with Layer B for every wholesale / blocked-DTC name, and for Layer A finalists.")
     pos, neg = c.get("positive_authors", 0), c.get("negative_authors", 0)
     st = c.get("status")
     if st == "CONFIRMED":
@@ -174,6 +203,8 @@ def card(r: dict, company: Optional[dict] = None, surge_ratio: float = 2.0) -> d
         "channel": r.get("channel"), "currency": co.get("currency"),
         "verdict": verdict(r), "reject_reason": reject_reason(r),
         "credit_saved": (r.get("layer_b") or {}).get("status") == "NOT_SPENT",
+        "free_sources": (r.get("layer_b") or {}).get("hits"),
+        "trends": r.get("trends"),
         "discovery": r.get("discovery"), "detail": r.get("detail"),
         "outcome": r.get("outcome"), "gates": gates,
         "first_issue": next((g["name"] for g in gates if g["status"] not in ("PASS", "NOT_RUN")), None),
@@ -188,7 +219,8 @@ def card(r: dict, company: Optional[dict] = None, surge_ratio: float = 2.0) -> d
     })
 
 
-SOURCES = ("Shopify DTC", "Google Autocomplete", "SerpApi Google Trends", "Bluesky / YouTube", "yfinance Earnings")
+SOURCES = ("Shopify DTC", "Google Autocomplete", "Google News RSS", "Bluesky / YouTube",
+           "SerpApi Google Trends", "yfinance Earnings")
 SOURCE_STATUSES = ("SIGNAL", "OK", "PARTIAL", "SKIPPED", "DATA_MISSING", "NOT_RUN")
 
 
@@ -224,6 +256,31 @@ def commerce_sources(records: list[dict]) -> list[dict]:
     pre = [(r["layer_b"].get("prescreen") or {}).get("status") for r in lb]
     out.append(_src("Google Autocomplete", "B (free)", len(lb), sum(s not in (None, "DATA_MISSING") for s in pre),
                     sum(s == "SIGNAL" for s in pre)))
+    nw = [r["layer_b"]["news"] for r in lb if r["layer_b"].get("news")]
+    out.append(_src("Google News RSS", "B (free)", len(nw), sum(n.get("status") != "DATA_MISSING" for n in nw),
+                    sum(n.get("status") == "SIGNAL" for n in nw),
+                    f"{sum(n.get('status') == 'NEGATIVE' for n in nw)} with recall / delay headlines"
+                    if any(n.get("status") == "NEGATIVE" for n in nw) else ""))
+
+    lc = [r["layer_c"] for r in recs if r.get("layer_c")]
+    per = {k: sum((c.get("sources") or {}).get(k) == "ok" for c in lc) for k in ("bluesky", "youtube")}
+    yt_run = sum((c.get("sources") or {}).get("youtube") != "NOT_RUN" for c in lc)
+    out.append(_src("Bluesky / YouTube", "B (free) + C", len(lc), sum(c.get("status") != "DATA_MISSING" for c in lc),
+                    sum(c.get("status") == "CONFIRMED" for c in lc),
+                    f"Bluesky answered {per['bluesky']}/{len(lc)}, YouTube {per['youtube']}/{yt_run} "
+                    f"(YouTube only after another source hit)" if lc else ""))
+
+    enr = [r["trends"] for r in recs if r.get("trends")]
+    if enr or any("sources" in r["layer_b"] for r in lb):  # free-source design: Trends is enrichment on WATCH only
+        skipped_e = [t for t in enr if t.get("status") == "SKIPPED"]
+        note = "enrichment on WATCH finalists only; never blocks" + (
+            f"; {len(skipped_e)} not enriched ({skipped_e[0].get('reason')})" if skipped_e else "")
+        ran = [t for t in enr if t.get("status") != "SKIPPED"]
+        out.append(_src("SerpApi Google Trends", "enrichment", len(ran),
+                        sum(t.get("status") in ("SIGNAL", "WEAK") for t in ran),
+                        sum(t.get("status") == "SIGNAL" for t in ran), note, waiting=note))
+        _earnings(out, recs)
+        return out
 
     paid = [r for r in lb if r["layer_b"].get("trends") is not None
             or (r["layer_b"].get("status") == "DATA_MISSING" and (r["layer_b"].get("prescreen") or {}).get("status") == "SIGNAL")]
@@ -232,20 +289,19 @@ def commerce_sources(records: list[dict]) -> list[dict]:
     why = skipped[0]["layer_b"].get("reason") if skipped else None
     note = "; ".join(x for x in (f"{len(skipped)} waiting ({why})" if skipped else "",
                                  f"{len(saved)} rejected before Trends, no credit spent" if saved else "") if x)
-    out.append(_src("SerpApi Google Trends", "B (paid)", len(paid), sum(r["layer_b"].get("trends") is not None for r in paid),
-                    sum(r["layer_b"].get("status") == "SIGNAL" for r in paid), note, waiting=note or None))
+    out.append(_src("SerpApi Google Trends", "B (paid, legacy run)", len(paid),
+                    sum(r["layer_b"].get("trends") is not None for r in paid),
+                    sum(r["layer_b"].get("status") == "SIGNAL" for r in paid), note,
+                    waiting=note or "enrichment on WATCH finalists only; no finalist this run"))
+    _earnings(out, recs)
+    return out
 
-    lc = [r["layer_c"] for r in recs if r.get("layer_c")]
-    per = {k: sum((c.get("sources") or {}).get(k) == "ok" for c in lc) for k in ("bluesky", "youtube")}
-    out.append(_src("Bluesky / YouTube", "C", len(lc), sum(c.get("status") != "DATA_MISSING" for c in lc),
-                    sum(c.get("status") == "CONFIRMED" for c in lc),
-                    f"Bluesky answered {per['bluesky']}/{len(lc)}, YouTube {per['youtube']}/{len(lc)}" if lc else ""))
 
+def _earnings(out: list, recs: list[dict]) -> None:
     ev = [r["earnings"] for r in recs if r.get("earnings")]
     reasons = sorted({str(e.get("reason")) for e in ev if e.get("status") != "OK"})
     out.append(_src("yfinance Earnings", "finalists", len(ev), sum(e.get("status") == "OK" for e in ev), 0,
                     ("DATA_MISSING: " + ", ".join(reasons)) if reasons else ""))
-    return out
 
 
 def watch_list(st: dict, today: date, ttl_days: int) -> list[dict]:
@@ -335,7 +391,7 @@ def validate(payload: dict, expected_tickers: Optional[set] = None) -> list[str]
                 errs.append(f"{t}: WATCH card without sizing")
     srcs = com.get("source_status") or []
     if [s.get("source") for s in srcs] != list(SOURCES):
-        errs.append("source_status must list the 5 commerce sources in order")
+        errs.append("source_status must list the 6 commerce sources in order")
     for s in srcs:
         if s.get("status") not in SOURCE_STATUSES:
             errs.append(f"source {s.get('source')!r} has unknown status {s.get('status')!r}")

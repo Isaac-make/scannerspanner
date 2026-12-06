@@ -201,7 +201,7 @@ const VERDICT = {
   LATE_ENTRY: ["warn", "Late entry"], REJECTED: ["flat", "Rejected"],
   DATA_UNAVAILABLE_RETRY: ["warn", "Retry queued"],
   // commerce ladder
-  WATCH: ["warn", "WATCH"], RETRY: ["warn", "Retry: Trends credit"], INVENTORY_UNAVAILABLE: ["warn", "Store unreadable"],
+  WATCH: ["warn", "WATCH"], RETRY: ["warn", "Waiting (old Trends queue)"], INVENTORY_UNAVAILABLE: ["warn", "Store unreadable"],
   DATA_MISSING: ["warn", "Data missing"], NO_SIGNAL: ["flat", "No signal"], NOT_CHECKED: ["flat", "Not checked"],
 };
 const ICON = { PASS: "✓", FAIL: "✕", NO_DATA: "?", DATA_UNAVAILABLE_RETRY: "↻",
@@ -249,7 +249,7 @@ function comTile(c, i) {
   return `<button class="tile" data-src="com" data-i="${i}">
     <div class="tile-top"><span class="tile-name">${esc(c.ticker)}</span>${badge(c.verdict)}</div>
     <div class="tile-val" title="${esc(val)}">${esc(val)}</div>
-    <div class="tile-note">${esc(c.name)} · ${c.market === "UK" ? "LSE · GBp" : "US · USD"} · ${c.channel === "SHOPIFY" ? "Shopify" : "wholesale"}${c.credit_saved ? " · no credit spent" : ""}</div>
+    <div class="tile-note">${esc(c.name)} · ${c.market === "UK" ? "LSE · GBp" : "US · USD"} · ${c.channel === "SHOPIFY" ? "Shopify" : "wholesale"}${c.credit_saved ? " · no credit spent" : ""}${(c.free_sources || []).length ? ` · ${c.free_sources.length}/3 free sources` : ""}${c.trends && c.trends.status === "SIGNAL" ? ` · Trends ×${c.trends.ratio}` : ""}</div>
     <div class="pips">${(c.gates || []).map(g => `<i class="${esc(g.status)}" title="${esc(g.name)}: ${esc(g.status)}"></i>`).join("")}</div>
   </button>`;
 }
@@ -346,11 +346,11 @@ const R = {
     if (D.commerce) return R.commerce() + (D.latest && D.latest.mode === "markers" ? R.markers(true) : "");
     if (D.latest && D.latest.mode === "markers") return R.markers();
     if (D.latest && D.latest.mode === "rank") return head("Today", "The tag ranker has been retired.") +
-      empty("Waiting for the first marker scan", "The daily run now scans posts for buying-intent markers. Results appear here after the next 11:00 UTC run.",
+      empty("Waiting for the first marker scan", "The daily run now scans posts for buying-intent markers. Results appear here after the next run (11:00 or 18:00 UTC).",
         `<a class="btn primary" href="${wf("daily-scan.yml")}" target="_blank" rel="noopener">Run a scan on GitHub</a>`);
     const L = D.latest, h = D.history || [];
     if (!L) return head("Today", "Daily scan of every consumer stock on NASDAQ, NYSE and the LSE.") +
-      empty("No scan has run yet", "The daily scan runs at 11:00 UTC. You can also start one by hand.",
+      empty("No scan has run yet", "The scan runs twice a day, at 11:00 and 18:00 UTC. You can also start one by hand.",
         `<a class="btn primary" href="${wf("daily-scan.yml")}" target="_blank" rel="noopener">Run a scan on GitHub</a>`) + R.backtestsPreview();
     const evs = L.evaluations || [];
     const alerts = evs.filter(e => e.verdict === "UNDENIABLE" || e.verdict === "CONTRARIAN_TURNAROUND");
@@ -404,7 +404,7 @@ const R = {
         <div class="bars-cap">Names found or waiting per day · white = WATCH day</div></div></section>
       <div class="grid g4">
         ${kpi("Signals", watch.length, (C.alerts || []).length ? `${C.alerts.length} pushed to your phone` : "WATCH finalists this run")}
-        ${kpi("WATCH / retry queue", `${active.length} / ${n.RETRY || 0}`, `Active WATCH (${D.rules.commerce.watch_ttl_days}-day TTL) / search hits waiting for a Trends credit`)}
+        ${kpi("Active WATCH", active.length, `${D.rules.commerce.watch_ttl_days}-day TTL · every ticker checked every run, nothing queued${n.RETRY ? ` · ${n.RETRY} from the old Trends queue` : ""}`)}
         ${kpi("Paper ledger", lg.total ?? 0, comRows.length ? `${comRows.length} commerce row(s) shown` : "No commerce rows yet")}
         ${kpi("Positions", (D.positions || []).length, ((D.latest || {}).exit_events || []).length ? `${D.latest.exit_events.length} exit alert(s)` : "No exit alerts")}
       </div>
@@ -519,8 +519,8 @@ const R = {
   history() {
     const h = D.history || [];
     return head("History", "One row per daily scan.") + (h.length ? `<div class="card"><div class="tscroll"><table>
-      <tr><th>Date</th><th>Commerce found</th><th>WATCH</th><th>Trends retry</th><th>Credits saved</th><th>Marker hits</th><th>Signals</th><th>Late</th><th>Missing / retry</th><th>Exit alerts</th><th>Run time</th></tr>
-      ${h.map(r => `<tr><td><a href="${GH}/blob/HEAD/data/runs/${esc(r.date)}.json" target="_blank" rel="noopener">${fdate(r.date)}</a></td>
+      <tr><th>Date</th><th>Commerce found</th><th>WATCH</th><th>Old Trends queue</th><th>Credits saved</th><th>Marker hits</th><th>Signals</th><th>Late</th><th>Missing / retry</th><th>Exit alerts</th><th>Run time</th></tr>
+      ${h.map(r => `<tr><td><a href="${GH}/blob/HEAD/data/runs/${esc(r.run || r.date)}.json" target="_blank" rel="noopener">${fdate(r.date)}</a></td>
         <td>${r.commerce_found ?? "—"}</td><td>${r.commerce_watch ? `<span class="badge warn">${r.commerce_watch}</span>` : r.commerce_watch ?? "—"}</td><td>${r.commerce_retry ?? "—"}</td><td>${r.commerce_saved ?? "—"}</td><td>${r.candidates}</td>
         <td>${r.alerts ? `<span class="badge up">${r.alerts}</span>` : "0"}</td><td>${r.late ?? "—"}</td><td>${r.retry ?? "—"}</td><td>${r.exit_events}</td>
         <td class="hint">${r.runtime_sec ? Math.round(r.runtime_sec / 60) + " min" : "—"}</td></tr>`).join("")}</table></div></div>`
@@ -552,15 +552,16 @@ const R = {
     ];
     const c = r.commerce, bands = (c.revenue.bands || []).map(b => `${b.band} ≤ $${b.max_usd >= 1e9 ? b.max_usd / 1e9 + "B" : b.max_usd / 1e6 + "M"}`).join(", ");
     const com = [
-      ["Order of a run (11:00 UTC)", `Config check of config/universe.yaml before any network call (a bad file stops the run, exits 2 and sends one ping), then exit checks on positions, then the commerce ladder for up to ${c.budget_minutes} minutes over every ticker (late ones are NOT_CHECKED, never dropped), then the marker scan.`],
+      ["Order of a run (11:00 and 18:00 UTC)", `Config check of config/universe.yaml before any network call (a bad file stops the run, exits 2 and sends one ping), then exit checks on positions, then the commerce ladder over every ticker for up to ${c.budget_minutes} minutes, ${c.workers || 1} tickers at a time (late ones are NOT_CHECKED, never dropped), then the marker scan.`],
       ["Layer A · Shopify / DTC", `channel SHOPIFY: /products.json (max ${c.shopify.max_pages} pages × ${c.shopify.page_limit}) or hero /products/&lt;handle&gt;.js. A whole product or hero variant must stay sold out ${c.shopify.min_runs_out}+ runs at a firm price (no markdown vs compare-at, no price cut). An unreadable store is INVENTORY_UNAVAILABLE (amber) and goes on to Layer B.`],
-      ["Layer B · Search", `WHOLESALE_ONLY and unreadable stores: free Google Autocomplete pre-screen (restock / sold out / where to buy / near me), then SerpApi Google Trends “now 7-d”, geo GB for London listings and US otherwise. Surge = last day ≥ ${c.search.surge_ratio}× the start of the week and ≥ ${c.search.min_recent}/100. Before a credit is spent, each hit takes the free checks below (30-day price/volume, then revenue scale): a stock that already ran or a company too big to move is rejected on the spot, with no credit spent and no place in the queue. At most ${r.serpapi_per_run} credits per run and ${r.serpapi_per_month} a month go to the survivors, least recently checked first; the rest wait in the retry queue.`],
-      ["Layer C · Social / recall", `Bluesky + YouTube, ${c.social.window_days} days: ≥ ${c.social.min_unique_authors} independent buyers confirms (or finds a blocked store's names as SPILLOVER). Recall, shipping-delay or discontinued chatter from ≥ ${Math.round(100 * c.social.negative_share)}% of authors rejects.`],
+      ["Layer B · Free demand sources", `Every WHOLESALE_ONLY ticker and every unreadable store, on every run, from free sources only: Google Autocomplete (restock / sold out / where to buy / near me suggestions), Google News RSS (≥ ${c.demand.news_min_outlets} publishers with sold-out / restock / shortage / viral headlines in ${c.demand.news_days} days) and Bluesky / YouTube unique buyers (YouTube only once another source has hit, to stay inside its quota). ≥ ${c.demand.min_sources} of the 3 agreeing is a discovery: SEARCH_SURGE when autocomplete is one of them, SPILLOVER otherwise. Geo GB for London listings, US otherwise. Nothing waits for a paid credit.`],
+      ["Layer C · Social / recall", `Bluesky + YouTube, ${c.social.window_days} days: ≥ ${c.social.min_unique_authors} independent buyers confirms. Recall, shipping-delay or discontinued chatter from ≥ ${Math.round(100 * c.social.negative_share)}% of authors (or of news publishers) rejects. Layer B names carry this check already; Layer A stockouts get it as finalists.`],
+      ["SerpApi Google Trends · enrichment", `Only after a name is WATCH: SerpApi “now 7-d” for at most ${r.serpapi_per_run} WATCH finalists a run and ${r.serpapi_per_month} a month, least recently checked first. A surge (last day ≥ ${c.search.surge_ratio}× the start of the week and ≥ ${c.search.min_recent}/100) ranks the finalist higher. It never blocks, rejects or delays a WATCH.`],
       ["Wall Street lag", `30-day return ≤ +${c.lag.max_move_30d_pct}% (upside only: a run-up above that is “Price already ran up”; flat or pulled-back stocks pass) and volume ≤ ${c.lag.max_volume_ratio}× the prior 60 days, then ≤ ${c.lag.max_mainstream_stories} mainstream finance story in 30 days. Missing price or news is DATA_MISSING (amber), not a rejection.`],
       ["Revenue scale", `SEC_VERIFIED: US filers from SEC companyfacts (USD, latest 10-K or 4 newer non-overlapping quarters, filed within ${Math.round(c.revenue.max_age_days / 30.4)} months). CONFIG_ESTIMATE: London listings and foreign filers use trailing revenue from config/universe.yaml${(D.commerce && D.commerce.universe) ? ` (${D.commerce.universe.config_revenue.length} tickers: ${esc(D.commerce.universe.config_revenue.join(", "))})` : ""}. Bands: ${bands}; above that TOO_LARGE is rejected.`],
       ["Earnings countdown · T-48h exit", "Next report from yfinance, normalised to UTC. The planned exit is 48 hours before it, moved back to Friday if that lands on a weekend. Missing, past or ambiguous dates are DATA_MISSING."],
       ["Sizing", `£${c.sizing.target_position_gbp.toLocaleString()} per WATCH. UK listings quote in pence (GBp / GBX), so the price is divided by 100 and sized in pounds; US listings convert the £ target to dollars at the live GBPUSD=X rate (fallback ${c.sizing.fallback_gbpusd}).`],
-      ["WATCH and pushes", `A finalist becomes WATCH and is pushed once (ticker, layer, revenue band + source tag, earnings and T-48h exit, target shares). Social-UNCONFIRMED names are watched, not pushed. Entries are pruned ${c.watch_ttl_days} days after first seen.`],
+      ["WATCH and pushes", `A finalist becomes WATCH and is pushed once (ticker, layer, revenue band + source tag, earnings and T-48h exit, target shares, Trends enrichment). Layer B names are pushed on ≥ ${c.demand.min_sources} agreeing free sources; a Layer A stockout with social UNCONFIRMED is watched, not pushed. Entries are pruned ${c.watch_ttl_days} days after first seen.`],
     ];
     return head("Rules", "How the daily commerce-first scan, the marker pass and the position exits work.") +
       `<div class="section-head" style="margin-top:0"><h3>Commerce-first ladder (runs first)</h3></div>` +
@@ -569,7 +570,7 @@ const R = {
       `<div class="card">${rankRows.map(([t, s], i) => `<div class="rule"><span class="n">${i + 1}</span><div><b>${t}</b><span>${s}</span></div></div>`).join("")}</div>` +
       `<div class="section-head"><h3>Gate check used by Check a product</h3></div>` +
       `<div class="card">${rows.map(([t, s], i) => `<div class="rule"><span class="n">${i + 1}</span><div><b>${t}</b><span>${s}</span></div></div>`).join("")}</div>` +
-      (D.serpapi ? `<p class="hint" style="margin-top:14px">SerpApi credits: ${D.serpapi.calls} of ${D.serpapi.monthly_cap} used in ${esc(D.serpapi.month)} · at most ${r.serpapi_per_run} per run, only for names that already passed the free autocomplete pre-screen.</p>` : "") +
+      (D.serpapi ? `<p class="hint" style="margin-top:14px">SerpApi credits: ${D.serpapi.calls} of ${D.serpapi.monthly_cap} used in ${esc(D.serpapi.month)} · at most ${r.serpapi_per_run} per run, only as enrichment on WATCH finalists (never a gate).</p>` : "") +
       (u ? `<p class="hint" style="margin-top:14px">Universe: ${u.count} consumer stocks (${Object.entries(u.by_region || {}).map(([k, v]) => `${v} ${k}`).join(", ")}), rebuilt ${fdate(u.built)}.</p>` : "") +
       `<p class="hint">Thresholds live in <a href="${GH}/blob/HEAD/config/settings.yaml" target="_blank" rel="noopener">config/settings.yaml</a>.</p>`;
   },

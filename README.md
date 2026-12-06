@@ -1,18 +1,18 @@
 # scannerspanner: Social Arbitrage Stock Scanner
 
-A daily GitHub Action (11:00 UTC) that reads free text sources for **buying-intent markers** ("sold out", "restock", "switched to", "worth the hype", "obsessed"), pulls out the product and brand phrases that repeat across several posts, matches them to the companies in [`config/universe.yaml`](config/universe.yaml), and logs every match to a **paper ledger** so its 30/60/90-day results can be checked. It pings you via ntfy only for new **high-confidence** hits that have price data. It also watches the positions you hold and sends stop, trim and exit alerts.
+A GitHub Action that runs twice a day (11:00 and 18:00 UTC) and reads free text sources for **buying-intent markers** ("sold out", "restock", "switched to", "worth the hype", "obsessed"), pulls out the product and brand phrases that repeat across several posts, matches them to the companies in [`config/universe.yaml`](config/universe.yaml), and logs every match to a **paper ledger** so its 30/60/90-day results can be checked. It pings you via ntfy only for new **high-confidence** hits that have price data. It also watches the positions you hold and sends stop, trim and exit alerts.
 
 > **Not investment advice.** This is a research filter. Free data sources are imperfect, and a repeated phrase is not the same as "will go up". Do your own work before you trade.
 
 ---
 
-## The daily scan: commerce ladder first, then markers
+## The scan (11:00 and 18:00 UTC): commerce ladder first, then markers
 
-Order of a run (11:00 UTC, target under 12 minutes):
-0. **Config check.** `config/universe.yaml` is validated before any network call: missing `ticker` / `name` / `relationship` / `currency` / `channel`, an unknown channel mode, an unknown currency code, a London listing not quoted in GBP/GBp/GBX, or a `SHOPIFY` entry without a bare `shop_domain` stops the run with every problem listed (exit code 2).
+Order of a run (target under 25 minutes; the job times out at 30):
+0. **Config check.** `config/universe.yaml` is validated before any network call: missing `ticker` / `name` / `relationship` / `currency` / `channel` / `geo`, an unknown channel mode, a London listing without `trailing_revenue` in GBP and its `trailing_revenue_as_of`, an unknown currency code, a London listing not quoted in GBP/GBp/GBX, or a `SHOPIFY` entry without a bare `shop_domain` stops the run with every problem listed (exit code 2).
 1. **Positions** (exit rules below).
-2. **Commerce ladder** over every ticker in `config/universe.yaml` (up to `commerce.budget_minutes`, 5; tickers left after that are recorded `NOT_CHECKED`, never dropped).
-3. **Marker scan** (below) until minute 9.
+2. **Commerce ladder** over every ticker in `config/universe.yaml` (102 tickers: 85 US, 17 London; 4 at a time, up to `commerce.budget_minutes`, 12; tickers left after that are recorded `NOT_CHECKED`, never dropped).
+3. **Marker scan** (below) until minute 18.
 4. Paper ledger, run file, pushes.
 
 ### Commerce ladder (no ticker is dropped silently)
@@ -20,20 +20,21 @@ Order of a run (11:00 UTC, target under 12 minutes):
 |---|---|---|---|
 | A | `channel: SHOPIFY` | `https://<shop_domain>/products.json?limit=250` (hard cap 10 pages / 2,500 products), or `/products/<handle>.js` for `hero_handles`, with browser-like headers and capped retry on 429/5xx. A stockout must last **2+ runs** at a **firm price**: no markdown against `compare_at_price` and no price cut since it went out. Whole products count only if changed in the last 14 days (dead listings ignored); single variants count for hero products. | `DTC_STOCKOUT` |
 | A→B | store unreadable | Non-200, HTML / non-JSON, bot wall (401/403/429/430/503, captcha pages) or JSON that isn't Shopify → `INVENTORY_UNAVAILABLE` with the reason, and the ticker goes on to Layer B. | |
-| B | `WHOLESALE_ONLY` + routed | Google Autocomplete (`complete/search?client=firefox`) is a **free pre-screen only**: a suggestion pairing the brand with restock / sold out / where to buy / near me … earns one SerpApi `engine=google_trends`, `date="now 7-d"`, `geo="GB"` for `.L` listings and `geo="US"` otherwise. Surge = last day ≥ 2× the first three days and ≥ 30/100. SerpApi spend is capped at **3 per run / 100 per month**, counted as a `YYYY-MM` entry in `data/state.json` (shared with the marker scan). No pytrends. | `SEARCH_SURGE` |
-| C | radar + confirmation | Bluesky public search + YouTube (with `YOUTUBE_API_KEY`) unique authors in 14 days. Radar: an `INVENTORY_UNAVAILABLE` name whose SerpApi call couldn't be made (budget gone) is found here if ≥ 5 independent authors post restock / buying language. Confirmation: every finalist is re-checked; recall / shipping-delay / discontinued chatter (≥ 30% of authors, ≥ 2) discards it. | `SPILLOVER` |
+| B | `WHOLESALE_ONLY` + routed | **Every ticker, every run, free sources only** (`scanner/commerce/demand.py`): (1) Google Autocomplete (`complete/search?client=firefox`): a suggestion pairing the brand with restock / sold out / where to buy / near me …; (2) Google News RSS (`news.google.com/rss/search`), last 7 days: ≥ 2 unique publishers with sold-out / restock / shortage / viral headlines; (3) Bluesky public search + YouTube unique buyers (YouTube, 100 quota units a search, only once (1) or (2) hit). `geo="GB"` for `.L` listings, `"US"` otherwise. **≥ 2 of 3 agreeing** is a discovery; recall / delay headlines or posts reject it. Nothing waits for SerpApi. | `SEARCH_SURGE` (autocomplete among the hits) or `SPILLOVER` |
+| C | confirmation | Bluesky + YouTube (with `YOUTUBE_API_KEY`) unique authors in 14 days for Layer A finalists (Layer B names already carry it). Recall / shipping-delay / discontinued chatter (≥ 30% of authors, ≥ 2) discards it. | |
+| Trends | WATCH finalists only | SerpApi `engine=google_trends`, `date="now 7-d"`: **enrichment, not a gate.** At most 3 finalists per run / 100 per month (counted as a `YYYY-MM` entry in `data/state.json`), least recently checked first. A surge (last day ≥ 2× the first three days and ≥ 30/100) ranks a WATCH higher and is named in the push; a missing credit changes nothing. | |
 
 Finalists then pass, in order:
-1. **Wall Street lag:** 30-day return ≤ +15% (upside only: flat or pulled-back stocks pass; a run-up above +15% is rejected as "price already ran up") and 30-day volume ≤ 1.8× the prior 60 days. Autocomplete hits take this check, then the revenue band, before any SerpApi credit is spent; only then thin news (≤ 1 distinct mainstream finance story in 30 days). Missing price or news data is flagged `DATA_MISSING`, not a rejection.
+1. **Wall Street lag:** 30-day return ≤ +15% (upside only: flat or pulled-back stocks pass; a run-up above +15% is rejected as "price already ran up") and 30-day volume ≤ 1.8× the prior 60 days. Then thin news (≤ 1 distinct mainstream finance story in 30 days). Missing price or news data is flagged `DATA_MISSING`, not a rejection.
 2. **Revenue scale:** trailing revenue from SEC `companyfacts` (`CIK` zero-padded to 10 digits, declared `User-Agent`, < 8 requests/s). USD units only, tags `Revenues` → `RevenueFromContractWithCustomerExcludingAssessedTax` → `SalesRevenueNet`; facts filed over 18 months ago are ignored; periods of 80–100 days are quarters and 350–380 days are fiscal years; duplicates by (start, end) keep the latest filing. TTM is the latest 10-K year unless 4 distinct, non-overlapping quarters newer than it exist (then their sum); quarters a newer 10-K covers are never added on top. Tagged `SEC_VERIFIED`. Foreign filers (no USD facts) and `.L` listings use `trailing_revenue` from the config, tagged `CONFIG_ESTIMATE`; neither = `DATA_MISSING`. Bands: ≤ $250M HIGH, ≤ $1B MEDIUM, ≤ $5B LOW, above that `TOO_LARGE` (rejected).
 3. **Earnings countdown:** yfinance `get_earnings_dates` / `calendar` in a 20-second timeout; every date type is normalised to UTC (a bare date = 00:00 UTC). Missing, past, an unresolved date range, a timeout or an error → `DATA_MISSING`. Exit = earnings − 48h, moved back to Friday if it lands on a weekend.
 4. **Sizing:** `commerce.sizing.target_position_gbp` (£1,000). London prices quoted in `GBp` / `GBX` are divided by 100; US prices use the live `GBPUSD=X` rate (fallback `fallback_gbpusd`, tagged `CONFIG_FALLBACK`).
 
-A finalist becomes a **WATCH** entry in `data/state.json`. The push (ticker, layer, revenue band + source tag, earnings / T-48h exit or `DATA_MISSING`, target shares) goes out once per entry; social `UNCONFIRMED` names are watched but not pushed until confirmed. Entries first seen more than 14 days ago are pruned, so state stays small and an old signal can alert again. New alerts are added to the paper ledger with their layer, band, earnings and size.
+A finalist becomes a **WATCH** entry in `data/state.json`. The push (ticker, layer, revenue band + source tag, earnings / T-48h exit or `DATA_MISSING`, target shares) goes out once per entry; Layer B names are pushed on ≥ 2 agreeing free sources; a Layer A stockout whose social check is `UNCONFIRMED` is watched but not pushed until confirmed. Entries first seen more than 14 days ago are pruned, so state stays small and an old signal can alert again. New alerts are added to the paper ledger with their layer, band, earnings and size.
 
 **Failures:** a single ticker that is `INVENTORY_UNAVAILABLE`, `DATA_MISSING` or even raises an error is recorded and the scan carries on. Only an unhandled crash (exit 1, traceback kept) or zero working data sources across the whole universe (exit 3) sends one `Scanner FAILED` push; that push is in its own try/except so it can't hide the real error.
 
-**Writes are atomic:** `data/state.json`, the paper ledger, the monitor state and run files are written to a temp file and swapped in with `os.replace`. **`--dry-run`** runs the full scan but writes nothing, sends nothing and spends no SerpApi credit (Layer B stops after the autocomplete pre-screen).
+**Writes are atomic:** `data/state.json`, the paper ledger, the monitor state and run files are written to a temp file and swapped in with `os.replace`. **`--dry-run`** runs the full scan but writes nothing, sends nothing and spends no SerpApi credit (Layer B runs in full on the free sources; the Trends enrichment is skipped).
 
 ## Marker scan (hands-off)
 
@@ -73,7 +74,7 @@ Each source reports one status per run (`meta.source_status` in `data/runs/<date
 ### Failure modes (read before trusting a hit)
 - **Shopify answers scripts with 429.** On 2026-12-06 zevia.com, vitacoco.com and honest.com returned Shopify JSON to curl but HTTP 429 to the scanner's Python client, so Layer A is usually `INVENTORY_UNAVAILABLE` and those names run on Layer B. The scanner does not try to get around bot protection. Only those three stores are set to `SHOPIFY`; the other 27 companies are `WHOLESALE_ONLY` until a storefront is confirmed.
 - **No UK listings yet.** The `.L` / `GBp` / `geo="GB"` paths are implemented and unit-tested, but `config/universe.yaml` has no London tickers.
-- **Layer B is budget-bound.** Without `SERPAPI_KEY`, or after 3 calls in a run / 100 in a month, a pre-screen hit is `SKIPPED`, not a surge; the social radar only covers names routed from a blocked store.
+- **Layer B relies on free endpoints.** Google Autocomplete and News RSS can rate-limit a cloud IP and the Bluesky public endpoint can refuse (`DATA_MISSING`, counted per source in the Source status table); a ticker with fewer than 2 answering sources can't be discovered that run, but it is re-checked on the next run, 7 hours later. SerpApi (3/run, 100/month) only enriches WATCH finalists; at two runs a day the monthly cap can run out around the 17th, which only removes the enrichment.
 - **Bluesky / YouTube** may be unreachable or unconfigured (`DATA_MISSING`); a finalist with no social data is still pushed, tagged as such.
 - **Revenue bands are company-wide.** They size how much one product *could* move the company, not product revenue.
 - **Coverage is thin.** Arctic Shift returns only the newest posts per subreddit and can be rate-limited; TikTok, Instagram and most of Reddit are not read at all.
@@ -150,7 +151,7 @@ Brand names come from `config/universe.yaml` (curated), the company name itself,
 | `SEC_USER_AGENT` | e.g. `YourName your@email.com` — SEC asks API users to identify themselves | free |
 
 3. **Alerts (no account needed):** install the free **ntfy** app (iOS/Android), tap **+ Subscribe**, and enter a long random topic name such as `scannerspanner-7f3k9q2x`. Anyone who knows the name can read it, so make it unguessable. Save the same name as the `NTFY_TOPIC` secret, then run **Actions → Test notification**. Your phone should buzz within seconds.
-4. **Actions → Daily scan → Run workflow** once (tick *dry run*) to check everything works. After that it runs every day at 11:00 UTC.
+4. **Actions → Daily scan → Run workflow** once (tick *dry run*) to check everything works. After that it runs every day at 11:00 and 18:00 UTC.
 
 ---
 
@@ -182,7 +183,7 @@ Without `SERPAPI_KEY`, live Reddit coverage is limited to the subreddits in `set
 
 A phone-friendly dashboard lives at **https://isaac-make.github.io/scannerspanner/** (`index.html`). It has tabs for Today, Paper ledger, Signals, Positions, Backtests, Lookups, History and Rules. Tap any tile to see each gate's result and, for backtests, what the stock did next. Every scan, lookup, backtest and track action rewrites `data/site.json`, which is the only file the page reads, so the site updates by itself after each Action run.
 
-**Today** opens on the commerce ladder: one card per ticker in `config/universe.yaml` (36: 30 US, 6 London) with five bars in ladder order: Layer A Shopify/DTC, Layer B search, Layer C social/recall, Wall Street lag & revenue scale, earnings countdown. Green = pass, red = fail, amber = WATCH / DATA_MISSING / INVENTORY_UNAVAILABLE / waiting for a Trends credit, grey = not run. Tapping a card shows each gate's reason, the revenue band with its `SEC_VERIFIED` or `CONFIG_ESTIMATE` tag, next earnings and the T-48h exit, and the target size (London prices in pence are divided by 100 and sized in £; US sizes use GBP/USD). The summary cards count WATCH signals, the active WATCH list and Trends retry queue, paper-ledger rows and positions; the marker scan follows below. The mapping lives in `scanner/dashboard.py`.
+**Today** opens on the commerce ladder: one card per ticker in `config/universe.yaml` (102: 85 US, 17 London) with five bars in ladder order: Layer A Shopify/DTC, Layer B search, Layer C social/recall, Wall Street lag & revenue scale, earnings countdown. Green = pass, red = fail, amber = WATCH / DATA_MISSING / INVENTORY_UNAVAILABLE, grey = not run. Layer B shows which of the 3 free sources hit, and the Trends enrichment when a WATCH got one. Tapping a card shows each gate's reason, the revenue band with its `SEC_VERIFIED` or `CONFIG_ESTIMATE` tag, next earnings and the T-48h exit, and the target size (London prices in pence are divided by 100 and sized in £; US sizes use GBP/USD). The summary cards count WATCH signals, the active WATCH list, paper-ledger rows and positions; the marker scan follows below. The mapping lives in `scanner/dashboard.py`.
 
 The daily workflow rebuilds `data/site.json` after the scan (even if the scan step failed) and then runs `python -m scanner site --check`, which builds and validates the payload in memory (strict JSON, every universe ticker has exactly one card with five known gate statuses) and fails the job if not. A `--dry-run` scan prints the same check for the payload it would have published, and writes nothing.
 

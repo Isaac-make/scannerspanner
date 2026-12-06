@@ -102,13 +102,14 @@ def payload(commerce_run: Optional[dict] = None) -> dict:
                    "alerts": sum(v in ("UNDENIABLE", "CONTRARIAN_TURNAROUND") for v in verdicts),
                    "late": verdicts.count("LATE_ENTRY"), "retry": verdicts.count("DATA_UNAVAILABLE_RETRY")}
         if com_run is None and d.get("commerce"):
-            com_run = (p.stem, d.get("timestamp"), d)
+            com_run = (p.stem[:10], d.get("timestamp"), d)
         row.update(_commerce_counts(d.get("commerce")))
-        history.append({"date": p.stem, "timestamp": d.get("timestamp"), "mode": d.get("mode", "gates"), **row,
+        # run files are YYYY-MM-DDTHHMM.json (twice daily); older ones YYYY-MM-DD.json
+        history.append({"date": p.stem[:10], "run": p.stem, "timestamp": d.get("timestamp"), "mode": d.get("mode", "gates"), **row,
                         "exit_events": len(d.get("exit_events", [])),
                         "runtime_sec": (d.get("meta") or {}).get("runtime_sec")})
         if latest is None:
-            latest = {"date": p.stem, "timestamp": d.get("timestamp"), "mode": d.get("mode", "gates"),
+            latest = {"date": p.stem[:10], "run": p.stem, "timestamp": d.get("timestamp"), "mode": d.get("mode", "gates"),
                       "meta": d.get("meta", {}), "evaluations": [compact(e) for e in evs],
                       "hits": d.get("hits", []), "dropped_low": (d.get("dropped_low") or [])[:20],
                       "unmatched_top": (d.get("unmatched_top") or [])[:20],

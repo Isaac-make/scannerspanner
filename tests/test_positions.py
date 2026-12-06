@@ -132,9 +132,13 @@ def test_backoff_does_not_retry_other_errors(monkeypatch):
     assert calls == [1]
 
 
-def test_daily_marker_job_budget_fits_under_twelve_minutes():
-    mc, rt = settings()["markers"], settings()["runtime"]
-    assert mc["soft_budget_minutes"] <= 10 < 12 <= rt["max_minutes"]
+def test_scan_budgets_fit_inside_the_action_timeout():
+    """commerce ladder -> marker pass -> hard stop, all inside the workflow's 30-minute timeout."""
+    import yaml
+    from scanner.config import ROOT
+    cc, mc, rt = settings()["commerce"], settings()["markers"], settings()["runtime"]
+    wf = yaml.safe_load((ROOT / ".github/workflows/daily-scan.yml").read_text(encoding="utf-8"))
+    assert cc["budget_minutes"] < mc["soft_budget_minutes"] <= rt["max_minutes"] < wf["jobs"]["scan"]["timeout-minutes"]
 
 
 def test_serpapi_caps_unchanged():

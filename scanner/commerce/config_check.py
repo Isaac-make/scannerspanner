@@ -12,7 +12,7 @@ GEOS = ("GB", "US")
 CURRENCIES = {"USD", "GBP", "GBp", "GBX", "EUR", "CAD", "AUD", "CHF", "SEK", "NOK", "DKK", "JPY"}
 UK_QUOTES = {"GBP", "GBp", "GBX"}
 RELATIONSHIPS = ("owner", "licensor")
-REQUIRED = ("ticker", "name", "relationship", "currency", "channel")
+REQUIRED = ("ticker", "name", "relationship", "currency", "channel", "geo")  # `channel` is the channel_type
 DOMAIN_RE = re.compile(r"^(?!https?://)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$")
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9\-]*$")
 
@@ -81,6 +81,10 @@ def validate(companies: Any) -> list[str]:
                 errs.append(f"{where}: trailing_revenue must be a positive number")
             if not co.get("trailing_revenue_currency"):
                 errs.append(f"{where}: trailing_revenue needs `trailing_revenue_currency`")
+        if t.endswith(".L") and (tr is None or co.get("trailing_revenue_currency") != "GBP"
+                                 or not co.get("trailing_revenue_as_of")):
+            errs.append(f"{where}: London listing needs trailing_revenue in GBP with trailing_revenue_as_of "
+                        "(SEC XBRL has no figure for it)")
         trc = co.get("trailing_revenue_currency")
         if trc not in (None, "") and trc not in CURRENCIES - {"GBp", "GBX"}:
             errs.append(f"{where}: invalid trailing_revenue_currency {trc!r}")

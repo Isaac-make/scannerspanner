@@ -3,29 +3,31 @@
 Per ticker (never dropped silently: every ticker ends with a recorded outcome):
   Layer A  channel SHOPIFY -> storefront stockouts (DTC_STOCKOUT). Store unreadable ->
            INVENTORY_UNAVAILABLE, and the ticker is routed to Layer B.
-  Layer B  WHOLESALE_ONLY (or routed) -> autocomplete pre-screen -> SerpApi 7-day trends
-           (SEARCH_SURGE). Before a credit is spent, each autocomplete hit takes the free checks
-           (muted 30-day price/volume, then revenue scale); a fail is rejected on the spot
-           with no credit spent and never sits in the retry queue. Credits (<= 3/run) go to
-           the survivors, least recently checked first.
-  Layer C  radar for INVENTORY_UNAVAILABLE names when SerpApi can't be spent (SPILLOVER),
-           and confirmation of every WATCH finalist (recalls / delays / discontinued discard).
-Finalists pass the Wall Street lag gate (muted price/volume, then thin news) and the revenue
-scale gate, get an earnings countdown and a target size, and become WATCH entries in
-data/state.json. A push goes out once per WATCH entry (14-day TTL); new entries are logged to
+  Layer B  WHOLESALE_ONLY (or routed): EVERY ticker, EVERY run, from free sources only
+           (Google Autocomplete, Google News RSS, Bluesky; YouTube once another source hit).
+           >= min_sources agreeing -> SEARCH_SURGE (autocomplete among them) or SPILLOVER.
+           Recall / delay chatter -> REJECTED_SOCIAL. No paid credit is ever on this path.
+  Layer C  social confirmation (recalls / delays / discontinued discard) for Layer A finalists;
+           Layer B names already carry it.
+Finalists pass the Wall Street lag gate (30-day return <= +15%, volume <= 1.8x, thin news) and
+the revenue scale gate, get an earnings countdown and a target size, and become WATCH entries
+in data/state.json. Only then does SerpApi Google Trends run, as non-blocking ENRICHMENT on WATCH
+finalists (<= 3/run, <= 100/month, least recently checked first): it ranks finalists and never
+changes an outcome. A push goes out once per WATCH entry (14-day TTL); new entries are logged to
 the paper ledger. Dry run: same scan, nothing written, nothing sent, no SerpApi credit spent.
 """
 from __future__ import annotations
 
 import logging
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Optional
 
 from .. import ledger, state
 from ..config import settings
-from . import earnings, lag, search, sec_revenue, shopify, sizing, social
+from . import demand, earnings, lag, search, sec_revenue, shopify, sizing, social
 
 log = logging.getLogger(__name__)
 
@@ -69,9 +71,10 @@ def reported_currency(ticker: str) -> Optional[str]:
 class Deps:
     """Every network touch point, swappable in tests."""
     layer_a: Callable = shopify.layer_a
-    prescreen: Callable = search.prescreen_company  # Layer B free pass (autocomplete)
-    trends: Callable = search.trends_check           # Layer B paid pass (SerpApi, budgeted)
-    layer_c: Callable = social.layer_c
+    prescreen: Callable = search.prescreen_company  # Layer B free source 1 (autocomplete)
+    news_demand: Callable = demand.news_demand       # Layer B free source 2 (Google News RSS)
+    layer_c: Callable = social.layer_c                # Layer B free source 3 (Bluesky / YouTube) + Layer C
+    trends: Callable = search.trends_check           # enrichment only, WATCH finalists (SerpApi, budgeted)
     market: Callable = market_rows
     currency: Callable = reported_currency
     news: Callable = lag.thin_news
@@ -106,41 +109,58 @@ def discover(co: dict, st: dict, today: date, cfg: dict, deps: Deps) -> dict:
             rec["outcome"] = "NO_STOCKOUT"
             return rec
         routed_from_a = True  # INVENTORY_UNAVAILABLE: never drop, fall through to Layer B
-    b = deps.prescreen(co, cfg["search"])
-    rec["layer_b"] = b
-    rec["routed_from_a"] = routed_from_a
-    if (b.get("prescreen") or {}).get("status") not in (None, search.DATA_MISSING):
-        rec["sources_ok"] += 1
-    if b["status"] == search.SIGNAL:
-        rec["pending_trends"] = True  # credits are allocated across all pre-screen hits in scan()
+    ev = demand.evaluate(co, {**cfg["search"], **cfg.get("demand", {})}, cfg["social"], prescreen=deps.prescreen,
+                         news_fn=deps.news_demand, social_fn=deps.layer_c)
+    b, c = ev["layer_b"], ev["layer_c"]
+    rec["layer_b"], rec["layer_c"], rec["routed_from_a"] = b, c, routed_from_a
+    rec["sources_ok"] += sum(s != demand.DATA_MISSING for s in b["sources"].values())
+    pre = (shopify.INVENTORY_UNAVAILABLE + " -> " if routed_from_a else "")
+    if b["status"] == demand.NEGATIVE:
+        rec["outcome"] = f"REJECTED_SOCIAL: {b['reason']}" + (" (store unreadable; routed to Layer B)" if routed_from_a else "")
         return rec
-    rec["outcome"] = (shopify.INVENTORY_UNAVAILABLE + " -> " if routed_from_a else "") + f"SEARCH {b['status']}"
+    if b["status"] == demand.SIGNAL:
+        rec["discovery"] = SEARCH_SURGE if "autocomplete" in b["hits"] else SPILLOVER
+        rec["detail"] = demand_detail(b, c)
+        return rec
+    rec["outcome"] = pre + f"SEARCH {b['status']} ({b['reason']})"
     return rec
 
 
-def resolve_trends(rec: dict, co: dict, st: dict, today: date, cfg: dict, deps: Deps) -> dict:
-    """Layer B paid pass for one pre-screen hit, then the Layer C radar if no credit was left."""
-    b = rec["layer_b"]
-    tr = deps.trends(co, b["term"], cfg["search"])
-    b.update({"status": tr["status"], "trends": tr.get("trends"), "reason": tr.get("reason")})
-    if tr.get("spent"):
-        st.setdefault("trends_checked", {})[co["ticker"]] = today.isoformat()
-    if tr["status"] == search.SIGNAL:
-        rec["discovery"] = SEARCH_SURGE
-        rec["detail"] = f"'{b['term']}' {b['geo']} 7-day trends x{tr['trends']['ratio']}; autocomplete: "             + "; ".join(b["prescreen"]["matched"][:2])
-        return rec
-    if rec.get("routed_from_a") and tr["status"] == search.SKIPPED:
-        # SerpApi budget gone (or dry run): social spillover is the secondary radar.
-        c = deps.layer_c(co, cfg["social"])
-        rec["layer_c"] = c
-        if c["status"] != social.DATA_MISSING:
-            rec["sources_ok"] += 1
-        if c["status"] == social.CONFIRMED:
-            rec["discovery"] = SPILLOVER
-            rec["detail"] = f"{c['positive_authors']} independent buyers/restock posts about {c['brand']}"
-            return rec
-    rec["outcome"] = (shopify.INVENTORY_UNAVAILABLE + " -> " if rec.get("routed_from_a") else "") + f"SEARCH {tr['status']}"
-    return rec
+def demand_detail(b: dict, c: dict) -> str:
+    bits = []
+    if "autocomplete" in b["hits"]:
+        bits.append("autocomplete: " + "; ".join((b.get("prescreen") or {}).get("matched", [])[:2]))
+    if "news" in b["hits"]:
+        bits.append(f"{b['news']['outlets']} news outlets: " + " | ".join(b["news"].get("headlines", [])[:1]))
+    if "social" in b["hits"]:
+        bits.append(f"{c.get('positive_authors')} independent buyers on social")
+    return f"'{b['term']}' {b['geo']} " + " · ".join(bits)
+
+
+def enrich_trends(watch: list[dict], by_t: dict, st: dict, today: date, cfg: dict, deps: Deps) -> None:
+    """SerpApi Google Trends on WATCH finalists only: a tie-breaker, never a gate. Least recently
+    checked first; sources.serpapi enforces <= 3 calls/run and <= 100/month. Outcomes don't change."""
+    checked = st.setdefault("trends_checked", {})
+    for r in sorted(watch, key=lambda r: (checked.get(r["ticker"], ""), r["ticker"])):
+        co = by_t[r["ticker"]]
+        term = (r.get("layer_b") or {}).get("term") or search.terms_for(co)[0]
+        try:
+            tr = deps.trends(co, term, cfg["search"])
+        except Exception as exc:
+            log.exception("trends enrichment failed for %s", r["ticker"])
+            tr = {"status": search.DATA_MISSING, "trends": None, "reason": f"error: {type(exc).__name__}", "spent": False}
+        if tr.get("spent"):
+            checked[r["ticker"]] = today.isoformat()
+        r["trends"] = {"status": tr["status"], "term": term, "ratio": (tr.get("trends") or {}).get("ratio"),
+                       "reason": tr.get("reason"), "spent": bool(tr.get("spent"))}
+
+
+def _rank(r: dict) -> tuple:
+    """WATCH order: Trends-confirmed first, then by Trends ratio, then by number of free sources."""
+    t = r.get("trends") or {}
+    ratio = t.get("ratio")
+    ratio = 99.0 if ratio == "new" else (ratio if isinstance(ratio, (int, float)) else 0.0)
+    return (t.get("status") != search.SIGNAL, -ratio, -len((r.get("layer_b") or {}).get("hits") or []), r["ticker"])
 
 
 def revenue_scale(co: dict, today: date, cfg: dict, deps: Deps, fx: tuple[float, str]) -> dict:
@@ -149,29 +169,6 @@ def revenue_scale(co: dict, today: date, cfg: dict, deps: Deps, fx: tuple[float,
     if rv.get("value") and rv.get("currency") not in ("USD", "GBP"):
         usd = None  # no FX path: band unknown rather than wrong
     return {**rv, "value_usd": usd, "band": sec_revenue.band(usd, cfg["revenue"]["bands"])}
-
-
-def precheck(rec: dict, co: dict, pv: dict, today: date, cfg: dict, deps: Deps, fx: tuple[float, str]) -> bool:
-    """Zero-cost gates for an autocomplete hit BEFORE a SerpApi Trends credit is spent.
-    True = still eligible for a credit. A price that already ran (or a volume spike) or a
-    company too large to move is rejected now: no credit, no retry queue. Missing price or
-    revenue data is not a rejection (it stays eligible, flagged DATA_MISSING)."""
-    lc = cfg["lag"]
-    m = lag.muted(pv, lc["max_move_30d_pct"], lc["max_volume_ratio"])
-    rec["lag_precheck"] = {"status": m["status"], "price_volume": pv, "news": None, "reason": m.get("reason")}
-    b = rec["layer_b"]
-    if m["status"] == lag.FAIL:
-        rec["lag"] = dict(rec["lag_precheck"])
-        b.update({"status": NOT_SPENT, "reason": f"rejected before Trends: {m['reason']}"})
-        rec["outcome"] = f"REJECTED_LAG: {m['reason']} (checked before Trends; no credit spent)"
-        return False
-    rec["revenue"] = revenue_scale(co, today, cfg, deps, fx)
-    if rec["revenue"]["band"] == "TOO_LARGE":
-        b.update({"status": NOT_SPENT, "reason": "rejected before Trends: revenue too large"})
-        rec["outcome"] = (f"REJECTED_SCALE: trailing revenue ${rec['revenue']['value_usd'] / 1e9:.1f}B too large to move "
-                          "(checked before Trends; no credit spent)")
-        return False
-    return True
 
 
 def finalize(rec: dict, co: dict, pv: dict, today: date, now: datetime, cfg: dict, deps: Deps,
@@ -184,14 +181,13 @@ def finalize(rec: dict, co: dict, pv: dict, today: date, now: datetime, cfg: dic
     if g["status"] == lag.FAIL:
         rec["outcome"] = f"REJECTED_LAG: {g['reason']}"
         return rec
-    if rec["discovery"] != SPILLOVER:  # SPILLOVER names were found by Layer C already
+    if not rec.get("layer_c"):  # Layer B names already carry their social check
         rec["layer_c"] = deps.layer_c(co, cfg["social"])
     c = rec["layer_c"]
     if c["status"] == social.NEGATIVE:
         rec["outcome"] = "REJECTED_SOCIAL: recall / delay / discontinued chatter"
         return rec
-    if not rec.get("revenue"):  # already fetched by precheck() for search hits
-        rec["revenue"] = revenue_scale(co, today, cfg, deps, fx)
+    rec["revenue"] = revenue_scale(co, today, cfg, deps, fx)
     usd = rec["revenue"].get("value_usd")
     if rec["revenue"]["band"] == "TOO_LARGE":
         rec["outcome"] = f"REJECTED_SCALE: trailing revenue ${usd / 1e9:.1f}B too large to move"
@@ -212,49 +208,33 @@ def scan(companies: list[dict], deadline: float, dry_run: bool = False, deps: Op
     sp = state_path or state.PATH
     st = state.load(sp)
     pruned = state.prune_watch(st, today, cfg["watch_ttl_days"])
-    records = []
-    for co in companies:
+    st.setdefault("shopify", {})  # created up front: discovery threads only assign keys into it
+
+    def one(co: dict) -> dict:
         if deps.clock() > deadline:
-            records.append({"ticker": co["ticker"], "name": co["name"], "channel": co.get("channel"),
-                            "discovery": None, "sources_ok": 0, "outcome": NOT_CHECKED + " (time budget)"})
-            continue
+            return {"ticker": co["ticker"], "name": co["name"], "channel": co.get("channel"),
+                    "discovery": None, "sources_ok": 0, "outcome": NOT_CHECKED + " (time budget)"}
         try:
-            records.append(discover(co, st, today, cfg, deps))
+            return discover(co, st, today, cfg, deps)
         except Exception as exc:  # one bad ticker never aborts the scan
             log.exception("discovery failed for %s", co["ticker"])
-            records.append({"ticker": co["ticker"], "name": co["name"], "channel": co.get("channel"),
-                            "discovery": None, "sources_ok": 0, "outcome": f"DATA_MISSING (error: {type(exc).__name__})"})
+            return {"ticker": co["ticker"], "name": co["name"], "channel": co.get("channel"),
+                    "discovery": None, "sources_ok": 0, "outcome": f"DATA_MISSING (error: {type(exc).__name__})"}
+
+    workers = max(1, int(cfg.get("workers", 4)))
+    if workers == 1:
+        records = [one(co) for co in companies]
+    else:  # free sources are network-bound: a few threads keep 100+ tickers inside the budget
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            records = list(pool.map(one, companies))  # same order as universe.yaml
     by_t = {c["ticker"]: c for c in companies}
-    # SerpApi credits go to pre-screen hits least recently checked first, so a ticker early in
-    # universe.yaml can't take all 3 credits every day.
     checked = st.setdefault("trends_checked", {})
     for k in [k for k in checked if k not in by_t]:
         del checked[k]  # bounded: only tickers still in the universe
-    pending = [r for r in records if r.get("pending_trends")]
-    # Prices (one batched download) and FX are needed for the free pre-checks AND for finalists.
-    need = [r for r in records if r.get("pending_trends") or r.get("discovery")]
-    fx = (sizing.gbpusd(deps.gbpusd, cfg["sizing"]["fallback_gbpusd"]) if need
-          else (cfg["sizing"]["fallback_gbpusd"], "CONFIG_FALLBACK"))
-    mk = deps.market([r["ticker"] for r in need], today) if need else {}
-    eligible = []
-    for r in pending:  # free checks first: a stock that already ran never costs a credit
-        try:
-            if precheck(r, by_t[r["ticker"]], lag.price_volume(mk.get(r["ticker"]) or [], today), today, cfg, deps, fx):
-                eligible.append(r)
-            else:
-                r.pop("pending_trends", None)
-        except Exception as exc:
-            log.exception("precheck failed for %s", r["ticker"])
-            eligible.append(r)  # a failed free check never blocks the paid one
-    eligible.sort(key=lambda r: (checked.get(r["ticker"], ""), r["ticker"]))  # least recently checked first
-    for r in eligible:
-        try:
-            resolve_trends(r, by_t[r["ticker"]], st, today, cfg, deps)
-        except Exception as exc:
-            log.exception("trends failed for %s", r["ticker"])
-            r["outcome"] = f"DATA_MISSING (error: {type(exc).__name__})"
-        r.pop("pending_trends", None)
     found = [r for r in records if r.get("discovery")]
+    fx = (sizing.gbpusd(deps.gbpusd, cfg["sizing"]["fallback_gbpusd"]) if found
+          else (cfg["sizing"]["fallback_gbpusd"], "CONFIG_FALLBACK"))
+    mk = deps.market([r["ticker"] for r in found], today) if found else {}
     for r in found:
         try:
             finalize(r, by_t[r["ticker"]], lag.price_volume(mk.get(r["ticker"]) or [], today), today, now, cfg, deps, fx)
@@ -262,9 +242,15 @@ def scan(companies: list[dict], deadline: float, dry_run: bool = False, deps: Op
             log.exception("finalize failed for %s", r["ticker"])
             r["outcome"] = f"DATA_MISSING (error: {type(exc).__name__})"
     watch = [r for r in found if r.get("outcome") == "WATCH"]
+    enrich_trends(watch, by_t, st, today, cfg, deps)  # after WATCH is decided: never a gate
+    watch.sort(key=_rank)
     alerts = []
     for r in watch:
-        confirmed = (r.get("layer_c") or {}).get("status") in (social.CONFIRMED, social.DATA_MISSING)
+        b = r.get("layer_b") or {}
+        # Layer B finalists are corroborated by >= min_sources free sources already; Layer A
+        # stockouts need social confirmation (or no social data) before a push.
+        confirmed = ((r.get("layer_c") or {}).get("status") in (social.CONFIRMED, social.DATA_MISSING)
+                     or len(b.get("hits") or []) >= int(b.get("min_sources") or 2))
         new = not state.is_active_watch(st, r["ticker"])
         r["alert"] = bool(confirmed and new)
         r["alert_skip"] = None if r["alert"] else ("already alerted (active WATCH)" if not new
@@ -301,6 +287,14 @@ def ledger_hit(r: dict) -> dict:
             "target_shares": s.get("shares"), "quote_currency": s.get("quoted_in")}
 
 
+def trends_line(t: dict | None) -> str:
+    if not t:
+        return "not run"
+    if t.get("status") in (search.SIGNAL, search.WEAK):
+        return f"{t['status']} x{t.get('ratio')} ('{t.get('term')}', 7 days)"
+    return f"{t.get('status')} ({t.get('reason')})"
+
+
 def alert_text(r: dict) -> tuple[str, str]:
     e, s, rv = r.get("earnings") or {}, r.get("sizing") or {}, r.get("revenue") or {}
     rev = f"{rv.get('band')} ({rv.get('source')}" + (f", ${rv['value_usd'] / 1e6:,.0f}M TTM" if rv.get("value_usd") else "") + ")"
@@ -312,5 +306,6 @@ def alert_text(r: dict) -> tuple[str, str]:
     title = f"WATCH {r['ticker']}: {r['discovery']}"
     body = "\n".join([f"{r['name']} ({r['ticker']}) · layer {r['discovery']}", f"Signal: {r['detail']}",
                       f"Revenue impact: {rev}", f"Next earnings: {ern}", f"Target size: {size}",
-                      f"Social: {(r.get('layer_c') or {}).get('status')} · lag gate {r['lag']['status']}"])
+                      f"Social: {(r.get('layer_c') or {}).get('status')} · lag gate {r['lag']['status']}",
+                      f"Trends (enrichment): {trends_line(r.get('trends'))}"])
     return title, body

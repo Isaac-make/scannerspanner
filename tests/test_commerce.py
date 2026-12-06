@@ -21,7 +21,10 @@ NOW = datetime(2026, 12, 6, 11, 0, tzinfo=timezone.utc)
 
 def co(ticker="ZVIA", channel="SHOPIFY", **kw):
     base = {"ticker": ticker, "name": f"{ticker} Inc", "relationship": "owner", "currency": "USD",
+            "geo": "GB" if ticker.endswith(".L") else "US",
             "channel": channel, "brands": [f"{ticker.split('.')[0].title()}brand"]}
+    if ticker.endswith(".L"):
+        base.update(trailing_revenue=2e8, trailing_revenue_currency="GBP", trailing_revenue_as_of="2026-06-30")
     if channel == "SHOPIFY":
         base["shop_domain"] = "shop.example.com"
     return {**base, **kw}
@@ -41,6 +44,7 @@ def test_valid_config_has_no_errors():
     ({"shop_domain": "https://x.com/"}, "bare host name"),
     ({"hero_handles": ["Bad Handle!"]}, "not a Shopify product handle"),
     ({"trailing_revenue": 5e7}, "needs `trailing_revenue_currency`"),
+    ({"geo": None}, "missing required field `geo`"),
 ])
 def test_config_errors_are_specific(bad, needle):
     errs = config_check.validate([{**co(), **bad}])
@@ -51,6 +55,16 @@ def test_london_listing_must_quote_in_sterling_and_duplicates_rejected():
     errs = config_check.validate([co("GRG.L", "WHOLESALE_ONLY", currency="USD"), co(), co()])
     assert any("London listing must quote in GBP, GBp or GBX" in e for e in errs)
     assert any("duplicate ticker ZVIA" in e for e in errs)
+
+
+@pytest.mark.parametrize("drop", ["trailing_revenue", "trailing_revenue_as_of"])
+def test_london_listing_needs_gbp_trailing_revenue(drop):
+    bad = co("GRG.L", "WHOLESALE_ONLY", currency="GBp")
+    bad.pop(drop)
+    errs = config_check.validate([bad])
+    assert any("London listing needs trailing_revenue in GBP" in e for e in errs), errs
+    usd = co("GRG.L", "WHOLESALE_ONLY", currency="GBp", trailing_revenue_currency="USD")
+    assert any("London listing needs trailing_revenue in GBP" in e for e in config_check.validate([usd]))
 
 
 def test_check_raises_with_every_problem_listed():
@@ -123,7 +137,9 @@ def test_blocked_or_non_shopify_domain_routes_ticker_to_layer_b(monkeypatch, res
     b_calls = []
     deps = run.Deps(layer_a=lambda c, p, t, cfg: shopify.layer_a(c, p, t, cfg, sleep=lambda s: None),
                     prescreen=lambda c, cfg: b_calls.append(c["ticker"]) or {"status": "WEAK", "prescreen": {"status": "WEAK"},
-                                                                          "reason": "autocomplete weak"})
+                                                                          "term": "Zviabrand", "geo": "US",
+                                                                          "reason": "autocomplete weak"},
+                    news_demand=lambda c, term, geo, cfg: dict(NEWS_WEAK), layer_c=UNC)
     rec = run.discover(co(), {}, TODAY, run._cfg(), deps)
     assert b_calls == ["ZVIA"]  # never dropped: Layer B ran
     assert rec["layer_a"]["status"] == shopify.INVENTORY_UNAVAILABLE
@@ -514,6 +530,11 @@ def test_ledger_write_is_atomic(tmp_path, monkeypatch):
     assert c.read_text() == before
 
 
+NEWS_WEAK = {"status": "WEAK", "outlets": 0, "negative": 0, "headlines": []}
+NEWS_HIT = {"status": "SIGNAL", "outlets": 3, "negative": 0, "headlines": ["Zviabrand sold out nationwide"]}
+UNC = lambda c, cfg: {"status": social.UNCONFIRMED, "positive_authors": 0, "negative_authors": 0, "brand": "x", "sources": {}}
+
+
 def fake_deps(**over):
     surge = {"status": "SIGNAL", "term": "Zviabrand", "geo": "US", "reason": None,
              "prescreen": {"status": "SIGNAL", "matched": ["zviabrand restock"]}, "trends": {"ratio": 4.0}}
@@ -522,6 +543,7 @@ def fake_deps(**over):
                                            "events": [], "state": {}, "products": 0},
              prescreen=lambda c, cfg: dict(surge),
              trends=lambda c, term, cfg: {"status": "SIGNAL", "trends": {"ratio": 4.0}, "reason": None, "spent": True},
+             news_demand=lambda c, term, geo, cfg: dict(NEWS_WEAK),
              layer_c=lambda c, cfg: {"status": social.CONFIRMED, "positive_authors": 7, "negative_authors": 0,
                                      "brand": "Zviabrand", "sources": {}},
              market=lambda ts, today: {t: closes for t in ts}, currency=lambda t: "USD",
@@ -570,36 +592,110 @@ def test_lag_gate_rejects_moved_stock_before_checking_news(tmp_path):
 def test_social_negative_discards_and_unconfirmed_watches_without_push(tmp_path):
     kw = dict(deadline=1e9, now=NOW, state_path=tmp_path / "s.json", ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
     neg = fake_deps(layer_c=lambda c, cfg: {"status": social.NEGATIVE, "positive_authors": 1, "negative_authors": 4,
-                                            "brand": "x", "sources": {}})
+                                            "brand": "x", "sources": {}}, news_demand=lambda *a: dict(NEWS_HIT))
     r = run.scan([co()], deps=neg, **kw)
     assert r["watch"] == [] and r["records"][0]["outcome"].startswith("REJECTED_SOCIAL")
-    unc = fake_deps(layer_c=lambda c, cfg: {"status": social.UNCONFIRMED, "positive_authors": 2, "negative_authors": 0,
-                                            "brand": "x", "sources": {}})
+    # Layer A stockout + social UNCONFIRMED: WATCH, but not pushed (one source only)
+    stock = lambda c, p, t, cfg: {"status": "OK", "reason": None, "products": 9, "state": {},
+                                  "events": [{"kind": "product", "title": "Hero", "variant": None, "runs": 2, "price": "9.99"}]}
+    unc = fake_deps(layer_a=stock, layer_c=UNC)
     r = run.scan([co()], deps=unc, **kw)
-    assert len(r["watch"]) == 1 and r["alerts"] == [] and "UNCONFIRMED" in r["watch"][0]["alert_skip"]
+    assert r["watch"][0]["discovery"] == run.DTC_STOCKOUT and r["alerts"] == []
+    assert "UNCONFIRMED" in r["watch"][0]["alert_skip"]
 
 
-def test_spillover_radar_when_serpapi_budget_is_gone(tmp_path):
-    deps = fake_deps(trends=lambda c, term, cfg: {"status": search.SKIPPED, "trends": None, "spent": False,
-                                                  "reason": "serpapi: monthly cap of 100 reached"})
-    r = run.scan([co()], deadline=1e9, deps=deps, now=NOW, state_path=tmp_path / "s.json",
-                 ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
-    assert r["alerts"][0]["discovery"] == run.SPILLOVER
+def test_two_free_sources_promote_to_watch_and_push_without_social(tmp_path):
+    """autocomplete + Google News agree; social UNCONFIRMED: corroborated already -> WATCH + push."""
+    r = run.scan([co("AAA", "WHOLESALE_ONLY")], deadline=1e9, deps=fake_deps(layer_c=UNC, news_demand=lambda *a: dict(NEWS_HIT)),
+                 now=NOW, state_path=tmp_path / "s.json", ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
+    rec = r["records"][0]
+    assert rec["layer_b"]["hits"] == ["autocomplete", "news"] and rec["discovery"] == run.SEARCH_SURGE
+    assert rec["outcome"] == "WATCH" and [a["ticker"] for a in r["alerts"]] == ["AAA"]
 
 
-def test_serpapi_credits_rotate_across_prescreen_hits(budget, tmp_path):
-    """11 of 30 tickers passed the pre-screen in the live dry run; with 3 credits a run the same
-    first three must not win every day: least recently checked goes first."""
+def test_spillover_without_autocomplete_and_without_any_serpapi_budget(tmp_path):
+    """news + social agree, autocomplete weak, SerpApi exhausted: still WATCH + push on the spot."""
+    weak = lambda c, cfg: {"status": "WEAK", "term": "Aaabrand", "geo": "US", "reason": None, "trends": None,
+                           "prescreen": {"status": "WEAK", "matched": []}}
+    gone = lambda c, term, cfg: {"status": search.SKIPPED, "trends": None, "spent": False,
+                                 "reason": "serpapi: monthly cap of 100 reached"}
+    r = run.scan([co("AAA", "WHOLESALE_ONLY")], deadline=1e9,
+                 deps=fake_deps(prescreen=weak, trends=gone, news_demand=lambda *a: dict(NEWS_HIT)), now=NOW,
+                 state_path=tmp_path / "s.json", ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
+    rec = r["records"][0]
+    assert rec["discovery"] == run.SPILLOVER and rec["outcome"] == "WATCH" and r["alerts"][0]["ticker"] == "AAA"
+    assert rec["trends"]["status"] == search.SKIPPED  # enrichment only: the outcome never waited on it
+
+
+def test_one_free_source_is_not_enough_and_nothing_waits(tmp_path):
+    """A lone autocomplete hit is NO_SIGNAL this run (re-evaluated next run), never a retry queue."""
+    from scanner import dashboard
+    r = run.scan([co("AAA", "WHOLESALE_ONLY")], deadline=1e9, deps=fake_deps(layer_c=UNC), now=NOW,
+                 state_path=tmp_path / "s.json", ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
+    rec = r["records"][0]
+    assert rec["layer_b"]["status"] == "WEAK" and rec["outcome"].startswith("SEARCH WEAK (1/3 free sources")
+    assert dashboard.verdict(rec) == "NO_SIGNAL" and "pending_trends" not in rec and rec.get("trends") is None
+
+
+def test_every_layer_b_ticker_is_evaluated_every_run_regardless_of_serpapi(budget, tmp_path):
+    """120 wholesale tickers, SerpApi at its monthly cap: every one gets all three free sources,
+    none is SKIPPED, and no SerpApi request is made for discovery."""
+    path, fake = budget
+    path.write_text(json.dumps({"serpapi": {"month": state.month_key(), "calls": 100, "recent": []}}))
+    seen = {"pre": [], "news": [], "social": []}
+    pre = lambda c, cfg: seen["pre"].append(c["ticker"]) or {
+        "status": "WEAK", "term": c["ticker"], "geo": "US", "reason": None, "trends": None, "prescreen": {"status": "WEAK", "matched": []}}
+    nw = lambda c, term, geo, cfg: seen["news"].append(c["ticker"]) or dict(NEWS_WEAK)
+    soc = lambda c, cfg: seen["social"].append(c["ticker"]) or UNC(c, cfg)
+    names = [f"T{i:03d}" for i in range(120)]
+    r = run.scan([co(n, "WHOLESALE_ONLY") for n in names], deadline=1e9,
+                 deps=fake_deps(prescreen=pre, news_demand=nw, layer_c=soc, trends=search.trends_check), now=NOW,
+                 state_path=tmp_path / "s.json", ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
+    assert [x["ticker"] for x in r["records"]] == names                 # order kept despite threads
+    assert all(sorted(v) == names for v in seen.values())
+    assert not any((x["layer_b"] or {}).get("status") == search.SKIPPED for x in r["records"])
+    assert fake.serp == []
+
+
+def test_youtube_only_runs_once_another_free_source_hit():
+    from scanner.commerce import demand
+    cfgs = []
+    soc = lambda c, cfg: cfgs.append(cfg["youtube"]) or UNC(c, cfg)
+    weak = lambda c, cfg: {"status": "WEAK", "term": "X", "geo": "US", "prescreen": {"status": "WEAK", "matched": []}}
+    demand.evaluate(co("A", "WHOLESALE_ONLY"), {}, {}, prescreen=weak, news_fn=lambda *a: dict(NEWS_WEAK), social_fn=soc)
+    demand.evaluate(co("B", "WHOLESALE_ONLY"), {}, {}, prescreen=weak, news_fn=lambda *a: dict(NEWS_HIT), social_fn=soc)
+    assert cfgs == [False, True]
+    calls = []
+    out = social.layer_c(co("A", "WHOLESALE_ONLY"), {"youtube": False},
+                         get=lambda url, **k: calls.append(url) or FakeResp(403, "<html>", "text/html"))
+    assert all("youtube" not in u for u in calls) and out["sources"]["youtube"] == "NOT_RUN"
+
+
+def test_news_demand_counts_unique_publishers_and_rejects_recalls():
+    from scanner.commerce import demand
+    it = lambda t, src: {"title": t, "source": src, "source_url": ""}
+    hits = [it("Zevia sold out at Target", "Food Dive"), it("Zevia flavor selling out", "Food Dive"),
+            it("Why Zevia keeps selling out", "Bon Appetit")]
+    assert demand.news_verdict(hits, "Zevia")["status"] == "SIGNAL" and demand.news_verdict(hits, "Zevia")["outlets"] == 2
+    assert demand.news_verdict(hits[:2], "Zevia")["status"] == "WEAK"               # one publisher only
+    rec = hits + [it("Zevia recall over contamination", "AP"), it("Zevia recall widens", "Reuters")]
+    assert demand.news_verdict(rec, "Zevia")["status"] == "NEGATIVE"
+    assert demand.news_verdict(None, "Zevia")["status"] == "DATA_MISSING"
+    assert demand.classify_headline("Other brand sold out", "Zevia") is None
+
+
+def test_trends_enrichment_rotates_across_watch_finalists(budget, tmp_path):
+    """Trends only touches WATCH finalists, <= 3 a run, least recently checked first."""
     _, fake = budget
     names = ["AAA", "BBB", "CCC", "DDD", "EEE"]
     pre = lambda c, cfg: {"status": "SIGNAL", "term": c["ticker"], "geo": "US", "reason": None, "trends": None,
                           "prescreen": {"status": "SIGNAL", "matched": [c["ticker"].lower() + " restock"]}}
-    unc = lambda c, cfg: {"status": social.UNCONFIRMED, "positive_authors": 0, "negative_authors": 0, "brand": "x", "sources": {}}
-    deps = fake_deps(prescreen=pre, trends=search.trends_check, layer_c=unc)
+    deps = fake_deps(prescreen=pre, trends=search.trends_check, layer_c=UNC, news_demand=lambda *a: dict(NEWS_HIT))
     kw = dict(deadline=1e9, deps=deps, state_path=tmp_path / "s.json",
               ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
     companies = [co(n, "WHOLESALE_ONLY") for n in names]
-    run.scan(companies, now=NOW, **kw)
+    r1 = run.scan(companies, now=NOW, **kw)
+    assert [x["outcome"] for x in r1["records"]] == ["WATCH"] * 5          # all promoted, credits or not
     serpapi.reset_run()
     serpapi.set_dry_run(False)
     run.scan(companies, now=NOW + timedelta(days=1), **kw)
@@ -607,6 +703,9 @@ def test_serpapi_credits_rotate_across_prescreen_hits(budget, tmp_path):
     st = json.loads((tmp_path / "s.json").read_text())
     assert st["trends_checked"] == {"AAA": "2026-12-07", "BBB": "2026-12-06", "CCC": "2026-12-06",
                                     "DDD": "2026-12-07", "EEE": "2026-12-07"}
+    t = {x["ticker"]: x["trends"]["status"] for x in r1["records"]}
+    assert t == {"AAA": "SIGNAL", "BBB": "SIGNAL", "CCC": "SIGNAL", "DDD": "SKIPPED", "EEE": "SKIPPED"}
+    assert [w["ticker"] for w in r1["watch"]][:3] == ["AAA", "BBB", "CCC"]  # Trends-confirmed rank first
 
 
 def test_commerce_save_keeps_credits_spent_during_the_run(budget):
@@ -616,10 +715,9 @@ def test_commerce_save_keeps_credits_spent_during_the_run(budget):
     path.write_text(json.dumps({"serpapi": {"month": state.month_key(), "calls": 97, "recent": []}}))
     pre = lambda c, cfg: {"status": "SIGNAL", "term": c["ticker"], "geo": "US", "reason": None, "trends": None,
                           "prescreen": {"status": "SIGNAL", "matched": ["x restock"]}}
-    unc = lambda c, cfg: {"status": social.UNCONFIRMED, "positive_authors": 0, "negative_authors": 0, "brand": "x", "sources": {}}
     run.scan([co("AAA", "WHOLESALE_ONLY"), co("BBB", "WHOLESALE_ONLY")], deadline=1e9,
-             deps=fake_deps(prescreen=pre, trends=search.trends_check, layer_c=unc), now=NOW,
-             state_path=path, ledger_paths=(path.parent / "l.csv", path.parent / "l.jsonl"))
+             deps=fake_deps(prescreen=pre, trends=search.trends_check, layer_c=UNC, news_demand=lambda *a: dict(NEWS_HIT)),
+             now=NOW, state_path=path, ledger_paths=(path.parent / "l.csv", path.parent / "l.jsonl"))
     assert json.loads(path.read_text())["serpapi"]["calls"] == 99 and len(fake.serp) == 2
 
 
@@ -639,20 +737,25 @@ def test_one_broken_ticker_does_not_abort_the_scan(tmp_path):
     def flaky_b(c, cfg):
         if c["ticker"] == "BAD":
             raise ValueError("parser blew up")
-        return {"status": "WEAK", "prescreen": {"status": "WEAK"}, "reason": "autocomplete weak"}
+        return {"status": "WEAK", "prescreen": {"status": "WEAK"}, "term": "Okbrand", "geo": "US", "reason": "autocomplete weak"}
     r = run.scan([co("BAD", "WHOLESALE_ONLY"), co("OK", "WHOLESALE_ONLY")], deadline=1e9,
-                 deps=fake_deps(prescreen=flaky_b), now=NOW, state_path=tmp_path / "s.json",
+                 deps=fake_deps(prescreen=flaky_b, layer_c=UNC), now=NOW, state_path=tmp_path / "s.json",
                  ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
     out = {x["ticker"]: x["outcome"] for x in r["records"]}
-    assert out == {"BAD": "DATA_MISSING (error: ValueError)", "OK": "SEARCH WEAK"} and r["sources_ok"] == 1
+    assert out["BAD"] == "DATA_MISSING (error: ValueError)" and out["OK"].startswith("SEARCH WEAK (0/3 free sources")
+    assert r["sources_ok"] == 3  # OK's autocomplete, news and social all answered
 
 
 def test_time_budget_marks_rest_not_checked(tmp_path):
-    t = iter([0.0, 10.0, 10.0])
-    r = run.scan([co("A", "WHOLESALE_ONLY"), co("B", "WHOLESALE_ONLY")], deadline=5.0,
-                 deps=fake_deps(clock=lambda: next(t), prescreen=lambda c, cfg: {"status": "WEAK", "prescreen": {"status": "WEAK"}, "reason": None}),
+    started = []
+    clock = lambda: 10.0 if started else 0.0  # the deadline passes once the first ticker has started
+    pre = lambda c, cfg: started.append(c["ticker"]) or {"status": "WEAK", "prescreen": {"status": "WEAK"},
+                                                       "term": c["ticker"], "geo": "US", "reason": None}
+    r = run.scan([co("A", "WHOLESALE_ONLY")] + [co(f"B{i}", "WHOLESALE_ONLY") for i in range(9)], deadline=5.0,
+                 deps=fake_deps(clock=clock, prescreen=pre),
                  now=NOW, state_path=tmp_path / "s.json", ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
-    assert r["records"][1]["outcome"].startswith("NOT_CHECKED")
+    outs = [x["outcome"] for x in r["records"]]
+    assert len(outs) == 10 and sum(o.startswith("NOT_CHECKED (time budget)") for o in outs) >= 6
 
 
 def test_crash_sends_fatal_alert_and_reraises_original(monkeypatch):
@@ -819,7 +922,7 @@ def test_configured_geo_drives_trends_and_autocomplete():
 def test_repo_uk_listings_are_complete_and_use_config_revenue():
     from scanner.config import universe
     uk = [c for c in universe() if c["ticker"].endswith(".L")]
-    assert len(uk) == 6
+    assert len(uk) >= 15
     for c in uk:
         assert c["currency"] == "GBp" and c["geo"] == "GB" and c["trailing_revenue_currency"] == "GBP"
         assert 1e7 < c["trailing_revenue"] < 5e9
@@ -830,7 +933,24 @@ def test_repo_uk_listings_are_complete_and_use_config_revenue():
     assert {c["ticker"] for c in uk if c["channel"] == "SHOPIFY"} == {"W7L.L", "REVB.L"}
 
 
-# ================================================================ free checks before a Trends credit
+def test_expanded_universe_is_100_plus_valid_consumer_tickers():
+    from scanner.config import universe
+    cos = universe()
+    assert len(cos) >= 100 and config_check.validate(cos) == []
+    assert len({c["ticker"] for c in cos}) == len(cos)
+    us, uk = [c for c in cos if not c["ticker"].endswith(".L")], [c for c in cos if c["ticker"].endswith(".L")]
+    assert len(us) >= 80 and len(uk) >= 15
+    assert all(c["geo"] == "US" for c in us) and all(c["geo"] == "GB" for c in uk)
+    assert all(c["currency"] in ("GBp", "GBP", "GBX") and c["trailing_revenue_currency"] == "GBP"
+               and c["trailing_revenue"] > 0 and c["trailing_revenue_as_of"] for c in uk)
+    assert {c["channel"] for c in cos} == {"SHOPIFY", "WHOLESALE_ONLY"}
+    assert all(c.get("shop_domain") for c in cos if c["channel"] == "SHOPIFY")
+    assert all(not c.get("shop_domain") for c in cos if c["channel"] == "WHOLESALE_ONLY")
+    cats = {c.get("category") for c in cos}
+    assert {"apparel", "beauty", "beverages", "snacks", "pet", "fitness", "household"} <= cats
+
+
+# ================================================================ free gates, then Trends enrichment only
 def _hit(c, cfg):
     return {"status": "SIGNAL", "term": c["ticker"], "geo": "US", "reason": None, "trends": None,
             "prescreen": {"status": "SIGNAL", "matched": [c["ticker"].lower() + " restock"]}}
@@ -839,18 +959,18 @@ def _hit(c, cfg):
 FLAT = [(TODAY - timedelta(days=i), 10.0, 1000.0) for i in range(80, -1, -1)]
 RAN = [(TODAY - timedelta(days=i), 10.0 if i >= 30 else 14.0, 1000.0) for i in range(80, -1, -1)]   # +40% in 30d
 SPIKE = [(TODAY - timedelta(days=i), 10.0, 1000.0 if i >= 30 else 5000.0) for i in range(80, -1, -1)]  # volume x5
-UNC = lambda c, cfg: {"status": social.UNCONFIRMED, "positive_authors": 0, "negative_authors": 0, "brand": "x", "sources": {}}
 
 
 def _scan_hits(tmp_path, names, series, **over):
-    kw = dict(prescreen=_hit, trends=search.trends_check, layer_c=UNC,
+    """Every name is a 2-source free surge (autocomplete + news); social UNCONFIRMED."""
+    kw = dict(prescreen=_hit, trends=search.trends_check, layer_c=UNC, news_demand=lambda *a: dict(NEWS_HIT),
               market=lambda ts, today: {t: series.get(t, FLAT) for t in ts})
     kw.update(over)
     return run.scan([co(n, "WHOLESALE_ONLY") for n in names], deadline=1e9, deps=fake_deps(**kw), now=NOW,
                     state_path=tmp_path / "s.json", ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
 
 
-def test_price_already_moved_is_rejected_without_spending_a_serpapi_credit(budget, tmp_path):
+def test_price_already_ran_up_is_rejected_and_never_costs_a_serpapi_credit(budget, tmp_path):
     path, fake = budget
     revenue_calls = []
     r = _scan_hits(tmp_path, ["RUNUP"], {"RUNUP": RAN},
@@ -859,40 +979,39 @@ def test_price_already_moved_is_rejected_without_spending_a_serpapi_credit(budge
     assert fake.serp == []                                            # no SerpApi request at all
     assert serpapi.run_calls() == 0 and serpapi.usage()["calls"] == 0  # nothing counted against 3/run or 100/month
     assert rec["outcome"].startswith("REJECTED_LAG: price already ran up +40.0% in 30d")
-    assert "no credit spent" in rec["outcome"]
-    assert rec["layer_b"]["status"] == run.NOT_SPENT                  # not SKIPPED: never in the retry queue
-    assert "trends_checked" not in json.loads((tmp_path / "s.json").read_text()) or \
-        "RUNUP" not in json.loads((tmp_path / "s.json").read_text())["trends_checked"]
+    assert rec.get("trends") is None
+    assert "RUNUP" not in json.loads((tmp_path / "s.json").read_text()).get("trends_checked", {})
     assert revenue_calls == []                                        # lag fails first: revenue not even fetched
     assert r["watch"] == [] and r["alerts"] == []
 
 
-def test_volume_spike_is_rejected_before_trends_too(budget, tmp_path):
+def test_volume_spike_is_rejected_with_no_credit_too(budget, tmp_path):
     _, fake = budget
     r = _scan_hits(tmp_path, ["LOUD"], {"LOUD": SPIKE})
     assert fake.serp == [] and r["records"][0]["outcome"].startswith("REJECTED_LAG: volume 5.0x")
 
 
-def test_company_too_large_is_rejected_before_trends(budget, tmp_path):
+def test_company_too_large_is_rejected_with_no_credit(budget, tmp_path):
     _, fake = budget
     big = lambda c, t, a: {"value": 9e9, "currency": "USD", "source": "SEC_VERIFIED", "basis": "annual"}
     r = _scan_hits(tmp_path, ["HUGE"], {}, revenue=big)
     rec = r["records"][0]
-    assert fake.serp == [] and rec["layer_b"]["status"] == run.NOT_SPENT
-    assert rec["outcome"].startswith("REJECTED_SCALE: trailing revenue $9.0B") and "no credit spent" in rec["outcome"]
+    assert fake.serp == [] and rec.get("trends") is None
+    assert rec["outcome"].startswith("REJECTED_SCALE: trailing revenue $9.0B")
 
 
-def test_credits_go_only_to_survivors_oldest_checked_first(budget, tmp_path):
-    """6 autocomplete hits, 2 already ran: the 3 credits go to 3 of the 4 muted names, least
-    recently checked first; the 4th waits in the retry queue; the 2 movers never queue."""
-    path, fake = budget
+def test_credits_go_only_to_watch_finalists_oldest_checked_first(budget, tmp_path):
+    """6 free-source surges, 2 already ran up: the 4 others are all WATCH; the 3 credits enrich 3
+    of them, least recently checked first; the 4th is WATCH without Trends (never queued)."""
+    _, fake = budget
     state.save({"trends_checked": {"AAA": "2026-12-05", "BBB": "2026-12-01", "CCC": "2026-11-20", "DDD": "2026-12-04"}},
                tmp_path / "s.json")
     r = _scan_hits(tmp_path, ["AAA", "BBB", "CCC", "DDD", "MOV1", "MOV2"], {"MOV1": RAN, "MOV2": RAN})
     assert [p["q"] for p in fake.serp] == ["CCC", "BBB", "DDD"]        # oldest last_checked first
     out = {x["ticker"]: x for x in r["records"]}
-    assert out["AAA"]["layer_b"]["status"] == search.SKIPPED and "run cap of 3" in out["AAA"]["layer_b"]["reason"]
-    assert {t: out[t]["layer_b"]["status"] for t in ("MOV1", "MOV2")} == {"MOV1": run.NOT_SPENT, "MOV2": run.NOT_SPENT}
+    assert {t: out[t]["outcome"] for t in ("AAA", "BBB", "CCC", "DDD")} == dict.fromkeys(("AAA", "BBB", "CCC", "DDD"), "WATCH")
+    assert out["AAA"]["trends"]["status"] == search.SKIPPED and "run cap of 3" in out["AAA"]["trends"]["reason"]
+    assert out["MOV1"].get("trends") is None and out["MOV2"].get("trends") is None
     st = json.loads((tmp_path / "s.json").read_text())
     assert st["trends_checked"] == {"AAA": "2026-12-05", "BBB": "2026-12-06", "CCC": "2026-12-06", "DDD": "2026-12-06"}
 
@@ -900,11 +1019,11 @@ def test_credits_go_only_to_survivors_oldest_checked_first(budget, tmp_path):
 def test_missing_price_data_is_not_a_rejection(budget, tmp_path):
     _, fake = budget
     r = _scan_hits(tmp_path, ["NODATA"], {"NODATA": []})
+    assert r["records"][0]["lag"]["status"] == lag.DATA_MISSING and r["records"][0]["outcome"] == "WATCH"
     assert [p["q"] for p in fake.serp] == ["NODATA"]
-    assert r["records"][0]["lag_precheck"]["status"] == lag.DATA_MISSING
 
 
-def test_revenue_from_the_precheck_is_reused_by_finalize(tmp_path):
+def test_revenue_is_fetched_once_per_finalist(tmp_path):
     calls = []
     deps = fake_deps(revenue=lambda c, t, a: calls.append(1) or {"value": 1.6e8, "currency": "USD", "source": "SEC_VERIFIED"})
     r = run.scan([co("ZVIA", "WHOLESALE_ONLY")], deadline=1e9, deps=deps, now=NOW, state_path=tmp_path / "s.json",
@@ -912,13 +1031,20 @@ def test_revenue_from_the_precheck_is_reused_by_finalize(tmp_path):
     assert r["watch"][0]["revenue"]["band"] == "HIGH" and calls == [1]
 
 
-def test_dashboard_shows_price_already_moved_with_no_credit_spent(budget, tmp_path):
+def test_dashboard_shows_price_already_ran_up(budget, tmp_path):
     from scanner import dashboard
     r = _scan_hits(tmp_path, ["RUNUP"], {"RUNUP": RAN})
     c = dashboard.card(r["records"][0])
-    assert (c["verdict"], c["reject_reason"], c["credit_saved"]) == ("REJECTED", "Price already ran up", True)
-    assert [g["status"] for g in c["gates"]] == ["NOT_RUN", "NOT_RUN", "NOT_RUN", "FAIL", "NOT_RUN"]
-    assert "not spent" in c["gates"][1]["summary"] and "+40.0%" in c["gates"][3]["summary"]
+    assert (c["verdict"], c["reject_reason"], c["credit_saved"]) == ("REJECTED", "Price already ran up", False)
+    assert [g["status"] for g in c["gates"]] == ["NOT_RUN", "PASS", "WATCH", "FAIL", "NOT_RUN"]
+    assert "2/3 free sources agree" in c["gates"][1]["summary"] and "+40.0%" in c["gates"][3]["summary"]
+
+
+def test_alert_names_the_trends_enrichment(tmp_path):
+    r = run.scan([co("ZVIA", "WHOLESALE_ONLY")], deadline=1e9, deps=fake_deps(), now=NOW, state_path=tmp_path / "s.json",
+                 ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
+    _, body = run.alert_text(r["alerts"][0])
+    assert "Trends (enrichment): SIGNAL x4.0" in body
 
 
 # ================================================================ upside-only price filter
@@ -948,14 +1074,14 @@ def test_volume_spike_still_rejects_whatever_the_price_did(move):
     assert m["status"] == lag.FAIL and m["reason"].startswith("volume 5.0x")
 
 
-def test_pulled_back_stock_gets_a_credit_and_can_reach_watch(budget, tmp_path):
+def test_pulled_back_stock_reaches_watch(budget, tmp_path):
     _, fake = budget
     r = _scan_hits(tmp_path, ["DIPPED"], {"DIPPED": _series(-40.0)},
                    layer_c=lambda c, cfg: {"status": social.CONFIRMED, "positive_authors": 6, "negative_authors": 0,
                                            "brand": "x", "sources": {}})
     rec = r["records"][0]
-    assert [p["q"] for p in fake.serp] == ["DIPPED"]                    # the credit was spent on it
-    assert rec["lag_precheck"]["status"] == lag.PASS and rec["lag"]["status"] == lag.PASS
+    assert [p["q"] for p in fake.serp] == ["DIPPED"]                    # enriched as a WATCH finalist
+    assert rec["lag"]["status"] == lag.PASS
     assert rec["outcome"] == "WATCH"
 
 
@@ -963,36 +1089,37 @@ def test_run_up_is_rejected_with_no_credit_even_with_quiet_volume(budget, tmp_pa
     _, fake = budget
     r = _scan_hits(tmp_path, ["RAN16"], {"RAN16": _series(16.0)})
     assert fake.serp == [] and r["records"][0]["outcome"].startswith("REJECTED_LAG: price already ran up +16.0%")
-    assert r["records"][0]["layer_b"]["status"] == run.NOT_SPENT
+    assert r["records"][0].get("trends") is None
 
 
 # ================================================================ commerce source status
-def test_commerce_source_status_lists_the_five_live_sources():
+def test_commerce_source_status_lists_the_six_live_sources():
     from scanner import dashboard
+    fb = lambda pre, news, soc, st, hits: {"status": st, "prescreen": {"status": pre, "matched": []}, "term": "x", "geo": "US",
+                                           "news": {"status": news, "outlets": 0}, "hits": hits,
+                                           "sources": {"autocomplete": pre, "news": news, "social": soc}}
     recs = [
-        {"ticker": "ZVIA", "channel": "SHOPIFY", "layer_a": {"status": "OK"}, "discovery": "DTC_STOCKOUT"},
+        {"ticker": "ZVIA", "channel": "SHOPIFY", "layer_a": {"status": "OK"}, "discovery": "DTC_STOCKOUT",
+         "layer_c": {"status": "CONFIRMED", "sources": {"bluesky": "DATA_MISSING", "youtube": "ok"}},
+         "earnings": {"status": "OK"}, "trends": {"status": "SIGNAL", "ratio": 3.0}},
         {"ticker": "COCO", "channel": "SHOPIFY", "layer_a": {"status": "INVENTORY_UNAVAILABLE", "reason": "bot_blocked (HTTP 429)"},
-         "layer_b": {"status": "WEAK", "prescreen": {"status": "WEAK"}, "trends": None}},
-        {"ticker": "ELF", "channel": "WHOLESALE_ONLY",
-         "layer_b": {"status": "SIGNAL", "prescreen": {"status": "SIGNAL"}, "trends": {"ratio": 2.5}},
-         "layer_c": {"status": "CONFIRMED", "sources": {"bluesky": "ok", "youtube": "DATA_MISSING"}},
-         "earnings": {"status": "OK"}},
-        {"ticker": "FNKO", "channel": "WHOLESALE_ONLY",
-         "layer_b": {"status": "SKIPPED", "prescreen": {"status": "SIGNAL"}, "trends": None, "reason": "serpapi: run cap of 3 reached"}},
-        {"ticker": "BBW", "channel": "WHOLESALE_ONLY",
-         "layer_b": {"status": "NOT_SPENT", "prescreen": {"status": "SIGNAL"}, "trends": None}},
-        {"ticker": "GPRO", "channel": "WHOLESALE_ONLY", "layer_b": {"status": "DATA_MISSING", "prescreen": {"status": "DATA_MISSING"}}},
+         "layer_b": fb("WEAK", "WEAK", "WEAK", "WEAK", []),
+         "layer_c": {"status": "UNCONFIRMED", "sources": {"bluesky": "DATA_MISSING", "youtube": "NOT_RUN"}}},
+        {"ticker": "ELF", "channel": "WHOLESALE_ONLY", "layer_b": fb("SIGNAL", "SIGNAL", "WEAK", "SIGNAL", ["autocomplete", "news"]),
+         "layer_c": {"status": "UNCONFIRMED", "sources": {"bluesky": "DATA_MISSING", "youtube": "DATA_MISSING"}},
+         "earnings": {"status": "OK"}, "trends": {"status": "SKIPPED", "reason": "serpapi: run cap of 3 reached"}},
+        {"ticker": "GPRO", "channel": "WHOLESALE_ONLY", "layer_b": fb("DATA_MISSING", "DATA_MISSING", "DATA_MISSING", "DATA_MISSING", []),
+         "layer_c": {"status": "DATA_MISSING", "sources": {"bluesky": "DATA_MISSING", "youtube": "NOT_RUN"}}},
     ]
     s = {x["source"]: x for x in dashboard.commerce_sources(recs)}
-    assert list(s) == list(dashboard.SOURCES)
-    assert s["Shopify DTC"]["status"] == "SIGNAL" and (s["Shopify DTC"]["checked"], s["Shopify DTC"]["answered"]) == (2, 1)
-    assert "COCO: bot_blocked (HTTP 429)" in s["Shopify DTC"]["note"]
-    a = s["Google Autocomplete"]
-    assert (a["checked"], a["answered"], a["hits"], a["status"]) == (5, 4, 3, "SIGNAL")
+    assert list(s) == list(dashboard.SOURCES) and len(s) == 6
+    assert s["Shopify DTC"]["status"] == "SIGNAL" and "COCO: bot_blocked (HTTP 429)" in s["Shopify DTC"]["note"]
+    assert (s["Google Autocomplete"]["checked"], s["Google Autocomplete"]["answered"], s["Google Autocomplete"]["hits"]) == (3, 2, 1)
+    assert (s["Google News RSS"]["checked"], s["Google News RSS"]["answered"], s["Google News RSS"]["hits"]) == (3, 2, 1)
+    assert s["Bluesky / YouTube"]["note"].startswith("Bluesky answered 0/4, YouTube 1/2")
     t = s["SerpApi Google Trends"]
-    assert (t["checked"], t["answered"], t["hits"], t["status"]) == (1, 1, 1, "SIGNAL")
-    assert "1 waiting (serpapi: run cap of 3 reached)" in t["note"] and "1 rejected before Trends" in t["note"]
-    assert s["Bluesky / YouTube"]["note"] == "Bluesky answered 1/1, YouTube 0/1"
+    assert (t["layer"], t["checked"], t["hits"], t["status"]) == ("enrichment", 1, 1, "SIGNAL")
+    assert "never blocks" in t["note"] and "1 not enriched (serpapi: run cap of 3 reached)" in t["note"]
     assert s["yfinance Earnings"]["status"] == "OK"
 
 
@@ -1004,3 +1131,12 @@ def test_source_status_when_nothing_reached_a_source():
     s = {x["source"]: x for x in dashboard.commerce_sources(only_skipped)}
     assert s["SerpApi Google Trends"]["status"] == "SKIPPED" and "dry run" in s["SerpApi Google Trends"]["note"]
     assert s["Shopify DTC"]["status"] == "NOT_RUN" and s["yfinance Earnings"]["status"] == "NOT_RUN"
+
+
+def test_trends_row_says_enrichment_even_with_no_watch_finalist():
+    from scanner import dashboard
+    rec = {"ticker": "A", "channel": "WHOLESALE_ONLY",
+           "layer_b": {"status": "WEAK", "prescreen": {"status": "WEAK"}, "news": {"status": "WEAK"}, "hits": [],
+                       "sources": {"autocomplete": "WEAK", "news": "WEAK", "social": "DATA_MISSING"}}}
+    t = {x["source"]: x for x in dashboard.commerce_sources([rec])}["SerpApi Google Trends"]
+    assert (t["layer"], t["status"], t["checked"]) == ("enrichment", "SKIPPED", 0) and "never blocks" in t["note"]

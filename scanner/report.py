@@ -206,12 +206,12 @@ def _short(x, n=60) -> str:
 
 def commerce_table(com: dict) -> str:
     """Every ticker's outcome in the commerce ladder (none is dropped silently)."""
-    out = ["## Commerce ladder (DTC stockouts → search surge → social spillover)\n",
+    out = ["## Commerce ladder (DTC stockouts → free demand sources, ≥ 2 of 3 → lag / revenue → WATCH)\n",
            f"Sources answered: {com['sources_ok']} · WATCH: {len(com['watch'])} · new alerts: {len(com['alerts'])} · "
            f"pruned stale WATCH: {', '.join(com['pruned']) or 'none'} · SerpApi {com['serpapi_month']['calls']}"
            f" calls in {com['serpapi_month']['month']} · GBPUSD {com['fx'][0]} ({com['fx'][1]}) · "
-           f"rejected before Trends (no credit spent): "
-           f"{', '.join(r['ticker'] for r in com['records'] if (r.get('layer_b') or {}).get('status') == 'NOT_SPENT') or 'none'}\n",
+           f"Trends enrichment (WATCH only): "
+           f"{', '.join(r['ticker'] + ' ' + str((r.get('trends') or {}).get('status')) for r in com['watch']) or 'none'}\n",
            "| Ticker | Channel | Layer A (DTC) | Layer B (search) | Layer C (social) | Discovery | Outcome |",
            "|---|---|---|---|---|---|---|"]
     for r in com["records"]:
@@ -238,7 +238,7 @@ def commerce_table(com: dict) -> str:
 def write_markers(result: dict, ledger_rows: list[dict], monitor_reports: list[dict], new_events: list[dict],
                   meta: dict, commerce: dict | None = None) -> dict:
     ts = _now()
-    run_path = DATA_DIR / "runs" / f"{ts:%Y-%m-%d}.json"
+    run_path = DATA_DIR / "runs" / f"{ts:%Y-%m-%dT%H%M}.json"  # two runs a day: one file each
     run_path.parent.mkdir(parents=True, exist_ok=True)
     meta = {**meta, "source_status": result["source_status"], "docs_with_markers": result["docs_with_markers"],
             "repeated_phrases": result["repeated_phrases"], "ledger_rows_added": len(ledger_rows)}
