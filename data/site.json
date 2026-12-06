@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T18:24:50.354274+00:00",
+ "generated": "2026-12-06T19:03:24.312072+00:00",
  "rules": {
   "cap_min": 150000000,
   "cap_max": 7500000000,
@@ -94,7 +94,7 @@
  },
  "commerce": {
   "date": "2026-12-06",
-  "timestamp": "2026-12-06T18:24:49.896606+00:00",
+  "timestamp": "2026-12-06T19:03:24.023724+00:00",
   "dry_run": false,
   "cards": [
    {
@@ -109,13 +109,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 3 runs at 60.0",
+    "detail": "FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 4 runs at 60.0",
     "outcome": "REJECTED_LAG: 3 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 3 runs at 60.0"
+      "summary": "Stockout: FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 4 runs at 60.0"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -209,13 +209,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Coconut Nursing Bra out 3 runs at 5.0",
+    "detail": "FULL_PRODUCT Coconut Nursing Bra out 4 runs at 5.0",
     "outcome": "REJECTED_LAG: 2 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Coconut Nursing Bra out 3 runs at 5.0"
+      "summary": "Stockout: FULL_PRODUCT Coconut Nursing Bra out 4 runs at 5.0"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -259,13 +259,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT VEGAN LEATHER BOMBER JACKET out 2 runs at 250.0",
+    "detail": "FULL_PRODUCT VEGAN LEATHER BOMBER JACKET out 3 runs at 250.0",
     "outcome": "REJECTED_LAG: 2 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT VEGAN LEATHER BOMBER JACKET out 2 runs at 250.0"
+      "summary": "Stockout: FULL_PRODUCT VEGAN LEATHER BOMBER JACKET out 3 runs at 250.0"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -309,13 +309,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Puffer Tote out 2 runs at 595.0",
+    "detail": "FULL_PRODUCT Puffer Tote out 3 runs at 595.0",
     "outcome": "REJECTED_LAG: 3 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Puffer Tote out 2 runs at 595.0"
+      "summary": "Stockout: FULL_PRODUCT Puffer Tote out 3 runs at 595.0"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -348,6 +348,59 @@
     "alert_skip": null
    },
    {
+    "ticker": "JAKK",
+    "name": "JAKKS Pacific",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "REJECTED",
+    "reject_reason": "Volume already spiking",
+    "credit_saved": false,
+    "free_sources": [
+     "autocomplete",
+     "social"
+    ],
+    "trends": null,
+    "discovery": "SEARCH_SURGE",
+    "detail": "'JAKKS' US autocomplete: jakks pacific haus of dread release date \u00b7 6 independent buyers on social",
+    "outcome": "REJECTED_LAG: 5 mainstream finance stories in 30d",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "PASS",
+      "summary": "2/3 free sources agree. 'JAKKS' US: autocomplete SIGNAL (jakks pacific haus of dread release date) \u00b7 news WEAK (0 outlets) \u00b7 social SIGNAL"
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "PASS",
+      "summary": "6 independent buyers / restock posts, 0 negative."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "FAIL",
+      "summary": "Wall Street already moving: 5 mainstream finance stories in 30d."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Wall Street lag & revenue scale",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
     "ticker": "MAT",
     "name": "Mattel",
     "market": "US",
@@ -359,13 +412,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Helene Fischer Barbie Collectible German Pop Star Fashion Doll, Wearing Iconic Tour Look out 2 runs at 55.0",
+    "detail": "FULL_PRODUCT Helene Fischer Barbie Collectible German Pop Star Fashion Doll, Wearing Iconic Tour Look out 3 runs at 55.0",
     "outcome": "REJECTED_LAG: 15 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Helene Fischer Barbie Collectible German Pop Star Fashion Doll, Wearing Iconic Tour Look out 2 runs at 55.0"
+      "summary": "Stockout: FULL_PRODUCT Helene Fischer Barbie Collectible German Pop Star Fashion Doll, Wearing Iconic Tour Look out 3 runs at 55.0"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -409,13 +462,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Men's Poncho Camp Ankle Deck Boot out 2 runs at 130.0",
+    "detail": "FULL_PRODUCT Men's Poncho Camp Ankle Deck Boot out 3 runs at 130.0",
     "outcome": "REJECTED_LAG: 3 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Men's Poncho Camp Ankle Deck Boot out 2 runs at 130.0"
+      "summary": "Stockout: FULL_PRODUCT Men's Poncho Camp Ankle Deck Boot out 3 runs at 130.0"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -459,13 +512,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT LARINA BLACK MULTI BROCADE out 2 runs at 119.95",
+    "detail": "FULL_PRODUCT LARINA BLACK MULTI BROCADE out 3 runs at 119.95",
     "outcome": "REJECTED_LAG: 6 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT LARINA BLACK MULTI BROCADE out 2 runs at 119.95"
+      "summary": "Stockout: FULL_PRODUCT LARINA BLACK MULTI BROCADE out 3 runs at 119.95"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -509,13 +562,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Bento Box out 2 runs at 0.01",
+    "detail": "FULL_PRODUCT Bento Box out 3 runs at 0.01",
     "outcome": "REJECTED_LAG: 5 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Bento Box out 2 runs at 0.01"
+      "summary": "Stockout: FULL_PRODUCT Bento Box out 3 runs at 0.01"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -559,13 +612,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Snyder of Berlin Sweet & Sassy Potato Chips out 2 runs at 4.99",
+    "detail": "FULL_PRODUCT Snyder of Berlin Sweet & Sassy Potato Chips out 3 runs at 4.99",
     "outcome": "REJECTED_LAG: volume 2.82x its prior 60-day average",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Snyder of Berlin Sweet & Sassy Potato Chips out 2 runs at 4.99"
+      "summary": "Stockout: FULL_PRODUCT Snyder of Berlin Sweet & Sassy Potato Chips out 3 runs at 4.99"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -770,7 +823,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'Card Factory' GB: autocomplete WEAK \u00b7 news DATA_MISSING (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Card Factory' GB: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -1472,7 +1525,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'Build-A-Bear' US: autocomplete WEAK \u00b7 news DATA_MISSING (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Build-A-Bear' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -2072,7 +2125,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'Elgato' US: autocomplete WEAK \u00b7 news DATA_MISSING (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Elgato' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -2158,11 +2211,13 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [],
+    "free_sources": [
+     "autocomplete"
+    ],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2172,7 +2227,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'elf cosmetics' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources (needs 2). 'elf cosmetics' US: autocomplete SIGNAL (elf cosmetics tiktok) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -3050,56 +3105,6 @@
     "alert_skip": null
    },
    {
-    "ticker": "JAKK",
-    "name": "JAKKS Pacific",
-    "market": "US",
-    "channel": "WHOLESALE_ONLY",
-    "currency": "USD",
-    "verdict": "NO_SIGNAL",
-    "reject_reason": null,
-    "credit_saved": false,
-    "free_sources": [],
-    "trends": null,
-    "discovery": null,
-    "detail": null,
-    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "NOT_RUN",
-      "summary": "Wholesale only: no storefront to poll, straight to search."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'JAKKS' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "WATCH",
-      "summary": "Only 4 independent buyers so far: watched, not pushed."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "NOT_RUN",
-      "summary": "Runs only for names a layer discovered."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Layer B \u00b7 Search",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
     "ticker": "JBSS",
     "name": "John B. Sanfilippo & Son",
     "market": "US",
@@ -3472,7 +3477,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'Sactionals' US: autocomplete WEAK \u00b7 news DATA_MISSING (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Sactionals' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -4580,7 +4585,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'PDP' US: autocomplete WEAK \u00b7 news DATA_MISSING (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'PDP' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -4666,13 +4671,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -4682,7 +4685,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Vital Farms' US: autocomplete SIGNAL (vital farms butter where to buy) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Vital Farms' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -5165,11 +5168,11 @@
    "RETRY": 0,
    "INVENTORY_UNAVAILABLE": 0,
    "DATA_MISSING": 0,
-   "REJECTED": 10,
-   "NO_SIGNAL": 91,
+   "REJECTED": 11,
+   "NO_SIGNAL": 90,
    "NOT_CHECKED": 0
   },
-  "sources_ok": 274,
+  "sources_ok": 279,
   "source_status": [
    {
     "source": "Shopify DTC",
@@ -5186,26 +5189,26 @@
     "status": "SIGNAL",
     "checked": 89,
     "answered": 89,
-    "hits": 6,
+    "hits": 7,
     "note": ""
    },
    {
     "source": "Google News RSS",
     "layer": "B (free)",
-    "status": "PARTIAL",
+    "status": "OK",
     "checked": 89,
-    "answered": 84,
+    "answered": 89,
     "hits": 0,
     "note": ""
    },
    {
     "source": "Bluesky / Reddit / YouTube",
     "layer": "B (free) + C",
-    "status": "OK",
+    "status": "SIGNAL",
     "checked": 89,
     "answered": 89,
-    "hits": 0,
-    "note": "Bluesky answered 89/89, Reddit fallback 0/0, YouTube 6/6 (YouTube only after another source hit)"
+    "hits": 1,
+    "note": "Bluesky answered 89/89, Reddit fallback 0/0, YouTube 7/7 (YouTube only after another source hit)"
    },
    {
     "source": "SerpApi Google Trends",
@@ -5233,9 +5236,17 @@
    "source": "GBPUSD=X"
   },
   "serpapi_month": {
-   "calls": 4,
+   "calls": 6,
    "month": "2026-12",
    "recent": [
+    {
+     "at": "2026-12-06T18:24:47+00:00",
+     "purpose": "markers:restock"
+    },
+    {
+     "at": "2026-12-06T18:24:46+00:00",
+     "purpose": "markers:sold out"
+    },
     {
      "at": "2026-12-06T16:06:10+00:00",
      "purpose": "trends:REVB.L:Makeup Revolution"
@@ -5284,7 +5295,7 @@
  },
  "serpapi": {
   "month": "2026-12",
-  "calls": 6,
+  "calls": 8,
   "monthly_cap": 100
  },
  "universe": {
@@ -5297,29 +5308,29 @@
  },
  "latest": {
   "date": "2026-12-06",
-  "run": "2026-12-06T1824",
-  "timestamp": "2026-12-06T18:24:49.896606+00:00",
+  "run": "2026-12-06T1903",
+  "timestamp": "2026-12-06T19:03:24.023724+00:00",
   "mode": "markers",
   "meta": {
-   "runtime_sec": 236,
+   "runtime_sec": 325,
    "soft_budget_minutes": 18,
    "dry_run": false,
    "serpapi_credits_this_run": 2,
-   "serpapi_credits_this_month": 6,
+   "serpapi_credits_this_month": 8,
    "ledger_summary": {},
-   "commerce_sources_ok": 274,
+   "commerce_sources_ok": 279,
    "marker_sources_ok": 3,
    "source_status": {
     "arctic_shift": {
      "status": "SIGNAL",
-     "docs": 2643,
-     "marker_docs": 22,
+     "docs": 2699,
+     "marker_docs": 21,
      "reason": null
     },
     "google_news": {
      "status": "SIGNAL",
-     "docs": 541,
-     "marker_docs": 159,
+     "docs": 544,
+     "marker_docs": 150,
      "reason": null
     },
     "serpapi_reddit": {
@@ -5329,7 +5340,7 @@
      "reason": null
     }
    },
-   "docs_with_markers": 107,
+   "docs_with_markers": 103,
    "repeated_phrases": 5,
    "ledger_rows_added": 0
   },
@@ -5343,11 +5354,11 @@
    },
    {
     "phrase": "zelda switch 2",
-    "posts": 8
+    "posts": 7
    },
    {
     "phrase": "zelda",
-    "posts": 8
+    "posts": 7
    },
    {
     "phrase": "lego",
@@ -5362,6 +5373,24 @@
   "exit_events": []
  },
  "history": [
+  {
+   "date": "2026-12-06",
+   "run": "2026-12-06T1903",
+   "timestamp": "2026-12-06T19:03:24.023724+00:00",
+   "mode": "markers",
+   "candidates": 0,
+   "top_score": null,
+   "alerts": 0,
+   "late": 0,
+   "retry": 0,
+   "commerce_found": 10,
+   "commerce_watch": 0,
+   "commerce_retry": 0,
+   "commerce_saved": 0,
+   "commerce_alerts": 0,
+   "exit_events": 0,
+   "runtime_sec": 325
+  },
   {
    "date": "2026-12-06",
    "run": "2026-12-06T1824",
