@@ -185,6 +185,16 @@
    "tickers": 260,
    "warn": 9
   },
+  "SCORECARD": {
+   "data_missing": 0,
+   "error": 0,
+   "hits": 18,
+   "near_misses": [],
+   "note": "29 tickers priced",
+   "run_utc": "2026-12-07T22:46+00:00",
+   "tickers": 29,
+   "warn": 0
+  },
   "WIDENET": {
    "data_missing": 29,
    "error": 0,
@@ -196,5 +206,5 @@
    "warn": 5
   }
  },
- "updated": "2026-12-07T22:29+00:00"
+ "updated": "2026-12-07T22:46+00:00"
 }
