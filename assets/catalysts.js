@@ -234,9 +234,80 @@ tried as before, and a missing one is still just empty. */
       const rows = newestFirst(parseCSV(csv), s.date);
       return { ...s, rows, last_run: lastRun(state), ledger_found: csv != null };
     }));
-    const heartbeat = await get("heartbeat.json", "json");
+    const [heartbeat, marks] = await Promise.all([get("heartbeat.json", "json"), get("scorecard_marks.json", "json")]);
     return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)),
-             verdicts: scanners.map(s => verdict(s.key, s.rows)), heartbeat, data_files: present ? [...present].sort() : null };
+             verdicts: scanners.map(s => verdict(s.key, s.rows)), heartbeat, marks: (marks && marks.marks) || [],
+             data_files: present ? [...present].sort() : null };
+  }
+
+  // ---- Open trades: mark-to-market between the entry close and the +5d close ----
+  // Entry = the close of the first session closing after the alert (= scorecard.entry_index), US
+  // 16:00 New York / London 16:30, DST-aware via Intl; weekends skipped (holidays are not known
+  // here: the 22:45 UTC scorecard decides, this only words the wait).
+  function tzOffsetMs(ms, tz) {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric",
+      month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      .formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - ms;
+  }
+  function sessionCloseUtc(day, uk) {  // "YYYY-MM-DD" -> ms of that session's close
+    const [y, m, d] = day.split("-").map(Number);
+    const [tz, h, mi] = uk ? ["Europe/London", 16, 30] : ["America/New_York", 16, 0];
+    const guess = Date.UTC(y, m - 1, d, h, mi);
+    return guess - tzOffsetMs(guess, tz);
+  }
+  function entryCloseUtc(alertMs, uk) {
+    const a = new Date(alertMs);
+    for (let i = 0, day = Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate()); i < 10; i++, day += 864e5) {
+      const wd = new Date(day).getUTCDay();
+      if (wd === 0 || wd === 6) continue;
+      const c = sessionCloseUtc(new Date(day).toISOString().slice(0, 10), uk);
+      if (c > alertMs) return c;
+    }
+    return null;
+  }
+  const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function waitingText(closeMs, nowMs, uk) {
+    const mkt = uk ? "London" : "US";
+    if (!Number.isFinite(closeMs)) return `Enters at the next ${mkt} close`;
+    const d = new Date(closeMs), hhmm = d.toISOString().slice(11, 16);
+    if (closeMs > nowMs) {
+      if (d.toISOString().slice(0, 10) === new Date(nowMs).toISOString().slice(0, 10))
+        return `Enters at ${uk ? "today's" : "tonight's"} ${mkt} close (${hhmm} UTC)`;
+      return `Enters at the ${mkt} close on ${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]} (${hhmm} UTC)`;
+    }
+    return `Entered at the ${mkt} close (${hhmm} UTC) · priced by the 22:45 UTC scorecard`;
+  }
+
+  // One open trade now: null once scored (its +5d / +20d result is shown instead); "waiting" until
+  // the scorecard records the entry close (price_0d, or the marks file); then "marked" at the latest
+  // close: data/scorecard_marks.json (written every scorecard run) > price_1d > ret_1d_pct > entry.
+  // Return and £1,000 P&L are net of the same friction buffer as the Scoreboard Verdict.
+  function markToMarket(r, alertMs, mark, now) {
+    if (tradeRet(r) != null) return null;
+    const uk = /\.L$/i.test(r.ticker || "");
+    const entry = num(r.price_0d) ?? (mark ? num(mark.entry_close) : null);
+    if (entry == null || entry <= 0) {
+      const close = Number.isFinite(alertMs) ? entryCloseUtc(alertMs, uk) : null;
+      return { status: "waiting", entry_close_utc: close == null ? null : new Date(close).toISOString(),
+               note: waitingText(close, Date.parse(now), uk) };
+    }
+    let last = entry, sessions = 0, lastDate = mark ? mark.entry_date || null : null, source = "entry";
+    if (mark && num(mark.last_close) != null) {
+      last = num(mark.last_close); sessions = num(mark.sessions) ?? 0; lastDate = mark.last_date || null; source = "marks";
+    } else if (num(r.price_1d) != null) { last = num(r.price_1d); sessions = 1; lastDate = null; source = "ledger"; }
+    else if (num(r.ret_1d_pct) != null) { last = entry * (1 + num(r.ret_1d_pct) / 100); sessions = 1; lastDate = null; source = "ledger"; }
+    const ret = (last / entry - 1) * 100, net = ret - friction(r.ticker);
+    return { status: "marked", entry, last: round(last, 4), last_date: lastDate, sessions, change: round(last - entry, 4),
+             ret_pct: round(ret, 2), net_pct: round(net, 2), pnl_gbp: round(STAKE_GBP * net / 100, 2), source };
+  }
+
+  // the summary strip's "Open P&L": every marked open trade's £1,000 P&L, summed
+  function openPnl(feed) {
+    const marked = (feed || []).filter(f => f.mtm && f.mtm.status === "marked");
+    return { pnl_gbp: round(fsum(marked.map(f => f.mtm.pnl_gbp)), 2), marked: marked.length,
+             waiting: (feed || []).filter(f => f.mtm && f.mtm.status === "waiting").length };
   }
 
   // ---- Dashboard: live signals feed, health pill, last update ----
@@ -262,19 +333,24 @@ tried as before, and a missing one is still just empty. */
     }
   }
 
-  // every ledger row of every engine, newest alert first; is_new = alerted within `newHours` of `now`
-  function signalFeed(scanners, now, newHours = 72) {
+  // every ledger row of every engine, newest alert first; is_new = alerted within `newHours` of `now`;
+  // mtm = markToMarket for open trades (marks = data/scorecard_marks.json "marks", optional)
+  function signalFeed(scanners, now, newHours = 72, marks = null) {
     const t0 = Date.parse(now), out = [];
+    const byKey = new Map((marks || []).map(m => [`${m.engine}|${m.ticker}|${m.date}`, m]));
     for (const s of scanners || []) {
       for (const r of s.rows || []) {
         const date = r[s.date] || r.date || "";
         const at = r.run_utc || r.accepted_utc || (date ? `${date.slice(0, 10)}T00:00:00+00:00` : "");
-        const ms = Date.parse(at), best = bestRet(r);
-        out.push({ engine: s.key, tag: ENGINE_NAME[s.key] || s.key, ticker: r.ticker || "", uk: /\.L$/i.test(r.ticker || ""),
+        const ms = Date.parse(at), best = bestRet(r), tag = ENGINE_NAME[s.key] || s.key;
+        const mark = byKey.get(`${tag}|${r.ticker || ""}|${date}`) || null;
+        const scored = num(r.price_0d) ?? (mark ? num(mark.entry_close) : null);
+        out.push({ engine: s.key, tag, ticker: r.ticker || "", uk: /\.L$/i.test(r.ticker || ""),
                    summary: catalystSummary(s.key, r), alert_utc: at || null, ms: Number.isFinite(ms) ? ms : null,
-                   entry: num(r.price_0d) ?? num(r.close) ?? num(r.entry_price) ?? num(r.spot), stop: num(r.stop_loss),
+                   entry: scored ?? num(r.close) ?? num(r.entry_price) ?? num(r.spot), entry_ref: scored == null,
+                   stop: num(r.stop_loss), last_close: best ? num(r[`price_${best[1]}d`]) : null,
                    ret_pct: best ? best[0] : null, ret_horizon: best ? best[1] : null, net_pct: tradeRet(r),
-                   alerted: String(r.alerted || "").toLowerCase() === "true",
+                   mtm: markToMarket(r, ms, mark, now), alerted: String(r.alerted || "").toLowerCase() === "true",
                    is_new: Number.isFinite(ms) && Number.isFinite(t0) && t0 - ms <= newHours * 3600e3 && ms - t0 <= 3600e3 });
       }
     }
@@ -296,7 +372,8 @@ tried as before, and a missing one is still just empty. */
 
   const api = { SCANNERS, WINDOW_END, ENGINES, FRICTION_PCT, STAKE_GBP, parseCSV, num, summarize, verdict, verdictBadge,
                 windowDay, lastRun, newestFirst, engineStatus, heartbeatRows, nearMisses, dataFiles, load,
-                catalystSummary, signalFeed, healthSummary, newestUtc };
+                catalystSummary, signalFeed, healthSummary, newestUtc,
+                sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);

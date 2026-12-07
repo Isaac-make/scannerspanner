@@ -12,7 +12,8 @@ ledger header, the system heartbeat (per-engine health, near-misses, its dashboa
 the 13D / 13G parser, the RVOL >= 3.0x detector, the market-wide EDGAR poller, the UK RNS fast poller and
 mid-loop instant ntfy dedupe, and Task F's Scoreboard Verdict (friction-adjusted hit rates,
 £1,000-per-alert virtual P&L, PROVEN EDGE / TESTING / NO EDGE, the digest's standings), and Task G's
-dashboard (four panels in order, signal feed, health pill / heartbeat drawer, no requests for missing files). The live data/ directory is hashed before and after: nothing here may touch it.
+dashboard (four panels in order, signal feed, health pill / heartbeat drawer, no requests for missing files), and
+Task H's open-trade mark-to-market (scorecard_marks.json, entry wait text, net £1,000 P&L, Open P&L pill). The live data/ directory is hashed before and after: nothing here may touch it.
 """
 from __future__ import annotations
 
@@ -908,9 +909,9 @@ def test_dashboard_asks_only_for_files_the_pages_manifest_lists():
     for manifest in ("{% comment %}raw Liquid{% endcomment %}{\"files\": [{% for f in x %}]}",   # opened without Jekyll
                      {"files": ["pead_ledger.csv"]},                                            # no site.json: looks wrong
                      None):                                                                     # 404
-        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})
+        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 8 ledgers, 6 states, heartbeat, marks
         got = _js(expr, {"files": files})
-        assert len(got["asked"]) == 1 + 8 + 6 + 1 and got["files"] is None and got["rows"][2] == 1, manifest
+        assert len(got["asked"]) == 1 + 8 + 6 + 2 and got["files"] is None and got["rows"][2] == 1, manifest
     page = PAGE.read_text(encoding="utf-8")
     assert 'Catalysts.load("data/", fetch, "assets/data-files.json")' in page
 
@@ -1015,6 +1016,123 @@ def test_page_is_dark_and_responsive_with_no_sidebar():
     assert 'class="side"' not in page and 'id="tabs"' not in page
     assert "@media (max-width: 760px)" in page and "table.rt, .rt tbody, .rt tr, .rt td { display: block;" in page
     assert "scoreboardHTML() + feedHTML() + nearHTML() + heartbeatHTML()" in page
+
+
+# ---------------------------------------------------------------- Task H: open trades marked to market
+
+def _pead_bars(days):
+    return {"AOUT": [(d, 10.0, 10.0 * 1.01 ** i, 9.9, 10.0 * 1.01 ** i) for i, d in enumerate(days)]}
+
+
+def test_scorecard_marks_open_trades_day_by_day_without_touching_ledger_schemas(tmp_path):
+    days = _sessions(date(2026, 11, 2), 30)
+    lp = store.ledger_path(store.PEAD, tmp_path)
+    store.append_ledger([{"date": "2026-11-02", "run_utc": "2026-11-02T14:00+00:00", "ticker": "AOUT",
+                          "type": PEAD_BREAKOUT, "alerted": True}], lp)
+    header0 = csvlog.read(lp)[0]
+    at = lambda k: datetime.combine(days[k], datetime.min.time(), timezone.utc).replace(hour=23)
+    run = lambda k, dry=False: scorecard.run(dry_run=dry, now=at(k), data_dir=tmp_path, fetch=lambda t, s: _pead_bars(days))
+    mp = tmp_path / scorecard.MARKS
+
+    out = run(0, dry=True)                                       # dry run: computed, nothing written
+    assert out["marks"][0]["sessions"] == 0 and not mp.exists() and out["written"] == []
+    run(0)
+    doc = json.loads(mp.read_text(encoding="utf-8"))
+    assert doc["marks"] == [{"engine": "PEAD", "ticker": "AOUT", "date": "2026-11-02", "alert_utc": "2026-11-02T14:00+00:00",
+                             "entry_date": "2026-11-02", "entry_close": 10.0, "last_date": "2026-11-02",
+                             "last_close": 10.0, "sessions": 0, "currency": "USD"}]
+    for k in (2, 4):                                             # days 2 and 4: no ledger cell for them, the marks file has them
+        run(k)
+        m = json.loads(mp.read_text(encoding="utf-8"))["marks"][0]
+        assert (m["sessions"], m["last_date"], m["last_close"]) == (k, days[k].isoformat(), round(10.0 * 1.01 ** k, 4))
+    header, rows = csvlog.read(lp)
+    assert header == csvlog.union(header0, scorecard.SCORE_COLS)  # the ledger keeps exactly its columns + the score cells
+    assert rows[0]["price_1d"] and rows[0]["ret_5d_pct"] == ""
+    run(5)                                                       # +5d in: scored, no longer open
+    assert json.loads(mp.read_text(encoding="utf-8")) == {"as_of": None, "marks": []}
+    assert csvlog.read(lp)[1][0]["ret_5d_pct"] == "5.1"
+    assert scorecard.MARKS not in {f for _, f, _ in scorecard.LEDGERS}
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_open_trade_waits_for_its_entry_close_then_says_when():
+    aout = "2026-12-06T18:25+00:00"                              # Sunday evening alert
+    got = _js("""({
+      closes: [C.sessionCloseUtc('2026-12-07', false), C.sessionCloseUtc('2026-07-07', false),
+               C.sessionCloseUtc('2026-12-07', true), C.sessionCloseUtc('2026-07-07', true)].map(x => new Date(x).toISOString()),
+      entry: new Date(C.entryCloseUtc(Date.parse(D.aout), false)).toISOString(),
+      fri: new Date(C.entryCloseUtc(Date.parse('2026-12-04T21:30:00Z'), false)).toISOString(),
+      tonight: C.markToMarket({ ticker: 'AOUT' }, Date.parse(D.aout), null, '2026-12-07T18:40:00Z'),
+      sunday: C.markToMarket({ ticker: 'AOUT' }, Date.parse(D.aout), null, '2026-12-06T19:00:00Z').note,
+      after: C.markToMarket({ ticker: 'AOUT' }, Date.parse(D.aout), null, '2026-12-07T21:30:00Z').note,
+      uk: C.markToMarket({ ticker: 'W7L.L' }, Date.parse('2026-07-07T10:00:00Z'), null, '2026-07-07T12:00:00Z').note,
+    })""", {"aout": aout})
+    assert got["closes"] == ["2026-12-07T21:00:00.000Z", "2026-07-07T20:00:00.000Z",   # US close, winter / summer time
+                             "2026-12-07T16:30:00.000Z", "2026-07-07T15:30:00.000Z"]   # London close, winter / summer time
+    assert got["entry"] == "2026-12-07T21:00:00.000Z"                                    # Sunday alert -> Monday's close
+    assert got["fri"] == "2026-12-07T21:00:00.000Z"                                      # after Friday's close -> Monday
+    assert got["tonight"] == {"status": "waiting", "entry_close_utc": "2026-12-07T21:00:00.000Z",
+                              "note": "Enters at tonight's US close (21:00 UTC)"}
+    assert got["sunday"] == "Enters at the US close on Mon 7 Dec (21:00 UTC)"
+    assert got["after"] == "Entered at the US close (21:00 UTC) · priced by the 22:45 UTC scorecard"
+    assert got["uk"] == "Enters at today's London close (15:30 UTC)"
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_open_trade_mark_to_market_net_of_friction_and_open_pnl():
+    mark = {"engine": "PEAD", "ticker": "AOUT", "date": "2026-12-06", "entry_date": "2026-12-07", "entry_close": 19.25,
+            "last_date": "2026-12-09", "last_close": 19.70, "sessions": 2, "currency": "USD"}
+    got = _js("""({
+      marks: C.markToMarket({ ticker: 'AOUT' }, 0, D.mark, '2026-12-09T23:00:00Z'),
+      ledger: C.markToMarket({ ticker: 'AOUT', price_0d: '19.25', price_1d: '19.00', ret_1d_pct: '-1.3' }, 0, null, 'x'),
+      ret1: C.markToMarket({ ticker: 'AOUT', price_0d: '20', ret_1d_pct: '1.5' }, 0, null, 'x'),
+      day0: C.markToMarket({ ticker: 'AOUT', price_0d: '19.25' }, 0, null, 'x'),
+      uk: C.markToMarket({ ticker: 'W7L.L', price_0d: '4.125', price_1d: '4.25' }, 0, null, 'x'),
+      scored: C.markToMarket({ ticker: 'AOUT', price_0d: '19.25', ret_5d_pct: '3.1' }, 0, D.mark, 'x'),
+    })""", {"mark": mark})
+    m = got["marks"]
+    assert (m["status"], m["entry"], m["last"], m["change"], m["sessions"], m["last_date"], m["source"]) == \
+        ("marked", 19.25, 19.7, 0.45, 2, "2026-12-09", "marks")
+    assert (m["ret_pct"], m["net_pct"], m["pnl_gbp"]) == (2.34, 2.04, 20.38)              # +$0.45 (+2.0% / +£20.38)
+    assert (got["ledger"]["last"], got["ledger"]["net_pct"], got["ledger"]["source"]) == (19.0, -1.6, "ledger")
+    assert (got["ret1"]["last"], got["ret1"]["net_pct"], got["ret1"]["pnl_gbp"]) == (20.3, 1.2, 12.0)
+    assert (got["day0"]["sessions"], got["day0"]["net_pct"], got["day0"]["pnl_gbp"]) == (0, -0.3, -3.0)   # entry day: costs only
+    assert (got["uk"]["net_pct"], got["uk"]["pnl_gbp"]) == (2.23, 22.3)                    # 3.03% - 0.80% UK friction
+    assert got["scored"] is None                                                           # +5d in: the Scoreboard owns it
+    sc = [{"key": "PEAD", "date": "date", "rows": [{"date": "2026-12-06", "run_utc": "2026-12-06T18:25+00:00", "ticker": "AOUT", "close": "19.25"},
+                                                  {"date": "2026-12-07", "run_utc": "2026-12-07T15:00+00:00", "ticker": "SONO"},
+                                                  {"date": "2026-11-20", "ticker": "LWAY", "price_0d": "10", "ret_5d_pct": "4"}]},
+          {"key": "UK_RNS", "date": "date", "rows": [{"date": "2026-12-04", "run_utc": "2026-12-04T07:10+00:00", "ticker": "W7L.L",
+                                                    "price_0d": "4.125", "price_1d": "4.25"}]}]
+    feed = _js("(() => { const f = C.signalFeed(D.sc, '2026-12-09T23:00:00Z', 72, [D.mark]);"
+               " return { rows: f.map(x => [x.ticker, x.mtm && x.mtm.status, x.entry, x.entry_ref]), open: C.openPnl(f) }; })()",
+               {"sc": sc, "mark": mark})
+    assert feed["rows"] == [["SONO", "waiting", None, True], ["AOUT", "marked", 19.25, False],
+                            ["W7L.L", "marked", 4.125, False], ["LWAY", None, 10, False]]
+    assert feed["open"] == {"pnl_gbp": 42.68, "marked": 2, "waiting": 1}                   # 20.38 + 22.30
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_live_signals_show_entry_wait_then_daily_progress_and_open_pnl_pill():
+    pead = csvlog.render(store.LEDGER_FIELDS + csvlog.SCORE_COLS, [AOUT_ROW])
+    base = {"data-files.json": {"files": ["site.json", "pead_ledger.csv"]}, "pead_ledger.csv": pead}
+    mark = {"engine": "PEAD", "ticker": "AOUT", "date": "2026-12-06", "entry_date": "2026-12-07", "entry_close": 19.25,
+            "last_date": "2026-12-09", "last_close": 19.70, "sessions": 2, "currency": "USD"}
+    marked = base | {"data-files.json": {"files": ["site.json", "pead_ledger.csv", "scorecard_marks.json"]},
+                     "scorecard_marks.json": {"as_of": "2026-12-09", "marks": [mark]}}
+    expr = f"""(async () => {{
+      NOW = () => DATA.now;
+      CAT = await C.load('data/', {_fake_fetch("DATA.files")}, 'assets/data-files.json');
+      return {{ feed: feedHTML(), score: scoreboardHTML() }};
+    }})()"""
+    got = _page(expr, {"files": base, "now": "2026-12-07T18:40:00Z"})
+    assert "Enters at tonight&#39;s US close (21:00 UTC)" in got["feed"]                    # spotlight + row
+    assert got["feed"].count('<span class="wait">') == 2 and "$19.25 <span class=\"dim\" title=" in got["feed"]
+    assert "Open P&amp;L · awaiting entry close" in got["score"] and "0 scored · 1 open" in got["score"]
+    got = _page(expr, {"files": marked, "now": "2026-12-09T23:00:00Z"})
+    assert '<span class="pos">+$0.45 (+2.0% / +£20.38)</span> <span class="dim">day 2</span>' in got["feed"]
+    assert "$19.70 <span class=\"dim\">12-09</span>" in got["feed"]                       # latest close and its session
+    assert '<em class="mtm pos"' in got["score"] and "Open P&amp;L +£20.38</em>" in got["score"]
 
 
 if __name__ == "__main__":

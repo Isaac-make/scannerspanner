@@ -108,6 +108,11 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .spot p { margin: 6px 0 0; color: var(--muted); font-size: .88rem; }
 .spot-r { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; align-content: center; }
 .spot-r b { font-family: var(--mono); font-weight: 500; font-size: .92rem; }
+.spot-r .span2 { grid-column: 1 / -1; }
+.wait { color: var(--amber); font-family: var(--font); font-size: .82rem; white-space: normal; }
+.rt td.ret { white-space: normal; min-width: 150px; }
+.mtm { display: inline-block; margin-top: 6px; font-style: normal; font-family: var(--mono); font-size: .74rem; font-weight: 600; border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 9px; color: var(--muted); }
+.mtm.pos { color: var(--green); border-color: rgba(47,209,124,.35); } .mtm.neg { color: var(--red); border-color: rgba(255,100,100,.35); }
 @media (max-width: 640px) { .spot { grid-template-columns: minmax(0, 1fr); } }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 .filters button { font: inherit; font-size: .76rem; font-weight: 600; border: 1px solid var(--line-2); background: transparent; border-radius: 999px; padding: 4px 11px; cursor: pointer; color: var(--muted); font-family: var(--mono); }
@@ -440,7 +445,17 @@ const utcShort = s => { const d = new Date(s || ""); return isNaN(d) ? "—" : `
 const dash = '<span class="dim">—</span>';
 const p2 = v => v == null ? dash : `<span class="${pcls(v)}">${v > 0 ? "+" : ""}${v.toFixed(2)}%</span>`;
 const gbpPnl = v => v == null ? dash : v === 0 ? '<span class="dim">£0.00</span>' : `<span class="${pcls(v)}">${v < 0 ? "-" : "+"}£${Math.abs(v).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
-const px = (v, uk) => v == null ? dash : uk ? `${v.toLocaleString("en-GB", { maximumFractionDigits: 2 })}p` : `$${v.toFixed(2)}`;
+// prices: US in $; London as the scanners logged them (pence) unless scored (the scorecard prices in £)
+const px = (v, uk, gbp = false) => v == null ? dash : uk ? (gbp ? `£${v.toFixed(2)}` : `${v.toLocaleString("en-GB", { maximumFractionDigits: 2 })}p`) : `$${v.toFixed(2)}`;
+let NOW = () => new Date().toISOString();  // one clock for the feed (tests pin it)
+const gbpTxt = v => `${v < 0 ? "-" : "+"}£${Math.abs(v).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+// an open trade now: "+$0.45 (+2.0% / +£20.00)" at the latest close, or when it enters
+function mtmHTML(f) {
+  const m = f.mtm;
+  if (m.status === "waiting") return `<span class="wait">${esc(m.note)}</span>`;
+  const ch = f.uk ? `${m.change < 0 ? "-" : "+"}${(Math.abs(m.change) * 100).toFixed(1)}p` : `${m.change < 0 ? "-" : "+"}$${Math.abs(m.change).toFixed(2)}`;
+  return `<span class="${pcls(m.net_pct)}">${ch} (${m.net_pct > 0 ? "+" : ""}${m.net_pct.toFixed(1)}% / ${gbpTxt(m.pnl_gbp)})</span> <span class="dim">${m.sessions ? `day ${m.sessions}` : "entry day"}</span>`;
+}
 const td = (label, html, cls = "") => `<td data-l="${label}"${cls ? ` class="${cls}"` : ""}>${html}</td>`;
 const panel = (idx, title, q, meta, body, id) => `<section class="panel" id="${id}"><div class="panel-head"><span class="idx">${idx}</span>
   <div class="ttl"><h2>${title}</h2>${q ? `<p class="q">${q}</p>` : ""}</div>${meta ? `<div class="meta">${meta}</div>` : ""}</div>${body}</section>`;
@@ -450,12 +465,15 @@ const VB = { "PROVEN EDGE": "up", "NO EDGE": "down", "TESTING": "flat" };
 function scoreboardHTML() {
   const V = CAT.verdicts || [], sum = k => V.reduce((a, v) => a + (v[k] || 0), 0);
   const wins = sum("wins"), scored = sum("scored"), open = sum("open"), alerts = sum("alerts");
+  const op = Catalysts.openPnl(Catalysts.signalFeed(CAT.scanners, NOW(), 72, CAT.marks));
+  const mtm = op.marked ? `<em class="mtm ${pcls(op.pnl_gbp)}" title="Unrealised P&amp;L of the open trades at the latest close, £1,000 each, net of friction">Open P&amp;L ${gbpTxt(op.pnl_gbp)}</em>`
+    : op.waiting ? `<em class="mtm" title="Open trades are marked after their entry close is recorded (22:45 UTC)">Open P&amp;L · awaiting entry close</em>` : "";
   const proven = V.filter(v => v.verdict === "PROVEN EDGE").length, none = V.filter(v => v.verdict === "NO EDGE").length;
   const rate = v => v == null ? dash : `${v.toFixed(1)}%`;
   const kpis = `<div class="kpis">
     <div class="k"><small>Simulated P&amp;L</small><b>${gbpPnl(sum("pnl_gbp"))}</b><span>£${Catalysts.STAKE_GBP.toLocaleString("en-GB")} per alert, net of friction</span></div>
     <div class="k"><small>Win rate</small><b>${scored ? `${(100 * wins / scored).toFixed(1)}%` : "—"}</b><span>${wins} of ${scored} scored trade${scored === 1 ? "" : "s"} won</span></div>
-    <div class="k"><small>Alerts</small><b>${alerts}</b><span>${scored} scored · ${open} open</span></div>
+    <div class="k"><small>Alerts</small><b>${alerts}</b><span>${scored} scored · ${open} open</span>${mtm}</div>
     <div class="k"><small>Verdicts</small><b>${proven} <em class="pos">edge</em> · ${none} <em class="neg">no edge</em></b><span>${V.length - proven - none} of ${V.length} still testing</span></div></div>`;
   const rows = V.map(v => `<tr${v.alerts ? "" : ' class="quiet"'}>${td("Engine", `<b>${esc(v.engine)}</b>`, "lead")}
     ${td("Verdict", `<span class="badge ${VB[v.verdict] || "flat"}">${esc(v.verdict)}</span>`, "vd")}${td("Scored / open", `${v.scored} / ${v.open}`, "num")}
@@ -471,23 +489,29 @@ function scoreboardHTML() {
 // 02 · Live signals: every ledger row of every engine, newest first (assets/catalysts.js signalFeed)
 let FEED = "all";
 function feedHTML() {
-  const all = Catalysts.signalFeed(CAT.scanners, new Date().toISOString());
+  const all = Catalysts.signalFeed(CAT.scanners, NOW(), 72, CAT.marks);
   const fresh = all.filter(f => f.is_new).length, top = all[0];
   const tags = [...new Map(all.map(f => [f.engine, f.tag])).entries()];
   const keep = f => FEED === "all" || (FEED === "new" ? f.is_new : f.engine === FEED);
   const shown = all.filter(keep).slice(0, 60);
-  const ret = f => f.ret_pct == null ? '<span class="dim">open</span>'
+  const ret = f => f.mtm ? mtmHTML(f) : f.ret_pct == null ? '<span class="dim">open</span>'
     : `<span class="${pcls(f.ret_pct)}">${f.ret_pct > 0 ? "+" : ""}${f.ret_pct.toFixed(1)}%</span> <span class="dim">${f.ret_horizon}d</span>`;
+  const entryPx = f => px(f.entry, f.uk, !f.entry_ref) + (f.entry_ref && f.entry != null ? ' <span class="dim" title="Price the scanner saw at alert time; the trade enters at the next close">ref</span>' : "");
+  const lastPx = f => f.mtm && f.mtm.status === "marked"
+    ? `${px(f.mtm.last, f.uk, true)}${f.mtm.last_date ? ` <span class="dim">${esc(f.mtm.last_date.slice(5))}</span>` : ""}`
+    : f.mtm ? dash : px(f.last_close, f.uk, true);
   const newB = f => f.is_new ? ' <span class="badge new">New</span>' : "";
   const spot = top ? `<div class="spot${top.is_new ? " is-new" : ""}"><div><small>${top.is_new ? "New signal" : "Latest signal"}</small>
       <div class="spot-t"><b>${esc(top.ticker)}</b><span class="tag">${esc(top.tag)}</span>${newB(top)}</div><p>${esc(top.summary || "—")}</p></div>
-      <div class="spot-r"><div><small>Alert</small><b>${utc(top.alert_utc)}</b></div><div><small>Entry</small><b>${px(top.entry, top.uk)}</b></div>
-      <div><small>Stop</small><b>${px(top.stop, top.uk)}</b></div><div><small>Return</small><b>${ret(top)}</b></div></div></div>` : "";
+      <div class="spot-r"><div><small>Alert</small><b>${utc(top.alert_utc)}</b></div><div><small>Entry</small><b>${entryPx(top)}</b></div>
+      <div><small>Latest close</small><b>${lastPx(top)}</b></div><div><small>Stop</small><b>${px(top.stop, top.uk)}</b></div>
+      <div class="span2"><small>${top.mtm ? "Now (net of friction · £1,000 P&amp;L)" : "Return"}</small><b>${ret(top)}</b></div></div></div>` : "";
   const chips = [["all", `All ${all.length}`], ["new", `New ${fresh}`], ...tags.map(([k, t]) => [k, `${t} ${all.filter(f => f.engine === k).length}`])];
-  const table = shown.length ? `<table class="rt feed"><tr class="h"><th>Ticker</th><th>Engine</th><th>Catalyst</th><th>Alert (UTC)</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Return</th></tr>
+  const table = shown.length ? `<table class="rt feed"><tr class="h"><th>Ticker</th><th>Engine</th><th>Catalyst</th><th>Alert (UTC)</th><th class="num">Entry</th><th class="num">Latest close</th><th class="num">Stop</th><th class="num">Return / now</th></tr>
     ${shown.map(f => `<tr class="${[f.is_new && "new", f === top && "top"].filter(Boolean).join(" ")}">${td("Ticker", `<b class="mono">${esc(f.ticker)}</b>${newB(f)}`, "lead")}
       ${td("Engine", `<span class="tag">${esc(f.tag)}</span>`)}${td("Catalyst", `<span class="sum">${esc(f.summary || "—")}</span>`, "wide")}
-      ${td("Alert (UTC)", utcShort(f.alert_utc), "mono")}${td("Entry", px(f.entry, f.uk), "num")}${td("Stop", px(f.stop, f.uk), "num")}${td("Return", ret(f), "num")}</tr>`).join("")}</table>
+      ${td("Alert (UTC)", utcShort(f.alert_utc), "mono")}${td("Entry", entryPx(f), "num")}${td("Latest close", lastPx(f), "num")}
+      ${td("Stop", px(f.stop, f.uk), "num")}${td("Return / now", ret(f), "num ret")}</tr>`).join("")}</table>
     ${all.filter(keep).length > shown.length ? `<p class="hint">Newest ${shown.length}; every row is in the engines' CSV ledgers (Catalysts deep dive).</p>` : ""}`
     : `<div class="empty"><b>${all.length ? "Nothing in this filter" : "No alerts yet"}</b>${all.length ? "Pick another filter." : "Every engine's alerts land here the moment one fires."}</div>`;
   return panel("02", "Live signals", "Active and recent alerts across all engines, newest first", `${all.length} alert${all.length === 1 ? "" : "s"} · ${fresh} new in 72 h`,

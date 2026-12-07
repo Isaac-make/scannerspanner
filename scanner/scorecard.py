@@ -23,6 +23,13 @@ Columns added (existing columns are never changed, reordered or dropped; see sca
   max_gain_20d_pct  highest high over sessions 1-20 vs price_0d, once session 20 has closed
 A filled cell is never overwritten, so a row's numbers are fixed once known.
 
+data/scorecard_marks.json (a separate file; the ledgers are not touched): every OPEN trade, i.e. a
+row whose entry close is known but whose +5d close is not yet in, with the latest completed close
+(mark_row, below), so the dashboard can show day-by-day progress between the +1d and +5d cells:
+  {"as_of": last session date, "marks": [{"engine", "ticker", "date", "alert_utc", "entry_date",
+   "entry_close", "last_date", "last_close", "sessions", "currency"}]}
+Prices as in the ledgers (London in GBP). Rewritten only when its content changes.
+
 Prices: one batched yfinance daily OHLC download (auto_adjust off) for every ticker, wrapped in
 try/except (a ticker with no data stays blank). Session dates are the exchange's trading dates;
 today's bar counts only after that market's close (US 21:15 UTC, London 16:45 UTC), so a
@@ -50,6 +57,7 @@ off every return: 0.30% for US stocks, 0.80% for London `.L` stocks.
 """
 from __future__ import annotations
 
+import json
 import logging
 import math
 from datetime import date, datetime, time as dtime, timedelta, timezone
@@ -71,6 +79,7 @@ SCORE_COLS = csvlog.SCORE_COLS
 WINDOW_END = date(2027, 1, 6)
 WINDOW_START = WINDOW_END - timedelta(days=30)
 SUMMARY = "scorecard_summary.md"
+MARKS = "scorecard_marks.json"
 CLOSE_UTC = {"US": dtime(21, 15), "UK": dtime(16, 45)}  # after the close in either DST state
 FRICTION_PCT = {"US": 0.30, "UK": 0.80}  # round-trip spread + costs taken off every virtual trade
 STAKE_GBP = 1000.0
@@ -143,14 +152,35 @@ def alert_time(row: dict, date_col: str) -> Optional[datetime]:
     return datetime.combine(d, dtime(0, 0), timezone.utc)
 
 
+def entry_index(row: dict, date_col: str, bars: list[tuple]) -> Optional[int]:
+    """Pure: index in `bars` of the entry session (the first session closing after the alert)."""
+    at = alert_time(row, date_col)
+    if not at or not bars:
+        return None
+    t = row.get("ticker") or ""
+    return next((i for i, b in enumerate(bars) if b[0] >= at.date() and session_close_utc(b[0], t) > at), None)
+
+
+def mark_row(row: dict, date_col: str, bars: list[tuple]) -> Optional[dict]:
+    """Pure: an open trade's latest completed close: the entry session has closed and the +5d close
+    is not in yet (sessions 0-4 after entry). None for a scored row or one still waiting to enter."""
+    if _f_any(row.get("ret_5d_pct")) is not None:
+        return None
+    i0 = entry_index(row, date_col, bars)
+    if i0 is None or len(bars) - 1 - i0 >= 5:
+        return None
+    entry, last = _f(row.get("price_0d")) or bars[i0][4], bars[-1]
+    t = row.get("ticker") or ""
+    return {"ticker": t, "date": str(row.get(date_col) or ""), "alert_utc": alert_time(row, date_col).isoformat(timespec="minutes"),
+            "entry_date": bars[i0][0].isoformat(), "entry_close": round(entry, 4),
+            "last_date": last[0].isoformat(), "last_close": round(last[4], 4), "sessions": len(bars) - 1 - i0,
+            "currency": "GBP" if is_uk(t) else "USD"}
+
+
 def score_row(row: dict, date_col: str, bars: list[tuple]) -> dict:
     """Pure: the scorecard cells this row can have now (only cells still blank are returned).
     Entry = the close of the first session closing after the alert (no look-ahead)."""
-    at = alert_time(row, date_col)
-    if not at or not bars:
-        return {}
-    t = row.get("ticker") or ""
-    i0 = next((i for i, b in enumerate(bars) if b[0] >= at.date() and session_close_utc(b[0], t) > at), None)
+    i0 = entry_index(row, date_col, bars)
     if i0 is None:
         return {}
     entry = _f(row.get("price_0d")) or bars[i0][4]
@@ -352,7 +382,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
     dates = [x for x in dates if x]
     tickers = sorted({r["ticker"] for _, _, _, rows in ledgers.values() for r in rows if r.get("ticker")})
     bars = fetch(tickers, min(dates) - timedelta(days=7)) if tickers and dates else {}
-    filled, changed_files, lines, vs = 0, [], [], []
+    filled, changed_files, lines, vs, marks = 0, [], [], [], []
     for name, (fname, col, header, rows) in ledgers.items():
         n = 0
         for r in rows:
@@ -360,6 +390,9 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
             cells = score_row(r, col, b)
             r.update(cells)
             n += len(cells)
+            m = mark_row(r, col, b)
+            if m:
+                marks.append({"engine": ENGINE_NAME.get(name, name), **m})
         filled += n
         lines.append(summarize(name, rows))
         vs.append(verdict(name, rows))
@@ -371,9 +404,14 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
     if not dry_run and (not sp.exists() or sp.read_text(encoding="utf-8") != md):
         atomic_write_text(sp, md)
         changed_files.append(SUMMARY)
+    marks_doc = {"as_of": max((m["last_date"] for m in marks), default=None), "marks": marks}
+    mtext, mp = json.dumps(marks_doc, indent=1, ensure_ascii=False) + "\n", d / MARKS
+    if not dry_run and (not mp.exists() or mp.read_text(encoding="utf-8") != mtext):
+        atomic_write_text(mp, mtext)
+        changed_files.append(MARKS)
     return {"run_utc": now.isoformat(timespec="minutes"), "dry_run": dry_run, "tickers": len(tickers),
             "priced": len(bars), "cells_filled": filled, "written": changed_files, "summary": lines,
-            "verdicts": vs, "markdown": md}
+            "verdicts": vs, "marks": marks, "markdown": md}
 
 
 def report(out: dict) -> str:
