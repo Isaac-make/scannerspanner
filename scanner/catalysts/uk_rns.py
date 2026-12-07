@@ -80,6 +80,10 @@ COMMERCIAL_RE = re.compile(r"\bcontract wins?\b|\bwins? (?:(?:a|an|its|the)\s+)?
                            r"|\b(?:major|significant|landmark|multi[- ]year|multi[- ]million)\s+(?:\S+\s+){0,2}?contracts?\b"
                            r"|\b(?:exclusive\s+|new\s+|global\s+|national\s+)*distribution (?:agreement|deal|partnership)\b"
                            r"|\bstrategic (?:partnership|alliance)\b"
+                           r"|\bmaterial contracts?\b|\bframework agreement\b"
+                           r"|\b(?:new\s+|exclusive\s+|long[- ]term\s+|multi[- ]year\s+)*supply (?:agreement|deal|contract)\b"
+                           r"|\blicen[cs]ing (?:agreement|deal)\b"
+                           r"|\b(?:selected|appointed|chosen) as (?:the\s+)?(?:preferred|exclusive|sole|lead) (?:supplier|partner)\b"
                            r"|\brecord (?:\w+\s+){0,2}?(?:revenues?|sales|turnover)\b"
                            r"|\bstrong (?:\w+\s+){0,2}?trading\b|\btrading (?:\w+\s+){0,2}?(?:remains |has been |was )?strong\b",
                            re.I)

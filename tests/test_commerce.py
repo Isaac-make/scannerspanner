@@ -612,7 +612,8 @@ def test_two_free_sources_promote_to_watch_and_push_without_social(tmp_path):
     r = run.scan([co("AAA", "WHOLESALE_ONLY")], deadline=1e9, deps=fake_deps(layer_c=UNC, news_demand=lambda *a: dict(NEWS_HIT)),
                  now=NOW, state_path=tmp_path / "s.json", ledger_paths=(tmp_path / "l.csv", tmp_path / "l.jsonl"))
     rec = r["records"][0]
-    assert rec["layer_b"]["hits"] == ["autocomplete", "news"] and rec["discovery"] == run.SEARCH_SURGE
+    assert rec["layer_b"]["hits"] == ["autocomplete", "news", "news_quiet_wall_street"]
+    assert rec["layer_b"]["press_boost"] is True and rec["discovery"] == run.SEARCH_SURGE
     assert rec["outcome"] == "WATCH" and [a["ticker"] for a in r["alerts"]] == ["AAA"]
 
 
@@ -1029,6 +1030,38 @@ def test_missing_price_data_is_not_a_rejection(budget, tmp_path):
     r = _scan_hits(tmp_path, ["NODATA"], {"NODATA": []})
     assert r["records"][0]["lag"]["status"] == lag.DATA_MISSING and r["records"][0]["outcome"] == "WATCH"
     assert [p["q"] for p in fake.serp] == ["NODATA"]
+
+
+def test_consumer_buzz_with_quiet_wall_street_counts_as_two_sources():
+    """>= 3 consumer / trade outlets and <= 1 Wall Street story: news alone reaches min_sources."""
+    from scanner.commerce import demand
+    pre = lambda c, cfg: {"term": "Hero", "geo": "US", "prescreen": {"status": "WEAK"}}
+    soc = lambda c, cfg: {"status": social.UNCONFIRMED}
+
+    def ev(outlets, fin):
+        nw = {"status": "SIGNAL", "outlets": outlets, "finance_stories": fin}
+        return demand.evaluate({"ticker": "AAA"}, {"min_sources": 2}, {}, prescreen=pre,
+                               news_fn=lambda *a: nw, social_fn=soc)["layer_b"]
+    quiet = ev(3, 1)
+    assert quiet["status"] == "SIGNAL" and quiet["press_boost"] is True
+    assert quiet["hits"] == ["news", "news_quiet_wall_street"] and "1/3 free sources agree: news + consumer" in quiet["reason"]
+    assert ev(3, 2)["status"] == "WEAK" and ev(3, 2)["press_boost"] is False      # Wall Street already writing
+    assert ev(2, 0)["status"] == "WEAK" and ev(2, 0)["press_boost"] is False      # buzz too thin to count twice
+
+
+@pytest.mark.parametrize("source, url, kind", [
+    ("Grocery Dive", "https://www.grocerydive.com", "trade"), ("Just Drinks", "https://www.just-drinks.com", "trade"),
+    ("Hypebeast", "https://hypebeast.com", "trade"), ("Gear Patrol", "https://www.gearpatrol.com", "trade"),
+    ("WWD", "https://wwd.com", "trade"), ("Allure", "https://www.allure.com", "consumer"),
+    ("Zacks Investment Research", "https://www.zacks.com", "finance"), ("Reuters", "https://www.reuters.com", "finance"),
+    ("Yahoo Finance", "https://finance.yahoo.com", "finance"), ("Zacks", "", "finance")])
+def test_press_kind_splits_consumer_trade_from_wall_street(source, url, kind):
+    from scanner import config
+    from scanner.commerce import demand
+    cfg = config.settings()
+    fin = cfg["information_parity"]["outlets"]
+    trade = cfg["commerce"]["demand"]["trade_press"]
+    assert demand.press_kind({"source": source, "source_url": url}, fin, trade) == kind
 
 
 def test_revenue_is_fetched_once_per_finalist(tmp_path):

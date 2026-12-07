@@ -69,6 +69,73 @@ MATERIAL_ITEMS = {"1.01": "Entry into a Material Definitive Agreement", "7.01": 
                   "8.01": "Other Events"}
 MIN_VOLUME_MULTIPLE = 2.0
 MATERIAL_LOOKBACK_DAYS = 3
+MAX_RUN_30D_PCT = 15.0           # Wall Street lag: no more than +15% over the 30 days before the filing session
+
+# 8-K text (cover + exhibits): a commercial catalyst must be named; routine filings never fire.
+COMMERCIAL_8K_RE = re.compile(
+    r"\b(?:supply|distribution|licen[cs]e|licensing|partnership|collaboration|co-?branding|wholesale|retail|"
+    r"reseller|manufacturing|customer|channel)\s+(?:and\s+\w+\s+)?agreement\b"
+    r"|\bstrategic (?:partnership|alliance|collaboration)\b|\b(?:partners|partnered|partnering|teams? up) with\b"
+    r"|\bpartnership with\b"
+    r"|\b(?:expand\w*|expansion of|accelerat\w*)\s+(?:\w+\s+){0,4}?(?:distribution|retail|doors|shelf|shelves|"
+    r"store count|footprint|roll-?out|launch)\b"
+    r"|\b(?:roll(?:ing)?[- ]?out|launch\w*)\s+(?:\w+\s+){0,5}?(?:nationwide|nationally|in all|in \d[\d,]* (?:stores|doors|locations))\b"
+    r"|\b(?:available|launch\w*|sold|carried) (?:\w+\s+){0,2}?(?:at|in|by|with) (?:\w+\s+){0,2}?(?:Walmart|Target|Costco|"
+    r"Kroger|Amazon|Home Depot|Lowe'?s|Ulta|Sephora|Best Buy|Dollar General|CVS|Walgreens|Tesco|Sainsbury'?s|Boots)\b"
+    r"|\b(?:rais|increas|boost|lift)\w*\s+(?:[\w'-]+\s+){0,4}?(?:guidance|outlook|forecast)\b"
+    r"|\b(?:guidance|outlook|forecast)\s+(?:[\w'-]+\s+){0,3}?(?:raised|increased)\b"
+    r"|\brecord (?:\w+\s+){0,2}?(?:sales|revenues?|orders|bookings)\b", re.I)
+ROUTINE_8K_RE = re.compile(
+    r"\bcredit (?:agreement|facility)\b|\brevolving\b|\bterm loan\b|\bindenture\b|\bsenior (?:secured |unsecured )?notes\b"
+    r"|\bnotes offering\b|\bunderwriting agreement\b|\bappoint\w* (?:\w+\s+){0,6}?(?:board|director)\b"
+    r"|\belect\w* (?:\w+\s+){0,3}?directors?\b|\bresign\w*\b|\bretire\w*\b|\bdividends?\b"
+    r"|\b(?:share|stock) (?:repurchase|buyback)\b|\brepurchase (?:program|authorization)\b"
+    r"|\bannual meeting\b|\binvestor (?:presentation|conference|day)\b|\bconference presentation\b", re.I)
+
+
+def classify_8k_text(text: str) -> dict:
+    """Pure: the 8-K's own words -> HIT (a commercial catalyst is named: partnership / supply /
+    licensing / distribution deal, raised guidance, accelerated rollout, record sales), NO_SIGNAL
+    (routine: credit facility, board change, dividend, buyback, presentation, or nothing named) or
+    DATA_MISSING (no text). A commercial phrase wins over routine boilerplate in the same filing."""
+    t = re.sub(r"\s+", " ", text or "")
+    if len(t) < 200:
+        return {"status": "DATA_MISSING", "reason": "8-K text unavailable"}
+    c = COMMERCIAL_8K_RE.search(t)
+    if c:
+        return {"status": HIT, "catalyst": c.group(0)[:80]}
+    r = ROUTINE_8K_RE.search(t)
+    if r:
+        return {"status": "NO_SIGNAL", "reason": f"routine 8-K ({r.group(0)[:60]})"}
+    return {"status": "NO_SIGNAL", "reason": "no commercial catalyst named in the 8-K"}
+
+
+def filing_text(cik, accession: str, get: Callable) -> str:
+    """The full EDGAR submission (cover + exhibits) as plain text; '' on any failure. Never raises."""
+    import html
+    try:
+        url = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession.replace('-', '')}/{accession}.txt"
+        raw = get(url).text or ""
+    except Exception as exc:
+        log.info("8-K text fetch failed for %s: %s", accession, type(exc).__name__)
+        return ""
+    raw = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", raw[:3_000_000])
+    return html.unescape(re.sub(r"<[^>]+>", " ", raw))
+
+
+def confirm_material(sig: dict, cik, get: Callable, max_run_pct: float = MAX_RUN_30D_PCT) -> dict:
+    """A price-confirmed MATERIAL_8K HIT must also pass the Wall Street lag (<= +15% over the ~30
+    days before the filing-day move) and name a commercial catalyst in its own text."""
+    if sig.get("status") != HIT:
+        return sig
+    run30 = sig.get("run_30d_pct")
+    if run30 is not None and run30 > max_run_pct:
+        return {**sig, "status": "NO_SIGNAL", "final": True,
+                "reason": f"already ran {run30:+.1f}% in 30d (> +{max_run_pct:g}%)"}
+    v = classify_8k_text(filing_text(cik, sig["accession"], get))
+    if v["status"] != HIT:
+        return {**sig, "status": v["status"], "reason": v["reason"], "final": v["status"] == "NO_SIGNAL"}
+    return {**sig, "catalyst": v["catalyst"], "reason": f"{sig['reason']}; catalyst: {v['catalyst']}"}
 
 
 def reporters_path() -> Path:
@@ -218,7 +285,8 @@ def day_move(bars: list[tuple[date, float, float]], min_sessions: int = 10) -> O
     if not ok(vol) or len(prior) < min_sessions or sum(prior) <= 0:
         return None
     avg = sum(prior) / len(prior)
-    return {"session": (d.date() if isinstance(d, datetime) else d).isoformat(), "last": round(last, 4),
+    base = pts[-22][1] if len(pts) >= 22 else pts[0][1]       # ~30 calendar days before the prior close
+    return {"run_30d_pct": round((pts[-2][1] / base - 1) * 100, 2), "session": (d.date() if isinstance(d, datetime) else d).isoformat(), "last": round(last, 4),
             "ref_close": round(pts[-2][1], 4), "pct": round((last / pts[-2][1] - 1) * 100, 2),
             "volume": int(vol), "avg_volume": int(avg), "volume_multiple": round(vol / avg, 2)}
 
@@ -241,6 +309,7 @@ def material_signal(ticker: str, filing: dict, move: Optional[dict], min_move_pc
     if not move:
         return {**base, "status": "DATA_MISSING", "reason": "no daily price / volume bars"}
     out = {**base, "move_pct": move["pct"], "volume_multiple": move["volume_multiple"], "close": move["last"],
+           "run_30d_pct": move.get("run_30d_pct"),
            "ref_close": move["ref_close"], "session": move["session"]}
     if move["session"] < str(filing["filed"]):
         return {**out, "status": "NO_SIGNAL", "reason": f"latest session {move['session']} is before the filing"}
@@ -259,6 +328,9 @@ def material_alert(s: dict) -> tuple[str, str]:
     lines = ["8-K " + "; ".join(f"Item {i} {MATERIAL_ITEMS.get(i, '')}".strip() for i in items) + f" filed {s['filed']}",
              f"Price {s['close']:,.2f} vs prior close {s['ref_close']:,.2f} ({s['move_pct']:+.1f}%) on "
              f"{s['volume_multiple']:.1f}x 30-session average volume ({s['session']})"]
+    if s.get("catalyst"):
+        lines.append(f"Catalyst: {s['catalyst']}" + (f" (30d before: {s['run_30d_pct']:+.1f}%)"
+                                                      if s.get("run_30d_pct") is not None else ""))
     if "days_to_earnings" in s:
         lines.append(timing.line(s))
     if s.get("squeeze"):
@@ -293,7 +365,8 @@ def material_check(company: dict, today: date, get: Callable = _sec_get, bars_fn
     except Exception as exc:
         log.info("daily bars failed for %s: %s", t, type(exc).__name__)
         move = None
-    sigs = [material_signal(t, {**f, "url": _filing_url(cik, f)}, move, min_move_pct, min_volume_multiple)
+    sigs = [confirm_material(material_signal(t, {**f, "url": _filing_url(cik, f)}, move, min_move_pct,
+                                             min_volume_multiple), cik, get)
             for f in sorted(filings, key=lambda f: f["filed"], reverse=True)]
     return next((s for s in sigs if s["status"] == HIT), sigs[0])
 
@@ -532,8 +605,11 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
             except Exception as exc:
                 log.info("daily bars failed for %s: %s", t, type(exc).__name__)
                 move = None
-            sig = material_signal(t, f, move, min_move_pct, min_volume_multiple)
+            sig = confirm_material(material_signal(t, f, move, min_move_pct, min_volume_multiple), f["cik"], get)
             if sig["status"] != HIT:
+                if sig.get("final"):        # routine text / already ran: re-checking will not change it
+                    m_pending.pop(acc)
+                    m_done.add(acc)
                 continue
             tag_pre_earnings(sig, now_fn(), earnings_fn)
             from . import squeeze

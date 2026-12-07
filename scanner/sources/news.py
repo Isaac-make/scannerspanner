@@ -6,6 +6,9 @@
 from __future__ import annotations
 
 import logging
+import random
+import threading
+import time
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -18,6 +21,63 @@ from .. import http
 log = logging.getLogger(__name__)
 
 RSS = "https://news.google.com/rss/search"
+
+
+# ---- pacing, retry and in-run cache -------------------------------------------------------------
+# Commerce workers search in parallel; each used to sleep 0.8s after its own request, so N workers
+# hit news.google.com N times per 0.8s and some queries came back 429 (17 in run eb9f010). Now every
+# request in the process waits for one shared, jittered gap, a 429 / 503 is retried twice with
+# exponential backoff, and an identical query in the same run is answered from memory.
+MIN_GAP = (0.35, 0.75)        # seconds between two request starts, process-wide, uniform jitter
+RETRIES = 2                   # extra attempts on HTTP 429 / 503
+BACKOFF_BASE = 2.0            # 2s, then 4s (+ up to 50% jitter)
+RETRY_STATUS = (429, 503)
+
+_PACE_LOCK = threading.Lock()
+_next_at = 0.0
+_CACHE: dict[tuple, list[dict]] = {}
+_CACHE_LOCK = threading.Lock()
+
+
+def clear_cache() -> None:
+    with _CACHE_LOCK:
+        _CACHE.clear()
+
+
+def _pace() -> None:
+    """Block until this thread may send the next Google News request (one shared jittered gap)."""
+    global _next_at
+    with _PACE_LOCK:
+        now = time.monotonic()
+        start = max(now, _next_at)
+        _next_at = start + random.uniform(*MIN_GAP)
+    if start > now:
+        time.sleep(start - now)
+
+
+def _status(exc: BaseException) -> Optional[int]:
+    return getattr(getattr(exc, "response", None), "status_code", None)
+
+
+def _fetch(params: dict) -> bytes:
+    """GET the RSS feed: paced, retried on 429 / 503 with backoff; raises on the final failure."""
+    for attempt in range(RETRIES + 1):
+        _pace()
+        try:
+            resp = http.get(RSS, params=params, headers={"User-Agent": http.BROWSER_UA})
+            code = getattr(resp, "status_code", 200)
+            if code in RETRY_STATUS:
+                import requests
+                raise requests.HTTPError(f"{code} from Google News", response=resp)
+            return resp.content
+        except Exception as exc:
+            if _status(exc) not in RETRY_STATUS or attempt == RETRIES:
+                raise
+            wait = BACKOFF_BASE * 2 ** attempt
+            wait += random.uniform(0, wait * 0.5)
+            log.info("Google News %s; retry %d/%d in %.1fs", _status(exc), attempt + 1, RETRIES, wait)
+            time.sleep(wait)
+    raise RuntimeError("unreachable")
 
 
 def search(query: str, *, days: int = 30, geo: str = "US", end: Optional[date] = None
@@ -33,14 +93,16 @@ def search(query: str, *, days: int = 30, geo: str = "US", end: Optional[date] =
     else:
         q = f"{query} after:{(end - timedelta(days=days)).isoformat()} before:{(end + timedelta(days=1)).isoformat()}"
     params = {"q": q, "hl": lang, "gl": geo, "ceid": f"{geo}:en"}
+    key = (q, lang, geo)
+    with _CACHE_LOCK:
+        cached = _CACHE.get(key)
+    if cached is not None:
+        return [dict(it) for it in cached]
     try:
-        resp = http.get(RSS, params=params, headers={"User-Agent": http.BROWSER_UA})
-        root = ET.fromstring(resp.content)
+        root = ET.fromstring(_fetch(params))
     except Exception as exc:
         log.warning("Google News search failed for %r: %s", query, exc)
         return None
-    finally:
-        http.polite_sleep(0.8)
 
     items = []
     for item in root.iter("item"):
@@ -64,6 +126,8 @@ def search(query: str, *, days: int = 30, geo: str = "US", end: Optional[date] =
                 "published": published,
             }
         )
+    with _CACHE_LOCK:
+        _CACHE[key] = [dict(it) for it in items]
     return items
 
 
@@ -81,7 +145,8 @@ def is_outlet(item: dict, outlets: list[str]) -> bool:
 # or points at a syndication host (Google News gives the publisher's name either way).
 FINANCE_NAME_RE = re.compile(r"\bbloomberg\b|\breuters\b|wall street journal|\bwsj\b|financial times|\bcnbc\b|"
                              r"marketwatch|barron'?s|yahoo!? finance|motley fool|\bfool\.com\b|seeking alpha|"
-                             r"investor'?s business daily|\bthestreet\b|\bbenzinga\b", re.I)
+                             r"investor'?s business daily|\bthestreet\b|\bbenzinga\b|\bzacks\b|investorplace|"
+                             r"investing\.com|proactive investors", re.I)
 
 
 def is_finance(item: dict, outlets: list[str]) -> bool:

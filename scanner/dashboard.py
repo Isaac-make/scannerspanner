@@ -77,7 +77,9 @@ def gate_b_free(r: dict, b: dict) -> dict:
     text = f"'{term}' {geo}: " + " · ".join(parts) + _trends_note(r)
     st = b.get("status")
     if st == "SIGNAL":
-        return _g(1, "PASS", f"{len(hits)}/3 free sources agree. {text}")
+        real = [h for h in hits if h in srcs] if srcs else hits
+        boost = " Consumer / trade buzz with a quiet Wall Street counts twice." if b.get("press_boost") else ""
+        return _g(1, "PASS", f"{len(real)}/3 free sources agree.{boost} {text}")
     if st == "NEGATIVE":
         return _g(1, "FAIL", f"Recall / delay chatter. {text}")
     if st == "DATA_MISSING":

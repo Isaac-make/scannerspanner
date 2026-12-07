@@ -21,6 +21,8 @@ this file in Node and checks the two agree on the same ledger rows). A file that
       state: "uk_rns_state.json", workflow: "uk-rns-watch.yml" },
     { key: "OPTIONS", name: "Options flow", ledger: "options_ledger.csv", date: "date",
       state: "options_state.json", workflow: "options-watch.yml" },
+    { key: "MATERIAL_8K", name: "Material 8-K", ledger: "material_8k_ledger.csv", date: "date",
+      state: "material_8k_state.json", workflow: "fast-catalyst-watch.yml" },
     { key: "CONFLUENCE", name: "Confluence", ledger: "confluence_ledger.csv", date: "date" },
   ];
   const WINDOW_END = "2027-01-06"; // = scanner/scorecard.py WINDOW_END

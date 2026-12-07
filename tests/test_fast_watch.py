@@ -438,11 +438,20 @@ def test_material_signal_edge_cases():
     assert early["status"] == "NO_SIGNAL" and "before the filing" in early["reason"]
 
 
-def material_env(feed8k):
+ELF_8K_TEXT = ("<html><body>Item 1.01 Entry into a Material Definitive Agreement. On December 7, 2026, e.l.f. "
+               "Beauty, Inc. entered into a multi-year distribution agreement with a national retailer under which "
+               "the Company's products will be carried in every store. Item 9.01 Exhibits. " + "x " * 120 + "</body></html>")
+ROUTINE_8K_TEXT = ("Item 1.01 Entry into a Material Definitive Agreement. The Company entered into Amendment No. 2 to "
+                   "its Credit Agreement, extending the revolving facility maturity. " + "x " * 120)
+
+
+def material_env(feed8k, text=ELF_8K_TEXT):
     events = []
 
     def get(url):
         events.append(("get", url))
+        if "/Archives/edgar/data/" in url and url.endswith(".txt"):
+            return Resp(text)
         assert "getcurrent" in url
         return Resp(feed8k if "type=8-K" in url else atom())
 
@@ -536,7 +545,8 @@ def test_evening_catalyst_scan_sweeps_material_8ks(tmp_path):
     subs = subs_8k([("8-K", "0001600033-26-000101", "2026-12-07", "1.01,9.01", "elf8k.htm")])
 
     def check(c, d):
-        return fw.material_check(c, d, get=lambda u: Resp(data=subs), bars_fn=lambda t: bars(10.6, 2200),
+        return fw.material_check(c, d, get=lambda u: Resp(ELF_8K_TEXT if u.endswith(".txt") else "", data=subs),
+                                 bars_fn=lambda t: bars(10.6, 2200),
                                  cik_lookup=lambda t: ELF)
     sent = []
     out = run.scan(now=NOW, companies=[{"ticker": "ELF", "geo": "US"}, {"ticker": "W7L.L", "geo": "GB"}], cfg={},
@@ -556,6 +566,56 @@ def test_evening_catalyst_scan_sweeps_material_8ks(tmp_path):
                              bars_fn=never, cik_lookup=lambda t: ELF)["status"] == "NO_SIGNAL"
     assert fw.material_check({"ticker": "ELF", "geo": "US"}, TODAY, get=never, bars_fn=never,
                              cik_lookup=lambda t: ELF)["status"] == "DATA_MISSING"
+
+
+@pytest.mark.parametrize("text, status, why", [
+    (ELF_8K_TEXT, "HIT", "distribution agreement"),
+    ("Item 7.01. The Company raised its full-year net sales guidance to 12% growth. " + "x " * 120, "HIT", "guidance"),
+    ("Item 8.01. The Company will expand distribution to 2,000 additional doors. " + "x " * 120, "HIT", "distribution"),
+    ("Item 8.01. The new line will roll out nationwide in January. " + "x " * 120, "HIT", "nationwide"),
+    ("Item 1.01. The Company signed a licensing agreement with Disney. " + "x " * 120, "HIT", "licensing agreement"),
+    ("Item 8.01. The products will be available at Walmart from March. " + "x " * 120, "HIT", "Walmart"),
+    (ROUTINE_8K_TEXT, "NO_SIGNAL", "routine"),
+    ("Item 8.01. The Board declared a quarterly cash dividend of $0.25 per share. " + "x " * 120, "NO_SIGNAL", "routine"),
+    ("Item 8.01. The Board authorized a new $500 million share repurchase program. " + "x " * 120, "NO_SIGNAL", "routine"),
+    ("Item 7.01. Jane Doe was appointed to the Board of Directors effective today. " + "x " * 120, "NO_SIGNAL", "routine"),
+    ("Item 7.01. The Company furnishes its investor presentation as Exhibit 99.1. " + "x " * 120, "NO_SIGNAL", "routine"),
+    ("Item 8.01. The Company relocated its headquarters within Austin. " + "x " * 120, "NO_SIGNAL", "no commercial"),
+    ("", "DATA_MISSING", "unavailable")])
+def test_8k_text_keeps_commercial_catalysts_and_drops_routine_noise(text, status, why):
+    v = fw.classify_8k_text(text)
+    assert v["status"] == status and why.lower() in (v.get("catalyst") or v.get("reason") or "").lower()
+
+
+def test_material_8k_needs_commercial_text_and_no_30d_run_up():
+    f = {"items": ["1.01"], "filed": TODAY.isoformat(), "accession": M1, "link": "https://x"}
+    hit = fw.material_signal("ELF", f, fw.day_move(bars()))
+    assert hit["status"] == "HIT" and hit["run_30d_pct"] == 0.0
+    ok = fw.confirm_material(hit, ELF, lambda u: Resp(ELF_8K_TEXT))
+    assert ok["status"] == "HIT" and "distribution agreement" in ok["catalyst"]
+    assert "Catalyst: distribution agreement (30d before: +0.0%)" in fw.material_alert(ok)[1]
+    routine = fw.confirm_material(hit, ELF, lambda u: Resp(ROUTINE_8K_TEXT))
+    assert routine["status"] == "NO_SIGNAL" and routine["final"] is True
+    assert fw.confirm_material(hit, ELF, never)["status"] == "DATA_MISSING"       # no text: never fires blind
+    # +20% over the 30 sessions before the filing-day move: Wall Street already noticed
+    ran = [(d, 10.0 if i < 10 else 12.0, v) for i, (d, _, v) in enumerate(bars()[:-1])] + [bars(12.96, 2500)[-1]]
+    m = fw.day_move(ran)
+    assert m["run_30d_pct"] > 15
+    late = fw.confirm_material(fw.material_signal("ELF", f, m), ELF, lambda u: Resp(ELF_8K_TEXT))
+    assert late["status"] == "NO_SIGNAL" and "already ran" in late["reason"]
+
+
+def test_live_8k_pass_drops_routine_filings_for_good(tmp_path):
+    events, get, send = material_env(atom(entry("8-K", "e.l.f. Beauty", ELF, "Filer", M1, items=("1.01",))),
+                                     text=ROUTINE_8K_TEXT)
+    asked = []
+    c = Clock()
+    out = fw.watch_insiders(now_fn=lambda: NOW, companies=[{"ticker": "ELF", "geo": "US"}], cik_lookup=lambda: {"ELF": ELF},
+                            state_path=tmp_path / "insider_state.json", get=get, send=send, clock=c, sleep=c.sleep,
+                            duration_minutes=12, interval_seconds=60, material=True,
+                            bars_fn=lambda t: asked.append(t) or bars(), earnings_fn=lambda t, n: 60)
+    assert out["alerts"] == [] and asked == ["ELF"]          # checked once, then dropped: the text will not change
+    assert not [e for e in events if e[0] == "send"]
 
 
 def test_merge_dir_and_workflow_carry_the_material_8k_files(tmp_path):

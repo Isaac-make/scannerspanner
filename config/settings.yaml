@@ -91,7 +91,8 @@ information_parity:
   disqualify_at_analyst_notes: 1
   outlets: [cnbc.com, bloomberg.com, wsj.com, ft.com, finance.yahoo.com,
             reuters.com, barrons.com, marketwatch.com, seekingalpha.com,
-            investors.com, fool.com, thestreet.com, benzinga.com]
+            investors.com, fool.com, thestreet.com, benzinga.com, zacks.com,
+            investing.com, investorplace.com, nasdaq.com, proactiveinvestors.co.uk]
 
 universe:                        # full-market ingestion (NASDAQ, NYSE, LSE Main + AIM)
   include_uk: true
@@ -164,8 +165,11 @@ commerce:                        # commerce-first ladder (python -m scanner scan
                   techcrunch.com, retaildive.com, fooddive.com, modernretail.co, glossy.co, wwd.com,
                   businessoffashion.com, drapersonline.com, retail-week.com, talkingretail.com, just-food.com,
                   bevnet.com, nosh.com, cosmeticsbusiness.com, cosmeticsdesign.com, theindustry.fashion,
-                  toyworldmag.co.uk, toybook.com, petfoodindustry.com]
+                  toyworldmag.co.uk, toybook.com, petfoodindustry.com, grocerydive.com, just-drinks.com,
+                  hypebeast.com, gearpatrol.com, retail-gazette.co.uk, thedrinksbusiness.com, campaignlive.co.uk]
     negative_share: 0.3          # recall / delay headlines from >= 30% (and >= 2) publishers -> reject
+    boost_min_outlets: 3         # >= 3 consumer / trade publishers ...
+    boost_max_finance_stories: 1 # ... with <= 1 Wall Street story: news counts as 2 agreeing sources
     youtube_all: false           # false: YouTube (100 quota units a search) only once another source hit
   social:                        # Layer C: Bluesky + YouTube unique authors
     window_days: 14

@@ -263,6 +263,27 @@ def test_uk_rns_commercial_excludes_in_line_unchanged_and_profit_warnings(text):
     assert rns.commercial(text)["status"] == NO_SIGNAL
 
 
+@pytest.mark.parametrize("text, hit", [
+    ("Acme plc announces a new supply agreement with Tesco covering all UK stores.", True),
+    ("The Group has entered into a material contract with a leading US retailer.", True),
+    ("Acme has been selected as the exclusive supplier of own-label bakery products to Aldi UK.", True),
+    ("Acme signs a five-year framework agreement with the NHS Supply Chain.", True),
+    ("Acme signs a licensing agreement with Mattel for its toy range.", True),
+    ("Acme notes the supply agreement remains in line with expectations.", False),     # qualified: in line
+    ("Acme notes a new supply agreement; however trading is weaker than expected.", False),   # profit warning
+    ("Acme announces the appointment of a non-executive director.", False)])
+def test_uk_rns_contract_and_supply_wins(text, hit):
+    assert (rns.commercial(text)["status"] == HIT) is hit
+
+
+@pytest.mark.parametrize("text", ["Trading is ahead of the Board's expectations for the year.",
+                                  "Full-year revenue is now expected to be stronger than expected.",
+                                  "Trading has been comfortably ahead of last year."])
+def test_uk_rns_trading_ahead_is_an_upgrade(text):
+    sigs, _ = rns.news_signals({"ticker": "ACME.L"}, text)
+    assert [s["type"] for s in sigs] == [rns.UPGRADE]
+
+
 def test_one_rns_alerts_once_upgrade_beats_commercial():
     base = {"ticker": "ACME.L"}
     sig, v = rns.news_signals(base, "Strong trading; profit will be ahead of market expectations.")

@@ -31,7 +31,7 @@ LEDGER_FIELDS = ["date", "run_utc", "ticker", "type", "eps_surprise_pct", "react
                  "squeeze", "reason", "alerted"]
 MATERIAL_FIELDS = ["date", "run_utc", "ticker", "type", "items", "filed", "accession", "url", "move_pct",
                    "volume_multiple", "close", "ref_close", "session", "days_to_earnings", "timing", "squeeze",
-                   "source", "alerted"]
+                   "source", "alerted", "catalyst", "run_30d_pct"]
 FIELDS = {INSIDER: LEDGER_FIELDS, PEAD: LEDGER_FIELDS, MATERIAL: MATERIAL_FIELDS}
 
 

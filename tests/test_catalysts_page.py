@@ -81,7 +81,8 @@ def test_scanners_and_window_match_scorecard_ledgers():
 def test_state_files_exist_under_the_names_the_scanners_write():
     states = js("C.SCANNERS.filter(s => s.state).map(s => [s.key, s.state, s.workflow])")
     src = {"INSIDER": "scanner/catalysts/store.py", "PEAD": "scanner/catalysts/store.py",
-           "UK_RNS": "scanner/catalysts/uk_rns.py", "OPTIONS": "scanner/catalysts/options_flow.py"}
+           "UK_RNS": "scanner/catalysts/uk_rns.py", "OPTIONS": "scanner/catalysts/options_flow.py",
+           "MATERIAL_8K": "scanner/catalysts/store.py"}
     for key, state, workflow in states:
         assert state in (ROOT / src[key]).read_text(encoding="utf-8"), (key, state)
         assert (ROOT / ".github" / "workflows" / workflow).exists(), workflow
@@ -113,8 +114,9 @@ def test_load_reads_ledgers_and_states_and_treats_missing_files_as_empty():
     got = js(expr, files)
     assert got["s"] == [["COMMERCE", [], None, False], ["INSIDER", [], None, False],
                         ["PEAD", ["SONO", "BGS", "LWAY", "ELF", "AOUT"], 101, True],  # newest first
-                        ["UK_RNS", [], None, False], ["OPTIONS", [], 85, False], ["CONFLUENCE", [], None, False]]
-    assert got["alerts"] == [0, 0, 5, 0, 0, 0]
+                        ["UK_RNS", [], None, False], ["OPTIONS", [], 85, False], ["MATERIAL_8K", [], None, False],
+                        ["CONFLUENCE", [], None, False]]
+    assert got["alerts"] == [0, 0, 5, 0, 0, 0, 0]
 
 
 def test_page_loads_the_script_and_has_the_catalysts_tab():

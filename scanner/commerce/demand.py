@@ -185,17 +185,25 @@ def evaluate(company: dict, cfg: dict, social_cfg: dict, *, prescreen: Callable 
     c = social_fn(company, {**social_cfg, "youtube": use_yt})
     srcs["social"] = _social_status(c)
     hits = [k for k, s in srcs.items() if s == SIGNAL]
+    # Pre-jump boost: wide consumer / trade press buzz while Wall Street has written <= 1 story is
+    # the information gap itself, so it counts as a second agreeing source (lag + revenue still gate).
+    boost = (nw["status"] == SIGNAL and nw.get("outlets", 0) >= int(cfg.get("boost_min_outlets", 3))
+             and nw.get("finance_stories", 0) <= int(cfg.get("boost_max_finance_stories", 1)))
+    if boost:
+        hits.append("news_quiet_wall_street")
     neg = [k for k, s in srcs.items() if s == NEGATIVE]
     answered = [k for k, s in srcs.items() if s != DATA_MISSING]
     need = int(cfg.get("min_sources", 2))
     if neg:
         status, reason = NEGATIVE, f"recall / delay / discontinued chatter in {', '.join(neg)}"
     elif len(hits) >= need:
-        status, reason = SIGNAL, f"{len(hits)}/3 free sources agree: {', '.join(hits)}"
+        real = [h for h in hits if h in srcs]
+        status, reason = SIGNAL, (f"{len(real)}/3 free sources agree: {', '.join(real)}"
+                                  + (" + consumer / trade buzz with a quiet Wall Street (counts twice)" if boost else ""))
     elif not answered:
         status, reason = DATA_MISSING, "no free source answered"
     else:
         status, reason = WEAK, f"{len(hits)}/3 free sources ({', '.join(hits) or 'none'}); needs {need}"
     return {"layer_b": {**b, "news": nw, "sources": srcs, "hits": hits, "status": status, "reason": reason,
-                        "min_sources": need, "youtube_checked": use_yt, "trends": None},
+                        "min_sources": need, "youtube_checked": use_yt, "trends": None, "press_boost": boost},
             "layer_c": c}
