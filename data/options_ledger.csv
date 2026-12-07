@@ -1,0 +1,2 @@
+date,run_utc,ticker,type,call_volume,call_oi,volume_oi_ratio,put_volume,call_put_ratio,return_30d_pct,expiries,squeeze,reason,alerted,trigger,strike,strike_expiry,strike_volume,strike_oi,spot
+2026-12-07,2026-12-07T19:46+00:00,TXRH,OPTIONS_SWEEP,13929,1799,7.74,244,57.09,4.64,2026-12-11;2026-12-18;2026-12-24;2026-12-31;2027-01-08;2027-01-15;2027-01-22;2027-02-19,NO_TENSION,"13,929 calls = 7.74x OI, C/P 57.09, 30d +4.6%",True,AGGREGATE,,,,,192.4199981689453

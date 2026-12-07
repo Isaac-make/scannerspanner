@@ -1,13 +1,19 @@
 {
- "alerted": {},
+ "alerted": {
+  "OPTIONS_SWEEP:TXRH": "2026-12-07"
+ },
  "last_run": {
-  "data_missing": 11,
+  "data_missing": 16,
   "dry_run": false,
   "duplicates_suppressed": [],
-  "hits": [],
-  "new": [],
-  "pushes_sent": 0,
-  "run_utc": "2026-12-06T18:28+00:00",
-  "tickers": 85
+  "hits": [
+   "OPTIONS_SWEEP:TXRH"
+  ],
+  "new": [
+   "OPTIONS_SWEEP:TXRH"
+  ],
+  "pushes_sent": 1,
+  "run_utc": "2026-12-07T19:46+00:00",
+  "tickers": 212
  }
 }
