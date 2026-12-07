@@ -146,6 +146,7 @@ def test_alert_gate_high_and_priced_only():
     assert [h["ticker"] for h in markers.to_alert(hits)] == ["CROX"]
 
 
+@pytest.mark.proven_edge
 def test_alert_markers_sends_only_gated_hits(monkeypatch):
     sent = []
     monkeypatch.setattr(notify, "_send", lambda title, body, *a, **k: sent.append((title, body)) or 1)

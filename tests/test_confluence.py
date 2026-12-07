@@ -91,6 +91,7 @@ def test_alert_prefixes_name_the_scanner():
     assert pead_title == "[POST-JUMP | PEAD] AOUT"
 
 
+@pytest.mark.proven_edge
 def test_marker_push_carries_the_commerce_prefix(monkeypatch):
     from scanner import markers, notify
     sent = []

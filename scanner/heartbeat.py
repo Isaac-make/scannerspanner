@@ -18,6 +18,9 @@ below the threshold, a PEAD setup that passed 3 of 4 gates). Proof the scan is w
 
 The 22:45 UTC scorecard run sends `digest()` as one ntfy / webhook push every weekday, signals or
 not. NTFY_TOPIC / WEBHOOK_URL are read from the environment only (scanner.notify) and never logged.
+Besides proof of life it carries what the day's routing kept off the phone (notify.route): the top 5
+of today's held signals by conviction (held_today), the open trades marked to market
+(data/scorecard_marks.json, written by the same scorecard run just before) and the Scoreboard Verdict.
 """
 from __future__ import annotations
 
@@ -258,6 +261,83 @@ def _ledger_rows(data_dir, fname: str) -> list[dict]:
     return csvlog.read(Path(data_dir or DATA_DIR) / fname)[1]
 
 
+DIGEST_TOP = 5
+# ranking of held signals (higher = more conviction); priority types only reach the digest when their push failed
+TYPE_WEIGHT = {"CONFLUENCE": 1.0, "INSIDER_CLUSTER": 1.0, "PEAD_BREAKOUT": 1.0, "UK_RNS_UPGRADE": 1.0,
+               "MATERIAL_8K": 0.9, "UK_RNS_COMMERCIAL": 0.85, "INSIDER_SINGLE_LARGE": 0.8, "UK_PDMR_BUY": 0.8,
+               "WIDENET_13D": 0.75, "COMMERCE": 0.7, "OPTIONS_SWEEP": 0.6, "WIDENET_RVOL": 0.55,
+               "WIDENET_FILING": 0.5, "WIDENET_CATALYST": 0.45, "WIDENET_13G": 0.4, "WIDENET_SOCIAL": 0.35}
+VERDICT_ADJ = {"PROVEN EDGE": 0.5, "TESTING": 0.0, "NO EDGE": -0.3}
+DEFAULT_TYPE = {"COMMERCE": "COMMERCE", "OPTIONS_SWEEP": "OPTIONS_SWEEP", "MATERIAL_8K": "MATERIAL_8K",
+                "CONFLUENCE": "CONFLUENCE"}
+SUMMARY_COLS = ("reason", "summary", "signal_detail", "headline", "evidence", "phrase")
+_TRUE = ("true", "yes", "1")
+
+
+def _tagged(v) -> bool:
+    return str(v or "").strip().lower() not in ("", "none", "false", "0", "nan")
+
+
+def held_today(data_dir=None, today: Optional[date] = None, vs: Optional[list[dict]] = None) -> list[dict]:
+    """Pure over the ledgers: today's signals that did NOT ping the phone (held by notify.route, or a
+    high-conviction push that failed), most conviction first: type weight, +0.1 inside the
+    pre-earnings window, +0.1 with a squeeze tag, adjusted by the engine's Scoreboard Verdict."""
+    from .notify import engine_of, route
+    today = today or datetime.now(timezone.utc).date()
+    vs = vs or []
+    badge = {v["engine"]: v["verdict"] for v in vs}
+    proven = {e for e, b in badge.items() if b == "PROVEN EDGE"}
+    out = []
+    for eng, (fname, col) in LEDGER.items():
+        for r in _ledger_rows(data_dir, fname):
+            if str(r.get(col) or "")[:10] != today.isoformat():
+                continue
+            typ = r.get("type") or DEFAULT_TYPE.get(eng, eng)
+            if route({**r, "type": typ}, proven)[0] and str(r.get("alerted", "")).lower() in _TRUE:
+                continue  # already pinged the phone
+            squeeze = "SQUEEZE_TENSION" in str(r.get("squeeze") or "").upper()   # not NO_TENSION / DATA_MISSING
+            score = (TYPE_WEIGHT.get(typ, 0.3) + 0.1 * _tagged(r.get("timing")) + 0.1 * squeeze
+                     + VERDICT_ADJ.get(badge.get(engine_of(typ), "TESTING"), 0.0))
+            summary = next((str(r[c]) for c in SUMMARY_COLS if _tagged(r.get(c))), "")
+            if not summary and _tagged(r.get("items")):  # material 8-K rows: catalyst, item, confirmed move
+                mv = _f(r.get("move_pct"))
+                summary = (f"{r.get('catalyst') or '8-K'} (Item {r['items']})"
+                           + (f" {mv:+.1f}% on {_f(r.get('volume_multiple')) or 0:.1f}x volume" if mv is not None else ""))
+            out.append({"ticker": r.get("ticker") or "", "engine": eng, "type": typ, "score": round(score, 2),
+                        "summary": " ".join(summary.split())[:90],
+                        "at": r.get("alert_utc") or r.get("run_utc") or str(r.get(col) or "")})
+    return sorted(out, key=lambda x: (-x["score"], x["at"]))
+
+
+def marks_line(data_dir=None) -> str:
+    """The digest's open-trade mark-to-market line, from data/scorecard_marks.json: net of the same
+    friction as the Scoreboard Verdict, £1,000 per trade."""
+    from . import scorecard
+    try:
+        marks = json.loads((Path(data_dir or DATA_DIR) / scorecard.MARKS).read_text(encoding="utf-8")).get("marks") or []
+    except (FileNotFoundError, ValueError):
+        marks = []
+    parts, total = [], 0.0
+    for m in marks:
+        e, last = _f(m.get("entry_close")), _f(m.get("last_close"))
+        if not e or last is None:
+            continue
+        net = (last / e - 1) * 100 - scorecard.friction(str(m.get("ticker") or ""))
+        pnl = scorecard.STAKE_GBP * net / 100
+        total += pnl
+        day = f"day {m.get('sessions')}" if m.get("sessions") else "entry day"
+        parts.append(f"{m.get('ticker')} {m.get('engine')} {day} {net:+.1f}% net {scorecard.gbp(round(pnl, 2))}")
+    if not parts:
+        return "Open trades MTM: none marked yet"
+    return f"Open trades MTM ({len(parts)}, {scorecard.gbp(round(total, 2))}): " + "; ".join(parts[:6])
+
+
+def verdict_line(vs: list[dict]) -> str:
+    by = lambda b: [v["engine"] for v in vs if v["verdict"] == b]
+    return (f"Scoreboard Verdict: PROVEN EDGE {', '.join(by('PROVEN EDGE')) or 'none'} | "
+            f"TESTING {len(by('TESTING'))} engines | NO EDGE {', '.join(by('NO EDGE')) or 'none'}")
+
+
 def open_positions(data_dir=None, today: Optional[date] = None, days: int = 30) -> list[dict]:
     """Alerted catalyst / commerce ledger rows inside the last `days` days, newest first, with the
     longest scored return so far (or 'awaiting first close')."""
@@ -304,12 +384,25 @@ def digest(now: Optional[datetime] = None, data_dir=None, hb: Optional[dict] = N
               f"{near[0][0].get('detail', '')}"[:200]) if near else "Top near-miss: none recorded",
              f"Open ledger positions ({len(pos)}): "
              + ("; ".join(f"{p['ticker']} {p['engine']} {p['date']} {p['status']}" for p in pos[:8]) or "none")]
-    try:  # Scoreboard Standings: per engine wins / scored trades and simulated £1,000-per-alert P&L
+    try:
         from . import scorecard
-        lines += list(scorecard.standings(scorecard.verdicts(data_dir)))
+        vs = scorecard.verdicts(data_dir)
     except Exception as exc:
-        log.warning("[WARN] scoreboard standings unavailable: %s", type(exc).__name__)
+        log.warning("[WARN] scoreboard verdicts unavailable: %s", type(exc).__name__)
+        vs = None
+    held = held_today(data_dir, now.date(), vs)  # logged silently today: the phone has not seen these
+    lines.append(f"Held for the digest today: {len(held)}" + (f" (top {min(DIGEST_TOP, len(held))} by conviction)" if held else ""))
+    lines += [f"  {i}. {h['ticker']} {h['type']}: {h['summary']}".rstrip(": ") for i, h in enumerate(held[:DIGEST_TOP], 1)]
+    try:
+        lines.append(marks_line(data_dir))
+    except Exception as exc:
+        log.warning("[WARN] open-trade marks unavailable: %s", type(exc).__name__)
+        lines.append("Open trades MTM: unavailable")
+    if vs is None:
         lines.append("Scoreboard: unavailable")
+    else:  # Scoreboard Verdict + Standings: wins / scored trades and simulated £1,000-per-alert P&L
+        lines.append(verdict_line(vs))
+        lines += list(scorecard.standings(vs))
     return title, "\n".join(lines)
 
 
@@ -327,4 +420,5 @@ def send_digest(dry_run: bool = False, now: Optional[datetime] = None, data_dir=
     except Exception as exc:
         log.error("[ERROR] daily digest push failed: %s", type(exc).__name__)
         n = 0
+    print(f"daily digest: sent to {n} channel(s)" if n else "daily digest: NOT sent (no channel accepted it)")
     return {"title": title, "body": body, "sent": n, "dry_run": False}

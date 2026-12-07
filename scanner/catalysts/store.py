@@ -200,15 +200,16 @@ class InstantAlerter:
             with self._lock:
                 self._inflight.discard(k)
             raise
+        from ..notify import dry_run_line, push_signal
         if self.dry_run:
-            print(f"[dry-run] would push: {title}\n  " + body.replace("\n", "\n  "))
+            print(dry_run_line(s, title) + "\n  " + body.replace("\n", "\n  "))
             with self._lock:
                 self._inflight.discard(k)
                 self._dry_seen.add(k)
                 self.new.append(k)
             return False
         try:
-            n = self.send(title, body)  # alert first ...
+            n = push_signal(self.send, s, title, body)  # alert first (high-conviction only) ...
         except Exception as exc:  # best effort: the stamp and ledger row still land
             if self.log:
                 self.log.error("push failed for %s: %s", k, exc)
@@ -229,8 +230,11 @@ def alert_new(hits: list[dict], st: dict, today: date, ttl_days: int, dry_run: b
               log=None) -> dict:
     """Shared push-then-record loop for the single-signal checkers (UK RNS, options): each new
     type:ticker (not alerted within ttl_days) gets one push, then a dedupe stamp and a ledger row.
-    A dry run prints the push and records nothing."""
+    A dry run prints the push and records nothing. Only high-conviction signals push (notify.route);
+    the rest are stamped and logged the same way with alerted = False, for the 22:45 UTC digest."""
+    from ..notify import dry_run_line, proven_engines, push_signal
     new, dupes, rows, sent = [], [], [], 0
+    proven = proven_engines() if hits else set()
     for s in hits:
         k = key(s)
         if recently_alerted(st, k, today, ttl_days):
@@ -239,10 +243,10 @@ def alert_new(hits: list[dict], st: dict, today: date, ttl_days: int, dry_run: b
         new.append(k)
         title, body = text_fn(s)
         if dry_run:
-            print(f"[dry-run] would push: {title}\n  " + body.replace("\n", "\n  "))
+            print(dry_run_line(s, title, proven) + "\n  " + body.replace("\n", "\n  "))
             continue
         try:
-            n = send(title, body)  # alert first ...
+            n = push_signal(send, s, title, body, proven)  # alert first (high-conviction only) ...
         except Exception as exc:
             if log:
                 log.error("push failed for %s: %s", k, exc)

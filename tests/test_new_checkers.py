@@ -306,6 +306,7 @@ def commercial_get(urls):
     return get
 
 
+@pytest.mark.proven_edge
 def test_rns_scan_pushes_and_records_commercial_wins(tmp_path):
     sent = []
     out = rns.scan(now=NOW, data_dir=tmp_path, get=commercial_get([]), sleep=lambda s: None,
@@ -479,6 +480,7 @@ def opt_scan(tmp_path, now=NOW, dry_run=False, sent=None):
                     send=lambda t, b: sent.append((t, b)) or 1), sent
 
 
+@pytest.mark.proven_edge
 def test_options_scan_pushes_records_and_dedupes_for_14_days(tmp_path):
     out, sent = opt_scan(tmp_path)
     assert [t for t, _ in sent] == ["[PRE-JUMP | OPTIONS_SWEEP] ELF"] and out["summary"]["tickers"] == 2
@@ -516,6 +518,7 @@ def squeezed(monkeypatch):
 TAG = "[SQUEEZE_TENSION: 31% short | 7.4d cover]"
 
 
+@pytest.mark.proven_edge
 def test_squeeze_tag_rides_on_every_scanners_alert_and_ledger(tmp_path, squeezed):
     # OPTIONS_SWEEP + UK_RNS
     _, sent = opt_scan(tmp_path)
@@ -542,6 +545,7 @@ def test_squeeze_tag_rides_on_every_scanners_alert_and_ledger(tmp_path, squeezed
     assert list(csv.DictReader(open(tmp_path / "paper_ledger.csv", encoding="utf-8")))[0]["squeeze"] == TAG
 
 
+@pytest.mark.proven_edge
 def test_missing_short_data_never_blocks_the_alert(tmp_path):
     _, sent = opt_scan(tmp_path)                                       # conftest: short data missing
     assert [t for t, _ in sent] == ["[PRE-JUMP | OPTIONS_SWEEP] ELF"] and "Short interest: DATA_MISSING" in sent[0][1]

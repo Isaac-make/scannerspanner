@@ -253,6 +253,7 @@ def _scan(tmp_path, dry_run=False, sent=None, market_fn=markets(), **kw):
     return wn.scan(**args), sent
 
 
+@pytest.mark.proven_edge
 def test_scan_alerts_each_type_once_and_writes_a_scorecard_ready_ledger(tmp_path):
     out, sent = _scan(tmp_path)
     s = out["summary"]
@@ -275,6 +276,7 @@ def test_scan_alerts_each_type_once_and_writes_a_scorecard_ready_ledger(tmp_path
     assert again["summary"]["new"] == [] and sent2 == []
 
 
+@pytest.mark.proven_edge
 def test_scan_dry_run_prints_and_writes_nothing(tmp_path, capsys):
     store.save({"alerted": {}}, tmp_path / wn.STATE_FILE)
     before = (tmp_path / wn.STATE_FILE).read_text(encoding="utf-8")
@@ -408,6 +410,7 @@ def test_only_the_8k_and_its_press_releases_are_read_never_contract_boilerplate(
     assert wn.filing_body("plain <b>text</b>") == "plain  text "                                     # no documents: all
 
 
+@pytest.mark.proven_edge
 def test_rvol_and_13d_modules_alert_through_widenet_and_the_poller_window_skips_edgar(tmp_path):
     rvol_hit = {"ticker": "QUIET", "type": wn.RVOL, "source": "yahoo_screener_us", "status": "HIT",
                 "reason": "+6.0% on 4.1x 20-day volume, last $12.00, 1 headline(s) in 48h (quiet news)",

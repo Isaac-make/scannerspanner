@@ -387,6 +387,7 @@ def test_evening_scan_seeds_the_insider_tracker(tmp_path):
     assert "insider_buys" not in store.load(tmp_path / "pead_state.json")
 
 
+@pytest.mark.proven_edge
 def test_insider_watch_fires_single_large_for_one_director_buying_250k(tmp_path):
     sp = tmp_path / "insider_state.json"
     docs = {A1: form4_xml("0001", "Jane Doe", "2026-12-07", "P", 5000, 60.0)}           # one director, $300k
@@ -464,6 +465,7 @@ def material_env(feed8k, text=ELF_8K_TEXT):
 M1, M2, M3, M4 = "0001600033-26-000101", "0001600033-26-000102", "0009999999-26-000103", "0001334036-26-000104"
 
 
+@pytest.mark.proven_edge
 def test_insider_loop_polls_8k_feed_and_fires_material_8k_once_confirmed(tmp_path, monkeypatch):
     sp = tmp_path / "insider_state.json"
     feed = atom(entry("8-K", "e.l.f. Beauty", ELF, "Filer", M1, items=("1.01", "9.01")),   # material agreement
@@ -500,6 +502,7 @@ def test_insider_loop_polls_8k_feed_and_fires_material_8k_once_confirmed(tmp_pat
     assert store.load(sp)["alerted"] == {}                                      # insider state untouched
 
 
+@pytest.mark.proven_edge
 def test_material_8k_is_off_unless_asked_and_dedupes_for_30_days(tmp_path):
     feed = atom(entry("8-K", "e.l.f. Beauty", ELF, "Filer", M1, items=("8.01",)))
     events, get, send = material_env(feed)
@@ -517,6 +520,7 @@ def test_material_8k_is_off_unless_asked_and_dedupes_for_30_days(tmp_path):
     assert out["alerts"] == []
 
 
+@pytest.mark.proven_edge
 def test_material_8k_dry_run_pushes_nothing_and_writes_nothing(tmp_path, capsys):
     events, get, send = material_env(atom(entry("8-K", "e.l.f. Beauty", ELF, "Filer", M1, items=("7.01",))))
     out = fw.watch_insiders(now_fn=lambda: NOW, companies=[{"ticker": "ELF", "geo": "US"}], cik_lookup=lambda: {"ELF": ELF},
@@ -541,6 +545,7 @@ def test_material_8ks_from_submissions_last_3_days():
         ("a1", ["8.01"]), ("a2", ["1.01"])]
 
 
+@pytest.mark.proven_edge
 def test_evening_catalyst_scan_sweeps_material_8ks(tmp_path):
     subs = subs_8k([("8-K", "0001600033-26-000101", "2026-12-07", "1.01,9.01", "elf8k.htm")])
 

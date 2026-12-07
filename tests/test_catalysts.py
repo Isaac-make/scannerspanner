@@ -405,6 +405,7 @@ class Resp2:
         return self._d
 
 
+@pytest.mark.proven_edge
 def test_evening_scan_alerts_single_large_with_its_own_prefix(tmp_path):
     sl = {**INS_HIT, "type": "INSIDER_SINGLE_LARGE", "insider_count": 1, "total_usd": 300000.0,
           "insiders": ["Jane Doe (CEO)"]}

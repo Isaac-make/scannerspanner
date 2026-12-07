@@ -639,11 +639,12 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
             from . import squeeze
             sig["squeeze"] = squeeze.check(t, timeout=5.0)
             title, body = material_alert(sig)
+            from ..notify import dry_run_line, push_signal
             if dry_run:
-                print(f"[dry-run] would push (urgent): {title}\n  " + body.replace("\n", "\n  "))
+                print(dry_run_line(sig, title, tag=" (urgent)") + "\n  " + body.replace("\n", "\n  "))
             else:
                 try:
-                    n = send(title, body)  # alert first ...
+                    n = push_signal(send, sig, title, body)  # alert first (only while MATERIAL_8K is PROVEN EDGE) ...
                 except Exception as exc:
                     log.error("push failed for %s: %s", k, exc)
                     n = 0
@@ -703,11 +704,12 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
             from . import squeeze
             res["squeeze"] = squeeze.check(t, timeout=5.0)  # bounded: the push must stay fast
             title, body = alert_text(res)
+            from ..notify import dry_run_line, push_signal
             if dry_run:
-                print(f"[dry-run] would push (urgent): {title}\n  " + body.replace("\n", "\n  "))
+                print(dry_run_line(res, title, tag=" (urgent)") + "\n  " + body.replace("\n", "\n  "))
             else:
                 try:
-                    n = send(title, body)  # alert first ...
+                    n = push_signal(send, res, title, body)  # alert first (clusters; single buyers held) ...
                 except Exception as exc:
                     log.error("push failed for %s: %s", k, exc)
                     n = 0

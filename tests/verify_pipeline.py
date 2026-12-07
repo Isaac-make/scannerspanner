@@ -15,7 +15,10 @@ mid-loop instant ntfy dedupe, and Task F's Scoreboard Verdict (friction-adjusted
 dashboard (four panels in order, signal feed, health pill / heartbeat drawer, no requests for missing files), and
 Task H's open-trade mark-to-market (scorecard_marks.json, entry wait text, net £1,000 P&L, Open P&L pill), and
 Task I's Wide-Net noise filters (bullish-only prediction-market jumps inside 20-85%, RVOL breakouts of +4% to
-+18% after a -15%..+15% month on liquid names) and the NTFY_TOPIC env audit of every alerting workflow.
++18% after a -15%..+15% month on liquid names) and the NTFY_TOPIC env audit of every alerting workflow, and
+the two-tier phone routing (only CONFLUENCE / INSIDER_CLUSTER / PEAD / UK upgrade / PDMR >= £100k / PROVEN EDGE
+engines push by day; the rest log silently) with the 22:45 UTC digest's top-5 held alerts, open-trade marks
+and verdict line, and clock.yml's 22:45 Mon-Fri scorecard dispatch.
 The live data/ directory is hashed before and after: nothing here may touch it.
 """
 from __future__ import annotations
@@ -42,6 +45,9 @@ from scanner.catalysts import (DATA_MISSING, HIT, INSIDER_CLUSTER, NO_SIGNAL, PE
 from scanner.commerce import run as commerce  # noqa: E402
 from scanner.config import DATA_DIR  # noqa: E402
 from tests import test_catalysts as tcat, test_commerce as tc, test_fast_watch as tfw, test_new_checkers as tnc  # noqa: E402
+from tests import test_dashboard as tdash  # noqa: E402
+
+_PROVEN_ENGINES = notify.proven_engines  # the real one (conftest pins it per test to "no engine proven")
 
 NODE = shutil.which("node")
 JS = ROOT / "assets" / "catalysts.js"
@@ -716,6 +722,7 @@ def test_every_alerting_workflow_gets_ntfy_topic_from_secrets():
                     f"{name} / {job_id} / {step.get('name')}: NTFY_TOPIC must come from secrets.NTFY_TOPIC"
 
 
+@pytest.mark.proven_edge
 def test_instant_alerts_fire_mid_loop_once_per_key_across_threads_and_polls(tmp_path):
     import threading
     sent, lock = [], threading.Lock()
@@ -739,6 +746,7 @@ def test_instant_alerts_fire_mid_loop_once_per_key_across_threads_and_polls(tmp_
     assert again(dict(sig)) is None and sent == ["[X] ACME"]                   # next poll / next job: no repeat
 
 
+@pytest.mark.proven_edge
 def test_market_poller_pushes_a_13d_mid_loop_once_and_runs_confluence(tmp_path):
     from scanner import filing_poller as fp, wide_net as wn
     sent, conf, calls = [], [], []
@@ -774,6 +782,7 @@ TODAY_PAGE = """<table><tbody>
 </tbody></table>"""
 
 
+@pytest.mark.proven_edge
 def test_uk_rns_fast_poller_alerts_mid_loop_once_and_resumes(tmp_path):
     now = datetime(2026, 12, 7, 9, 33, tzinfo=timezone.utc)
     sent, conf, reads = [], [], []
@@ -1226,6 +1235,128 @@ def test_live_signals_show_entry_wait_then_daily_progress_and_open_pnl_pill():
     assert '<span class="pos">+$0.45 (+2.0% / +£20.38)</span> <span class="dim">day 2</span>' in got["feed"]
     assert "$19.70 <span class=\"dim\">12-09</span>" in got["feed"]                       # latest close and its session
     assert '<em class="mtm pos"' in got["score"] and "Open P&amp;L +£20.38</em>" in got["score"]
+
+
+# ---------------------------------------------------------------- Task I: two-tier phone routing + 22:45 digest
+
+def _sig(typ, ticker, **kw):
+    return {"type": typ, "ticker": ticker, "status": HIT, **kw}
+
+
+ROUTED = [_sig("WIDENET_RVOL", "WFF"), _sig("OPTIONS_SWEEP", "ELF"), _sig("MATERIAL_8K", "SONO"),
+          _sig("COMMERCE", "GIII"), _sig("WIDENET_CATALYST", "TSLA"), _sig("INSIDER_SINGLE_LARGE", "CROX"),
+          _sig("UK_RNS_COMMERCIAL", "W7L.L"), _sig("UK_PDMR_BUY", "SML.L", value_gbp=60_000.0),
+          _sig("CONFLUENCE", "DECK"), _sig("INSIDER_CLUSTER", "LWAY"), _sig("PEAD_BREAKOUT", "AOUT"),
+          _sig("UK_RNS_UPGRADE", "ACME.L"), _sig("UK_PDMR_BUY", "BIG.L", value_gbp=150_000.0)]
+PRIORITY = ["DECK", "LWAY", "AOUT", "ACME.L", "BIG.L"]
+
+
+def test_only_high_conviction_signals_ping_the_phone_the_rest_log_silently(tmp_path, capsys):
+    assert [s["ticker"] for s in ROUTED if notify.route(s, set())[0]] == PRIORITY
+    sent = []
+    st = {"alerted": {}}
+    out = store.alert_new(ROUTED, st, date(2026, 12, 7), 14, False, lambda t, b: sent.append(t) or 1,
+                          lambda s: (f"[{s['type']}] {s['ticker']}", "b"),
+                          lambda s, ok: {"ticker": s["ticker"], "type": s["type"], "alerted": ok})
+    assert [t.split()[-1] for t in sent] == PRIORITY and out["pushes_sent"] == 5
+    # every signal is still stamped and logged: the held ones as alerted = False (no phone push)
+    assert len(st["alerted"]) == len(ROUTED) and len(out["rows"]) == len(ROUTED)
+    assert {r["ticker"] for r in out["rows"] if not r["alerted"]} == {s["ticker"] for s in ROUTED} - set(PRIORITY)
+    store.alert_new([_sig("WIDENET_RVOL", "TWG"), _sig("PEAD_BREAKOUT", "ELF")], {"alerted": {}}, date(2026, 12, 7),
+                    14, True, tfw.never, lambda s: (f"[{s['type']}] {s['ticker']}", "b"),
+                    lambda s, ok: {})
+    dry = capsys.readouterr().out
+    assert "[dry-run] would hold for the 22:45 UTC digest (WIDENET_RVOL is logged for the 22:45 UTC digest): " \
+           "[WIDENET_RVOL] TWG" in dry and "[dry-run] would push: [PEAD_BREAKOUT] ELF" in dry
+    # the mid-loop instant alerter (Wide-Net 13D/13G, RNS fast poller, insider / PEAD scan): same routing
+    sp = tmp_path / "widenet_state.json"
+    al = store.InstantAlerter(store.load(sp), date(2026, 12, 7), 14, False, lambda t, b: sent.append(t) or 1,
+                              lambda s: (f"[X] {s['ticker']}", "b"), lambda s, ok: {"ticker": s["ticker"], "alerted": ok}, path=sp)
+    sent.clear()
+    assert al(_sig("WIDENET_RVOL", "WFF")) is False and al(_sig("INSIDER_CLUSTER", "DECK")) is True
+    assert sent == ["[X] DECK"] and al.rows == [{"ticker": "WFF", "alerted": False}, {"ticker": "DECK", "alerted": True}]
+    assert set(store.load(sp)["alerted"]) == {"WIDENET_RVOL:WFF", "INSIDER_CLUSTER:DECK"}   # held one stamped too
+    # a real engine end to end: the options sweep logs its ledger row and dedupe stamp but sends nothing
+    o, osent = tnc.opt_scan(tmp_path)
+    rows = list(csv.DictReader(open(tmp_path / "options_ledger.csv", encoding="utf-8")))
+    assert osent == [] and o["summary"]["pushes_sent"] == 0
+    assert [(r["ticker"], r["type"], r["alerted"]) for r in rows] == [("ELF", "OPTIONS_SWEEP", "False")]
+    assert "OPTIONS_SWEEP:ELF" in json.loads((tmp_path / "options_state.json").read_text(encoding="utf-8"))["alerted"]
+
+
+def test_a_proven_edge_engine_pings_at_once(tmp_path, monkeypatch):
+    rows = [{"date": f"2026-11-{d:02d}", "ticker": f"W{d}", "type": "WIDENET_RVOL", "alerted": False, "ret_5d_pct": 2.0}
+            for d in range(2, 7)]                                         # 5 scored, net +1.70% each: PROVEN EDGE
+    store.append_ledger(rows, tmp_path / "widenet_ledger.csv", wide_net.LEDGER_FIELDS + ["ret_5d_pct"])
+    proven = _PROVEN_ENGINES(tmp_path)
+    assert proven == {"WIDENET"}
+    assert notify.route(_sig("WIDENET_RVOL", "WFF"), proven) == (True, "WIDENET holds PROVEN EDGE")
+    assert notify.route(_sig("OPTIONS_SWEEP", "ELF"), proven)[0] is False             # still TESTING
+    monkeypatch.setattr(notify, "proven_engines", lambda data_dir=None: proven)
+    sent = []
+    store.alert_new([_sig("WIDENET_RVOL", "WFF"), _sig("OPTIONS_SWEEP", "ELF")], {"alerted": {}}, date(2026, 12, 7), 14,
+                    False, lambda t, b: sent.append(t) or 1, lambda s: (s["ticker"], "b"), lambda s, ok: {})
+    assert sent == ["WFF"]
+    monkeypatch.setattr(notify, "_send", lambda t, b, urgent=False: sent.append(t) or 1)  # commerce WATCH: held
+    monkeypatch.setattr(commerce, "alert_text", lambda r: (f"[PRE-JUMP | COMMERCE] WATCH {r['ticker']}", "b"))
+    assert notify.alert_commerce([{"ticker": "GIII"}]) == 0 and sent == ["WFF"]
+
+
+def _seed_digest_day(d: Path) -> None:
+    today = "2026-12-07"
+    wn = lambda t, typ, detail, **kw: {"date": today, "run_utc": f"{today}T18:15+00:00", "ticker": t, "type": typ,
+                                       "engine": "WIDENET", "signal_detail": detail, "alerted": False, **kw}
+    store.append_ledger([wn("WFF", "WIDENET_RVOL", "+7.5% on 3.5x 20-day volume", timing="PRE_EARNINGS_WINDOW (20d to earnings)"),
+                         wn("TWG", "WIDENET_RVOL", "+6.1% on 3.2x 20-day volume"),
+                         wn("TSLA", "WIDENET_CATALYST", "Polymarket: odds up 18 pts"),
+                         wn("XYZ", "WIDENET_SOCIAL", "Reddit authors +400%")], d / "widenet_ledger.csv", wide_net.LEDGER_FIELDS)
+    from scanner.catalysts import options_flow
+    store.append_ledger([{"date": today, "run_utc": f"{today}T19:45+00:00", "ticker": "ELF", "type": "OPTIONS_SWEEP",
+                          "squeeze": "SQUEEZE_TENSION", "reason": "calls 4.0x open interest", "alerted": False}],
+                        d / "options_ledger.csv", options_flow.LEDGER_FIELDS)
+    store.append_ledger([{"date": today, "run_utc": f"{today}T21:35+00:00", "ticker": "DECK", "type": INSIDER_CLUSTER,
+                          "reason": "3 insiders bought $410,000", "alerted": True}], store.ledger_path(store.INSIDER, d))
+    store.append_ledger([{"date": today, "run_utc": f"{today}T21:35+00:00", "ticker": "AOUT", "type": PEAD_BREAKOUT,
+                          "reason": "EPS +31% beat, +12% on 3.1x volume", "alerted": False}],   # push failed
+                        store.ledger_path(store.PEAD, d))
+    store.append_ledger([{"date": today, "run_utc": f"{today}T22:03+00:00", "ticker": "USNA", "type": "MATERIAL_8K",
+                          "items": "8.01", "move_pct": 10.58, "volume_multiple": 2.56, "catalyst": "strategic collaboration",
+                          "squeeze": "NO_TENSION", "alerted": False}], store.ledger_path(store.MATERIAL, d), store.MATERIAL_FIELDS)
+    (d / scorecard.MARKS).write_text(json.dumps({"as_of": "2026-12-09", "marks": [
+        {"engine": "PEAD", "ticker": "LWAY", "date": "2026-12-04", "entry_date": "2026-12-04", "entry_close": 19.25,
+         "last_date": "2026-12-07", "last_close": 19.70, "sessions": 2, "currency": "USD"}]}), encoding="utf-8")
+
+
+def test_digest_lists_top_5_held_alerts_open_marks_and_the_verdict(tmp_path, capsys):
+    _seed_digest_day(tmp_path)
+    held = heartbeat.held_today(tmp_path, HB_NOW.date(), scorecard.verdicts(tmp_path))
+    assert [(h["ticker"], h["score"]) for h in held] == [("AOUT", 1.0), ("USNA", 0.9), ("ELF", 0.7), ("WFF", 0.65),
+                                                          ("TWG", 0.55), ("TSLA", 0.45), ("XYZ", 0.35)]   # DECK pinged already
+    out = heartbeat.send_digest(now=HB_NOW, data_dir=tmp_path, send=lambda t, b: 1)
+    lines = out["body"].splitlines()
+    i = lines.index("Held for the digest today: 7 (top 5 by conviction)")
+    assert lines[i + 1:i + 6] == ["  1. AOUT PEAD_BREAKOUT: EPS +31% beat, +12% on 3.1x volume",
+                                  "  2. USNA MATERIAL_8K: strategic collaboration (Item 8.01) +10.6% on 2.6x volume",
+                                  "  3. ELF OPTIONS_SWEEP: calls 4.0x open interest",       # squeeze tag +0.1
+                                  "  4. WFF WIDENET_RVOL: +7.5% on 3.5x 20-day volume",     # pre-earnings +0.1
+                                  "  5. TWG WIDENET_RVOL: +6.1% on 3.2x 20-day volume"]
+    assert lines[i + 6] == "Open trades MTM (1, +£20.38): LWAY PEAD day 2 +2.0% net +£20.38"
+    assert lines[i + 7] == "Scoreboard Verdict: PROVEN EDGE none | TESTING 8 engines | NO EDGE none"
+    assert lines[-2].startswith("Scoreboard W/scored: ") and lines[-1].startswith("Sim £1,000/alert P&L: ")
+    assert out["title"] == "Scanner daily 2026-12-07: 0/9 engines ran, 8 new alerts" and out["sent"] == 1
+    assert "daily digest: sent to 1 channel(s)" in capsys.readouterr().out
+    assert len(out["body"].encode("utf-8")) < 4096                                   # one ntfy message
+    quiet = heartbeat.send_digest(dry_run=True, now=HB_NOW, data_dir=tmp_path / "none")["body"]
+    assert "Held for the digest today: 0" in quiet and "Open trades MTM: none marked yet" in quiet
+
+
+def test_clock_dispatches_the_scorecard_digest_at_2245_utc_mon_to_fri(monkeypatch):
+    for day in range(7, 14):                                              # Mon 7 .. Sun 13 Dec 2026
+        for hm in ("22:45", "22:59"):                                     # any ping inside the 15-min slot
+            _, runs, _ = tdash._run_clock(monkeypatch, f"2026-12-{day:02d}T{hm}")
+            assert [r[2] for r in runs] == (["scorecard.yml"] if day <= 11 else []), (day, hm)
+    _, runs, _ = tdash._run_clock(monkeypatch, "2026-12-07T22:50", dispatched_already={"scorecard.yml"})
+    assert runs == []                                                     # one digest per evening, never two
 
 
 if __name__ == "__main__":
