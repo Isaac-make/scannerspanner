@@ -2294,3 +2294,626 @@ companies:
     trailing_revenue_currency: GBP
     trailing_revenue_as_of: "2026-09-30"
     products: []
+
+  # ---- Added 2026-12-07 (round 3): remaining liquid US consumer names, same checks as above:
+  # live yfinance quote with a bar in the last week, price >= $2.00, >= $2M/day traded (20-day
+  # average), CIK in SEC company_tickers.json; market cap kept under ~$25B. IFRS filers (ZGN, DOO,
+  # LUXE) carry Yahoo's trailing revenue in their reporting currency as CONFIG_ESTIMATE.
+  - ticker: GIL
+    name: "Gildan Activewear"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Gildan", "Hanes", "Maidenform"]
+    search_terms: ["Hanes underwear"]
+    products: []
+
+  - ticker: ZGN
+    name: "Ermenegildo Zegna"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Zegna", "Thom Browne", "Tom Ford Fashion"]
+    trailing_revenue: 1976500000
+    trailing_revenue_currency: EUR
+    trailing_revenue_as_of: "2026-06-30"
+    products: []
+
+  - ticker: CTRN
+    name: "Citi Trends"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Citi Trends"]
+    products: []
+
+  - ticker: SHOE
+    name: "Shoe Station Group"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: footwear
+    channel: WHOLESALE_ONLY
+    brands: ["Shoe Carnival", "Shoe Station"]
+    products: []
+
+  - ticker: TAP
+    name: "Molson Coors Beverage"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: beverages
+    channel: WHOLESALE_ONLY
+    brands: ["Coors Light", "Miller Lite", "Blue Moon", "Coors Banquet"]
+    products: []
+
+  - ticker: M
+    name: "Macy's"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Macy's", "Bloomingdale's", "Bluemercury"]
+    products: []
+
+  - ticker: KSS
+    name: "Kohl's"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Kohl's"]
+    products: []
+
+  - ticker: PSMT
+    name: "PriceSmart"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: grocery
+    channel: WHOLESALE_ONLY
+    brands: ["PriceSmart"]
+    products: []
+
+  - ticker: WHR
+    name: "Whirlpool"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["Whirlpool", "KitchenAid", "Maytag"]
+    search_terms: ["KitchenAid mixer"]
+    products: []
+
+  - ticker: FLXS
+    name: "Flexsteel Industries"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["Flexsteel"]
+    products: []
+
+  - ticker: ACI
+    name: "Albertsons Companies"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: grocery
+    channel: WHOLESALE_ONLY
+    brands: ["Albertsons", "Safeway", "Vons", "Jewel-Osco"]
+    products: []
+
+  - ticker: WMK
+    name: "Weis Markets"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: grocery
+    channel: WHOLESALE_ONLY
+    brands: ["Weis Markets"]
+    products: []
+
+  - ticker: IMKTA
+    name: "Ingles Markets"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: grocery
+    channel: WHOLESALE_ONLY
+    brands: ["Ingles Markets"]
+    products: []
+
+  - ticker: VLGEA
+    name: "Village Super Market"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: grocery
+    channel: WHOLESALE_ONLY
+    brands: ["Village Super Market"]
+    products: []
+
+  - ticker: YSWY
+    name: "Yesway"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Yesway", "Allsup's"]
+    products: []
+
+  - ticker: NWL
+    name: "Newell Brands"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: household
+    channel: WHOLESALE_ONLY
+    brands: ["Sharpie", "Yankee Candle", "Rubbermaid", "Crock-Pot"]
+    products: []
+
+  - ticker: ACU
+    name: "Acme United"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: household
+    channel: WHOLESALE_ONLY
+    brands: ["Westcott", "First Aid Only"]
+    products: []
+
+  - ticker: LUXE
+    name: "LuxExperience"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Mytheresa", "NET-A-PORTER", "YOOX"]
+    trailing_revenue: 2543200000
+    trailing_revenue_currency: EUR
+    trailing_revenue_as_of: "2026-09-30"
+    products: []
+
+  - ticker: CPB
+    name: "The Campbell's Company"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: snacks
+    channel: WHOLESALE_ONLY
+    brands: ["Campbell's", "Goldfish", "Pepperidge Farm", "Rao's"]
+    products: []
+
+  - ticker: CAG
+    name: "Conagra Brands"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: snacks
+    channel: WHOLESALE_ONLY
+    brands: ["Birds Eye", "Slim Jim", "Healthy Choice", "Duncan Hines"]
+    products: []
+
+  - ticker: POST
+    name: "Post Holdings"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: snacks
+    channel: WHOLESALE_ONLY
+    brands: ["Honey Bunches of Oats", "Fruity Pebbles"]
+    products: []
+
+  - ticker: MZTI
+    name: "The Marzetti Company"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: snacks
+    channel: WHOLESALE_ONLY
+    brands: ["Marzetti", "New York Bakery", "Sister Schubert's"]
+    products: []
+
+  - ticker: DOO
+    name: "BRP"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: recreation
+    channel: WHOLESALE_ONLY
+    brands: ["Ski-Doo", "Sea-Doo", "Can-Am"]
+    trailing_revenue: 9556000000
+    trailing_revenue_currency: CAD
+    trailing_revenue_as_of: "2026-10-31"
+    products: []
+
+  - ticker: BLMN
+    name: "Bloomin' Brands"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Outback Steakhouse", "Carrabba's", "Bonefish Grill"]
+    products: []
+
+  - ticker: DIN
+    name: "Dine Brands Global"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Applebee's", "IHOP"]
+    products: []
+
+  - ticker: WINA
+    name: "Winmark"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Plato's Closet", "Once Upon A Child", "Play It Again Sports"]
+    products: []
+
+  - ticker: QVCG
+    name: "QVC Group"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["QVC", "HSN"]
+    products: []
+
+  - ticker: TPB
+    name: "Turning Point Brands"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: tobacco
+    channel: WHOLESALE_ONLY
+    brands: ["Zig-Zag", "Stoker's"]
+    products: []
+
+  - ticker: DMC
+    name: "Del Monte Corporation"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: snacks
+    channel: WHOLESALE_ONLY
+    brands: ["Del Monte"]
+    products: []
+
+  - ticker: RL
+    name: "Ralph Lauren"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Ralph Lauren", "Polo Ralph Lauren"]
+    products: []
+
+  - ticker: TPR
+    name: "Tapestry"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Coach", "Kate Spade"]
+    search_terms: ["Coach bag", "Kate Spade"]
+    products: []
+
+  - ticker: AS
+    name: "Amer Sports"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Salomon", "Arc'teryx", "Wilson"]
+    search_terms: ["Salomon shoes", "Arc'teryx"]
+    products: []
+
+  - ticker: BBY
+    name: "Best Buy"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: electronics
+    channel: WHOLESALE_ONLY
+    brands: ["Best Buy"]
+    products: []
+
+  - ticker: GME
+    name: "GameStop"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["GameStop"]
+    products: []
+
+  - ticker: DDS
+    name: "Dillard's"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Dillard's"]
+    products: []
+
+  - ticker: BJ
+    name: "BJ's Wholesale Club"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: grocery
+    channel: WHOLESALE_ONLY
+    brands: ["BJ's Wholesale Club"]
+    products: []
+
+  - ticker: SJM
+    name: "The J. M. Smucker Company"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: snacks
+    channel: WHOLESALE_ONLY
+    brands: ["Uncrustables", "Jif", "Smucker's", "Milk-Bone"]
+    products: []
+
+  - ticker: BF-B
+    name: "Brown-Forman"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: beverages
+    channel: WHOLESALE_ONLY
+    brands: ["Jack Daniel's", "Woodford Reserve", "Old Forester"]
+    products: []
+
+  - ticker: EAT
+    name: "Brinker International"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Chili's", "Maggiano's"]
+    products: []
+
+  - ticker: PLAY
+    name: "Dave & Buster's Entertainment"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Dave & Buster's", "Main Event"]
+    products: []
+
+  - ticker: CRCT
+    name: "Cricut"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: household
+    channel: WHOLESALE_ONLY
+    brands: ["Cricut"]
+    products: []
+
+  - ticker: ARLO
+    name: "Arlo Technologies"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: electronics
+    channel: WHOLESALE_ONLY
+    brands: ["Arlo"]
+    search_terms: ["Arlo camera"]
+    products: []
+
+  - ticker: HZO
+    name: "MarineMax"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: recreation
+    channel: WHOLESALE_ONLY
+    brands: ["MarineMax"]
+    products: []
+
+  - ticker: HRL
+    name: "Hormel Foods"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: snacks
+    channel: WHOLESALE_ONLY
+    brands: ["Spam", "Skippy", "Planters", "Applegate", "Jennie-O"]
+    products: []
+
+  - ticker: MKC
+    name: "McCormick & Company"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: snacks
+    channel: WHOLESALE_ONLY
+    brands: ["McCormick", "Frank's RedHot", "French's", "Cholula"]
+    products: []
+
+  - ticker: STZ
+    name: "Constellation Brands"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: beverages
+    channel: WHOLESALE_ONLY
+    brands: ["Modelo", "Corona", "Pacifico"]
+    products: []
+
+  - ticker: RRGB
+    name: "Red Robin Gourmet Burgers"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Red Robin"]
+    products: []
+
+  # ---- Added 2026-12-07 (round 3): remaining liquid London consumer & retail names: pence quote with a
+  # bar in the last week, >= £250k/day traded (20-day average), Yahoo trailing revenue reported in GBP
+  # with its quarter end as as_of.
+  - ticker: KGF.L
+    name: "Kingfisher"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["B&Q", "Screwfix"]
+    trailing_revenue: 12998000000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-07-31"
+    products: []
+
+  - ticker: MKS.L
+    name: "Marks and Spencer Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["M&S", "Marks & Spencer"]
+    search_terms: ["Marks & Spencer"]
+    trailing_revenue: 18499900000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-09-26"
+    products: []
+
+  - ticker: OCDO.L
+    name: "Ocado Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: grocery
+    channel: WHOLESALE_ONLY
+    brands: ["Ocado"]
+    trailing_revenue: 1744700000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-05-31"
+    products: []
+
+  - ticker: SSPG.L
+    name: "SSP Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Upper Crust", "Caffè Ritazza"]
+    trailing_revenue: 3740800000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-03-31"
+    products: []
+
+  - ticker: FSTA.L
+    name: "Fuller, Smith & Turner"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Fuller's", "London Pride"]
+    trailing_revenue: 411200000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-09-26"
+    products: []
+
+  - ticker: DFS.L
+    name: "DFS Furniture"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["DFS", "Sofology"]
+    search_terms: ["DFS sofa"]
+    trailing_revenue: 1057500000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-06-28"
+    products: []
+
+  - ticker: YNGA.L
+    name: "Young & Co.'s Brewery"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Young's pubs"]
+    trailing_revenue: 535700000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-09-28"
+    products: []
+
+  - ticker: MARS.L
+    name: "Marston's"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Marston's"]
+    trailing_revenue: 883400000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-09-26"
+    products: []
+
+  - ticker: RFX.L
+    name: "Ramsdens Holdings"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Ramsdens"]
+    trailing_revenue: 148900000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-03-31"
+    products: []
+
+  - ticker: TRN.L
+    name: "Trainline"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Trainline"]
+    trailing_revenue: 451200000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-08-31"
+    products: []

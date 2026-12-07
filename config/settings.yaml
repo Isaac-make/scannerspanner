@@ -139,10 +139,10 @@ topdown:                         # Stock -> Trends sweep
   max_promoted: 30
 
 runtime:
-  max_minutes: 20                # hard budget: nothing new starts after this; Action timeout is 30
+  max_minutes: 24                # hard budget: nothing new starts after this; Action timeout is 30
 
 commerce:                        # commerce-first ladder (python -m scanner scan), 11:00 + 18:00 UTC, before markers
-  budget_minutes: 16             # no new ticker starts after this (200+ tickers, every one evaluated every run)
+  budget_minutes: 20             # no new ticker starts after this (260+ tickers, every one evaluated every run)
   workers: 4                     # tickers evaluated in parallel (network-bound free sources)
   watch_ttl_days: 14             # WATCH entries in data/state.json older than this are pruned (and may re-alert)
   shopify:                       # Layer A, channel SHOPIFY
@@ -217,7 +217,7 @@ markers:                         # daily marker-first scan (python -m scanner sc
   min_posts: 3                   # a phrase must appear in >= 3 distinct marker posts ...
   min_communities: 2             # ... across >= 2 subreddits / news outlets
   serpapi_queries: 2             # site:reddit.com marker queries per run (inside serpapi caps below)
-  soft_budget_minutes: 18        # from job start: stop starting new sources after this; job stays under 25
+  soft_budget_minutes: 22        # from job start: stop starting new sources after this; job stays under 28
   ledger_cooldown_days: 30       # the same (ticker, phrase) is logged to the paper ledger once per 30 days
   ambiguous_aliases: []          # extra brand names that are also common words (matched as low -> dropped)
 
