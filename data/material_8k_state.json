@@ -1,10 +1,14 @@
 {
- "alerted": {},
+ "alerted": {
+  "MATERIAL_8K:USNA": "2026-12-07"
+ },
+ "form4_seen": {},
  "last_run": {
   "data_missing": 48,
   "hits": 0,
   "new_signals": [],
   "run_utc": "2026-12-07T21:31+00:00",
   "tickers": 260
- }
+ },
+ "seen": {}
 }

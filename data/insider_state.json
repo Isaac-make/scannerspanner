@@ -6,7 +6,15 @@
   "INSIDER_SINGLE_LARGE:SONO": "2026-12-07"
  },
  "form4_seen": {
-  "0001014108-26-000071": "2026-12-07"
+  "0001014108-26-000071": "2026-12-07",
+  "0001104659-26-135229": "2026-12-07",
+  "0001193125-26-489878": "2026-12-07",
+  "0001610717-26-000483": "2026-12-07",
+  "0001610717-26-000484": "2026-12-07",
+  "0001672013-26-000183": "2026-12-07",
+  "0001708832-26-000009": "2026-12-07",
+  "0001715241-26-000003": "2026-12-07",
+  "0001817358-26-000157": "2026-12-07"
  },
  "insider_buys": {
   "ARLO": [
@@ -25,6 +33,15 @@
    {
     "date": "2026-11-18",
     "director": true,
+    "owner": "Mills Robert D",
+    "owner_cik": "0001601974",
+    "price": 3.5959,
+    "role": "President & CEO",
+    "shares": 69444.0,
+    "usd": 249713.68
+   },
+   {
+    "date": "2026-11-18",
     "owner": "Mills Robert D",
     "owner_cik": "0001601974",
     "price": 3.5959,
@@ -61,6 +78,15 @@
    {
     "date": "2026-11-09",
     "director": true,
+    "owner": "BALDEW RUBEN",
+    "owner_cik": "0002111999",
+    "price": 11.9538,
+    "role": "Chief Financial Officer",
+    "shares": 8379.0,
+    "usd": 100160.89
+   },
+   {
+    "date": "2026-11-09",
     "owner": "BALDEW RUBEN",
     "owner_cik": "0002111999",
     "price": 11.9538,
@@ -153,8 +179,26 @@
     "usd": 1685733.7
    },
    {
+    "date": "2026-11-12",
+    "owner": "Kennedy Joseph Jude",
+    "owner_cik": "0001806159",
+    "price": 18.77,
+    "role": "Director",
+    "shares": 89810.0,
+    "usd": 1685733.7
+   },
+   {
     "date": "2026-11-13",
     "director": true,
+    "owner": "Kennedy Joseph Jude",
+    "owner_cik": "0001806159",
+    "price": 18.23,
+    "role": "Director",
+    "shares": 10190.0,
+    "usd": 185763.7
+   },
+   {
+    "date": "2026-11-13",
     "owner": "Kennedy Joseph Jude",
     "owner_cik": "0001806159",
     "price": 18.23,
@@ -167,6 +211,15 @@
    {
     "date": "2026-11-19",
     "director": false,
+    "owner": "Pledger Thomas Christopher",
+    "owner_cik": "0001933995",
+    "price": 7.43,
+    "role": "CHIEF FINANCIAL OFFICER",
+    "shares": 3300.0,
+    "usd": 24519.0
+   },
+   {
+    "date": "2026-11-19",
     "owner": "Pledger Thomas Christopher",
     "owner_cik": "0001933995",
     "price": 7.43,
