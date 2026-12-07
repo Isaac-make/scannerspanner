@@ -10,6 +10,7 @@ from datetime import date, timedelta
 
 PEAD_BREAKOUT, INSIDER_CLUSTER = "PEAD_BREAKOUT", "INSIDER_CLUSTER"
 INSIDER_SINGLE_LARGE = "INSIDER_SINGLE_LARGE"  # one CEO / CFO / President / Director buying >= $250k
+MATERIAL_8K = "MATERIAL_8K"  # 8-K Item 1.01 / 7.01 / 8.01 + >= +5% price on >= 2.0x average volume
 HIT, NO_SIGNAL, DATA_MISSING = "HIT", "NO_SIGNAL", "DATA_MISSING"
 
 

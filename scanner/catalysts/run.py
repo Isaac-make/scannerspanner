@@ -6,6 +6,10 @@ file and ledger (see store.py), and neither triggers or gates the other.
   [PRE-JUMP | INSIDER_CLUSTER]  -> data/insider_state.json + data/insider_ledger.csv
   [PRE-JUMP | INSIDER_SINGLE_LARGE] (one CEO/CFO/President/Director buying >= $250k; same files)
   [POST-JUMP | PEAD]            -> data/pead_state.json    + data/pead_ledger.csv
+  [PRE-JUMP | MATERIAL_8K]      -> data/material_8k_state.json + data/material_8k_ledger.csv
+                                   (material_fn: an 8-K Item 1.01 / 7.01 / 8.01 in the last 3 days and
+                                   the latest session >= +5% on >= 2.0x average volume; the CLI wires
+                                   fast_watch.material_check, a call without material_fn skips it)
 
 New HITs not alerted in the last 30 days get one ntfy / webhook push each, a ledger row and a
 de-duplication stamp. Insider hits also get the days to the next earnings date and, 7-45 days
@@ -20,13 +24,15 @@ from datetime import datetime, timezone
 from typing import Callable, Optional
 
 from .. import config, timing
-from . import DATA_MISSING, HIT, INSIDER_CLUSTER, INSIDER_SINGLE_LARGE, PEAD_BREAKOUT, insider, pead, squeeze, store
+from . import (DATA_MISSING, HIT, INSIDER_CLUSTER, INSIDER_SINGLE_LARGE, MATERIAL_8K, PEAD_BREAKOUT, insider, pead,
+               squeeze, store)
 
 log = logging.getLogger(__name__)
 
 DEDUP_DAYS = 30
 SCANNER = {PEAD_BREAKOUT: timing.PEAD, INSIDER_CLUSTER: timing.INSIDER_CLUSTER,
-           INSIDER_SINGLE_LARGE: timing.INSIDER_SINGLE_LARGE}
+           INSIDER_SINGLE_LARGE: timing.INSIDER_SINGLE_LARGE, MATERIAL_8K: timing.MATERIAL_8K}
+PRE_JUMP_TYPES = (INSIDER_CLUSTER, INSIDER_SINGLE_LARGE, MATERIAL_8K)
 
 
 def _default_send(title: str, body: str) -> int:
@@ -36,6 +42,9 @@ def _default_send(title: str, body: str) -> int:
 
 def alert_text(s: dict) -> tuple[str, str]:
     """Pure: (title, body) of the push for one signal."""
+    if s["type"] == MATERIAL_8K:
+        from .fast_watch import material_alert
+        return material_alert(s)
     if s["type"] == PEAD_BREAKOUT:
         lines = [f"EPS surprise {s['eps_surprise_pct']:+.1f}% | reaction {s['reaction_gain_pct']:+.1f}% | "
                  f"volume {s['volume_multiple']:.1f}x 30d avg",
@@ -58,19 +67,25 @@ def alert_text(s: dict) -> tuple[str, str]:
 
 
 def ledger_row(s: dict, today: str, run_utc: str, alerted: bool) -> dict:
-    return {**{k: s.get(k) for k in store.LEDGER_FIELDS}, "date": today, "run_utc": run_utc, "alerted": alerted,
+    fields = store.FIELDS.get(store.KIND.get(s.get("type")), store.LEDGER_FIELDS)
+    return {**{k: s.get(k) for k in fields}, "date": today, "run_utc": run_utc, "alerted": alerted,
             "squeeze": squeeze.ledger_value(s.get("squeeze"))}
 
 
-def _check_one(c: dict, now: datetime, cfg: dict, pead_fn: Callable, insider_fn: Callable) -> list[dict]:
+def _check_one(c: dict, now: datetime, cfg: dict, pead_fn: Callable, insider_fn: Callable,
+               material_fn: Optional[Callable] = None) -> list[dict]:
     out = []
-    for fn, args in ((pead_fn, (c, now, cfg.get("pead"))), (insider_fn, (c, now.date(), cfg.get("insider")))):
+    jobs = [(pead_fn, (c, now, cfg.get("pead")), PEAD_BREAKOUT), (insider_fn, (c, now.date(), cfg.get("insider")),
+                                                                  INSIDER_CLUSTER)]
+    if material_fn:
+        jobs.append((material_fn, (c, now.date()), MATERIAL_8K))
+    for fn, args, typ in jobs:
         try:
             out.append(fn(*args))
         except Exception as exc:  # a detector must never take the run down
             log.exception("catalyst check failed for %s", c["ticker"])
-            out.append({"ticker": c["ticker"], "type": PEAD_BREAKOUT if fn is pead_fn else INSIDER_CLUSTER,
-                        "status": DATA_MISSING, "reason": f"error: {type(exc).__name__}"})
+            out.append({"ticker": c["ticker"], "type": typ, "status": DATA_MISSING,
+                        "reason": f"error: {type(exc).__name__}"})
     return out
 
 
@@ -87,18 +102,20 @@ def tag_pre_earnings(s: dict, now: datetime, earnings_fn: Optional[Callable] = N
 
 def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optional[list[dict]] = None,
          cfg: Optional[dict] = None, pead_fn: Callable = pead.check, insider_fn: Callable = insider.check,
-         send: Callable = _default_send, data_dir=None, earnings_fn: Optional[Callable] = None) -> dict:
+         send: Callable = _default_send, data_dir=None, earnings_fn: Optional[Callable] = None,
+         material_fn: Optional[Callable] = None) -> dict:
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     today = now.date()
     cfg = cfg if cfg is not None else (config.settings().get("catalysts") or {})
     companies = companies if companies is not None else config.universe()
-    states = {k: store.load(store.state_path(k, data_dir)) for k in (store.INSIDER, store.PEAD)}
+    kinds = (store.INSIDER, store.PEAD) + ((store.MATERIAL,) if material_fn else ())
+    states = {k: store.load(store.state_path(k, data_dir)) for k in kinds}
     for st in states.values():
         store.prune(st, today, DEDUP_DAYS)
 
     results: list[dict] = []
     with cf.ThreadPoolExecutor(max_workers=int(cfg.get("workers", 4))) as ex:
-        for res in ex.map(lambda c: _check_one(c, now, cfg, pead_fn, insider_fn), companies):
+        for res in ex.map(lambda c: _check_one(c, now, cfg, pead_fn, insider_fn, material_fn), companies):
             results += res
 
     run_utc = now.isoformat(timespec="minutes")
@@ -113,14 +130,14 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
     results += [r["single_large"] for r in results if r.get("single_large")]  # only set when no cluster
     hits = [r for r in results if r["status"] == HIT]
     new, dupes, sent = [], [], 0
-    rows = {store.INSIDER: [], store.PEAD: []}
+    rows = {k: [] for k in kinds}
     for s in hits:
         kind, k = store.KIND[s["type"]], store.key(s)
         st = states[kind]
         if store.recently_alerted(st, k, today, DEDUP_DAYS):
             dupes.append(k)
             continue
-        if s["type"] in (INSIDER_CLUSTER, INSIDER_SINGLE_LARGE):
+        if s["type"] in PRE_JUMP_TYPES:
             tag_pre_earnings(s, now, earnings_fn)
         s["squeeze"] = squeeze.check(s["ticker"])  # multiplier tag, never a gate
         new.append(s)
@@ -143,12 +160,16 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
                "insider": {"hits": by(INSIDER_CLUSTER, HIT), "data_missing": by(INSIDER_CLUSTER, DATA_MISSING),
                            "single_large_hits": by(INSIDER_SINGLE_LARGE, HIT)},
                "new_signals": [store.key(s) for s in new], "duplicates_suppressed": dupes, "pushes_sent": sent}
+    if material_fn:
+        summary["material_8k"] = {"hits": by(MATERIAL_8K, HIT), "data_missing": by(MATERIAL_8K, DATA_MISSING)}
     if not dry_run:
-        for kind, typ in ((store.INSIDER, INSIDER_CLUSTER), (store.PEAD, PEAD_BREAKOUT)):
+        main_type = {store.INSIDER: INSIDER_CLUSTER, store.PEAD: PEAD_BREAKOUT, store.MATERIAL: MATERIAL_8K}
+        for kind in kinds:
+            typ = main_type[kind]
             states[kind]["last_run"] = {"run_utc": run_utc, "tickers": len(companies),
                                         "hits": by(typ, HIT), "data_missing": by(typ, DATA_MISSING),
                                         "new_signals": [store.key(s) for s in new if store.KIND[s["type"]] == kind]}
-            store.append_ledger(rows[kind], store.ledger_path(kind, data_dir))
+            store.append_ledger(rows[kind], store.ledger_path(kind, data_dir), store.FIELDS[kind])
             store.save(states[kind], store.state_path(kind, data_dir))
     return {"summary": summary, "results": results}
 
@@ -158,7 +179,9 @@ def report(out: dict) -> str:
     lines = [f"Catalyst scan {s['run_utc']}{' (dry run: nothing written or sent)' if s['dry_run'] else ''}",
              f"  tickers {s['tickers']} | PEAD hits {s['pead']['hits']} (data missing {s['pead']['data_missing']}) | "
              f"insider hits {s['insider']['hits']} (data missing {s['insider']['data_missing']}) | "
-             f"single large {s['insider'].get('single_large_hits', 0)}",
+             f"single large {s['insider'].get('single_large_hits', 0)}"
+             + (f" | material 8-K hits {s['material_8k']['hits']} (data missing {s['material_8k']['data_missing']})"
+                if s.get("material_8k") else ""),
              f"  new signals {s['new_signals'] or 'none'} | suppressed (30d dedupe) {s['duplicates_suppressed'] or 'none'}"
              f" | pushes sent {s['pushes_sent']}"]
     for r in out["results"]:

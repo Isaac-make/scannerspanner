@@ -4,6 +4,8 @@
             data/insider_ledger.csv  (one row per new INSIDER_CLUSTER signal)
   pead:     data/pead_state.json     (30-day dedupe stamps incl. the intraday 8-K watcher, last run)
             data/pead_ledger.csv     (one row per new PEAD_BREAKOUT signal)
+  material_8k: data/material_8k_state.json / data/material_8k_ledger.csv (MATERIAL_8K: 8-K Item
+            1.01 / 7.01 / 8.01 + price / volume confirmation; intraday watcher + evening sweep)
 
 All written atomically (temp file + os.replace). Nothing here touches data/state.json,
 data/paper_ledger.csv or the SerpApi counters.
@@ -19,13 +21,18 @@ from typing import Optional
 
 from .. import config, csvlog
 from ..state import atomic_write_text
-from . import INSIDER_CLUSTER, INSIDER_SINGLE_LARGE, PEAD_BREAKOUT
+from . import INSIDER_CLUSTER, INSIDER_SINGLE_LARGE, MATERIAL_8K, PEAD_BREAKOUT
 
-INSIDER, PEAD = "insider", "pead"
-KIND = {INSIDER_CLUSTER: INSIDER, INSIDER_SINGLE_LARGE: INSIDER, PEAD_BREAKOUT: PEAD}
+INSIDER, PEAD, MATERIAL = "insider", "pead", "material_8k"
+KINDS = (INSIDER, PEAD, MATERIAL)
+KIND = {INSIDER_CLUSTER: INSIDER, INSIDER_SINGLE_LARGE: INSIDER, PEAD_BREAKOUT: PEAD, MATERIAL_8K: MATERIAL}
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "type", "eps_surprise_pct", "reaction_gain_pct", "volume_multiple",
                  "insider_count", "total_usd", "close", "stop_loss", "exit_date", "days_to_earnings", "timing",
                  "squeeze", "reason", "alerted"]
+MATERIAL_FIELDS = ["date", "run_utc", "ticker", "type", "items", "filed", "accession", "url", "move_pct",
+                   "volume_multiple", "close", "ref_close", "session", "days_to_earnings", "timing", "squeeze",
+                   "source", "alerted"]
+FIELDS = {INSIDER: LEDGER_FIELDS, PEAD: LEDGER_FIELDS, MATERIAL: MATERIAL_FIELDS}
 
 
 def _dir(data_dir=None) -> Path:
@@ -118,9 +125,9 @@ def merge_csv(base_text: str, ours_text: str) -> str:
 
 
 def merge_dir(ours_dir, data_dir=None) -> list[str]:
-    """Fold a job's copies of the four catalyst files into data/ (the merge-catalyst-state step)."""
+    """Fold a job's copies of the catalyst files into data/ (the merge-catalyst-state step)."""
     done = []
-    for kind in (INSIDER, PEAD):
+    for kind in KINDS:
         o = state_path(kind, ours_dir)
         if o.exists():
             save(merge(load(state_path(kind, data_dir)), load(o)), state_path(kind, data_dir))

@@ -156,8 +156,15 @@ commerce:                        # commerce-first ladder (python -m scanner scan
     min_recent: 30               # and the recent level is at least 30/100
   demand:                        # Layer B, free, every wholesale / blocked-DTC ticker every run
     min_sources: 2               # of autocomplete / Google News RSS / Bluesky+YouTube that must agree
-    news_days: 7                 # Google News RSS window
-    news_min_outlets: 2          # unique publishers with sold-out / restock / shortage / viral headlines
+    news_days: 7                 # Google News RSS window (when:7d; gl=US, gl=GB for .L tickers)
+    news_min_outlets: 2          # unique CONSUMER / TRADE publishers with sold-out / restock / viral / ... headlines
+    # consumer / trade press that confirms demand (other non-finance outlets count as consumer press);
+    # information_parity.outlets (Wall Street finance press) never count as demand
+    trade_press: [retailgazette.co.uk, thegrocer.co.uk, fashionnetwork.com, beautyindependent.com, foodbev.com,
+                  techcrunch.com, retaildive.com, fooddive.com, modernretail.co, glossy.co, wwd.com,
+                  businessoffashion.com, drapersonline.com, retail-week.com, talkingretail.com, just-food.com,
+                  bevnet.com, nosh.com, cosmeticsbusiness.com, cosmeticsdesign.com, theindustry.fashion,
+                  toyworldmag.co.uk, toybook.com, petfoodindustry.com]
     negative_share: 0.3          # recall / delay headlines from >= 30% (and >= 2) publishers -> reject
     youtube_all: false           # false: YouTube (100 quota units a search) only once another source hit
   social:                        # Layer C: Bluesky + YouTube unique authors
@@ -168,6 +175,7 @@ commerce:                        # commerce-first ladder (python -m scanner scan
     max_move_30d_pct: 15         # 1) price must not have run up: 30-day return <= +15% (drops pass)
     max_volume_ratio: 1.8        #    and 30-day volume <= 1.8x the prior 60 days
     max_mainstream_stories: 1    # 2) then thin news: <= 1 distinct mainstream finance story in 30 days
+                                 #    (when:30d, company OR brand terms + stock/shares; >= 2 rejects)
   revenue:
     max_age_days: 548            # SEC facts filed more than ~18 months ago are rejected
     bands:                       # trailing revenue (USD) -> how much one breakout product can move it
@@ -194,6 +202,11 @@ confluence:                      # python -m scanner confluence (read-only cross
     "3/5": 2500                  # three of the five sources
     "4/5": 3000
     "5/5": 3500
+    "2/6": 1500                  # any other pair incl. MATERIAL_8K (e.g. MATERIAL_8K + PEAD)
+    "3/6": 2500                  # three of the six sources (MATERIAL_8K one of them)
+    "4/6": 3000
+    "5/6": 3500
+    "6/6": 4000
 
 options:                         # python -m scanner watch-options (19:45 UTC, US tickers)
   min_dte: 1                     # expiries 1-90 days out (0DTE excluded as noise)

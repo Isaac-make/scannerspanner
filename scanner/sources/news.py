@@ -9,6 +9,7 @@ import logging
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+import re
 from typing import Optional
 from urllib.parse import urlparse
 
@@ -74,6 +75,18 @@ def domain(url: str) -> str:
 def is_outlet(item: dict, outlets: list[str]) -> bool:
     d = domain(item.get("source_url", ""))
     return any(d == o or d.endswith("." + o) for o in outlets)
+
+
+# Mainstream Wall Street finance press by publisher name, for items whose <source url> is missing
+# or points at a syndication host (Google News gives the publisher's name either way).
+FINANCE_NAME_RE = re.compile(r"\bbloomberg\b|\breuters\b|wall street journal|\bwsj\b|financial times|\bcnbc\b|"
+                             r"marketwatch|barron'?s|yahoo!? finance|motley fool|\bfool\.com\b|seeking alpha|"
+                             r"investor'?s business daily|\bthestreet\b|\bbenzinga\b", re.I)
+
+
+def is_finance(item: dict, outlets: list[str]) -> bool:
+    """Pure: the item comes from a mainstream Wall Street finance outlet (domain or publisher name)."""
+    return is_outlet(item, outlets) or bool(FINANCE_NAME_RE.search(item.get("source") or ""))
 
 
 def within(item: dict, days: int, now: Optional[datetime] = None) -> bool:

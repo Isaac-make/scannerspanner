@@ -1406,3 +1406,90 @@ def test_removed_ticker_state_is_pruned_on_the_next_scan(tmp_path):
 def test_repo_state_has_no_revb_watch_or_streaks():
     st = json.loads((Path(__file__).resolve().parent.parent / "data/state.json").read_text(encoding="utf-8"))
     assert all("REVB.L" not in (st.get(k) or {}) for k in ("watch", "shopify", "trends_checked"))
+
+
+# ---------------------------------------------------------------- consumer / trade press vs Wall Street press
+
+def _item(title, source, url=""):
+    return {"title": title, "source": source, "source_url": url}
+
+
+FIN = settings()["information_parity"]["outlets"]
+
+
+def test_consumer_and_trade_press_confirm_demand_but_wall_street_press_never_does():
+    from scanner.commerce import demand
+    trade = [_item("Zevia sells out at Tesco", "Retail Gazette", "https://www.retailgazette.co.uk"),
+             _item("Zevia flying off shelves", "The Grocer", "https://www.thegrocer.co.uk")]
+    wall_st = [_item("Zevia stock jumps as cans sold out", "Bloomberg", "https://www.bloomberg.com"),
+               _item("Zevia stock jumps as cans sold out", "Bloomberg.com", ""),               # syndicated copy
+               _item("Zevia shares: soda selling out fast", "Reuters", ""),                    # publisher name only
+               _item("Is Zevia stock a buy after viral sell-out?", "The Motley Fool", "https://www.fool.com"),
+               _item("Zevia restock frenzy", "Yahoo Finance", "https://finance.yahoo.com")]
+    v = demand.news_verdict(trade, "Zevia", finance_outlets=FIN)
+    assert (v["status"], v["outlets"], v["trade"], v["consumer"], v["finance_stories"]) == ("SIGNAL", 2, 2, 0, 0)
+    # five Wall Street demand headlines (four distinct stories) + one trade outlet: still only ONE demand publisher
+    v = demand.news_verdict(trade[:1] + wall_st, "Zevia", finance_outlets=FIN)
+    assert (v["status"], v["outlets"], v["finance_stories"]) == ("WEAK", 1, 4)
+    assert v["headlines"] == ["Zevia sells out at Tesco"] and "[Bloomberg]" in v["finance_headlines"][0]
+    # a lifestyle / viral site that is on neither list counts as consumer press
+    v = demand.news_verdict(trade[:1] + [_item("Zevia is trending on TikTok", "BuzzFeed", "https://www.buzzfeed.com")],
+                            "Zevia", finance_outlets=FIN)
+    assert (v["status"], v["trade"], v["consumer"]) == ("SIGNAL", 1, 1)
+    assert demand.press_kind(_item("x", "Barron's"), FIN) == demand.FINANCE
+    assert demand.press_kind(_item("x", "FoodBev Media", "https://www.foodbev.com"), FIN) == demand.TRADE
+    assert demand.press_kind(_item("x", "TechCrunch", "https://techcrunch.com"), FIN) == demand.TRADE
+
+
+@pytest.mark.parametrize("title", ["Zevia sold out nationwide", "Zevia selling out", "Zevia restock date",
+                                   "Zevia back in stock", "Zevia flying off shelves", "Zevia waitlist hits 10k",
+                                   "Zevia shortage", "Zevia goes viral", "Zevia trending on TikTok",
+                                   "Zevia posts record sales"])
+def test_broadened_demand_keywords(title):
+    from scanner.commerce import demand
+    assert demand.classify_headline(title, "Zevia") == "pos"
+
+
+def test_news_demand_queries_company_and_brand_terms_7d_in_the_tickers_geo():
+    from scanner.commerce import demand
+    calls = []
+    hits = [_item("Stanley Quencher sold out again", "Retail Gazette", "https://www.retailgazette.co.uk"),
+            _item("PMI's Quencher restock frenzy", "Today", "https://www.today.com"),
+            _item("Pacific Market stock soars on Quencher craze", "CNBC", "https://www.cnbc.com")]
+
+    def search_fn(q, days, geo):
+        calls.append((q, days, geo))
+        return hits
+    company = {"ticker": "PMI.L", "name": "Pacific Market International plc", "brands": ["Stanley", "Quencher"]}
+    v = demand.news_demand(company, "Stanley Quencher", "GB", {"news_days": 7}, search_fn=search_fn,
+                           finance_outlets=FIN)
+    (q, days, geo), = calls
+    assert (days, geo) == (7, "GB")
+    assert q.startswith('("Stanley Quencher" OR "Pacific Market International" OR "Stanley" OR "Quencher") (')
+    for w in ("sold out", '"selling out"', "restock", '"back in stock"', '"flying off shelves"', "waitlist",
+              "shortage", "viral", "trending", '"record sales"'):
+        assert w in q
+    assert v["terms"] == ["Stanley Quencher", "Pacific Market International", "Stanley", "Quencher"]
+    assert (v["status"], v["outlets"], v["finance_stories"]) == ("SIGNAL", 2, 1)      # brand-only headline counts
+    assert demand.short_name("The Vita Coco Company, Inc.") == "The Vita Coco"
+
+
+def test_wall_street_lag_gate_uses_company_and_brand_terms_30d_and_fails_at_two_finance_stories():
+    calls = []
+    company = co("PMI.L", "WHOLESALE_ONLY", name="Pacific Market International plc", brands=["Stanley"])
+    one = [_item("Stanley cup maker's shares surge", "Reuters", ""),                                 # name only
+           _item("Stanley cup maker's shares surge", "Reuters", ""),                                 # same story
+           _item("Stanley cups sold out everywhere", "Retail Gazette", "https://www.retailgazette.co.uk"),
+           _item("Stanley stock chatter on TikTok", "BuzzFeed", "https://www.buzzfeed.com")]          # consumer press
+    two = one + [_item("Is Pacific Market stock a buy?", "The Motley Fool", "https://www.fool.com")]
+
+    def search(items):
+        return lambda q, days, geo: calls.append((q, days, geo)) or items
+    r = lag.thin_news(company, FIN, 1, search=search(one))
+    assert (r["status"], r["stories"]) == ("PASS", 1)            # consumer / trade press never counts here
+    assert calls[0] == ('("Pacific Market International" OR "Stanley") (stock OR shares OR investors)', 30, "GB")
+    r = lag.thin_news(company, FIN, 1, search=search(two))
+    assert (r["status"], r["stories"], r["reason"]) == ("FAIL", 2, "2 mainstream finance stories in 30d")
+    r = lag.thin_news(co("ZVIA", "WHOLESALE_ONLY", name="Zevia PBC", brands=["Zevia"]), FIN, 1, search=search([]))
+    assert calls[-1] == ('("Zevia PBC" OR "Zevia") (stock OR shares OR investors)', 30, "US") and r["status"] == "PASS"
+    assert lag.thin_news(company, FIN, 1, search=lambda q, days, geo: None)["status"] == "DATA_MISSING"

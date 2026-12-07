@@ -17,6 +17,16 @@ Three commands (all driven by .github/workflows/fast-catalyst-watch.yml, Mon-Fri
                      universe CIKs only; new open-market purchases (code P) go into the rolling
                      30-day tracker (seeded nightly by `scanner catalysts`); a completed
                      >= 2 insider / >= $100k cluster -> urgent push FIRST, then state.
+                     With --material (the clock's live runs) the same loop also reads the live 8-K
+                     Atom feed every pass: a universe 8-K filed today with Item 1.01 (material
+                     definitive agreement), 7.01 (Reg FD) or 8.01 (other events), and no Item 2.02
+                     (earnings: that is EARNINGS_8K), is held until its stock is up >= +5% on the
+                     session vs the prior close on >= 2.0x its 30-session average daily volume
+                     (yfinance daily bars, rechecked at most every 5 min), then
+                     [PRE-JUMP | MATERIAL_8K] -> urgent push FIRST, then
+                     data/material_8k_state.json ("MATERIAL_8K:<ticker>", 30 days) + ledger.
+                     The evening `scanner catalysts` sweep re-checks the last 3 days of 8-Ks from
+                     data.sec.gov/submissions, so filings outside the window are not missed.
 
 Every SEC request goes through the shared limiter (0.15 s gap: < 8 req/s) with the declared
 SEC_USER_AGENT. Dedupe lives in memory for the session and in each scanner's own state file:
@@ -54,6 +64,11 @@ ITEM_RE = re.compile(r"Item (\d+\.\d+)")
 FILED_RE = re.compile(r"Filed:</b>\s*(\d{4}-\d{2}-\d{2})")
 EARNINGS_8K = "EARNINGS_8K"
 MIN_MOVE_PCT = 5.0
+MATERIAL_8K = timing.MATERIAL_8K
+MATERIAL_ITEMS = {"1.01": "Entry into a Material Definitive Agreement", "7.01": "Regulation FD Disclosure",
+                  "8.01": "Other Events"}
+MIN_VOLUME_MULTIPLE = 2.0
+MATERIAL_LOOKBACK_DAYS = 3
 
 
 def reporters_path() -> Path:
@@ -160,6 +175,133 @@ def _quote(ticker: str) -> Optional[dict]:
     if h is None or h.empty:
         return None
     return move_pct([(ts.to_pydatetime(), float(c)) for ts, c in h["Close"].items()])
+
+
+def material_items(items) -> list[str]:
+    """Pure: the material non-earnings items (1.01 / 7.01 / 8.01) of one 8-K, in item order; none
+    when the 8-K also carries Item 2.02 (an earnings release: EARNINGS_8K / PEAD territory)."""
+    its = {str(i).strip() for i in items or []}
+    return [] if "2.02" in its else [i for i in MATERIAL_ITEMS if i in its]
+
+
+def material_8ks_from_submissions(subs: dict, today: date, days: int = MATERIAL_LOOKBACK_DAYS) -> list[dict]:
+    """Pure: an issuer's 8-Ks filed in the last `days` days (today included) with a material item."""
+    r = ((subs or {}).get("filings") or {}).get("recent") or {}
+    n = len(r.get("form") or [])
+    since = today - timedelta(days=days)
+    out = []
+    for form, acc, filed, items, when, doc in zip(r.get("form") or [], r.get("accessionNumber") or [],
+                                                  r.get("filingDate") or [], r.get("items") or [],
+                                                  r.get("acceptanceDateTime") or [None] * n,
+                                                  r.get("primaryDocument") or [None] * n):
+        try:
+            d = date.fromisoformat(str(filed))
+        except ValueError:
+            continue
+        its = material_items((items or "").split(","))
+        if form == "8-K" and since <= d <= today and its:
+            out.append({"accession": acc, "filed": filed, "items": its, "updated": when, "doc": doc,
+                        "source": "submissions"})
+    return out
+
+
+def day_move(bars: list[tuple[date, float, float]], min_sessions: int = 10) -> Optional[dict]:
+    """Pure: daily bars (session, close, volume), oldest first. The latest session's % change vs the
+    prior close and its volume vs the average of the (up to 30) sessions before it."""
+    def ok(x):
+        return x is not None and not math.isnan(x)
+    pts = [(d, c, v) for d, c, v in bars or [] if ok(c) and c > 0]
+    if len(pts) < min_sessions + 1:
+        return None
+    d, last, vol = pts[-1]
+    prior = [v for _, _, v in pts[-31:-1] if ok(v)]
+    if not ok(vol) or len(prior) < min_sessions or sum(prior) <= 0:
+        return None
+    avg = sum(prior) / len(prior)
+    return {"session": (d.date() if isinstance(d, datetime) else d).isoformat(), "last": round(last, 4),
+            "ref_close": round(pts[-2][1], 4), "pct": round((last / pts[-2][1] - 1) * 100, 2),
+            "volume": int(vol), "avg_volume": int(avg), "volume_multiple": round(vol / avg, 2)}
+
+
+def _day_bars(ticker: str) -> list[tuple[date, float, float]]:
+    import yfinance as yf
+    h = yf.Ticker(ticker).history(period="3mo", interval="1d", auto_adjust=False)
+    if h is None or h.empty:
+        return []
+    return [(ts.date(), float(c), float(v)) for ts, c, v in zip(h.index, h["Close"], h["Volume"])]
+
+
+def material_signal(ticker: str, filing: dict, move: Optional[dict], min_move_pct: float = MIN_MOVE_PCT,
+                    min_volume_multiple: float = MIN_VOLUME_MULTIPLE) -> dict:
+    """Pure: one material 8-K + the stock's latest session -> HIT / NO_SIGNAL / DATA_MISSING.
+    The move must be on the filing day or later (a jump before the filing is not its reaction)."""
+    base = {"ticker": ticker, "type": MATERIAL_8K, "items": ",".join(filing["items"]), "filed": filing["filed"],
+            "accession": filing["accession"], "url": filing.get("link") or filing.get("url"),
+            "source": filing.get("source")}
+    if not move:
+        return {**base, "status": "DATA_MISSING", "reason": "no daily price / volume bars"}
+    out = {**base, "move_pct": move["pct"], "volume_multiple": move["volume_multiple"], "close": move["last"],
+           "ref_close": move["ref_close"], "session": move["session"]}
+    if move["session"] < str(filing["filed"]):
+        return {**out, "status": "NO_SIGNAL", "reason": f"latest session {move['session']} is before the filing"}
+    if move["pct"] < min_move_pct:
+        return {**out, "status": "NO_SIGNAL", "reason": f"move {move['pct']:+.1f}% < +{min_move_pct:g}%"}
+    if move["volume_multiple"] < min_volume_multiple:
+        return {**out, "status": "NO_SIGNAL",
+                "reason": f"volume {move['volume_multiple']:.1f}x < {min_volume_multiple:g}x 30-session average"}
+    return {**out, "status": HIT, "reason": f"Item {base['items']} + {move['pct']:+.1f}% on {move['volume_multiple']:.1f}x volume"}
+
+
+def material_alert(s: dict) -> tuple[str, str]:
+    """Pure: (title, body) of the [PRE-JUMP | MATERIAL_8K] push."""
+    from . import squeeze
+    items = [i for i in str(s["items"]).split(",") if i]
+    lines = ["8-K " + "; ".join(f"Item {i} {MATERIAL_ITEMS.get(i, '')}".strip() for i in items) + f" filed {s['filed']}",
+             f"Price {s['close']:,.2f} vs prior close {s['ref_close']:,.2f} ({s['move_pct']:+.1f}%) on "
+             f"{s['volume_multiple']:.1f}x 30-session average volume ({s['session']})"]
+    if "days_to_earnings" in s:
+        lines.append(timing.line(s))
+    if s.get("squeeze"):
+        lines.append(squeeze.line(s["squeeze"]))
+    lines.append(f"AccNo {s['accession']}" + (f" {s['url']}" if s.get("url") else ""))
+    tag = f" · {s['timing']}" if s.get("timing") else ""
+    return (f"{timing.prefix(MATERIAL_8K)} {s['ticker']} {s['move_pct']:+.1f}%{tag}{squeeze.suffix(s.get('squeeze'))}",
+            "\n".join(l for l in lines if l))
+
+
+def material_check(company: dict, today: date, get: Callable = _sec_get, bars_fn: Callable = _day_bars,
+                   cik_lookup: Optional[Callable] = None, days: int = MATERIAL_LOOKBACK_DAYS,
+                   min_move_pct: float = MIN_MOVE_PCT, min_volume_multiple: float = MIN_VOLUME_MULTIPLE) -> dict:
+    """Evening sweep, one ticker: the last `days` days of material 8-Ks (submissions JSON) against
+    the latest daily session. Never raises."""
+    from .insider import _cik, is_us, submissions_url
+    t = company["ticker"]
+    base = {"ticker": t, "type": MATERIAL_8K}
+    if not is_us(company):
+        return {**base, "status": "DATA_MISSING", "reason": "non-US listing: no 8-K filings"}
+    try:
+        cik = (cik_lookup or _cik)(t)
+        if not cik:
+            return {**base, "status": "DATA_MISSING", "reason": "ticker not in the SEC CIK map"}
+        filings = material_8ks_from_submissions(get(submissions_url(cik)).json(), today, days)
+    except Exception as exc:
+        return {**base, "status": "DATA_MISSING", "reason": f"SEC submissions failed ({type(exc).__name__})"}
+    if not filings:
+        return {**base, "status": "NO_SIGNAL", "reason": f"no 8-K Item 1.01/7.01/8.01 in {days}d"}
+    try:
+        move = day_move(bars_fn(t))
+    except Exception as exc:
+        log.info("daily bars failed for %s: %s", t, type(exc).__name__)
+        move = None
+    sigs = [material_signal(t, {**f, "url": _filing_url(cik, f)}, move, min_move_pct, min_volume_multiple)
+            for f in sorted(filings, key=lambda f: f["filed"], reverse=True)]
+    return next((s for s in sigs if s["status"] == HIT), sigs[0])
+
+
+def _filing_url(cik, f: dict) -> Optional[str]:
+    if not f.get("doc"):
+        return None
+    return f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{f['accession'].replace('-', '')}/{f['doc']}"
 
 
 # ---------------------------------------------------------------- 1) shortlist
@@ -326,11 +468,15 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
                    state_path: Optional[Path] = None, ledger_path: Optional[Path] = None,
                    get: Callable = _sec_get, send: Callable = _urgent_send,
                    clock: Callable = time.monotonic, sleep: Callable = time.sleep, max_pages: int = 3,
-                   cfg: Optional[dict] = None, earnings_fn: Optional[Callable] = None) -> dict:
+                   cfg: Optional[dict] = None, earnings_fn: Optional[Callable] = None,
+                   material: bool = False, bars_fn: Callable = _day_bars, material_recheck_s: float = 300,
+                   min_move_pct: float = MIN_MOVE_PCT, min_volume_multiple: float = MIN_VOLUME_MULTIPLE) -> dict:
     from . import insider
     from .run import alert_text, ledger_row, tag_pre_earnings
     state_path = Path(state_path or store.state_path(store.INSIDER))
     ledger_path = ledger_path or state_path.parent / store.ledger_path(store.INSIDER).name  # beside its state
+    m_state_path = state_path.parent / store.state_path(store.MATERIAL).name                # beside it too
+    m_ledger_path = state_path.parent / store.ledger_path(store.MATERIAL).name
     if dry_run:
         max_iterations = 1
     now = now_fn()
@@ -349,11 +495,69 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
     st["form4_seen"] = {a: d for a, d in (st.get("form4_seen") or {}).items() if d >= since}
     st.setdefault("insider_buys", {})
     before = json.dumps(st, sort_keys=True, default=str)  # housekeeping alone is not a change worth a commit
+    mst = store.load(m_state_path) if material else {"alerted": {}}
+    store.prune(mst, today, 30)
+    m_before = json.dumps(mst, sort_keys=True, default=str)
+    m_pending: dict[str, dict] = {}   # accession -> material 8-K waiting for its price / volume confirmation
+    m_done: set[str] = set()
     feed_seen: set[str] = set()
     alerts: list[str] = []
-    stats = {"feed_entries": 0, "universe_filings": 0, "purchases": 0}
+    stats = {"feed_entries": 0, "universe_filings": 0, "purchases": 0, "material_8k_filings": 0}
+
+    def material_pass() -> None:
+        """Live 8-K Atom feed: universe 8-Ks filed today with Item 1.01 / 7.01 / 8.01 (no 2.02)."""
+        try:
+            feed = parse_atom(get(CURRENT.format(form="8-K", start=0)).text)
+        except Exception as exc:
+            log.info("8-K Atom feed failed: %s", type(exc).__name__)
+            feed = []
+        for e in feed:
+            c = watched.get(e["cik"])
+            its = material_items(e["items"])
+            if (c and its and e["form"] == "8-K" and e["filed"] == today.isoformat()
+                    and e["accession"] not in m_pending and e["accession"] not in m_done):
+                m_pending[e["accession"]] = {**e, "items": its, "ticker": c["ticker"], "source": "atom", "_checked": None}
+                stats["material_8k_filings"] += 1
+        for acc, f in list(m_pending.items()):
+            t, k = f["ticker"], f"{MATERIAL_8K}:{f['ticker']}"
+            if store.recently_alerted(mst, k, today, 30):  # one alert per ticker per 30 days
+                m_pending.pop(acc)
+                m_done.add(acc)
+                continue
+            if f["_checked"] is not None and clock() - f["_checked"] < material_recheck_s:
+                continue
+            f["_checked"] = clock()
+            try:
+                move = day_move(bars_fn(t))
+            except Exception as exc:
+                log.info("daily bars failed for %s: %s", t, type(exc).__name__)
+                move = None
+            sig = material_signal(t, f, move, min_move_pct, min_volume_multiple)
+            if sig["status"] != HIT:
+                continue
+            tag_pre_earnings(sig, now_fn(), earnings_fn)
+            from . import squeeze
+            sig["squeeze"] = squeeze.check(t, timeout=5.0)
+            title, body = material_alert(sig)
+            if dry_run:
+                print(f"[dry-run] would push (urgent): {title}\n  " + body.replace("\n", "\n  "))
+            else:
+                try:
+                    n = send(title, body)  # alert first ...
+                except Exception as exc:
+                    log.error("push failed for %s: %s", k, exc)
+                    n = 0
+                mst["alerted"][k] = today.isoformat()  # ... state + ledger second
+                store.save(mst, m_state_path)
+                store.append_ledger([ledger_row(sig, today.isoformat(), now_fn().isoformat(timespec="minutes"),
+                                                bool(n))], m_ledger_path, store.MATERIAL_FIELDS)
+            alerts.append(k)
+            m_pending.pop(acc)
+            m_done.add(acc)
 
     def step(i: int) -> bool:
+        if material:
+            material_pass()
         entries = []
         for page in range(max_pages):
             try:
@@ -415,5 +619,9 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
     changed = json.dumps(st, sort_keys=True, default=str) != before and not dry_run  # a dry run changes nothing
     if changed:
         store.save(st, state_path)
+    m_changed = material and not dry_run and json.dumps(mst, sort_keys=True, default=str) != m_before
+    if m_changed:
+        store.save(mst, m_state_path)
     return {"status": "DONE", "iterations": n, "alerts": alerts, "watched_ciks": len(watched), **stats,
-            "changed": changed}
+            "material_pending": sorted(f["ticker"] for f in m_pending.values()) if material else None,
+            "changed": changed or m_changed}

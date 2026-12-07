@@ -1,7 +1,12 @@
 """Wall Street lag gate, in order:
   1. muted 30-day price / volume action: the stock hasn't already run UP (a 30-day return
      above +max_move rejects; flat or pulled-back stocks pass) and volume hasn't spiked
-  2. thin financial news (few distinct mainstream finance stories in 30 days)
+  2. thin financial news: Google News RSS `when:30d` (gl=GB for `.L` tickers, else US) for the
+     company name OR its brand / product terms next to stock / shares / investors. Distinct
+     stories from mainstream Wall Street outlets (domain or publisher name: Bloomberg, Reuters,
+     WSJ, FT, CNBC, MarketWatch, Barron's, Yahoo Finance, Motley Fool, Seeking Alpha ...) are
+     counted; more than `max_stories` (settings: 1, i.e. >= 2 stories) rejects. Consumer / trade
+     press never counts here.
 Missing price data or a failed news search is DATA_MISSING: the name is kept (flagged), never
 dropped, because "couldn't check" is not "already priced in".
 """
@@ -47,18 +52,20 @@ def stories(items: Optional[list[dict]], outlets: list[str]) -> Optional[int]:
     if items is None:
         return None
     keys = {re.sub(r"\W+", " ", it.get("title", "").lower()).split(" - ")[0].strip()[:80]
-            for it in items if news.is_outlet(it, outlets)}
+            for it in items if news.is_finance(it, outlets)}
     return len(keys)
 
 
 def thin_news(company: dict, outlets: list[str], max_stories: int,
               search: Callable = news.search) -> dict:
-    items = search(f'"{company["name"]}" stock', days=30,
-                   geo=company.get("geo") or ("GB" if company["ticker"].endswith(".L") else "US"))
+    from .demand import news_terms, or_terms
+    terms = news_terms(company)
+    geo = "GB" if company["ticker"].upper().endswith(".L") else (company.get("geo") or "US")
+    items = search(f"{or_terms(terms)} (stock OR shares OR investors)", days=30, geo=geo)
     n = stories(items, outlets)
     if n is None:
-        return {"status": DATA_MISSING, "stories": None, "reason": "news search failed"}
-    return {"status": PASS if n <= max_stories else FAIL, "stories": n,
+        return {"status": DATA_MISSING, "stories": None, "reason": "news search failed", "terms": terms}
+    return {"status": PASS if n <= max_stories else FAIL, "stories": n, "terms": terms,
             "reason": None if n <= max_stories else f"{n} mainstream finance stories in 30d"}
 
 

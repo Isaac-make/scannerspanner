@@ -18,6 +18,16 @@ worked around or crashed on).
                                does not say "in line" / "below" / "unchanged", and no sentence says
                                "in line with / below ... expectations / guidance" (mixed
                                statements are not upgrades)
+  [PRE-JUMP | UK_RNS_COMMERCIAL] a major commercial announcement with no upgrade language: a
+                               sentence names a "contract win" / "wins a major contract" / "major
+                               contract", a "distribution agreement", a "strategic partnership",
+                               "record revenue(s) / sales" or "strong trading", and that sentence
+                               does not say "in line" / "below" / "unchanged"; the whole text has
+                               no "in line with / below ... expectations", no unchanged guidance /
+                               expectations / outlook and no profit warning
+                               ("profit warning", "lower than expected", "challenging trading",
+                               "reduced guidance" ...). An announcement that is an upgrade alerts
+                               once, as UK_RNS_UPGRADE.
   [PRE-JUMP | UK_PDMR_BUY]     a "Director/PDMR Shareholding"-type notice whose MAR transaction
                                block is an open-market purchase (awards, options, share plans,
                                remuneration-policy purchases, sales ... excluded) worth >= £50,000
@@ -49,7 +59,7 @@ LIST_URL = "https://www.investegate.co.uk/company/{epic}"
 RSS_URL = "https://feeds.finance.yahoo.com/rss/2.0/headline?s={ticker}&region=GB&lang=en-GB"
 HEADERS = {"User-Agent": http.BROWSER_UA, "Accept": "text/html,application/xhtml+xml",
            "Accept-Language": "en-GB,en;q=0.9"}
-UPGRADE, PDMR_BUY = timing.UK_RNS_UPGRADE, timing.UK_PDMR_BUY
+UPGRADE, PDMR_BUY, COMMERCIAL = timing.UK_RNS_UPGRADE, timing.UK_PDMR_BUY, timing.UK_RNS_COMMERCIAL
 DEDUP_DAYS = 30
 MIN_PDMR_GBP = 50_000
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "type", "released_utc", "headline", "evidence", "value_gbp", "url",
@@ -66,6 +76,19 @@ POSITIVE_RE = re.compile(r"\bahead of (?:[\w'’]+\s+){0,3}?expectations\b|\brai
                          r"full[- ]year expectations\b", re.I)
 NEGATIVE_RE = re.compile(r"\b(?:in line with|below)\s+(?:[\w'’]+\s+){0,4}?(?:expectations|guidance)\b", re.I)
 IN_LINE_OR_BELOW = re.compile(r"\bin line\b|\bbelow\b|\bunchanged\b", re.I)
+COMMERCIAL_RE = re.compile(r"\bcontract wins?\b|\bwins? (?:(?:a|an|its|the)\s+)?(?:\w+\s+){0,3}?contracts?\b"
+                           r"|\b(?:major|significant|landmark|multi[- ]year|multi[- ]million)\s+(?:\S+\s+){0,2}?contracts?\b"
+                           r"|\b(?:exclusive\s+|new\s+|global\s+|national\s+)*distribution (?:agreement|deal|partnership)\b"
+                           r"|\bstrategic (?:partnership|alliance)\b"
+                           r"|\brecord (?:\w+\s+){0,2}?(?:revenues?|sales|turnover)\b"
+                           r"|\bstrong (?:\w+\s+){0,2}?trading\b|\btrading (?:\w+\s+){0,2}?(?:remains |has been |was )?strong\b",
+                           re.I)
+UNCHANGED_RE = re.compile(r"\b(?:guidance|expectations|outlook|forecasts?)\s+(?:\w+\s+){0,3}?unchanged\b"
+                          r"|\bunchanged\s+(?:\w+\s+){0,2}?(?:guidance|expectations|outlook|forecasts?)\b", re.I)
+PROFIT_WARNING_RE = re.compile(r"\bprofit warning\b|\b(?:lower|weaker|worse) than (?:expected|anticipated)\b"
+                               r"|\bchallenging (?:trading|market|consumer)\b|\b(?:reduc|lower|cut)\w* (?:\w+\s+){0,2}?"
+                               r"(?:guidance|expectations|outlook|forecast)\b|\bshort of (?:\w+\s+){0,3}?expectations\b",
+                               re.I)
 PDMR_TITLE_RE = re.compile(r"PDMR|Director(?:/PDMR)?\s+Shareholding|Director(?:ate)?s?'?\s+Dealing|Director\s+Purchase",
                            re.I)
 PURCHASE_RE = re.compile(r"\b(purchase|purchased|acquisition|acquired|bought|buy)\b", re.I)
@@ -121,6 +144,36 @@ def upgrade(text: str) -> dict:
         return {"status": NO_SIGNAL, "reason": f"mixed: also says '{neg.group(0)}'"}
     s = clean[0]
     return {"status": HIT, "evidence": s[:200], "phrase": POSITIVE_RE.search(s).group(0)}
+
+
+def commercial(text: str) -> dict:
+    """Pure: a major commercial announcement (contract win, distribution agreement, strategic
+    partnership, record revenue, strong trading), with "in line" / "unchanged" / "below" statements
+    and profit warnings excluded."""
+    sentences = re.split(r"(?<=[.!?;])\s+", text or "")
+    pos = [s for s in sentences if COMMERCIAL_RE.search(s)]
+    clean = [s for s in pos if not IN_LINE_OR_BELOW.search(s)]
+    if not pos:
+        return {"status": NO_SIGNAL, "reason": "no commercial-win language"}
+    if not clean:
+        return {"status": NO_SIGNAL, "reason": "commercial phrase qualified by 'in line' / 'below' / 'unchanged'"}
+    bad = NEGATIVE_RE.search(text) or UNCHANGED_RE.search(text) or PROFIT_WARNING_RE.search(text)
+    if bad:
+        return {"status": NO_SIGNAL, "reason": f"mixed: also says '{bad.group(0)}'"}
+    s = clean[0]
+    return {"status": HIT, "evidence": s[:200], "phrase": COMMERCIAL_RE.search(s).group(0)}
+
+
+def news_signals(base: dict, text: str) -> tuple[list[dict], dict]:
+    """Pure: the UPGRADE or (failing that) COMMERCIAL signal of one announcement, plus the verdict
+    to record for it. One announcement never alerts twice."""
+    u = upgrade(text)
+    if u["status"] == HIT:
+        return [{**base, "type": UPGRADE, "status": HIT, "evidence": u["evidence"]}], u
+    c = commercial(text)
+    if c["status"] == HIT:
+        return [{**base, "type": COMMERCIAL, "status": HIT, "evidence": c["evidence"]}], c
+    return [], {"status": NO_SIGNAL, "reason": f"{u['reason']}; {c['reason']}"}
 
 
 def _gbp(token: str, default_unit: Optional[str]) -> Optional[float]:
@@ -208,9 +261,8 @@ def fallback(company: dict, now: datetime, get: Callable, why: str) -> dict:
     for i in todays:
         base = {"ticker": t, "released_utc": i["released_utc"].isoformat(timespec="minutes"), "headline": i["headline"],
                 "url": i["url"], "source": "yahoo_rss"}
-        u = upgrade(i["headline"] + ". " + i["summary"])
-        if u["status"] == HIT:
-            signals.append({**base, "type": UPGRADE, "status": HIT, "evidence": u["evidence"]})
+        sig, u = news_signals(base, i["headline"] + ". " + i["summary"])
+        signals += sig
         if PDMR_TITLE_RE.search(i["headline"]):
             checked.append({**i, "status": DATA_MISSING, "reason": "PDMR via news fallback: no MAR text to value"})
         else:
@@ -242,9 +294,8 @@ def check(company: dict, now: datetime, get: Callable = _get, sleep: Callable = 
             continue
         base = {"ticker": t, "released_utc": r["released_utc"].isoformat(timespec="minutes"),
                 "headline": r["headline"], "url": r["url"], "source": "investegate"}
-        u = upgrade(r["headline"] + ". " + body)
-        if u["status"] == HIT:
-            signals.append({**base, "type": UPGRADE, "status": HIT, "evidence": u["evidence"]})
+        sig, u = news_signals(base, r["headline"] + ". " + body)
+        signals += sig
         if PDMR_TITLE_RE.search(r["headline"]):
             p = pdmr_buy(body)
             if p["status"] == HIT:

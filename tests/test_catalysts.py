@@ -329,14 +329,16 @@ def test_cli_catalysts_dry_run(monkeypatch, capsys):
     from scanner import __main__ as cli
     seen = {}
 
-    def fake_scan(dry_run=False):
-        seen["dry_run"] = dry_run
+    def fake_scan(dry_run=False, material_fn=None):
+        seen["dry_run"], seen["material_fn"] = dry_run, material_fn
         return {"summary": {"run_utc": "2026-12-04T21:30+00:00", "tickers": 101, "dry_run": dry_run,
                             "pead": {"hits": 0, "data_missing": 0}, "insider": {"hits": 0, "data_missing": 16},
                             "new_signals": [], "duplicates_suppressed": [], "pushes_sent": 0}, "results": []}
     monkeypatch.setattr(run, "scan", fake_scan)
     assert cli.main(["catalysts", "--dry-run"]) == 0
-    assert seen == {"dry_run": True} and "dry run: nothing written or sent" in capsys.readouterr().out
+    from scanner.catalysts import fast_watch
+    assert seen == {"dry_run": True, "material_fn": fast_watch.material_check}   # MATERIAL_8K sweep wired in
+    assert "dry run: nothing written or sent" in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- INSIDER_SINGLE_LARGE

@@ -1,5 +1,6 @@
 """Warm-loop intraday catalyst watcher. No network, no real sleeping: SEC, yfinance, ntfy, the
 clock and sleep are all injected."""
+import csv
 import json
 import os
 import subprocess
@@ -396,3 +397,182 @@ def test_insider_watch_fires_single_large_for_one_director_buying_250k(tmp_path)
     assert out["alerts"] == ["INSIDER_SINGLE_LARGE:ELF"] and sends[0][1] == "[PRE-JUMP | INSIDER_SINGLE_LARGE] ELF"
     assert "Single insider bought $300,000" in sends[0][2]
     assert ",ELF,INSIDER_SINGLE_LARGE," in (tmp_path / "insider_ledger.csv").read_text()
+
+
+# ---------- [PRE-JUMP | MATERIAL_8K]: 8-K Item 1.01 / 7.01 / 8.01 + >= +5% on >= 2.0x volume ----------
+
+def bars(last_close=10.8, last_vol=2500, prior_close=10.0, n=30, day=TODAY):
+    """n prior sessions at prior_close / 1,000 shares, then the latest session."""
+    days = [day - timedelta(days=n - i) for i in range(n)]
+    return [(d, prior_close, 1000.0) for d in days] + [(day, last_close, float(last_vol))]
+
+
+@pytest.mark.parametrize("items, want", [
+    (["1.01", "9.01"], ["1.01"]), (["7.01"], ["7.01"]), (["8.01", "7.01", "1.01"], ["1.01", "7.01", "8.01"]),
+    (["2.02", "7.01", "9.01"], []),            # an earnings release furnished under 7.01 is EARNINGS_8K, not material
+    (["5.02"], []), ([], [])])
+def test_material_items_are_1_01_7_01_8_01_and_never_earnings(items, want):
+    assert fw.material_items(items) == want
+
+
+def test_day_move_is_latest_session_vs_prior_close_and_30_session_volume():
+    m = fw.day_move(bars())
+    assert (m["pct"], m["volume_multiple"], m["ref_close"], m["session"]) == (8.0, 2.5, 10.0, TODAY.isoformat())
+    assert fw.day_move(bars(n=5)) is None                       # too little history: no average to compare to
+
+
+@pytest.mark.parametrize("close, vol, status", [
+    (10.5, 2000, "HIT"),                   # +5.0% on 2.0x: both boundaries pass
+    (10.49, 5000, "NO_SIGNAL"),            # +4.9%
+    (12.0, 1990, "NO_SIGNAL"),             # 1.99x volume
+    (9.0, 9000, "NO_SIGNAL")])             # down move
+def test_material_signal_needs_5pct_on_2x_volume(close, vol, status):
+    f = {"items": ["8.01"], "filed": TODAY.isoformat(), "accession": "0001-26-000101", "link": "https://x"}
+    assert fw.material_signal("ELF", f, fw.day_move(bars(close, vol)))["status"] == status
+
+
+def test_material_signal_edge_cases():
+    f = {"items": ["1.01"], "filed": TODAY.isoformat(), "accession": "a"}
+    assert fw.material_signal("ELF", f, None)["status"] == "DATA_MISSING"
+    early = fw.material_signal("ELF", {**f, "filed": (TODAY + timedelta(days=1)).isoformat()}, fw.day_move(bars()))
+    assert early["status"] == "NO_SIGNAL" and "before the filing" in early["reason"]
+
+
+def material_env(feed8k):
+    events = []
+
+    def get(url):
+        events.append(("get", url))
+        assert "getcurrent" in url
+        return Resp(feed8k if "type=8-K" in url else atom())
+
+    def send(title, body):
+        events.append(("send", title, body))
+        return 1
+    return events, get, send
+
+
+M1, M2, M3, M4 = "0001600033-26-000101", "0001600033-26-000102", "0009999999-26-000103", "0001334036-26-000104"
+
+
+def test_insider_loop_polls_8k_feed_and_fires_material_8k_once_confirmed(tmp_path, monkeypatch):
+    sp = tmp_path / "insider_state.json"
+    feed = atom(entry("8-K", "e.l.f. Beauty", ELF, "Filer", M1, items=("1.01", "9.01")),   # material agreement
+                entry("8-K", "e.l.f. Beauty", ELF, "Filer", M2, items=("2.02", "7.01")),   # earnings: not material
+                entry("8-K", "Unrelated Inc", OTHER, "Filer", M3, items=("8.01",)),        # not a universe CIK
+                entry("8-K", "Crocs", CROX, "Filer", M4, items=("5.02",)))                 # officer change only
+    events, get, send = material_env(feed)
+    moves = iter([bars(10.3, 3000), bars(10.8, 2500)])           # +3% first (held), then +8% on 2.5x
+    asked = []
+    order = []
+    real_save = store.save
+    monkeypatch.setattr(store, "save", lambda st, path=None: (order.append(("save", Path(path).name)),
+                                                              real_save(st, path)))
+    c = Clock()
+    out = fw.watch_insiders(now_fn=lambda: NOW, companies=[{"ticker": "ELF", "geo": "US"}, {"ticker": "CROX", "geo": "US"}],
+                            cik_lookup=lambda: {"ELF": ELF, "CROX": CROX}, state_path=sp, get=get,
+                            send=lambda t, b: (order.append(("send",)), send(t, b))[1], clock=c, sleep=c.sleep,
+                            duration_minutes=12, interval_seconds=60, material=True,
+                            bars_fn=lambda t: asked.append(t) or next(moves), earnings_fn=lambda t, n: 20)
+    assert asked == ["ELF", "ELF"]                    # rechecked once after 5 min, never for CROX / OTHER / earnings
+    sends = [e for e in events if e[0] == "send"]
+    assert len(sends) == 1
+    assert sends[0][1] == "[PRE-JUMP | MATERIAL_8K] ELF +8.0% · PRE_EARNINGS_WINDOW (20d to earnings)"
+    body = sends[0][2]
+    assert "8-K Item 1.01 Entry into a Material Definitive Agreement filed 2026-12-07" in body
+    assert "Price 10.80 vs prior close 10.00 (+8.0%) on 2.5x 30-session average volume" in body
+    assert f"AccNo {M1}" in body
+    assert order[:2] == [("send",), ("save", "material_8k_state.json")]        # push before state
+    assert store.load(tmp_path / "material_8k_state.json")["alerted"] == {"MATERIAL_8K:ELF": "2026-12-07"}
+    rows = list(csv.DictReader(open(tmp_path / "material_8k_ledger.csv", encoding="utf-8")))
+    assert [(r["ticker"], r["type"], r["items"], r["accession"], r["move_pct"], r["volume_multiple"], r["source"])
+            for r in rows] == [("ELF", "MATERIAL_8K", "1.01", M1, "8.0", "2.5", "atom")]
+    assert out["alerts"] == ["MATERIAL_8K:ELF"] and out["changed"] is True and out["material_8k_filings"] == 1
+    assert store.load(sp)["alerted"] == {}                                      # insider state untouched
+
+
+def test_material_8k_is_off_unless_asked_and_dedupes_for_30_days(tmp_path):
+    feed = atom(entry("8-K", "e.l.f. Beauty", ELF, "Filer", M1, items=("8.01",)))
+    events, get, send = material_env(feed)
+    kw = dict(now_fn=lambda: NOW, companies=[{"ticker": "ELF", "geo": "US"}], cik_lookup=lambda: {"ELF": ELF},
+              state_path=tmp_path / "insider_state.json", clock=Clock(), sleep=lambda s: None, max_iterations=1)
+
+    def form4_only(url):
+        assert "type=8-K" not in url, "material=False must not poll the 8-K feed"
+        return Resp(atom())
+    fw.watch_insiders(get=form4_only, send=never, bars_fn=never, **kw)
+    fw.watch_insiders(get=get, send=send, bars_fn=lambda t: bars(), material=True, **kw)
+    assert len([e for e in events if e[0] == "send"]) == 1
+    out = fw.watch_insiders(get=get, send=never, bars_fn=never, material=True,
+                            **{**kw, "now_fn": lambda: NOW + timedelta(days=29)})
+    assert out["alerts"] == []
+
+
+def test_material_8k_dry_run_pushes_nothing_and_writes_nothing(tmp_path, capsys):
+    events, get, send = material_env(atom(entry("8-K", "e.l.f. Beauty", ELF, "Filer", M1, items=("7.01",))))
+    out = fw.watch_insiders(now_fn=lambda: NOW, companies=[{"ticker": "ELF", "geo": "US"}], cik_lookup=lambda: {"ELF": ELF},
+                            state_path=tmp_path / "insider_state.json", get=get, send=never, clock=Clock(),
+                            sleep=lambda s: None, material=True, bars_fn=lambda t: bars(), dry_run=True)
+    assert "[dry-run] would push (urgent): [PRE-JUMP | MATERIAL_8K] ELF +8.0%" in capsys.readouterr().out
+    assert out["changed"] is False and list(tmp_path.iterdir()) == []
+
+
+def subs_8k(rows):
+    """data.sec.gov submissions JSON with (form, accession, filed, items, doc) rows."""
+    cols = ["form", "accessionNumber", "filingDate", "items", "primaryDocument"]
+    return {"filings": {"recent": {c: [r[i] for r in rows] for i, c in enumerate(cols)}}}
+
+
+def test_material_8ks_from_submissions_last_3_days():
+    s = subs_8k([("8-K", "a1", "2026-12-07", "8.01,9.01", "d1.htm"), ("8-K", "a2", "2026-12-04", "1.01", "d2.htm"),
+                 ("8-K", "a3", "2026-12-03", "7.01", "d3.htm"),            # 4 days old
+                 ("8-K", "a4", "2026-12-07", "2.02,7.01", "d4.htm"),       # earnings
+                 ("10-Q", "a5", "2026-12-07", "", "d5.htm")])
+    assert [(f["accession"], f["items"]) for f in fw.material_8ks_from_submissions(s, TODAY)] == [
+        ("a1", ["8.01"]), ("a2", ["1.01"])]
+
+
+def test_evening_catalyst_scan_sweeps_material_8ks(tmp_path):
+    subs = subs_8k([("8-K", "0001600033-26-000101", "2026-12-07", "1.01,9.01", "elf8k.htm")])
+
+    def check(c, d):
+        return fw.material_check(c, d, get=lambda u: Resp(data=subs), bars_fn=lambda t: bars(10.6, 2200),
+                                 cik_lookup=lambda t: ELF)
+    sent = []
+    out = run.scan(now=NOW, companies=[{"ticker": "ELF", "geo": "US"}, {"ticker": "W7L.L", "geo": "GB"}], cfg={},
+                   pead_fn=lambda c, n, cfg: {"ticker": c["ticker"], "type": "PEAD_BREAKOUT", "status": "NO_SIGNAL"},
+                   insider_fn=lambda c, d, cfg: {"ticker": c["ticker"], "type": "INSIDER_CLUSTER", "status": "NO_SIGNAL"},
+                   material_fn=check, send=lambda t, b: sent.append((t, b)) or 1, data_dir=tmp_path,
+                   earnings_fn=lambda t, n: 60)
+    assert [t for t, _ in sent] == ["[PRE-JUMP | MATERIAL_8K] ELF +6.0%"]
+    assert "https://www.sec.gov/Archives/edgar/data/1600033/000160003326000101/elf8k.htm" in sent[0][1]
+    assert out["summary"]["material_8k"] == {"hits": 1, "data_missing": 1}        # W7L.L: no 8-Ks for a UK listing
+    assert store.load(tmp_path / "material_8k_state.json")["alerted"] == {"MATERIAL_8K:ELF": "2026-12-07"}
+    row, = csv.DictReader(open(tmp_path / "material_8k_ledger.csv", encoding="utf-8"))
+    assert (row["items"], row["move_pct"], row["volume_multiple"], row["source"]) == ("1.01", "6.0", "2.2", "submissions")
+    assert "material 8-K hits 1" in run.report(out)
+    # nothing material -> NO_SIGNAL, and a submissions failure is DATA_MISSING, never a crash
+    assert fw.material_check({"ticker": "ELF", "geo": "US"}, TODAY, get=lambda u: Resp(data=subs_8k([])),
+                             bars_fn=never, cik_lookup=lambda t: ELF)["status"] == "NO_SIGNAL"
+    assert fw.material_check({"ticker": "ELF", "geo": "US"}, TODAY, get=never, bars_fn=never,
+                             cik_lookup=lambda t: ELF)["status"] == "DATA_MISSING"
+
+
+def test_merge_dir_and_workflow_carry_the_material_8k_files(tmp_path):
+    ours, base = tmp_path / "ours", tmp_path / "data"
+    ours.mkdir()
+    base.mkdir()
+    store.save({"alerted": {"MATERIAL_8K:ELF": "2026-12-07"}}, store.state_path(store.MATERIAL, ours))
+    store.save({"alerted": {"MATERIAL_8K:CROX": "2026-12-05"}}, store.state_path(store.MATERIAL, base))
+    assert "material_8k_state.json" in store.merge_dir(ours, base)
+    assert set(store.load(store.state_path(store.MATERIAL, base))["alerted"]) == {"MATERIAL_8K:ELF", "MATERIAL_8K:CROX"}
+    wf = (ROOT / ".github/workflows/fast-catalyst-watch.yml").read_text(encoding="utf-8")
+    assert wf.count("data/material_8k_state.json data/material_8k_ledger.csv") == 2
+
+
+def test_cli_watch_insiders_turns_the_material_8k_poll_on(monkeypatch):
+    from scanner import __main__ as cli
+    seen = {}
+    monkeypatch.setattr(fw, "watch_insiders", lambda **kw: seen.update(kw) or {"changed": False})
+    assert cli.main(["watch-insiders", "--dry-run", "--max-iterations", "1"]) == 0
+    assert seen["material"] is True and seen["dry_run"] is True

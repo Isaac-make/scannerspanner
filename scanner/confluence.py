@@ -13,8 +13,10 @@ Hits read (newest per scanner per ticker, signal date inside the rolling window,
   PEAD             data/pead_ledger.csv rows, and PEAD_BREAKOUT:<ticker> stamps in
                    data/pead_state.json (the intraday 8-K watcher's EARNINGS_8K stamps are not PEAD)
   UK_RNS           data/uk_rns_ledger.csv rows and stamps in data/uk_rns_state.json
-                   (UK_RNS_UPGRADE and UK_PDMR_BUY both vote as the one UK_RNS source)
+                   (UK_RNS_UPGRADE, UK_RNS_COMMERCIAL and UK_PDMR_BUY all vote as the one UK_RNS source)
   OPTIONS_SWEEP    data/options_ledger.csv rows and stamps in data/options_state.json
+  MATERIAL_8K      data/material_8k_ledger.csv rows and MATERIAL_8K:<ticker> stamps in
+                   data/material_8k_state.json (8-K Item 1.01 / 7.01 / 8.01 + >= +5% on >= 2x volume)
 
 Two or more distinct sources on the same ticker inside the window. Among the original three
 scanners the labels are unchanged:
@@ -26,6 +28,10 @@ When UK_RNS or OPTIONS_SWEEP is one of the votes:
                                                                    UK_RNS + COMMERCE)
   any other pair               -> [CONFLUENCE | 2/5]
   three, four or five sources  -> [CONFLUENCE | 3/5] ... [CONFLUENCE | 5/5]
+When MATERIAL_8K (a PRE-JUMP source) is one of the votes, out of six:
+  two PRE-JUMP sources         -> [CONFLUENCE | PRE_JUMP_PAIR]    (e.g. MATERIAL_8K + INSIDER_CLUSTER)
+  any other pair               -> [CONFLUENCE | 2/6]              (MATERIAL_8K + PEAD)
+  three to six sources         -> [CONFLUENCE | 3/6] ... [CONFLUENCE | 6/6]
 Every new overlap also gets the short-squeeze multiplier tag when short interest qualifies.
 Each combination (ticker + exact scanner set) alerts once per window: high-priority push first,
 then a ledger row and a dedupe stamp, both written atomically. --dry-run writes and sends nothing.
@@ -47,19 +53,21 @@ from .state import atomic_write_text
 log = logging.getLogger(__name__)
 
 COMMERCE, INSIDER_CLUSTER, PEAD = timing.COMMERCE, timing.INSIDER_CLUSTER, timing.PEAD
-UK_RNS, OPTIONS_SWEEP = timing.UK_RNS, timing.OPTIONS_SWEEP
-SCANNERS = (COMMERCE, INSIDER_CLUSTER, PEAD, UK_RNS, OPTIONS_SWEEP)
+UK_RNS, OPTIONS_SWEEP, MATERIAL_8K = timing.UK_RNS, timing.OPTIONS_SWEEP, timing.MATERIAL_8K
+SCANNERS = (COMMERCE, INSIDER_CLUSTER, PEAD, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K)
 CORE = {COMMERCE, INSIDER_CLUSTER, PEAD}                      # the original three scanners
-PRE_JUMP = {COMMERCE, INSIDER_CLUSTER, UK_RNS, OPTIONS_SWEEP}  # sources that fire before the move
+PRE_JUMP = {COMMERCE, INSIDER_CLUSTER, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K}  # sources that fire before the move
+UK_RNS_TYPES = (timing.UK_RNS_UPGRADE, timing.UK_RNS_COMMERCIAL, timing.UK_PDMR_BUY)
 PRE_JUMP_DOUBLE, PRE_JUMP_PAIR = "PRE_JUMP_DOUBLE", "PRE_JUMP_PAIR"
 DEFAULTS = {"window_days": 45, "min_scanners": 2,
             "sizing_gbp": {PRE_JUMP_DOUBLE: 2000, "3/3": 2500, "2/3": 1500, PRE_JUMP_PAIR: 2000,
-                           "2/5": 1500, "3/5": 2500, "4/5": 3000, "5/5": 3500}}
+                           "2/5": 1500, "3/5": 2500, "4/5": 3000, "5/5": 3500,
+                           "2/6": 1500, "3/6": 2500, "4/6": 3000, "5/6": 3500, "6/6": 4000}}
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "label", "scanners", "commerce_date", "insider_date", "pead_date",
-                 "uk_rns_date", "options_date", "days_to_earnings", "timing", "squeeze", "target_gbp", "summary",
-                 "alerted"]
+                 "uk_rns_date", "options_date", "material_8k_date", "days_to_earnings", "timing", "squeeze",
+                 "target_gbp", "summary", "alerted"]
 DATE_COLUMN = {COMMERCE: "commerce_date", INSIDER_CLUSTER: "insider_date", PEAD: "pead_date",
-               UK_RNS: "uk_rns_date", OPTIONS_SWEEP: "options_date"}
+               UK_RNS: "uk_rns_date", OPTIONS_SWEEP: "options_date", MATERIAL_8K: "material_8k_date"}
 
 
 def _dir(data_dir=None) -> Path:
@@ -135,14 +143,18 @@ def read_hits(today: date, window_days: int = 45, data_dir=None) -> list[dict]:
             if t_ in types and ticker:
                 hits.append({"scanner": scanner, "ticker": ticker, "date": _d(when), "summary": f"{t_} alert",
                              "source": f"{kind}_state.json"})
-    for scanner, kind, types in ((UK_RNS, "uk_rns", (timing.UK_RNS_UPGRADE, timing.UK_PDMR_BUY)),
-                                 (OPTIONS_SWEEP, "options", (OPTIONS_SWEEP,))):
+    for scanner, kind, types in ((UK_RNS, "uk_rns", UK_RNS_TYPES),
+                                 (OPTIONS_SWEEP, "options", (OPTIONS_SWEEP,)),
+                                 (MATERIAL_8K, "material_8k", (MATERIAL_8K,))):
         for r in _csv(d / f"{kind}_ledger.csv"):
             if r.get("type") not in types:
                 continue
             if scanner == UK_RNS:
                 extra = f" (£{float(r['value_gbp']):,.0f})" if r.get("value_gbp") else ""
                 summary = f"{r['type']}{extra}: {r.get('headline', '')}"
+            elif scanner == MATERIAL_8K:
+                summary = (f"8-K Item {r.get('items')} filed {r.get('filed')}, {float(r.get('move_pct') or 0):+.1f}% "
+                           f"on {r.get('volume_multiple')}x volume")
             else:
                 summary = (f"{int(float(r.get('call_volume') or 0)):,} calls = {r.get('volume_oi_ratio')}x OI, "
                            f"C/P {r.get('call_put_ratio')}, 30d {r.get('return_30d_pct')}%")
@@ -176,7 +188,13 @@ def label(scanners) -> str:
         return PRE_JUMP_DOUBLE if s == {COMMERCE, INSIDER_CLUSTER} else "2/3"
     if len(s) == 2 and s <= PRE_JUMP:
         return PRE_JUMP_PAIR
-    return f"{len(s)}/5"
+    return f"{len(s)}/{_of(s)}"
+
+
+def _of(scanners) -> int:
+    """How many sources a combination is counted out of: 3 (original), 5, or 6 with MATERIAL_8K."""
+    s = set(scanners)
+    return 3 if s <= CORE else 6 if MATERIAL_8K in s else 5
 
 
 def overlaps(hits: list[dict], min_scanners: int = 2) -> list[dict]:
@@ -197,7 +215,7 @@ def combo_key(o: dict) -> str:
 
 def alert_text(o: dict, sizing: dict) -> tuple[str, str]:
     """Pure: (title, body) of the confluence push."""
-    of = 3 if set(o["scanners"]) <= CORE else 5
+    of = _of(o["scanners"])
     lines = [f"Scanners agreeing: {' + '.join(o['scanners'])} ({len(o['scanners'])}/{of})"]
     for s in o["scanners"]:
         h = o["hits"][s]

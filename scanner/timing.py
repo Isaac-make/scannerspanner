@@ -3,6 +3,8 @@
   [PRE-JUMP | COMMERCE]          commerce / marker scan  -> data/paper_ledger.csv, data/state.json
   [PRE-JUMP | INSIDER_CLUSTER]   Form 4 insider clusters -> data/insider_ledger.csv, data/insider_state.json
   [POST-JUMP | PEAD]             post-earnings drift     -> data/pead_ledger.csv, data/pead_state.json
+  [PRE-JUMP | MATERIAL_8K]       8-K Item 1.01/7.01/8.01 + >= +5% on >= 2x volume
+                                                         -> data/material_8k_ledger.csv, data/material_8k_state.json
 
 A PRE-JUMP hit whose next earnings date (yfinance, only when it is a valid future date) is
 7-45 days away is tagged PRE_EARNINGS_WINDOW (Xd to earnings). The window comes from
@@ -19,7 +21,10 @@ PREFIX = {COMMERCE: "[PRE-JUMP | COMMERCE]", INSIDER_CLUSTER: "[PRE-JUMP | INSID
 UK_RNS, OPTIONS_SWEEP = "UK_RNS", "OPTIONS_SWEEP"
 INSIDER_SINGLE_LARGE = "INSIDER_SINGLE_LARGE"
 UK_RNS_UPGRADE, UK_PDMR_BUY = "UK_RNS_UPGRADE", "UK_PDMR_BUY"
+UK_RNS_COMMERCIAL = "UK_RNS_COMMERCIAL"
+MATERIAL_8K = "MATERIAL_8K"
 EXTRA_PREFIX = {UK_RNS_UPGRADE: "[PRE-JUMP | UK_RNS_UPGRADE]", UK_PDMR_BUY: "[PRE-JUMP | UK_PDMR_BUY]",
+                UK_RNS_COMMERCIAL: "[PRE-JUMP | UK_RNS_COMMERCIAL]", MATERIAL_8K: "[PRE-JUMP | MATERIAL_8K]",
                 UK_RNS: "[PRE-JUMP | UK_RNS]", OPTIONS_SWEEP: "[PRE-JUMP | OPTIONS_SWEEP]",
                 INSIDER_SINGLE_LARGE: "[PRE-JUMP | INSIDER_SINGLE_LARGE]"}
 PRE_EARNINGS_WINDOW = "PRE_EARNINGS_WINDOW"

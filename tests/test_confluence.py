@@ -353,3 +353,59 @@ def test_single_large_insider_plus_options_is_pre_jump_pair_and_reads_state_stam
     store.save({"alerted": {"OPTIONS_SWEEP:CROX": NOW.date().isoformat()}}, tmp_path / "options_state.json")
     out, sent = go(tmp_path)
     assert [(o["ticker"], o["label"]) for o in out["overlaps"]] == [("CROX", "PRE_JUMP_PAIR")]
+
+
+# ---------- [PRE-JUMP | MATERIAL_8K] votes as a sixth, pre-jump source ----------
+
+def material_hit(d, ticker, day, items="1.01", move=8.0, vol=2.5):
+    store.append_ledger([{"date": day.isoformat(), "run_utc": "x", "ticker": ticker, "type": "MATERIAL_8K",
+                          "items": items, "filed": day.isoformat(), "accession": "0001-26-000101",
+                          "move_pct": move, "volume_multiple": vol, "alerted": True}],
+                        store.ledger_path(store.MATERIAL, d), store.MATERIAL_FIELDS)
+
+
+def test_material_8k_is_a_pre_jump_source():
+    assert confluence.MATERIAL_8K in confluence.PRE_JUMP and confluence.MATERIAL_8K in confluence.SCANNERS
+    assert confluence.PRE_JUMP == {"COMMERCE", "INSIDER_CLUSTER", "UK_RNS", "OPTIONS_SWEEP", "MATERIAL_8K"}
+    assert timing.prefix("MATERIAL_8K") == "[PRE-JUMP | MATERIAL_8K]"
+    assert confluence.label({"COMMERCE", "MATERIAL_8K"}) == "PRE_JUMP_PAIR"
+    assert confluence.label({"INSIDER_CLUSTER", "MATERIAL_8K"}) == "PRE_JUMP_PAIR"
+    assert confluence.label({"PEAD", "MATERIAL_8K"}) == "2/6"
+    assert confluence.label({"COMMERCE", "INSIDER_CLUSTER", "MATERIAL_8K"}) == "3/6"
+    assert confluence.label(confluence.SCANNERS) == "6/6"
+    assert confluence.label({"COMMERCE", "INSIDER_CLUSTER", "PEAD"}) == "3/3"      # older labels unchanged
+    assert confluence.label({"OPTIONS_SWEEP", "PEAD"}) == "2/5"
+
+
+def test_material_8k_plus_insider_is_a_pre_jump_pair_and_lands_in_its_own_column(tmp_path):
+    material_hit(tmp_path, "ELF", NOW.date() - timedelta(days=2))
+    insider_hit(tmp_path, "ELF", NOW.date())
+    material_hit(tmp_path, "CROX", NOW.date(), items="8.01", move=6.1, vol=3.2)
+    pead_hit(tmp_path, "CROX", NOW.date() - timedelta(days=5))
+    material_hit(tmp_path, "AOUT", NOW.date())                                     # one source: no confluence
+    out, sent = go(tmp_path)
+    assert {o["ticker"]: o["label"] for o in out["overlaps"]} == {"ELF": "PRE_JUMP_PAIR", "CROX": "2/6"}
+    titles = dict(sent)
+    elf = titles["[CONFLUENCE | PRE_JUMP_PAIR] ELF"]
+    assert "Scanners agreeing: INSIDER_CLUSTER + MATERIAL_8K (2/6)" in elf
+    assert (f"- [PRE-JUMP | MATERIAL_8K] {(NOW.date() - timedelta(days=2)).isoformat()}: "
+            f"8-K Item 1.01 filed {(NOW.date() - timedelta(days=2)).isoformat()}, +8.0% on 2.5x volume") in elf
+    assert "Target size: £2,000" in elf
+    crox = titles["[CONFLUENCE | 2/6] CROX"]
+    assert "PEAD + MATERIAL_8K (2/6)" in crox and "Target size: £1,500" in crox
+    rows = {r["ticker"]: r for r in csv.DictReader(open(confluence.ledger_path(tmp_path), encoding="utf-8"))}
+    assert rows["ELF"]["material_8k_date"] == (NOW.date() - timedelta(days=2)).isoformat()
+    assert rows["ELF"]["scanners"] == "INSIDER_CLUSTER+MATERIAL_8K" and rows["CROX"]["target_gbp"] == "1500"
+
+
+def test_material_8k_state_stamps_count_and_three_way_is_3_of_6(tmp_path):
+    store.save({"alerted": {"MATERIAL_8K:ELF": NOW.date().isoformat()}}, store.state_path(store.MATERIAL, tmp_path))
+    commerce_hit(tmp_path, "ELF", NOW.date() - timedelta(days=10))
+    insider_hit(tmp_path, "ELF", NOW.date() - timedelta(days=1))
+    before = snapshot(tmp_path)
+    out, sent = go(tmp_path)
+    assert [(o["ticker"], o["label"], o["scanners"]) for o in out["overlaps"]] == [
+        ("ELF", "3/6", ["COMMERCE", "INSIDER_CLUSTER", "MATERIAL_8K"])]
+    assert sent[0][0] == "[CONFLUENCE | 3/6] ELF" and "Target size: £2,500" in sent[0][1]
+    after = snapshot(tmp_path)
+    assert {k: v for k, v in after.items() if k in before} == before          # read-only over the scanners' files

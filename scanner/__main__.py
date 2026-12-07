@@ -240,6 +240,8 @@ def cmd_fast_watch(args) -> int:
         return 0
     kw = {k: v for k, v in (("duration_minutes", args.duration_minutes), ("interval_seconds", args.interval_seconds),
                             ("max_iterations", args.max_iterations), ("until_utc", args.until_utc)) if v is not None}
+    if args.command == "watch-insiders":  # the same loop also polls the 8-K feed for MATERIAL_8K
+        kw["material"] = True
     fn = fast_watch.watch_earnings if args.command == "watch-earnings" else fast_watch.watch_insiders
     out = fn(dry_run=args.dry_run, **kw)
     print(json.dumps(out, sort_keys=True, default=str))
@@ -314,8 +316,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {site.build()}")
         return 0
     if args.command == "catalysts":  # standalone PEAD + insider-cluster scanner (catalyst-scan.yml)
-        from .catalysts import run as catalysts
-        print(catalysts.report(catalysts.scan(dry_run=args.dry_run)))
+        from .catalysts import fast_watch, run as catalysts
+        print(catalysts.report(catalysts.scan(dry_run=args.dry_run, material_fn=fast_watch.material_check)))
         return 0
     if args.command == "scorecard":  # 30-day paper ledger forward returns (scorecard.yml)
         from . import scorecard

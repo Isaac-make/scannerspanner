@@ -232,6 +232,91 @@ def test_rns_scan_pushes_records_and_dedupes_for_30_days(tmp_path):
     assert len(sent) == 2
 
 
+# ================================================================ 1) UK RNS: commercial announcements
+
+@pytest.mark.parametrize("text, phrase", [
+    ("Acme announces a contract win with a leading UK supermarket group.", "contract win"),
+    ("Acme wins a major contract to supply Tesco nationwide.", "wins a major contract"),
+    ("The Group has been awarded a major contract worth £40m over three years.", "major contract"),
+    ("Acme signs an exclusive distribution agreement with Boots for its skincare range.",
+     "exclusive distribution agreement"),
+    ("Acme enters a strategic partnership with Amazon to expand into Europe.", "strategic partnership"),
+    ("Record revenue of £212m for the half, up 31%.", "Record revenue"),
+    ("Strong trading over the Black Friday period, with sales up 24%.", "Strong trading"),
+    ("Trading remains strong across all channels.", "Trading remains strong"),
+])
+def test_uk_rns_commercial_wins_are_hits(text, phrase):
+    c = rns.commercial(text)
+    assert c["status"] == HIT and c["phrase"].lower() == phrase.lower() and c["evidence"] == text
+
+
+@pytest.mark.parametrize("text", [
+    "Acme announces a contract win. Full year results remain in line with market expectations.",   # in line
+    "Strong trading in the first half; profit below market expectations.",                         # below
+    "Strong trading in Q3. Guidance is unchanged.",                                               # unchanged (whole text)
+    "Despite a major contract win, the Board issues a profit warning for FY27.",                  # profit warning
+    "Record sales in November but margins were lower than expected.",                              # lower than expected
+    "Strong trading in stores offset by challenging trading online; we have reduced guidance.",   # reduced guidance
+    "Annual General Meeting statement. All resolutions were passed.",                              # nothing commercial
+])
+def test_uk_rns_commercial_excludes_in_line_unchanged_and_profit_warnings(text):
+    assert rns.commercial(text)["status"] == NO_SIGNAL
+
+
+def test_one_rns_alerts_once_upgrade_beats_commercial():
+    base = {"ticker": "ACME.L"}
+    sig, v = rns.news_signals(base, "Strong trading; profit will be ahead of market expectations.")
+    assert [s["type"] for s in sig] == ["UK_RNS_UPGRADE"] and v["status"] == HIT
+    sig, v = rns.news_signals(base, "Acme signs a distribution agreement with Walmart.")
+    assert [s["type"] for s in sig] == ["UK_RNS_COMMERCIAL"] and "distribution agreement" in sig[0]["evidence"]
+    sig, v = rns.news_signals(base, "Notice of AGM.")
+    assert sig == [] and v["status"] == NO_SIGNAL and "no commercial-win language" in v["reason"]
+
+
+def commercial_get(urls):
+    page = LIST_PAGE.replace("trading-update/1\">Trading Update", "contract/5\">Contract Win")
+    bodies = {**BODIES, "/5": "<p>Acme plc has secured a major contract with Sainsbury's, its largest to date.</p>"}
+
+    def get(url):
+        urls.append(url)
+        if "/company/" in url:
+            return Resp(page if "ACME" in url else "<html>no table</html>")
+        return Resp(bodies[url[url.rindex("/"):]])
+    return get
+
+
+def test_rns_scan_pushes_and_records_commercial_wins(tmp_path):
+    sent = []
+    out = rns.scan(now=NOW, data_dir=tmp_path, get=commercial_get([]), sleep=lambda s: None,
+                   companies=[{"ticker": "ACME.L"}], send=lambda t, b: sent.append((t, b)) or 1)
+    assert [t for t, _ in sent] == ["[PRE-JUMP | UK_RNS_COMMERCIAL] ACME.L", "[PRE-JUMP | UK_PDMR_BUY] ACME.L"]
+    assert sent[0][1].startswith('Contract Win (2026-12-07T07:00+00:00Z)\n"Contract Win."')   # headline is evidence
+    body = rns.text_of(commercial_get([])("https://www.investegate.co.uk/announcement/rns/acme--acme/contract/5").text)
+    assert rns.commercial(body)["evidence"] == "Acme plc has secured a major contract with Sainsbury's, its largest to date."
+    assert out["summary"]["hits"] == ["UK_RNS_COMMERCIAL:ACME.L", "UK_PDMR_BUY:ACME.L"]
+    rows = list(csv.DictReader(open(tmp_path / "uk_rns_ledger.csv", encoding="utf-8")))
+    assert [(r["type"], r["headline"], r["source"]) for r in rows][0] == ("UK_RNS_COMMERCIAL", "Contract Win", "investegate")
+    # the commercial RNS votes as the UK_RNS source in confluence
+    seed(tmp_path, "ACME.L", {"COMMERCE"})
+    o, sent = conf(tmp_path)
+    assert [(x["ticker"], x["label"]) for x in o["overlaps"]] == [("ACME.L", "PRE_JUMP_PAIR")]
+    assert f"- [PRE-JUMP | UK_RNS] {TODAY}: UK_RNS_COMMERCIAL: Contract Win" in sent[0][1]
+
+
+def test_rns_yahoo_fallback_also_catches_commercial_wins():
+    rss = RSS.replace("Acme plc trading update", "Acme wins major contract").replace(
+        "Acme says full-year trading ahead of plan after a strong\nChristmas.", "Acme signs a strategic partnership with Next.")
+
+    def get(url):
+        if "investegate" in url:
+            raise http_error(503)
+        return RssResp(rss)
+    r = rns.check({"ticker": "ACME.L"}, NOW, get=get, sleep=never)
+    assert [(x["type"], x["source"]) for x in r["signals"]] == [("UK_RNS_COMMERCIAL", "yahoo_rss")]
+    title, body = rns.alert_text({**r["signals"][0], "squeeze": None})
+    assert title == "[PRE-JUMP | UK_RNS_COMMERCIAL] ACME.L" and "Source: Yahoo Finance news" in body
+
+
 # ================================================================ 2) US options sweep
 
 def chain(cv=1200, coi=300, pv=200, expiry="2026-12-18", dte=11, strikes=()):

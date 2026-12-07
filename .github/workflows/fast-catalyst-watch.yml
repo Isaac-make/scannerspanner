@@ -114,7 +114,7 @@ jobs:
         id: merge
         if: always() && steps.gate.outputs.has == 'true' && inputs.dry_run != true
         run: |
-          FILES="data/insider_state.json data/insider_ledger.csv data/pead_state.json data/pead_ledger.csv"
+          FILES="data/insider_state.json data/insider_ledger.csv data/pead_state.json data/pead_ledger.csv data/material_8k_state.json data/material_8k_ledger.csv"
           if git diff --quiet HEAD -- $FILES && [ -z "$(git ls-files --others --exclude-standard $FILES)" ]; then
             echo "state unchanged: nothing to commit"; echo "commit=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
@@ -155,7 +155,7 @@ jobs:
         id: merge
         if: always() && inputs.dry_run != true
         run: |
-          FILES="data/insider_state.json data/insider_ledger.csv data/pead_state.json data/pead_ledger.csv"
+          FILES="data/insider_state.json data/insider_ledger.csv data/pead_state.json data/pead_ledger.csv data/material_8k_state.json data/material_8k_ledger.csv"
           if git diff --quiet HEAD -- $FILES && [ -z "$(git ls-files --others --exclude-standard $FILES)" ]; then
             echo "state unchanged: nothing to commit"; echo "commit=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
