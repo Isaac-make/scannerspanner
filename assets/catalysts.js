@@ -102,6 +102,32 @@ this file in Node and checks the two agree on the same ledger rows). A file that
     };
   }
 
+  // = scorecard.verdict: the Scoreboard Verdict (friction-adjusted hit rates, expectancy, £1,000/alert P&L)
+  const FRICTION_PCT = { US: 0.30, UK: 0.80 }, STAKE_GBP = 1000, MIN_SCORED = 5, EDGE_PCT = 0.5;
+  const ENGINE_NAME = { OPTIONS: "OPTIONS_SWEEP" };
+  const friction = t => FRICTION_PCT[String(t || "").toUpperCase().endsWith(".L") ? "UK" : "US"];
+  function netRet(r, n) { const v = num(r[`ret_${n}d_pct`]); return v == null ? null : v - friction(r.ticker); }
+  function tradeRet(r) { const v = netRet(r, 20); return v != null ? v : netRet(r, 5); }
+  function verdictBadge(scored, exp) {
+    if (scored < MIN_SCORED || exp == null) return "TESTING";
+    if (exp > EDGE_PCT) return "PROVEN EDGE";
+    return exp < 0 ? "NO EDGE" : "TESTING";
+  }
+  function verdict(name, rows) {
+    const rate = xs => xs.length ? round(100 * xs.filter(v => v > 0).length / xs.length, 1) : null;
+    const mean = xs => xs.length ? round(fsum(xs) / xs.length, 2) : null;
+    const keep = xs => xs.filter(v => v != null);
+    const n5 = keep(rows.map(r => netRet(r, 5))), n20 = keep(rows.map(r => netRet(r, 20)));
+    const trades = keep(rows.map(tradeRet));
+    const wins = trades.filter(v => v > 0), losses = trades.filter(v => v <= 0);
+    const exp = mean(trades);
+    return { engine: ENGINE_NAME[name] || name, alerts: rows.length, scored: trades.length,
+             open: rows.length - trades.length, scored_20d: n20.length, wins: wins.length,
+             hit_5d_pct: rate(n5), hit_20d_pct: rate(n20), avg_win_pct: mean(wins), avg_loss_pct: mean(losses),
+             expectancy_pct: exp, pnl_gbp: round(fsum(trades.map(v => STAKE_GBP * v / 100)), 2),
+             verdict: verdictBadge(trades.length, exp) };
+  }
+
   // = scorecard.markdown's "day N of 30"
   function windowDay(today) {
     const end = Date.parse(WINDOW_END + "T00:00:00Z"), t = Date.parse(today.slice(0, 10) + "T00:00:00Z");
@@ -186,11 +212,12 @@ this file in Node and checks the two agree on the same ledger rows). A file that
       return { ...s, rows, last_run: lastRun(state), ledger_found: csv != null };
     }));
     const heartbeat = await get("heartbeat.json", "json");
-    return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)), heartbeat };
+    return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)),
+             verdicts: scanners.map(s => verdict(s.key, s.rows)), heartbeat };
   }
 
-  const api = { SCANNERS, WINDOW_END, ENGINES, parseCSV, num, summarize, windowDay, lastRun, newestFirst,
-                engineStatus, heartbeatRows, nearMisses, load };
+  const api = { SCANNERS, WINDOW_END, ENGINES, FRICTION_PCT, STAKE_GBP, parseCSV, num, summarize, verdict, verdictBadge,
+                windowDay, lastRun, newestFirst, engineStatus, heartbeatRows, nearMisses, load };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);

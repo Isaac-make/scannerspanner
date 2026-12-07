@@ -10,7 +10,8 @@ merge3.py's three-way merge of concurrent ledger / state edits, the dashboard sc
 ledger header, the system heartbeat (per-engine health, near-misses, its dashboard rendering) and the
 22:45 UTC proof-of-life digest (dry run: printed, never sent), and Task E's thread-safe SEC token bucket,
 the 13D / 13G parser, the RVOL >= 3.0x detector, the market-wide EDGAR poller, the UK RNS fast poller and
-mid-loop instant ntfy dedupe. The live data/ directory is hashed before and after: nothing here may touch it.
+mid-loop instant ntfy dedupe, and Task F's Scoreboard Verdict (friction-adjusted hit rates,
+£1,000-per-alert virtual P&L, PROVEN EDGE / TESTING / NO EDGE, the digest's standings). The live data/ directory is hashed before and after: nothing here may touch it.
 """
 from __future__ import annotations
 
@@ -734,6 +735,107 @@ def test_shared_run_cache_makes_one_request_per_key_across_threads():
     [t.start() for t in ts]
     [t.join() for t in ts]
     assert len(n) == 1 and out == [{"close": 1.0}] * 8 and c.misses == 1 and c.hits == 7
+
+
+# ---------------------------------------------------------------- Task F: Scoreboard Verdict
+
+VERDICT_ROWS = [
+    {"ticker": "AAA", "ret_5d_pct": "0.10"},                          # US: net +5d -0.20 -> loss
+    {"ticker": "BBB", "ret_5d_pct": "0.35", "ret_20d_pct": "4.30"},   # US: +5d net +0.05; trade = net +20d +4.00
+    {"ticker": "CCC.L", "ret_5d_pct": "0.70", "ret_20d_pct": "-1.20"},  # UK: +5d net -0.10; trade -2.00
+    {"ticker": "DDD.L", "ret_5d_pct": "1.00"},                        # UK: net +0.20 -> win
+    {"ticker": "EEE", "ret_5d_pct": ""},                              # open: no +5d close yet
+]
+
+
+def test_scoreboard_friction_adjusted_hit_rates_and_expectancy():
+    assert scorecard.friction("BBB") == 0.30 and scorecard.friction("CCC.L") == 0.80
+    assert scorecard.net_ret({"ticker": "X", "ret_5d_pct": "0.30"}, 5) == pytest.approx(0.0)   # a 0.30% US gain is flat
+    assert scorecard.net_ret({"ticker": "X.L", "ret_5d_pct": "0.79"}, 5) < 0                   # under 0.80% is a UK loss
+    assert scorecard.trade_ret(VERDICT_ROWS[1]) == pytest.approx(4.0)                         # +20d wins over +5d
+    assert scorecard.trade_ret(VERDICT_ROWS[4]) is None
+    v = scorecard.verdict("COMMERCE", VERDICT_ROWS)
+    assert (v["engine"], v["alerts"], v["scored"], v["open"], v["scored_20d"], v["wins"]) == ("COMMERCE", 5, 4, 1, 2, 2)
+    assert v["hit_5d_pct"] == 50.0 and v["hit_20d_pct"] == 50.0      # raw +5d: 4/4 positive, net of friction 2/4
+    assert v["avg_win_pct"] == 2.1 and v["avg_loss_pct"] == -1.1     # (4.00 + 0.20) / 2, (-0.20 - 2.00) / 2
+    assert v["expectancy_pct"] == 0.5                                 # (-0.20 + 4.00 - 2.00 + 0.20) / 4
+    assert v["expectancy_pct"] == pytest.approx(0.5 * 2.1 + 0.5 * -1.1)  # = hit% x avg win + miss% x avg loss
+    assert scorecard.verdict("OPTIONS", [])["engine"] == "OPTIONS_SWEEP"
+
+
+def test_scoreboard_1000_gbp_per_alert_virtual_pnl():
+    v = scorecard.verdict("PEAD", VERDICT_ROWS)
+    assert v["pnl_gbp"] == pytest.approx(20.0)                        # £1,000 x (-0.20 + 4.00 - 2.00 + 0.20)%
+    one = scorecard.verdict("UK_RNS", [{"ticker": "ACME.L", "ret_5d_pct": "-4.20"}])
+    assert one["pnl_gbp"] == pytest.approx(-50.0)                     # £1,000 x (-4.20 - 0.80)% = -£50.00
+    assert scorecard.gbp(-50.0) == "-£50.00" and scorecard.gbp(1234.5) == "+£1,234.50"
+    assert scorecard.verdict("WIDENET", [])["pnl_gbp"] == 0
+
+
+def test_scoreboard_verdict_badges():
+    vb = scorecard.verdict_badge
+    assert vb(4, 9.0) == "TESTING"                       # < 5 scored: never judged, however good
+    assert vb(5, 0.51) == "PROVEN EDGE" and vb(40, 3.2) == "PROVEN EDGE"
+    assert vb(5, 0.5) == "TESTING" and vb(5, 0.0) == "TESTING"      # positive but not above +0.5%
+    assert vb(5, -0.01) == "NO EDGE" and vb(12, -2.4) == "NO EDGE"
+    assert vb(0, None) == "TESTING"
+    win = [{"ticker": f"W{i}", "ret_5d_pct": "2.30"} for i in range(5)]          # net +2.00 each
+    lose = [{"ticker": f"L{i}.L", "ret_5d_pct": "0.50"} for i in range(5)]       # net -0.30 each (UK friction)
+    assert scorecard.verdict("INSIDER", win)["verdict"] == "PROVEN EDGE"
+    assert scorecard.verdict("INSIDER", win[:4])["verdict"] == "TESTING"
+    assert scorecard.verdict("UK_RNS", lose)["verdict"] == "NO EDGE"             # raw +0.50% is a loss after costs
+    assert scorecard.verdict("UK_RNS", lose)["hit_5d_pct"] == 0.0
+
+
+def test_scoreboard_tops_the_summary_and_keeps_the_return_columns():
+    vs = [scorecard.verdict("COMMERCE", VERDICT_ROWS), scorecard.verdict("OPTIONS", [])]
+    md = scorecard.markdown([scorecard.summarize("COMMERCE", VERDICT_ROWS)], date(2026, 12, 20), vs)
+    assert md.index("## Scoreboard Verdict") < md.index("## Forward returns") < md.index("| Scanner | Alerts |")
+    assert "| COMMERCE | 5 | 4 / 1 | 50.0% | 50.0% | +2.10% | -1.10% | +0.50% | +£20.00 | **TESTING** |" in md
+    assert "| OPTIONS_SWEEP | 0 | 0 / 0 | — | — | — | — | — | +£0.00 | **TESTING** |" in md
+    assert "All engines: 2/4 winning trades, simulated P&L +£20.00." in md
+    # the forward-return columns the scorecard fills are unchanged
+    assert set(scorecard.SCORE_COLS) >= {"price_0d", "ret_1d_pct", "ret_5d_pct", "ret_10d_pct", "ret_20d_pct",
+                                         "max_gain_20d_pct"}
+
+
+def test_scorecard_run_writes_the_verdict_from_the_ledgers(tmp_path):
+    days = _sessions(date(2026, 11, 2), 30)
+    bars = {"AOUT": [(d, 10.0, 10.0 * 1.02 ** i, 9.9, 10.0 * 1.01 ** i) for i, d in enumerate(days)]}
+    store.append_ledger([{"date": "2026-11-02", "run_utc": "2026-11-02T14:00+00:00", "ticker": "AOUT",
+                          "type": PEAD_BREAKOUT, "alerted": True}], store.ledger_path(store.PEAD, tmp_path))
+    out = scorecard.run(now=datetime(2026, 12, 21, 23, 0, tzinfo=timezone.utc), data_dir=tmp_path,
+                        fetch=lambda t, s: bars)
+    v = {x["engine"]: x for x in out["verdicts"]}["PEAD"]
+    assert v["scored"] == 1 and v["wins"] == 1 and v["verdict"] == "TESTING"
+    assert v["pnl_gbp"] == pytest.approx(1000 * ((1.01 ** 20 - 1) * 100 - 0.30) / 100, abs=0.06)
+    md = (tmp_path / scorecard.SUMMARY).read_text(encoding="utf-8")
+    assert md.startswith("# 30-day paper ledger scorecard") and "## Scoreboard Verdict" in md and "| PEAD | 1 | 1 / 0 |" in md
+
+
+def test_daily_digest_carries_the_scoreboard_standings(tmp_path):
+    store.append_ledger([{"date": "2026-11-20", "run_utc": "2026-11-20T21:35+00:00", "ticker": "DECK",
+                          "type": INSIDER_CLUSTER, "alerted": True, "ret_5d_pct": 3.3, "ret_20d_pct": 6.3}],
+                        store.ledger_path(store.INSIDER, tmp_path), store.LEDGER_FIELDS + ["ret_5d_pct", "ret_20d_pct"])
+    store.append_ledger([{"date": "2026-11-21", "run_utc": "2026-11-21T07:10+00:00", "ticker": "ACME.L",
+                          "type": "UK_RNS_COMMERCIAL", "alerted": True, "ret_5d_pct": -1.2}],
+                        tmp_path / "uk_rns_ledger.csv", rns.LEDGER_FIELDS + ["ret_5d_pct"])
+    out = heartbeat.send_digest(dry_run=True, now=HB_NOW, data_dir=tmp_path)
+    lines = out["body"].splitlines()
+    assert lines[-2] == "Scoreboard W/scored: COM 0/0 INS 1/1 PEAD 0/0 RNS 0/1 OPT 0/0 8K 0/0 WN 0/0 CONF 0/0"
+    assert lines[-1] == "Sim £1,000/alert P&L: +£40.00 total | INS +£60.00 RNS -£20.00"
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_dashboard_scoreboard_matches_the_python_maths():
+    sets = {"COMMERCE": VERDICT_ROWS, "OPTIONS": [{"ticker": f"W{i}", "ret_5d_pct": "2.30"} for i in range(5)],
+            "UK_RNS": [{"ticker": f"L{i}.L", "ret_5d_pct": "0.50", "ret_20d_pct": "-3.1"} for i in range(6)],
+            "WIDENET": []}
+    js = _js("Object.fromEntries(Object.entries(D).map(([k, rows]) => [k, C.verdict(k, rows)]))", sets)
+    for k, rows in sets.items():
+        assert js[k] == scorecard.verdict(k, rows), k
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert "Scoreboard Verdict: right or wrong?" in html and "CAT.verdicts" in html
 
 
 if __name__ == "__main__":

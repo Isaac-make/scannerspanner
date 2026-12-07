@@ -30,8 +30,22 @@ midday run never scores a half-finished session. London `.L` quotes in pence (GB
 divided by 100 before scoring; entry and forward prices come from the same series, so returns
 are unit-free (paper_ledger.entry_price stays in the quote's own unit, see quote_currency).
 
-data/scorecard_summary.md: per scanner, alerts, rows scored at +5d, win rate (+5d return > 0%),
-average +5d / +10d / +20d return, best and worst ticker (longest horizon available).
+data/scorecard_summary.md opens with the Scoreboard Verdict (verdicts(), below), then per scanner:
+alerts, rows scored at +5d, win rate (+5d return > 0%), average +5d / +10d / +20d return, best and
+worst ticker (longest horizon available).
+
+Scoreboard Verdict, per engine (COMMERCE, INSIDER, UK_RNS, OPTIONS_SWEEP, PEAD, MATERIAL_8K, WIDENET,
+CONFLUENCE): "is it right or wrong?" without a real trade. Every ledger row is one virtual trade of
+£1,000 bought at the entry-session close (price_0d). A round-trip friction / spread buffer is taken
+off every return: 0.30% for US stocks, 0.80% for London `.L` stocks.
+  scored / open   scored = the +5d return is in; open = still waiting for it
+  hit +5d / +20d  % of rows with that horizon whose net (after friction) return is > 0
+  trade return    the net +20d return once in, else the net +5d return (one number per trade)
+  avg win / loss  mean trade return of the winners (> 0) / of the rest (<= 0)
+  expectancy      mean trade return per scored signal (= hit% x avg win + miss% x avg loss)
+  £1,000 P&L      sum over scored trades of £1,000 x trade return
+  verdict         TESTING while < 5 trades are scored; then PROVEN EDGE if expectancy > +0.50%,
+                  NO EDGE if expectancy < 0, and TESTING in between (positive but not yet +0.5%).
 --dry-run downloads and computes everything, prints the summary, and writes nothing.
 """
 from __future__ import annotations
@@ -58,6 +72,11 @@ WINDOW_END = date(2027, 1, 6)
 WINDOW_START = WINDOW_END - timedelta(days=30)
 SUMMARY = "scorecard_summary.md"
 CLOSE_UTC = {"US": dtime(21, 15), "UK": dtime(16, 45)}  # after the close in either DST state
+FRICTION_PCT = {"US": 0.30, "UK": 0.80}  # round-trip spread + costs taken off every virtual trade
+STAKE_GBP = 1000.0
+MIN_SCORED, EDGE_PCT = 5, 0.5
+PROVEN, TESTING, NO_EDGE = "PROVEN EDGE", "TESTING", "NO EDGE"
+ENGINE_NAME = {"OPTIONS": "OPTIONS_SWEEP"}  # scoreboard label of a LEDGERS name (others unchanged)
 
 
 def _f(x) -> Optional[float]:
@@ -175,13 +194,101 @@ def summarize(name: str, rows: list[dict]) -> dict:
             "best": ranked[-1] if ranked else None, "worst": ranked[0] if ranked else None}
 
 
-def markdown(lines: list[dict], today: date) -> str:
+def friction(ticker: str) -> float:
+    return FRICTION_PCT["UK" if is_uk(ticker or "") else "US"]
+
+
+def net_ret(row: dict, n: int) -> Optional[float]:
+    """Pure: the row's +n session return after the round-trip friction buffer (None until scored)."""
+    v = _f_any(row.get(f"ret_{n}d_pct"))
+    return None if v is None else v - friction(row.get("ticker") or "")
+
+
+def trade_ret(row: dict) -> Optional[float]:
+    """Pure: one virtual trade's net return: +20d once in, else +5d, else None (open)."""
+    v = net_ret(row, 20)
+    return v if v is not None else net_ret(row, 5)
+
+
+def verdict_badge(scored: int, expectancy: Optional[float]) -> str:
+    if scored < MIN_SCORED or expectancy is None:
+        return TESTING
+    if expectancy > EDGE_PCT:
+        return PROVEN
+    if expectancy < 0:
+        return NO_EDGE
+    return TESTING
+
+
+def verdict(name: str, rows: list[dict]) -> dict:
+    """Pure: one engine's Scoreboard Verdict line (see the module docstring)."""
+    rate = lambda xs: round(100 * sum(v > 0 for v in xs) / len(xs), 1) if xs else None
+    mean = lambda xs: round(sum(xs) / len(xs), 2) if xs else None
+    n5 = [v for v in (net_ret(r, 5) for r in rows) if v is not None]
+    n20 = [v for v in (net_ret(r, 20) for r in rows) if v is not None]
+    trades = [v for v in (trade_ret(r) for r in rows) if v is not None]
+    wins, losses = [v for v in trades if v > 0], [v for v in trades if v <= 0]
+    exp = mean(trades)
+    return {"engine": ENGINE_NAME.get(name, name), "alerts": len(rows), "scored": len(trades),
+            "open": len(rows) - len(trades), "scored_20d": len(n20), "wins": len(wins),
+            "hit_5d_pct": rate(n5), "hit_20d_pct": rate(n20), "avg_win_pct": mean(wins), "avg_loss_pct": mean(losses),
+            "expectancy_pct": exp, "pnl_gbp": round(sum(STAKE_GBP * v / 100 for v in trades), 2),
+            "verdict": verdict_badge(len(trades), exp)}
+
+
+def verdicts(data_dir=None) -> list[dict]:
+    """The Scoreboard Verdict for every engine, from the ledgers as committed (no network)."""
+    d = Path(data_dir or DATA_DIR)
+    return [verdict(name, csvlog.read(d / fname)[1]) for name, fname, _ in LEDGERS]
+
+
+def gbp(v: Optional[float]) -> str:
+    if v is None:
+        return "—"
+    return f"{'-' if v < 0 else '+'}£{abs(v):,.2f}"
+
+
+def verdict_markdown(vs: list[dict]) -> list[str]:
+    pct = lambda v: "—" if v is None else f"{v:+.2f}%"
+    rate = lambda v: "—" if v is None else f"{v:.1f}%"
+    total = sum(v["pnl_gbp"] for v in vs)
+    out = ["## Scoreboard Verdict", "",
+           f"Virtual £{STAKE_GBP:,.0f} per alert, bought at the entry-session close; returns net of a round-trip "
+           f"friction buffer of {FRICTION_PCT['US']:.2f}% (US) / {FRICTION_PCT['UK']:.2f}% (UK `.L`). Trade return = net "
+           f"+20d once in, else net +5d. Verdict: {PROVEN} = expectancy > +{EDGE_PCT:.2f}% with >= {MIN_SCORED} scored; "
+           f"{NO_EDGE} = negative expectancy with >= {MIN_SCORED} scored; otherwise {TESTING}.", "",
+           "| Engine | Alerts | Scored / Open | Hit +5d | Hit +20d | Avg win | Avg loss | Expectancy | £1,000/alert P&L | Verdict |",
+           "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+    for v in vs:
+        out.append(f"| {v['engine']} | {v['alerts']} | {v['scored']} / {v['open']} | {rate(v['hit_5d_pct'])} | "
+                   f"{rate(v['hit_20d_pct'])} | {pct(v['avg_win_pct'])} | {pct(v['avg_loss_pct'])} | "
+                   f"{pct(v['expectancy_pct'])} | {gbp(v['pnl_gbp'])} | **{v['verdict']}** |")
+    out += ["", f"All engines: {sum(v['wins'] for v in vs)}/{sum(v['scored'] for v in vs)} winning trades, "
+                f"simulated P&L {gbp(total)}.", ""]
+    return out
+
+
+def standings(vs: list[dict]) -> tuple[str, str]:
+    """Pure: the two Scoreboard Standings lines of the 22:45 UTC digest (wins/scored, £ P&L)."""
+    short = {"COMMERCE": "COM", "INSIDER": "INS", "UK_RNS": "RNS", "OPTIONS_SWEEP": "OPT", "PEAD": "PEAD",
+             "MATERIAL_8K": "8K", "WIDENET": "WN", "CONFLUENCE": "CONF"}
+    total = sum(v["pnl_gbp"] for v in vs)
+    a = "Scoreboard W/scored: " + " ".join(f"{short.get(v['engine'], v['engine'])} {v['wins']}/{v['scored']}" for v in vs)
+    b = (f"Sim £{STAKE_GBP:,.0f}/alert P&L: {gbp(total)} total | "
+         + " ".join(f"{short.get(v['engine'], v['engine'])} {gbp(v['pnl_gbp'])}" for v in vs if v["scored"])).rstrip(" |")
+    return a, b
+
+
+def markdown(lines: list[dict], today: date, vs: Optional[list[dict]] = None) -> str:
     pct = lambda v: "—" if v is None else f"{v:+.2f}%"
     who = lambda b: "—" if not b else f"{b[2]} {b[0]:+.2f}% ({b[1]}d)"
     day = min(max((today - WINDOW_START).days, 0), 30)
     out = ["# 30-day paper ledger scorecard", "",
            f"As of {today.isoformat()} · test window {WINDOW_START.isoformat()} → {WINDOW_END.isoformat()} "
-           f"(day {day} of 30)", "",
+           f"(day {day} of 30)", ""]
+    if vs:
+        out += verdict_markdown(vs) + ["## Forward returns", ""]
+    out += [
            "Return = close of the alert's entry session → close N trading sessions later "
            "(UK in GBP). Win = +5d return > 0%. Best / worst use the longest horizon each row has.", "",
            "| Scanner | Alerts | Scored +5d | Win rate | Avg +5d | Avg +10d | Avg +20d | Best | Worst |",
@@ -245,7 +352,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
     dates = [x for x in dates if x]
     tickers = sorted({r["ticker"] for _, _, _, rows in ledgers.values() for r in rows if r.get("ticker")})
     bars = fetch(tickers, min(dates) - timedelta(days=7)) if tickers and dates else {}
-    filled, changed_files, lines = 0, [], []
+    filled, changed_files, lines, vs = 0, [], [], []
     for name, (fname, col, header, rows) in ledgers.items():
         n = 0
         for r in rows:
@@ -255,16 +362,18 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
             n += len(cells)
         filled += n
         lines.append(summarize(name, rows))
+        vs.append(verdict(name, rows))
         if n and not dry_run:
             atomic_write_text(d / fname, csvlog.render(csvlog.union(header, SCORE_COLS), rows))
             changed_files.append(fname)
-    md = markdown(lines, now.date())
+    md = markdown(lines, now.date(), vs)
     sp = d / SUMMARY
     if not dry_run and (not sp.exists() or sp.read_text(encoding="utf-8") != md):
         atomic_write_text(sp, md)
         changed_files.append(SUMMARY)
     return {"run_utc": now.isoformat(timespec="minutes"), "dry_run": dry_run, "tickers": len(tickers),
-            "priced": len(bars), "cells_filled": filled, "written": changed_files, "summary": lines, "markdown": md}
+            "priced": len(bars), "cells_filled": filled, "written": changed_files, "summary": lines,
+            "verdicts": vs, "markdown": md}
 
 
 def report(out: dict) -> str:

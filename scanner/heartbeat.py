@@ -304,6 +304,12 @@ def digest(now: Optional[datetime] = None, data_dir=None, hb: Optional[dict] = N
               f"{near[0][0].get('detail', '')}"[:200]) if near else "Top near-miss: none recorded",
              f"Open ledger positions ({len(pos)}): "
              + ("; ".join(f"{p['ticker']} {p['engine']} {p['date']} {p['status']}" for p in pos[:8]) or "none")]
+    try:  # Scoreboard Standings: per engine wins / scored trades and simulated £1,000-per-alert P&L
+        from . import scorecard
+        lines += list(scorecard.standings(scorecard.verdicts(data_dir)))
+    except Exception as exc:
+        log.warning("[WARN] scoreboard standings unavailable: %s", type(exc).__name__)
+        lines.append("Scoreboard: unavailable")
     return title, "\n".join(lines)
 
 

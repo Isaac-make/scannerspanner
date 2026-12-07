@@ -533,7 +533,17 @@ const R = {
     const day = Catalysts.windowDay(new Date().toISOString());
     const named = CAT.scanners.filter(s => s.state);
     const who = b => b ? `<b>${esc(b[2])}</b> <span class="${pcls(b[0])}">${pct(b[0])}</span> <span class="hint">${b[1]}d</span>` : "—";
-    const score = `<div class="section-head"><h3>30-day paper ledger scorecard</h3><span class="hint">Day ${day} of 30 · window ends ${fdate(Catalysts.WINDOW_END)} · win = +5d return above 0%</span></div>
+    const gbp = v => v == null ? "—" : `<span class="${pcls(v)}">${v < 0 ? "-" : "+"}£${Math.abs(v).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
+    const rate = v => v == null ? "—" : `${v.toFixed(1)}%`;
+    const vb = { "PROVEN EDGE": "up", "NO EDGE": "down", "TESTING": "flat" };
+    const V = CAT.verdicts || [], vTotal = V.reduce((a, v) => a + v.pnl_gbp, 0);
+    const board = `<div class="section-head"><h3>Scoreboard Verdict: right or wrong?</h3><span class="hint">${V.reduce((a, v) => a + v.wins, 0)}/${V.reduce((a, v) => a + v.scored, 0)} winning virtual trades · simulated P&amp;L ${gbp(vTotal)}</span></div>
+      <div class="card"><div class="tscroll"><table><tr><th>Engine</th><th>Alerts</th><th>Scored / Open</th><th>Hit +5d</th><th>Hit +20d</th><th>Avg win</th><th>Avg loss</th><th>Expectancy</th><th>£1,000/alert P&amp;L</th><th>Verdict</th></tr>
+      ${V.map(v => `<tr><td><b>${esc(v.engine)}</b></td><td>${v.alerts}</td><td>${v.scored} / ${v.open}</td><td>${rate(v.hit_5d_pct)}</td><td>${rate(v.hit_20d_pct)}</td>
+        <td>${catRet(v.avg_win_pct)}</td><td>${catRet(v.avg_loss_pct)}</td><td>${catRet(v.expectancy_pct)}</td><td>${gbp(v.pnl_gbp)}</td>
+        <td><span class="badge ${vb[v.verdict] || "flat"}">${esc(v.verdict)}</span></td></tr>`).join("")}</table></div>
+      <p class="hint" style="margin:10px 0 0">A virtual £${Catalysts.STAKE_GBP.toLocaleString("en-GB")} per alert, bought at the entry-session close. Returns are net of a round-trip friction buffer (${Catalysts.FRICTION_PCT.US.toFixed(2)}% US, ${Catalysts.FRICTION_PCT.UK.toFixed(2)}% UK .L); a trade's return is its net +20d once in, else net +5d. PROVEN EDGE = expectancy above +0.50% with at least 5 scored trades; NO EDGE = negative expectancy with at least 5; otherwise TESTING. No real trades are placed.</p></div>`;
+    const score = board + `<div class="section-head"><h3>30-day paper ledger scorecard</h3><span class="hint">Day ${day} of 30 · window ends ${fdate(Catalysts.WINDOW_END)} · win = +5d return above 0%</span></div>
       <div class="card"><div class="tscroll"><table><tr><th>Scanner</th><th>Alerts</th><th>Scored +5d</th><th>Win rate</th><th>Avg +5d</th><th>Avg +10d</th><th>Avg +20d</th><th>Best</th><th>Worst</th></tr>
       ${CAT.summary.map((x, i) => `<tr><td><b>${esc(CAT.scanners[i].name)}</b></td><td>${x.alerts}</td><td>${x.scored_5d}</td>
         <td>${x.win_rate_pct == null ? "—" : `${x.win_rate_pct.toFixed(1)}%`}</td><td>${catRet(x.avg_5d)}</td><td>${catRet(x.avg_10d)}</td><td>${catRet(x.avg_20d)}</td>
