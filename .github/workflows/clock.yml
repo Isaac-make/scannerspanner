@@ -1,9 +1,10 @@
 name: Clock
 
-# Master router. GitHub's own `schedule:` triggers run late or not at all at busy times (Monday
-# 2026-12-07: the 06:00, 07:05, 11:00 and 11:30 UTC runs never started), so an outside pinger
-# dispatches this workflow every 15 minutes and it starts whichever scanners are due in the
-# current 15-minute UTC slot (a ping at 06:00-06:14 is the 06:00 slot).
+# Master router and the only thing that starts the scanners. GitHub's own `schedule:` triggers ran
+# late or not at all at busy times (Monday 2026-12-07: the 06:00, 07:05, 11:00 and 11:30 UTC runs
+# never started), so they were removed from every scanner workflow. cron-job.org dispatches this
+# workflow every 15 minutes and it starts whichever scanners are due in the current 15-minute UTC
+# slot (a ping at 06:00-06:14 is the 06:00 slot).
 #
 # No workflow is started twice for one slot: before dispatching, it asks the Actions API whether
 # that workflow already has a workflow_dispatch run created since the slot began, and skips it if
@@ -57,13 +58,13 @@ jobs:
               ("06:00", WEEKDAYS, FAST, {"mode": "prepare-reporters", **LIVE}),
               ("07:00", WEEKDAYS, RNS, LIVE),                                  # the 07:05 pre-open check
               ("11:00", DAILY, SCAN, LIVE),
-              ("11:30", WEEKDAYS, FAST, {**EARNINGS, "duration_minutes": "120"}),
+              ("11:30", WEEKDAYS, FAST, {**EARNINGS, "duration_minutes": "120", "until_utc": "13:30"}),
               ("12:30", WEEKDAYS, RNS, LIVE),
-              ("14:00", WEEKDAYS, FAST, {**INSIDERS, "duration_minutes": "255"}),
+              ("14:00", WEEKDAYS, FAST, {**INSIDERS, "duration_minutes": "255", "until_utc": "18:15"}),
               ("18:00", DAILY, SCAN, LIVE),
-              ("18:15", WEEKDAYS, FAST, {**INSIDERS, "duration_minutes": "255"}),
+              ("18:15", WEEKDAYS, FAST, {**INSIDERS, "duration_minutes": "255", "until_utc": "22:30"}),
               ("19:45", WEEKDAYS, "options-watch.yml", LIVE),
-              ("21:00", WEEKDAYS, FAST, {**EARNINGS, "duration_minutes": "75"}),
+              ("21:00", WEEKDAYS, FAST, {**EARNINGS, "duration_minutes": "75", "until_utc": "22:15"}),
               ("21:30", WEEKDAYS, "catalyst-scan.yml", LIVE),
               ("22:45", WEEKDAYS, "scorecard.yml", LIVE),
           ]

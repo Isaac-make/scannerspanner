@@ -3,9 +3,10 @@ name: Catalyst scan
 # Fundamental Catalyst Scanner (PEAD breakouts + clustered insider buying). Standalone from the
 # commerce scan: own command, own files (data/insider_state.json + data/insider_ledger.csv,
 # data/pead_state.json + data/pead_ledger.csv).
+# Started only by clock.yml (pinged every 15 min by cron-job.org), never by a `schedule:`
+# trigger, so a delayed GitHub cron can't start a second run of the same slot:
+#   21:30 UTC Mon-Fri: after the US close, daily bars and Form 4s are in
 on:
-  schedule:
-    - cron: "30 21 * * 1-5"   # 21:30 UTC Mon-Fri: after the US close, daily bars and Form 4s are in
   workflow_dispatch:
     inputs:
       dry_run:

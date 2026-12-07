@@ -1,9 +1,10 @@
 name: Options watch
 
 # US unusual call option volume & skew checker (scanner/catalysts/options_flow.py): OPTIONS_SWEEP -> data/options_state.json, data/options_ledger.csv.
+# Started only by clock.yml (pinged every 15 min by cron-job.org), never by a `schedule:`
+# trigger, so a delayed GitHub cron can't start a second run of the same slot:
+#   19:45 UTC Mon-Fri: 15 min before the US close (EST); in EDT the close is 20:00 UTC, so 15 min after
 on:
-  schedule:
-    - cron: "45 19 * * 1-5"   # 19:45 UTC Mon-Fri: 15 min before the US close (EST); in EDT the close is 20:00 UTC, so 15 min after
   workflow_dispatch:
     inputs:
       dry_run:

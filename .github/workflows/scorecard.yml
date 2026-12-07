@@ -2,9 +2,10 @@ name: Scorecard
 
 # 30-day paper ledger scorecard (scanner/scorecard.py): forward returns (+1/+5/+10/+20 sessions,
 # max gain over 20) filled into the six paper ledgers, and data/scorecard_summary.md.
+# Started only by clock.yml (pinged every 15 min by cron-job.org), never by a `schedule:`
+# trigger, so a delayed GitHub cron can't start a second run of the same slot:
+#   22:45 UTC Mon-Fri: after the US close (and after the 22:30 insider loop)
 on:
-  schedule:
-    - cron: "45 22 * * 1-5"   # 22:45 UTC Mon-Fri: after the US close (and after the 22:30 insider loop)
   workflow_dispatch:
     inputs:
       dry_run:

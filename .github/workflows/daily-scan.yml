@@ -1,9 +1,10 @@
 name: Daily scan
 
+# Started only by clock.yml (pinged every 15 min by cron-job.org), never by a `schedule:`
+# trigger, so a delayed GitHub cron can't start a second run of the same slot:
+#   11:00 UTC daily (~6-7am New York): earnings-morning alerts land pre-market
+#   18:00 UTC daily (~1-2pm New York, after the London close): second full pass
 on:
-  schedule:
-    - cron: "0 11 * * *"   # 11:00 UTC (~6-7am New York): earnings-morning alerts land pre-market
-    - cron: "0 18 * * *"   # 18:00 UTC (~1-2pm New York, after the London close): second full pass
   workflow_dispatch:
     inputs:
       dry_run:

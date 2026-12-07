@@ -800,7 +800,9 @@ def test_partial_degradation_is_not_fatal(monkeypatch):
 # ================================================================ workflow / dependencies
 def test_workflow_schedule_permissions_and_skip_ci():
     wf = open(".github/workflows/daily-scan.yml", encoding="utf-8").read()
-    assert 'cron: "0 11 * * *"' in wf and "contents: write" in wf and "[skip ci]" in wf
+    clock = open(".github/workflows/clock.yml", encoding="utf-8").read()
+    assert 'cron:' not in wf and '("11:00", DAILY, SCAN, LIVE)' in clock   # 11:00 UTC, started by clock.yml
+    assert "contents: write" in wf and "[skip ci]" in wf
     action = open(".github/actions/commit-data/action.yml", encoding="utf-8").read()
     assert "git add data" in action  # state.json and paper_ledger.csv live in data/
 

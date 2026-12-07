@@ -3,13 +3,15 @@ name: Fast catalyst watch
 # Warm-loop intraday watcher (scanner/catalysts/fast_watch.py): SEC filing -> urgent ntfy push
 # in seconds. Pushes fire inside the loop, before any state write or git commit; the state file
 # is committed once at the end of a job, and only if it changed.
+# Started only by clock.yml (pinged every 15 min by cron-job.org), never by a `schedule:`
+# trigger, so a delayed GitHub cron can't start a second run of the same slot:
+#   06:00 UTC Mon-Fri  prepare-reporters: today's earnings shortlist
+#   11:30 UTC Mon-Fri  watch-earnings, pre-market window: 120 min, until 13:30 UTC
+#   21:00 UTC Mon-Fri  watch-earnings, after-close window: 75 min, until 22:15 UTC
+#   14:00 UTC Mon-Fri  watch-insiders, part 1: 255 min, until 18:15 UTC
+#   18:15 UTC Mon-Fri  watch-insiders, part 2: 255 min, until 22:30 UTC (a GitHub-hosted job is capped at 6 h)
+# clock.yml passes each window as duration_minutes + until_utc, with max_iterations=0 (stay warm).
 on:
-  schedule:
-    - cron: "0 6 * * 1-5"     # prepare-reporters: today's earnings shortlist
-    - cron: "30 11 * * 1-5"   # watch-earnings, pre-market window: 11:30-13:30 UTC (120 min)
-    - cron: "0 21 * * 1-5"    # watch-earnings, after-close window: 21:00-22:15 UTC (75 min)
-    - cron: "0 14 * * 1-5"    # watch-insiders, part 1: 14:00-18:15 UTC
-    - cron: "15 18 * * 1-5"   # watch-insiders, part 2: 18:15-22:30 UTC (a GitHub-hosted job is capped at 6 h)
   workflow_dispatch:
     inputs:
       mode:
@@ -29,6 +31,10 @@ on:
         description: Polls before stopping (watch-* only; 1 = quick smoke test, 0 = stay warm for duration_minutes)
         type: string
         default: "1"
+      until_utc:
+        description: Hard stop at HH:MM UTC today (watch-* only)
+        type: string
+        default: "23:59"
 
 permissions:
   contents: write
@@ -41,12 +47,12 @@ env:
   NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
   WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
   DRY: ${{ inputs.dry_run }}
-  # manual runs default to one poll (smoke test); scheduled runs leave this empty and stay warm
-  ITER: ${{ github.event_name == 'workflow_dispatch' && inputs.max_iterations || '' }}
+  # one poll by default (smoke test); clock.yml passes 0 so the loop stays warm for the window
+  ITER: ${{ inputs.max_iterations }}
 
 jobs:
   prepare-reporters:
-    if: github.event.schedule == '0 6 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'prepare-reporters')
+    if: inputs.mode == 'prepare-reporters'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency: { group: scanner-fast-watch-reporters, cancel-in-progress: false }
@@ -67,13 +73,13 @@ jobs:
           message: "reporters: ${{ github.run_id }} [skip ci]"
 
   watch-earnings:
-    if: github.event.schedule == '30 11 * * 1-5' || github.event.schedule == '0 21 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'watch-earnings')
+    if: inputs.mode == 'watch-earnings'
     runs-on: ubuntu-latest
     timeout-minutes: 135
     concurrency: { group: scanner-fast-watch-earnings, cancel-in-progress: false }
     env:
-      DURATION: ${{ github.event_name == 'workflow_dispatch' && inputs.duration_minutes || (github.event.schedule == '0 21 * * 1-5' && '75' || '120') }}
-      UNTIL: ${{ github.event_name == 'workflow_dispatch' && '23:59' || (github.event.schedule == '0 21 * * 1-5' && '22:15' || '13:30') }}
+      DURATION: ${{ inputs.duration_minutes }}
+      UNTIL: ${{ inputs.until_utc || '23:59' }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
@@ -126,13 +132,13 @@ jobs:
           message: "earnings watch: ${{ github.run_id }} [skip ci]"
 
   watch-insiders:
-    if: github.event.schedule == '0 14 * * 1-5' || github.event.schedule == '15 18 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'watch-insiders')
+    if: inputs.mode == 'watch-insiders'
     runs-on: ubuntu-latest
     timeout-minutes: 280
     concurrency: { group: scanner-fast-watch-insiders, cancel-in-progress: false }
     env:
-      DURATION: ${{ github.event_name == 'workflow_dispatch' && inputs.duration_minutes || '255' }}
-      UNTIL: ${{ github.event_name == 'workflow_dispatch' && '23:59' || (github.event.schedule == '0 14 * * 1-5' && '18:15' || '22:30') }}
+      DURATION: ${{ inputs.duration_minutes }}
+      UNTIL: ${{ inputs.until_utc || '23:59' }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }

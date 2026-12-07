@@ -294,7 +294,8 @@ def test_newest_run_with_a_commerce_ladder_is_shown(data_dir):
 def test_daily_workflow_rebuilds_and_checks_the_dashboard_at_11_utc():
     wf = yaml.safe_load((ROOT / ".github/workflows/daily-scan.yml").read_text(encoding="utf-8"))
     on = wf.get("on") or wf.get(True)  # PyYAML reads the `on:` key as True
-    assert on["schedule"][0]["cron"] == "0 11 * * *"
+    assert list(on) == ["workflow_dispatch"]                 # started by clock.yml, see below
+    assert ("11:00", "daily-scan.yml") in {(at, wf_) for at, _, wf_, _ in _clock()["ROUTES"]}
     assert wf["permissions"]["contents"] == "write"
     steps = wf["jobs"]["scan"]["steps"]
     runs = [s.get("run", "") for s in steps]
@@ -326,20 +327,15 @@ def test_page_shows_commerce_source_table_and_only_a_line_for_marker_sources():
 
 
 def test_no_workflow_runs_a_separate_legacy_marker_scan():
-    """daily-scan.yml runs the one combined scan command once; the only other scheduled workflow is
-    the standalone catalyst scanner (`scanner catalysts`) and the intraday catalyst watcher."""
-    scheduled = []
-    for f in sorted((ROOT / ".github/workflows").glob("*.yml")):
-        wf = yaml.safe_load(f.read_text(encoding="utf-8"))
-        on = wf.get("on") or wf.get(True) or {}
-        if isinstance(on, dict) and "schedule" in on:
-            scheduled.append(f.name)
-    assert scheduled == ["catalyst-scan.yml", "daily-scan.yml", "fast-catalyst-watch.yml", "options-watch.yml",
-                         "scorecard.yml", "uk-rns-watch.yml"]
-    rns = yaml.safe_load((ROOT / ".github/workflows/uk-rns-watch.yml").read_text(encoding="utf-8"))
-    assert [c["cron"] for c in rns[True]["schedule"]] == ["5 7 * * 1-5", "30 12 * * 1-5"]   # pre-open + midday
+    """daily-scan.yml runs the one combined scan command once; the other routed workflows are the
+    standalone catalyst scanners and the intraday catalyst watcher (all started by clock.yml)."""
+    routed = sorted({wf for _, _, wf, _ in _clock()["ROUTES"]})
+    assert routed == ["catalyst-scan.yml", "daily-scan.yml", "fast-catalyst-watch.yml", "options-watch.yml",
+                      "scorecard.yml", "uk-rns-watch.yml"]
+    times = lambda name: [at for at, _, wf, _ in _clock()["ROUTES"] if wf == name]
+    assert times("uk-rns-watch.yml") == ["07:00", "12:30"]   # pre-open + midday
+    assert times("scorecard.yml") == ["22:45"]
     sc = yaml.safe_load((ROOT / ".github/workflows/scorecard.yml").read_text(encoding="utf-8"))
-    assert [c["cron"] for c in sc[True]["schedule"]] == ["45 22 * * 1-5"]
     assert sc["concurrency"] == {"group": "scanner-scorecard", "cancel-in-progress": False}
     steps = sc["jobs"]["scorecard"]["steps"]
     assert [s["run"].split("\n")[0] for s in steps if "python -m scanner" in s.get("run", "")] == ["set -- scorecard"]
@@ -397,9 +393,8 @@ def test_write_markers_names_run_files_by_time_so_two_runs_a_day_both_survive(mo
 
 
 def test_workflow_runs_twice_daily():
-    wf = yaml.safe_load((ROOT / ".github/workflows/daily-scan.yml").read_text(encoding="utf-8"))
-    on = wf.get("on") or wf.get(True)
-    assert [s["cron"] for s in on["schedule"]] == ["0 11 * * *", "0 18 * * *"]
+    daily = [(at, days) for at, days, wf, _ in _clock()["ROUTES"] if wf == "daily-scan.yml"]
+    assert daily == [("11:00", tuple(range(7))), ("18:00", tuple(range(7)))]
 
 
 # ---------------------------------------------------------------- clock.yml master router
@@ -434,10 +429,14 @@ CLOCK_SPEC = [
     ("12:30", WD, "uk-rns-watch.yml", LIVE),
     ("11:00", ALL, "daily-scan.yml", LIVE),
     ("18:00", ALL, "daily-scan.yml", LIVE),
-    ("11:30", WD, "fast-catalyst-watch.yml", {"mode": "watch-earnings", "duration_minutes": "120", "max_iterations": "0", **LIVE}),
-    ("21:00", WD, "fast-catalyst-watch.yml", {"mode": "watch-earnings", "duration_minutes": "75", "max_iterations": "0", **LIVE}),
-    ("14:00", WD, "fast-catalyst-watch.yml", {"mode": "watch-insiders", "duration_minutes": "255", "max_iterations": "0", **LIVE}),
-    ("18:15", WD, "fast-catalyst-watch.yml", {"mode": "watch-insiders", "duration_minutes": "255", "max_iterations": "0", **LIVE}),
+    ("11:30", WD, "fast-catalyst-watch.yml",
+     {"mode": "watch-earnings", "duration_minutes": "120", "until_utc": "13:30", "max_iterations": "0", **LIVE}),
+    ("21:00", WD, "fast-catalyst-watch.yml",
+     {"mode": "watch-earnings", "duration_minutes": "75", "until_utc": "22:15", "max_iterations": "0", **LIVE}),
+    ("14:00", WD, "fast-catalyst-watch.yml",
+     {"mode": "watch-insiders", "duration_minutes": "255", "until_utc": "18:15", "max_iterations": "0", **LIVE}),
+    ("18:15", WD, "fast-catalyst-watch.yml",
+     {"mode": "watch-insiders", "duration_minutes": "255", "until_utc": "22:30", "max_iterations": "0", **LIVE}),
     ("19:45", WD, "options-watch.yml", LIVE),
     ("21:30", WD, "catalyst-scan.yml", LIVE),
     ("22:45", WD, "scorecard.yml", LIVE),
@@ -522,7 +521,7 @@ def test_clock_passes_watch_windows_and_does_nothing_off_slot_or_dry(monkeypatch
     _, runs, _ = _run_clock(monkeypatch, "2026-12-08T14:00")  # Tuesday insider loop, part 1
     assert runs == [("workflow", "run", "fast-catalyst-watch.yml", "-R", "owner/repo", "--ref", "main",
                      "-f", "mode=watch-insiders", "-f", "max_iterations=0", "-f", "dry_run=false",
-                     "-f", "duration_minutes=255")]
+                     "-f", "duration_minutes=255", "-f", "until_utc=18:15")]
     assert _run_clock(monkeypatch, "2026-12-08T14:15")[1] == []        # nothing due at 14:15
     assert _run_clock(monkeypatch, "2026-12-12T21:30")[1] == []        # Saturday: weekday-only route
     assert _run_clock(monkeypatch, "2026-12-12T11:00")[1] != []        # but the daily scan runs
@@ -533,3 +532,40 @@ def test_clock_passes_watch_windows_and_does_nothing_off_slot_or_dry(monkeypatch
 def test_clock_exits_nonzero_when_a_dispatch_fails(monkeypatch):
     code, runs, _ = _run_clock(monkeypatch, "2026-12-07T22:45", fail={"scorecard.yml"})
     assert code == 1 and len(runs) == 1
+
+
+def test_clock_is_the_sole_dispatcher():
+    """No workflow has a `schedule:` trigger, so a delayed GitHub cron can never double-fire a slot:
+    every scanner is started by clock.yml, and nothing else in the repo starts a workflow."""
+    names = sorted(f.name for f in WF_DIR.glob("*.yml"))
+    routed = {wf for _, _, wf, _ in _clock()["ROUTES"]}
+    for name in names:
+        text = (WF_DIR / name).read_text(encoding="utf-8")
+        wf = yaml.safe_load(text)
+        on = wf.get("on", wf.get(True))
+        triggers = set(on) if isinstance(on, dict) else {on} if isinstance(on, str) else set(on)
+        assert "schedule" not in triggers, name
+        assert "cron:" not in text, name
+        if name in routed:
+            assert triggers == {"workflow_dispatch"}, name    # dispatch only: clock.yml or a person
+        if name != "clock.yml":
+            assert "gh workflow run" not in text and "/dispatches" not in text, name
+    assert routed == {"daily-scan.yml", "uk-rns-watch.yml", "options-watch.yml", "catalyst-scan.yml",
+                      "fast-catalyst-watch.yml", "scorecard.yml"}
+
+
+def test_fast_watch_jobs_follow_the_mode_and_window_the_clock_passes():
+    fast = yaml.safe_load((WF_DIR / "fast-catalyst-watch.yml").read_text(encoding="utf-8"))
+    text = (WF_DIR / "fast-catalyst-watch.yml").read_text(encoding="utf-8")
+    assert "github.event.schedule" not in text and "event_name" not in text
+    assert {j: v["if"] for j, v in fast["jobs"].items()} == {
+        "prepare-reporters": "inputs.mode == 'prepare-reporters'", "watch-earnings": "inputs.mode == 'watch-earnings'",
+        "watch-insiders": "inputs.mode == 'watch-insiders'"}
+    for job in ("watch-earnings", "watch-insiders"):
+        env = fast["jobs"][job]["env"]
+        assert env == {"DURATION": "${{ inputs.duration_minutes }}", "UNTIL": "${{ inputs.until_utc || '23:59' }}"}
+        loop = next(s["run"] for s in fast["jobs"][job]["steps"] if s.get("name", "").startswith("Warm loop"))
+        assert '--duration-minutes "$DURATION"' in loop and '--until-utc "$UNTIL"' in loop
+        assert '[ "$ITER" != "0" ]' in loop                   # 0 = stay warm, no --max-iterations
+    assert fast["env"]["ITER"] == "${{ inputs.max_iterations }}"
+    assert fast[True]["workflow_dispatch"]["inputs"]["until_utc"]["default"] == "23:59"
