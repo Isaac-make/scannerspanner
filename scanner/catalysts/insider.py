@@ -242,4 +242,7 @@ def check(company: dict, today: date, cfg: Optional[dict] = None, get: Callable 
         out["single_large"] = single_large(t, buys, today, c)
     if filings and failed == len(filings):
         return {**out, "status": DATA_MISSING, "reason": f"all {failed} Form 4 documents unreadable"}
+    if failed:
+        log.warning("[WARN] %s: %d of %d Form 4 documents unreadable; verdict uses the rest", t, failed, len(filings))
+        out["reason"] = f"{out.get('reason') or ''} ({failed}/{len(filings)} Form 4s unreadable)".strip()
     return out

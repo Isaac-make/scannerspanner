@@ -276,9 +276,65 @@ def budget(monkeypatch, tmp_path):
     fake = TrendsHTTP()
     monkeypatch.setattr(serpapi.http, "get", fake)
     monkeypatch.setattr(serpapi, "cap_for", lambda now=None, cfg=None: (3, "test run"))  # clock-independent
+    # the persisted per-day / per-slot caps have their own tests below; here only the run cap binds
+    monkeypatch.setattr(serpapi, "slot_of", lambda now=None, cfg=None: ("2026-12-07", "*", 99))
+    monkeypatch.setattr(serpapi, "day_cap", lambda cfg=None: 99)
     serpapi.reset_run()
     yield path, fake
     serpapi.reset_run()
+
+
+@pytest.mark.parametrize("hour, slot, cap", [(6, "11", 1), (11, "11", 1), (17, "11", 1), (18, "18", 2), (23, "18", 2)])
+def test_serpapi_slot_follows_the_run_caps_table(hour, slot, cap):
+    cfg = {"run_caps_utc": {11: 1, 18: 2}}
+    assert serpapi.slot_of(datetime(2026, 12, 7, hour, 5, tzinfo=timezone.utc), cfg) == ("2026-12-07", slot, cap)
+    assert serpapi.day_cap(cfg) == 3 and serpapi.day_cap({**cfg, "max_calls_per_day": 2}) == 2
+
+
+def test_serpapi_daily_and_slot_caps_hold_across_processes(monkeypatch, tmp_path):
+    """3 credits a UTC day whatever runs: a second process in a spent slot (manual lookup, backtest,
+    re-dispatched scan) gets nothing, and the 18:00 slot cannot exceed its own 2."""
+    path = tmp_path / "state.json"
+    monkeypatch.setattr(serpapi, "STATE_PATH", path)
+    monkeypatch.setenv("SERPAPI_KEY", "test-key")
+    monkeypatch.setattr(serpapi, "_cfg", lambda: {"run_caps_utc": {11: 1, 18: 2}, "max_calls_per_month": 100})
+    calls = []
+    monkeypatch.setattr(serpapi.http, "get", lambda url, params=None, timeout=None: calls.append(1) or
+                        type("R", (), {"json": lambda self: {"ok": True}})())
+
+    def process(hour, tries):
+        serpapi.reset_run(datetime(2026, 12, 7, hour, 2, tzinfo=timezone.utc))
+        serpapi.set_priority(True)
+        return sum(serpapi.search({"q": "x"}, "t") is not None for _ in range(tries))
+    try:
+        assert process(11, 5) == 1                 # 11:00 scan: 1
+        assert process(11, 5) == 0                 # manual lookup in the same slot: nothing left
+        assert process(18, 5) == 2                 # 18:00 scan: 2
+        assert process(20, 5) == 0                 # backtest at 20:00 (18:00 slot): nothing left
+        assert "slot's cap of 2" in serpapi.why_not()
+        assert process(1, 5) == 0                  # before 11:00 on the same day: the 11 slot is spent too
+        assert len(calls) == 3
+        u = json.loads(path.read_text())["serpapi"]
+        assert u["calls"] == 3 and u["days"] == {"2026-12-07": {"11": 1, "18": 2}}
+        serpapi.reset_run(datetime(2026, 12, 8, 11, 0, tzinfo=timezone.utc))
+        serpapi.set_priority(True)
+        assert serpapi.search({"q": "x"}, "t") is not None     # a new UTC day has its own 3
+    finally:
+        serpapi.reset_run()
+
+
+def test_serpapi_error_body_is_a_failure_not_zero_results(monkeypatch, tmp_path, caplog):
+    monkeypatch.setattr(serpapi, "STATE_PATH", tmp_path / "state.json")
+    monkeypatch.setenv("SERPAPI_KEY", "test-key")
+    monkeypatch.setattr(serpapi, "_cfg", lambda: {"run_caps_utc": {11: 1, 18: 2}, "max_calls_per_month": 100})
+    monkeypatch.setattr(serpapi.http, "get", lambda url, params=None, timeout=None:
+                        type("R", (), {"json": lambda self: {"error": "Your account has run out of searches."}})())
+    serpapi.reset_run(datetime(2026, 12, 7, 18, 1, tzinfo=timezone.utc))
+    serpapi.set_priority(True)
+    try:
+        assert serpapi.search({"q": "x"}, "t") is None and "[WARN] SerpApi t returned an error body" in caplog.text
+    finally:
+        serpapi.reset_run()
 
 
 def test_layer_b_spends_at_most_3_calls_per_run_with_correct_geo(budget):

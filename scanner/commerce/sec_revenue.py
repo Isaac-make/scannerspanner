@@ -75,7 +75,7 @@ def fetch_facts(cik: int | str) -> Optional[dict]:
     try:
         return http.get(facts_url(cik), headers=headers(), timeout=20).json()
     except Exception as exc:
-        log.info("SEC companyfacts failed for CIK %s: %s", cik, str(exc)[:100])
+        log.warning("[WARN] SEC companyfacts failed for CIK %s: %s", cik, str(exc)[:100])
         return None
 
 
@@ -150,7 +150,7 @@ def trailing_revenue(company: dict, today: date, max_age_days: int = 548,
         try:
             cik = cik_fn().get(t)
         except Exception as exc:
-            log.info("SEC ticker map failed: %s", str(exc)[:100])
+            log.warning("[WARN] SEC ticker map failed: %s", str(exc)[:100])
             cik = None
         if cik:
             got = from_facts(facts_fn(cik), today, max_age_days)

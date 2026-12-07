@@ -152,6 +152,10 @@ def check(company: dict, now: datetime, cfg: Optional[dict] = None, fetch: Calla
         return {"ticker": t, "type": PEAD_BREAKOUT, "status": DATA_MISSING, "reason": f"yfinance timeout {timeout:.0f}s", "gates": {}}
     except Exception as exc:
         return {"ticker": t, "type": PEAD_BREAKOUT, "status": DATA_MISSING, "reason": f"yfinance error: {type(exc).__name__}", "gates": {}}
+    if not reports:
+        log.warning("[WARN] PEAD %s: yfinance returned no earnings dates (throttled or none listed)", t)
+        return {"ticker": t, "type": PEAD_BREAKOUT, "status": DATA_MISSING,
+                "reason": "yfinance returned no earnings dates", "gates": {}}
     try:
         return evaluate(t, reports, bars, now, cfg)
     except Exception as exc:  # belt and braces

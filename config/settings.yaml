@@ -53,7 +53,9 @@ serpapi:   # SERPAPI_KEY credits (free plan: 100 searches/month)
   run_caps_utc:                 # cap by the run's scheduled hour (UTC), shared by Trends + marker queries
     11: 1                       # 11:00 run: 1 credit
     18: 2                       # 18:00 run: 2 credits -> 3/day, <= 93 in a 31-day month
-  max_calls_per_month: 100      # hard stop, tracked in data/cache/serpapi_usage.json
+  max_calls_per_day: 3          # every process together (scan, lookup, backtest), per UTC day; each
+                                # slot's own cap is persisted too, so a re-run cannot add credits
+  max_calls_per_month: 100      # hard stop, tracked under "serpapi" in data/state.json
   # Credits go only to candidates that already passed ownership, market cap, earnings window,
   # fundamental health and Wall Street silence, and only where a free source fell short.
 

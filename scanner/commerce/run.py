@@ -284,7 +284,8 @@ def scan(companies: list[dict], deadline: float, dry_run: bool = False, deps: Op
             st["serpapi"] = on_disk
         state.save(st, sp)
         lp = ledger_paths or (ledger.CSV_PATH, ledger.JSONL_PATH)
-        rows = ledger.append([ledger_hit(r) for r in alerts], today, settings()["markers"]["ledger_cooldown_days"],
+        at = now.astimezone(timezone.utc).isoformat(timespec="minutes")
+        rows = ledger.append([{**ledger_hit(r), "alert_utc": at} for r in alerts], today, settings()["markers"]["ledger_cooldown_days"],
                              {r["ticker"] for r in alerts}, lp[0], lp[1])
     return {"records": records, "watch": watch, "alerts": alerts, "ledger_rows": rows, "pruned": pruned,
             "sources_ok": sum(r.get("sources_ok", 0) for r in records), "fx": fx,

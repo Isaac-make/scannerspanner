@@ -92,7 +92,10 @@ def _csv(path: Path) -> list[dict]:
 def _json(path: Path) -> dict:
     try:
         return json.loads(path.read_text(encoding="utf-8")) or {}
-    except (OSError, ValueError):
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        log.error("[ERROR] %s unreadable (%s): treated as empty", path.name, type(exc).__name__)
         return {}
 
 

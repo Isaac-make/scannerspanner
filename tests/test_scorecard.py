@@ -62,11 +62,29 @@ def test_filled_cells_are_never_overwritten():
     assert cells["ret_5d_pct"] == round((10.5 / 9.0 - 1) * 100, 2)     # later horizons use the stored entry
 
 
-def test_commerce_rows_use_their_logged_entry_price_when_the_unit_matches():
-    row = {"entry_date": "2026-11-02", "ticker": "AAA", "entry_price": "9.80"}
-    assert scorecard.score_row(row, "entry_date", B, "entry_price")["price_0d"] == 9.8
-    pence = {"entry_date": "2026-11-02", "ticker": "AAA.L", "entry_price": "1000"}     # 100x the GBP quote
-    assert scorecard.score_row(pence, "entry_date", B, "entry_price")["price_0d"] == 10.0
+def test_logged_prices_are_never_the_entry_only_the_next_close_after_the_alert():
+    row = {"entry_date": "2026-11-02", "ticker": "AAA", "entry_price": "9.80", "alert_utc": "2026-11-02T11:00+00:00"}
+    assert scorecard.score_row(row, "entry_date", B)["price_0d"] == 10.0      # Monday's close (21:00 UTC), not 9.80
+    pence = {"entry_date": "2026-11-02", "ticker": "AAA.L", "entry_price": "1000", "alert_utc": "2026-11-02T11:00+00:00"}
+    assert scorecard.score_row(pence, "entry_date", B)["price_0d"] == 10.0    # pence entry_price ignored: no 100x
+
+
+@pytest.mark.parametrize("ticker, at, entry", [
+    ("AAA", "2026-11-02T21:30+00:00", 10.1),     # catalyst scan after the US close (16:00 ET = 21:00 UTC) -> next session
+    ("AAA", "2026-11-02T20:59+00:00", 10.0),     # one minute before the close -> that close is still tradeable
+    ("AAA.L", "2026-11-02T18:00+00:00", 10.1),   # 18:00 UTC scan is after London's 16:30 close -> next session
+    ("AAA.L", "2026-11-02T12:30+00:00", 10.0),   # 12:30 RNS run -> same-day London close
+    ("AAA", "2026-11-06T22:45+00:00", 10.5)])    # Friday after the close -> Monday (index 5)
+def test_alert_after_the_close_enters_on_the_next_session(ticker, at, entry):
+    row = {"date": at[:10], "run_utc": at, "ticker": ticker}
+    assert scorecard.score_row(row, "date", B)["price_0d"] == entry
+
+
+def test_session_close_follows_daylight_saving():
+    assert scorecard.session_close_utc(date(2026, 7, 1), "AAA").hour == 20        # EDT
+    assert scorecard.session_close_utc(date(2026, 12, 1), "AAA").hour == 21       # EST
+    assert scorecard.session_close_utc(date(2026, 7, 1), "X.L").strftime("%H:%M") == "15:30"   # BST
+    assert scorecard.session_close_utc(date(2026, 12, 1), "X.L").strftime("%H:%M") == "16:30"
 
 
 def test_uk_pence_quotes_are_converted_to_gbp():

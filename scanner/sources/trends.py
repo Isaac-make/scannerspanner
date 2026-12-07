@@ -56,7 +56,8 @@ def _via_pytrends(keyword: str, geo: str, timeframe: str) -> Optional[Series]:
         client.build_payload([keyword], timeframe=timeframe, geo=geo)
         df = client.interest_over_time()
         if df is None or df.empty or keyword not in df:
-            return []
+            log.warning("[WARN] pytrends returned no data for %r (%s)", keyword, geo)
+            return None
         return [(idx.date(), float(v)) for idx, v in _complete(df)[keyword].items()]
 
     try:

@@ -15,6 +15,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import logging
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Optional
@@ -22,6 +23,8 @@ from typing import Optional
 from .. import config, csvlog
 from ..state import atomic_write_text
 from . import INSIDER_CLUSTER, INSIDER_SINGLE_LARGE, MATERIAL_8K, PEAD_BREAKOUT
+
+log = logging.getLogger(__name__)
 
 INSIDER, PEAD, MATERIAL = "insider", "pead", "material_8k"
 KINDS = (INSIDER, PEAD, MATERIAL)
@@ -31,7 +34,7 @@ LEDGER_FIELDS = ["date", "run_utc", "ticker", "type", "eps_surprise_pct", "react
                  "squeeze", "reason", "alerted"]
 MATERIAL_FIELDS = ["date", "run_utc", "ticker", "type", "items", "filed", "accession", "url", "move_pct",
                    "volume_multiple", "close", "ref_close", "session", "days_to_earnings", "timing", "squeeze",
-                   "source", "alerted", "catalyst", "run_30d_pct"]
+                   "source", "alerted", "catalyst", "run_30d_pct", "accepted_utc"]
 FIELDS = {INSIDER: LEDGER_FIELDS, PEAD: LEDGER_FIELDS, MATERIAL: MATERIAL_FIELDS}
 
 
@@ -50,7 +53,10 @@ def ledger_path(kind: str, data_dir=None) -> Path:
 def load(path) -> dict:
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-    except (FileNotFoundError, ValueError):
+    except FileNotFoundError:
+        data = {}
+    except ValueError as exc:
+        log.error("[ERROR] %s is not valid JSON (%s): starting from an empty state", Path(path).name, exc)
         data = {}
     data.setdefault("alerted", {})
     return data

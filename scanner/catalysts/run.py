@@ -158,7 +158,9 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
     summary = {"run_utc": run_utc, "tickers": len(companies), "dry_run": dry_run,
                "pead": {"hits": by(PEAD_BREAKOUT, HIT), "data_missing": by(PEAD_BREAKOUT, DATA_MISSING)},
                "insider": {"hits": by(INSIDER_CLUSTER, HIT), "data_missing": by(INSIDER_CLUSTER, DATA_MISSING),
-                           "single_large_hits": by(INSIDER_SINGLE_LARGE, HIT)},
+                           "single_large_hits": by(INSIDER_SINGLE_LARGE, HIT),
+                           "form4_unreadable": sum(int(r.get("form4_failed") or 0) for r in results
+                                                   if r["type"] == INSIDER_CLUSTER)},
                "new_signals": [store.key(s) for s in new], "duplicates_suppressed": dupes, "pushes_sent": sent}
     if material_fn:
         summary["material_8k"] = {"hits": by(MATERIAL_8K, HIT), "data_missing": by(MATERIAL_8K, DATA_MISSING)}
@@ -179,7 +181,8 @@ def report(out: dict) -> str:
     lines = [f"Catalyst scan {s['run_utc']}{' (dry run: nothing written or sent)' if s['dry_run'] else ''}",
              f"  tickers {s['tickers']} | PEAD hits {s['pead']['hits']} (data missing {s['pead']['data_missing']}) | "
              f"insider hits {s['insider']['hits']} (data missing {s['insider']['data_missing']}) | "
-             f"single large {s['insider'].get('single_large_hits', 0)}"
+             f"single large {s['insider'].get('single_large_hits', 0)} | "
+             f"Form 4s unreadable {s['insider'].get('form4_unreadable', 0)}"
              + (f" | material 8-K hits {s['material_8k']['hits']} (data missing {s['material_8k']['data_missing']})"
                 if s.get("material_8k") else ""),
              f"  new signals {s['new_signals'] or 'none'} | suppressed (30d dedupe) {s['duplicates_suppressed'] or 'none'}"

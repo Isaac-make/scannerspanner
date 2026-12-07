@@ -40,7 +40,9 @@ def _sec_headers() -> dict:
 
 @lru_cache(maxsize=1)
 def _cik_map() -> dict[str, int]:
+    from ..commerce.sec_revenue import LIMITER  # one process-wide SEC limiter (< 8 requests/s)
     try:
+        LIMITER.wait()
         data = http.get("https://www.sec.gov/files/company_tickers.json", headers=_sec_headers()).json()
         return {row["ticker"].upper(): int(row["cik_str"]) for row in data.values()}
     except Exception as exc:
@@ -53,7 +55,9 @@ def _company_facts(ticker: str) -> Optional[dict]:
     cik = _cik_map().get(ticker.upper())
     if not cik:
         return None
+    from ..commerce.sec_revenue import LIMITER
     try:
+        LIMITER.wait()
         return http.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json",
                         headers=_sec_headers(), timeout=40).json()
     except Exception as exc:
@@ -215,7 +219,8 @@ def usd_rate(currency: str) -> float:
     try:
         df = _ticker(f"{currency.upper()}USD=X").history(period="5d")
         return float(df["Close"].iloc[-1])
-    except Exception:
+    except Exception as exc:
+        log.warning("[WARN] FX rate %sUSD unavailable: %s", currency.upper(), str(exc)[:100])
         return float("nan")
 
 

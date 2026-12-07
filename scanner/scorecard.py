@@ -11,9 +11,13 @@ Fills forward returns into every alert row of the six paper ledgers, in place, s
   CONFLUENCE  data/confluence_ledger.csv (date)
 
 Columns added (existing columns are never changed, reordered or dropped; see scanner/csvlog):
-  price_0d          entry reference: the close of the alert's entry session (the first trading
-                    session on / after the row's date). COMMERCE rows that logged their own
-                    entry_price use it instead when it is the same unit as the quote (within 20x)
+  price_0d          entry reference: the close of the first trading session that CLOSES AFTER the
+                    alert (US 16:00 New York, London 16:30). The alert time is the row's alert_utc
+                    (COMMERCE) or run_utc (catalysts, UK RNS, options, confluence); a row with a
+                    date only is taken as alerted at 00:00 UTC that day. An alert after the close
+                    enters on the next session, never on a close that printed before the alert.
+                    Prices logged by the scanners themselves (entry_price, close) are reference
+                    values seen at alert time and are never used as the entry.
   price_Nd, ret_Nd_pct   close N trading sessions after the entry session and % vs price_0d,
                          N = 1, 5, 10, 20; written only once that session has closed
   max_gain_20d_pct  highest high over sessions 1-20 vs price_0d, once session 20 has closed
@@ -23,7 +27,8 @@ Prices: one batched yfinance daily OHLC download (auto_adjust off) for every tic
 try/except (a ticker with no data stays blank). Session dates are the exchange's trading dates;
 today's bar counts only after that market's close (US 21:15 UTC, London 16:45 UTC), so a
 midday run never scores a half-finished session. London `.L` quotes in pence (GBp / GBX) are
-divided by 100, so prices are in GBP like the ledgers' entry prices.
+divided by 100 before scoring; entry and forward prices come from the same series, so returns
+are unit-free (paper_ledger.entry_price stays in the quote's own unit, see quote_currency).
 
 data/scorecard_summary.md: per scanner, alerts, rows scored at +5d, win rate (+5d return > 0%),
 average +5d / +10d / +20d return, best and worst ticker (longest horizon available).
@@ -91,19 +96,45 @@ def completed(bars: list[tuple], ticker: str, now: datetime) -> list[tuple]:
     return [b for b in out if b[0] < now.date() or (b[0] == now.date() and now.time() >= cut)]
 
 
-def score_row(row: dict, date_col: str, bars: list[tuple], own_entry_col: Optional[str] = None) -> dict:
-    """Pure: the scorecard cells this row can have now (only cells still blank are returned)."""
+SESSION_CLOSE = {"US": ("America/New_York", dtime(16, 0)), "UK": ("Europe/London", dtime(16, 30))}
+TIME_COLS = ("alert_utc", "run_utc")
+
+
+def session_close_utc(d: date, ticker: str) -> datetime:
+    """Pure: when the session dated `d` closes, in UTC (DST-aware)."""
+    from zoneinfo import ZoneInfo
+    tz, t = SESSION_CLOSE["UK" if is_uk(ticker) else "US"]
+    return datetime.combine(d, t, ZoneInfo(tz)).astimezone(timezone.utc)
+
+
+def alert_time(row: dict, date_col: str) -> Optional[datetime]:
+    """Pure: the row's alert time in UTC: alert_utc / run_utc when logged (and on the row's date),
+    else 00:00 UTC on the row's date."""
     d = _date(row.get(date_col))
-    if not d or not bars:
+    if not d:
+        return None
+    for c in TIME_COLS:
+        try:
+            t = datetime.fromisoformat(str(row.get(c) or "").replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        t = t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+        if abs((t.astimezone(timezone.utc).date() - d).days) <= 1:
+            return t.astimezone(timezone.utc)
+    return datetime.combine(d, dtime(0, 0), timezone.utc)
+
+
+def score_row(row: dict, date_col: str, bars: list[tuple]) -> dict:
+    """Pure: the scorecard cells this row can have now (only cells still blank are returned).
+    Entry = the close of the first session closing after the alert (no look-ahead)."""
+    at = alert_time(row, date_col)
+    if not at or not bars:
         return {}
-    i0 = next((i for i, b in enumerate(bars) if b[0] >= d), None)
+    t = row.get("ticker") or ""
+    i0 = next((i for i, b in enumerate(bars) if b[0] >= at.date() and session_close_utc(b[0], t) > at), None)
     if i0 is None:
         return {}
-    close0 = bars[i0][4]
-    entry = _f(row.get("price_0d"))
-    if entry is None:
-        own = _f(row.get(own_entry_col)) if own_entry_col else None
-        entry = own if own and 1 / 20 <= own / close0 <= 20 else close0
+    entry = _f(row.get("price_0d")) or bars[i0][4]
     out = {"price_0d": round(entry, 4)}
     for n in HORIZONS:
         if i0 + n < len(bars):
@@ -219,7 +250,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
         n = 0
         for r in rows:
             b = completed(bars.get(r.get("ticker"), []), r.get("ticker") or "", now)
-            cells = score_row(r, col, b, "entry_price" if name == "COMMERCE" else None)
+            cells = score_row(r, col, b)
             r.update(cells)
             n += len(cells)
         filled += n

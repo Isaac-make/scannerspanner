@@ -65,7 +65,8 @@ def prices(url: str) -> list[tuple[float, str | None]]:
     try:
         html = http.get(url, headers={"User-Agent": http.BROWSER_UA, "Accept-Language": "en-US,en;q=0.9"},
                         timeout=25).text
-    except Exception:
+    except Exception as exc:
+        log.warning("[WARN] retail page %s unreadable: %s", url[:80], str(exc)[:100])
         return []
     out = []
     for block in _LD.findall(html):

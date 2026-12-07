@@ -304,7 +304,7 @@ def material_signal(ticker: str, filing: dict, move: Optional[dict], min_move_pc
     """Pure: one material 8-K + the stock's latest session -> HIT / NO_SIGNAL / DATA_MISSING.
     The move must be on the filing day or later (a jump before the filing is not its reaction)."""
     base = {"ticker": ticker, "type": MATERIAL_8K, "items": ",".join(filing["items"]), "filed": filing["filed"],
-            "accession": filing["accession"], "url": filing.get("link") or filing.get("url"),
+            "accepted_utc": accepted_utc(filing.get("updated")), "accession": filing["accession"], "url": filing.get("link") or filing.get("url"),
             "source": filing.get("source")}
     if not move:
         return {**base, "status": "DATA_MISSING", "reason": "no daily price / volume bars"}
@@ -319,6 +319,17 @@ def material_signal(ticker: str, filing: dict, move: Optional[dict], min_move_pc
         return {**out, "status": "NO_SIGNAL",
                 "reason": f"volume {move['volume_multiple']:.1f}x < {min_volume_multiple:g}x 30-session average"}
     return {**out, "status": HIT, "reason": f"Item {base['items']} + {move['pct']:+.1f}% on {move['volume_multiple']:.1f}x volume"}
+
+
+def accepted_utc(value) -> Optional[str]:
+    """Pure: SEC acceptanceDateTime (submissions JSON: '2026-12-07T16:05:12.000Z') or Atom <updated>
+    ('2026-12-07T11:05:12-05:00') -> ISO UTC to the second; None when absent or unparsable."""
+    try:
+        t = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    t = t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+    return t.astimezone(timezone.utc).isoformat(timespec="seconds")
 
 
 def material_alert(s: dict) -> tuple[str, str]:
@@ -383,7 +394,10 @@ def _earnings_times(ticker: str) -> list[datetime]:
     import yfinance as yf
     from ..commerce.earnings import to_utc
     df = yf.Ticker(ticker).get_earnings_dates(limit=6)
-    return [] if df is None or df.empty else [to_utc(ts) for ts in df.index]
+    if df is None or df.empty:
+        log.warning("[WARN] yfinance returned no earnings dates for %s (throttled or none listed)", ticker)
+        return []
+    return [to_utc(ts) for ts in df.index]
 
 
 def _cik_map() -> dict:
@@ -471,12 +485,15 @@ def watch_earnings(*, duration_minutes: float = 120, interval_seconds: float = 1
     filings: dict[str, dict] = {}
     alerts: list[str] = []
 
+    feed_errors: list[str] = []
+
     def step(i: int) -> bool:
         try:  # (a) one request covers every reporter
             feed = [e for e in parse_atom(get(CURRENT.format(form="8-K", start=0)).text)
                     if e["form"] == "8-K" and "2.02" in e["items"] and e["filed"] == today.isoformat()]
         except Exception as exc:
-            log.info("8-K Atom feed failed: %s", type(exc).__name__)
+            feed_errors.append(type(exc).__name__)
+            log.warning("[WARN] SEC 8-K Atom feed failed (%s): this pass sees no earnings 8-Ks", type(exc).__name__)
             feed = []
         by_cik = {e["cik"]: {**e, "source": "atom"} for e in feed}
         for t, r in list(pending.items()):
@@ -519,7 +536,7 @@ def watch_earnings(*, duration_minutes: float = 120, interval_seconds: float = 1
 
     n = run_loop(step, _duration(duration_minutes, until_utc, now), interval_seconds, max_iterations, clock, sleep)
     return {"status": "DONE", "iterations": n, "alerts": alerts, "reporters": [r["ticker"] for r in reporters],
-            "filings_seen": sorted(filings), "pending": sorted(pending),
+            "filings_seen": sorted(filings), "pending": sorted(pending), "feed_errors": len(feed_errors),
             "changed": json.dumps(st, sort_keys=True, default=str) != before}
 
 
@@ -575,14 +592,15 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
     m_done: set[str] = set()
     feed_seen: set[str] = set()
     alerts: list[str] = []
-    stats = {"feed_entries": 0, "universe_filings": 0, "purchases": 0, "material_8k_filings": 0}
+    stats = {"feed_entries": 0, "universe_filings": 0, "purchases": 0, "material_8k_filings": 0, "feed_errors": 0}
 
     def material_pass() -> None:
         """Live 8-K Atom feed: universe 8-Ks filed today with Item 1.01 / 7.01 / 8.01 (no 2.02)."""
         try:
             feed = parse_atom(get(CURRENT.format(form="8-K", start=0)).text)
         except Exception as exc:
-            log.info("8-K Atom feed failed: %s", type(exc).__name__)
+            stats["feed_errors"] += 1
+            log.warning("[WARN] SEC 8-K Atom feed failed (%s): no material 8-Ks this pass", type(exc).__name__)
             feed = []
         for e in feed:
             c = watched.get(e["cik"])
@@ -639,7 +657,8 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
             try:
                 es = parse_atom(get(CURRENT.format(form="4", start=page * 100)).text)
             except Exception as exc:
-                log.info("Form 4 Atom feed failed: %s", type(exc).__name__)
+                stats["feed_errors"] += 1
+                log.warning("[WARN] SEC Form 4 Atom feed failed (%s): no insider filings this pass", type(exc).__name__)
                 break
             entries += es
             # first pass: the newest page only; later: page back until we meet entries already seen
