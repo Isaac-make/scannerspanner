@@ -353,6 +353,7 @@ const CAT_DESC = {
   PEAD: "Post-earnings drift: EPS beat of 15%+, a 5%+ reaction on 2.5× volume, within 10% of the 52-week high",
   UK_RNS: "London RNS: trading ahead of expectations or raised guidance, and open-market director (PDMR) purchases",
   OPTIONS: "US unusual call buying 1–90 days out: whole-chain calls vs open interest, or one strike swept (stock $2.00+, strike up to 1.25× the price)",
+  MATERIAL_8K: "SEC 8-K Items 1.01 / 7.01 / 8.01 naming a commercial catalyst, +5% on 2× volume, no more than +15% in the 30 days before",
   CONFLUENCE: "Tickers flagged by two or more independent scanners inside the rolling window",
 };
 const CAT_COLS = {
@@ -367,6 +368,9 @@ const CAT_COLS = {
   UK_RNS: [["Type", r => typeBadge(r.type)],
     ["Headline", r => safeUrl(r.url) ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener">${esc(r.headline || "announcement")}</a>` : esc(r.headline || "—")],
     ["Value", r => gbp(r.value_gbp)], ["Source", r => `<span class="hint">${esc(r.source || "—")}</span>`]],
+  MATERIAL_8K: [["Items", r => esc(r.items || "—")], ["Catalyst", r => `<span class="hint">${esc(r.catalyst || "—")}</span>`],
+    ["Move", r => catRet(r.move_pct)], ["Volume", r => r.volume_multiple ? `${esc(r.volume_multiple)}×` : "—"],
+    ["Accepted (UTC)", r => esc((r.accepted_utc || "").replace("T", " ").slice(0, 16) || "—")]],
   CONFLUENCE: [["Label", r => `<span class="badge up">${esc(r.label || "—")}</span>`], ["Scanners", r => esc(r.scanners || "—")],
     ["Summary", r => `<span class="hint">${esc(r.summary || "")}</span>`], ["Target", r => gbp(r.target_gbp)]],
 };
@@ -375,6 +379,27 @@ function catRunCard(s) {
   if (!L) return kpi(esc(s.name), "—", "No run recorded yet");
   return kpi(esc(s.name), `${L.hits ?? 0} hit${L.hits === 1 ? "" : "s"}`,
     `Last run ${ago(L.run_utc)} · ${L.tickers ?? "?"} tickers${L.data_missing ? ` · <span class="badge warn">${L.data_missing} missing</span>` : ""}`);
+}
+// ---- System heartbeat & engine health (top of Today) ----
+const HB_BADGE = { OK: ["up", "OK"], WARN: ["warn", "Warnings"], ERROR: ["down", "Errors"], NO_RUN: ["flat", "No run yet"] };
+function heartbeatHTML() {
+  if (!CAT) return "";
+  const rows = Catalysts.heartbeatRows(CAT.heartbeat, CAT.scanners);
+  const near = Catalysts.nearMisses(CAT.heartbeat, 10);
+  const ok = rows.filter(r => r.status === "OK").length, ran = rows.filter(r => r.status !== "NO_RUN").length;
+  const cnt = (v, kind) => v == null ? '<span class="hint">—</span>' : v ? `<span class="badge ${kind}">${v}</span>` : '<span class="hint">0</span>';
+  const health = `<div class="section-head"><h3>System heartbeat &amp; engine health</h3><span class="hint">${ok} of ${rows.length} engines healthy · ${ran} have run · <a href="${GH}/blob/HEAD/data/heartbeat.json" target="_blank" rel="noopener">heartbeat.json ↗</a></span></div>
+    <div class="card"><div class="tscroll"><table><tr><th>Engine</th><th>Status</th><th>Last run (UTC)</th><th>Tickers checked</th><th>Hits</th><th>Warnings</th><th>Errors</th><th>Signals to date</th></tr>
+    ${rows.map(r => { const [k, t] = HB_BADGE[r.status]; return `<tr><td><b>${esc(r.name)}</b>${r.note ? `<br><span class="hint">${esc(r.note)}</span>` : ""}</td>
+      <td><span class="badge ${k}">${t}</span></td><td>${r.run_utc ? `${esc(r.run_utc.replace("T", " ").slice(0, 16))}<br><span class="hint">${ago(r.run_utc)}</span>` : '<span class="hint">—</span>'}</td>
+      <td>${r.tickers ?? '<span class="hint">—</span>'}${r.data_missing ? ` <span class="badge warn">${r.data_missing} missing</span>` : ""}</td>
+      <td>${r.hits ?? '<span class="hint">—</span>'}</td><td>${cnt(r.warn, "warn")}</td><td>${cnt(r.error, "down")}</td><td>${r.total_signals}</td></tr>`; }).join("")}</table></div></div>`;
+  const nm = `<div class="section-head"><h3>Top near-misses / active watchlist</h3><span class="hint">Closest to firing on each engine's latest run (100% = trigger)</span></div>` +
+    (near.length ? `<div class="card"><div class="tscroll"><table><tr><th>Ticker</th><th>Engine</th><th>Closeness</th><th>Why it did not fire</th><th>Run</th></tr>
+    ${near.map(m => `<tr><td><b>${esc(m.ticker)}</b></td><td>${esc(m.name)}</td><td>${Math.round(m.score * 100)}%</td><td><span class="hint">${esc(m.detail)}</span></td>
+      <td>${m.run_utc ? ago(m.run_utc) : "—"}</td></tr>`).join("")}</table></div></div>`
+      : `<div class="card hint">No near-misses recorded yet: they appear after each engine's next live run.</div>`);
+  return health + nm;
 }
 function catRecent(days) {
   if (!CAT) return 0;
@@ -676,7 +701,7 @@ function render() {
   const counts = { catalysts: catRecent(7), signals: (D.signals || []).length, positions: (D.positions || []).length, backtests: (D.backtests || []).length, lookups: (D.lookups || []).length };
   document.getElementById("tabs").innerHTML = VIEWS.map(([k, t, ic]) =>
     `<a href="#${k}" ${k === v ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24">${ic}</svg>${t}${counts[k] ? `<span class="count">${counts[k]}</span>` : ""}</a>`).join("");
-  document.getElementById("main").innerHTML = R[v]();
+  document.getElementById("main").innerHTML = (v === "today" ? heartbeatHTML() : "") + R[v]();
   wireTiles();
   window.scrollTo(0, 0);
 }

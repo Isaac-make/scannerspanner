@@ -40,7 +40,7 @@ jobs:
           set -- watch-options
           if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
           python -m scanner "$@"
-      # Read-only cross-compare of all sources (writes only data/confluence_*)
+      # Read-only cross-compare of all sources (writes only data/confluence_* and its data/heartbeat.json entry)
       - name: Confluence cross-compare
         if: always()
         run: |

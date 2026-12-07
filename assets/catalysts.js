@@ -124,6 +124,49 @@ this file in Node and checks the two agree on the same ledger rows). A file that
                                     String(b.run_utc || "").localeCompare(String(a.run_utc || "")));
   }
 
+  // ---- System heartbeat (data/heartbeat.json, written by scanner/heartbeat.py) ----
+  // engine key -> [display name, ledger scanner key whose rows are its signals to date]
+  const ENGINES = [["COMMERCE", "Commerce", "COMMERCE"], ["INSIDER", "Insider buying", "INSIDER"],
+    ["UK_RNS", "UK RNS", "UK_RNS"], ["OPTIONS_SWEEP", "Options sweep", "OPTIONS"], ["PEAD", "Earnings drift (PEAD)", "PEAD"],
+    ["MATERIAL_8K", "Material 8-K", "MATERIAL_8K"], ["CONFLUENCE", "Confluence", "CONFLUENCE"], ["SCORECARD", "Scorecard", null]];
+
+  function engineStatus(e) {
+    if (!e || !e.run_utc) return "NO_RUN";
+    if (Number(e.error) > 0) return "ERROR";
+    if (Number(e.warn) > 0) return "WARN";
+    return "OK";
+  }
+
+  // one row per engine: last run, tickers, warn / error, signals logged to date (ledger rows;
+  // the scorecard's = ledger rows with an entry price filled in)
+  function heartbeatRows(hb, scanners) {
+    const eng = (hb && hb.engines) || {};
+    const rows = key => ((scanners || []).find(s => s.key === key) || { rows: [] }).rows;
+    return ENGINES.map(([key, name, ledger]) => {
+      const e = eng[key] || null;
+      const total = ledger ? rows(ledger).length
+        : (scanners || []).reduce((n, s) => n + s.rows.filter(r => num(r.price_0d) != null).length, 0);
+      return { engine: key, name, status: engineStatus(e), run_utc: e ? e.run_utc || null : null,
+               tickers: e ? count(e.tickers) : null, hits: e ? count(e.hits) : null,
+               data_missing: e ? count(e.data_missing) : null, warn: e ? Number(e.warn) || 0 : null,
+               error: e ? Number(e.error) || 0 : null, total_signals: total, note: e ? e.note || "" : "" };
+    });
+  }
+
+  // every engine's near-misses, closest to firing first
+  function nearMisses(hb, n = 10) {
+    const eng = (hb && hb.engines) || {};
+    const all = [];
+    for (const [key, name] of ENGINES) {
+      for (const m of ((eng[key] || {}).near_misses || [])) {
+        const score = num(m.score);
+        if (m && m.ticker && score != null) all.push({ engine: key, name, ticker: m.ticker, score, detail: m.detail || "",
+                                                       run_utc: (eng[key] || {}).run_utc || null });
+      }
+    }
+    return all.sort((a, b) => b.score - a.score || String(b.run_utc).localeCompare(String(a.run_utc))).slice(0, n);
+  }
+
   async function load(base, fetchFn) {
     const get = async (file, kind) => {
       try {
@@ -139,10 +182,12 @@ this file in Node and checks the two agree on the same ledger rows). A file that
       const rows = newestFirst(parseCSV(csv), s.date);
       return { ...s, rows, last_run: lastRun(state), ledger_found: csv != null };
     }));
-    return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)) };
+    const heartbeat = await get("heartbeat.json", "json");
+    return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)), heartbeat };
   }
 
-  const api = { SCANNERS, WINDOW_END, parseCSV, num, summarize, windowDay, lastRun, newestFirst, load };
+  const api = { SCANNERS, WINDOW_END, ENGINES, parseCSV, num, summarize, windowDay, lastRun, newestFirst,
+                engineStatus, heartbeatRows, nearMisses, load };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);

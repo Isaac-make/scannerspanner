@@ -1,7 +1,9 @@
 name: Scorecard
 
 # 30-day paper ledger scorecard (scanner/scorecard.py): forward returns (+1/+5/+10/+20 sessions,
-# max gain over 20) filled into the six paper ledgers, and data/scorecard_summary.md.
+# max gain over 20) filled into the paper ledgers, and data/scorecard_summary.md; then one daily
+# proof-of-life push (engines run today, warnings, new alerts, top near-miss, open positions),
+# sent every weekday whether or not anything fired.
 # Started only by clock.yml (pinged every 15 min by cron-job.org), never by a `schedule:`
 # trigger, so a delayed GitHub cron can't start a second run of the same slot:
 #   22:45 UTC Mon-Fri: after the US close (and after the 22:30 insider loop)
@@ -26,6 +28,9 @@ jobs:
     timeout-minutes: 20
     env:
       DRY: ${{ inputs.dry_run }}
+      # daily proof-of-life push (scanner/heartbeat.py): read from secrets only, never printed
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

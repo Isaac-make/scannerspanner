@@ -17,6 +17,16 @@ from .models import Evaluation
 log = logging.getLogger(__name__)
 
 
+def redact(text: str, *secrets: str | None) -> str:
+    """Pure: `text` with every secret value (ntfy topic, webhook URL) replaced, for logging. A
+    requests error message carries the full URL, and the topic name is the only credential ntfy has."""
+    out = str(text)
+    for s in secrets:
+        if s:
+            out = out.replace(s, "<redacted>")
+    return out
+
+
 def _send(title: str, body: str, urgent: bool = False) -> int:
     sent = 0
     url = env("WEBHOOK_URL")
@@ -27,7 +37,7 @@ def _send(title: str, body: str, urgent: bool = False) -> int:
             http.session().post(url, json=payload, timeout=20).raise_for_status()
             sent += 1
         except Exception as exc:
-            log.error("webhook failed: %s", exc)
+            log.error("webhook failed: %s", redact(exc, url, env("NTFY_TOPIC")))
     topic = env("NTFY_TOPIC")
     if topic:
         server = env("NTFY_SERVER") or "https://ntfy.sh"
@@ -39,7 +49,7 @@ def _send(title: str, body: str, urgent: bool = False) -> int:
                                 ).raise_for_status()
             sent += 1
         except Exception as exc:
-            log.error("ntfy failed: %s", exc)
+            log.error("ntfy failed: %s", redact(exc, topic, url))
     if not sent:
         log.warning("No notification channel configured (WEBHOOK_URL / NTFY_TOPIC).")
     return sent

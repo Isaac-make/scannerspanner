@@ -305,7 +305,7 @@ def check(company: dict, now: datetime, get: Callable = _get, sleep: Callable = 
             if p["status"] == HIT:
                 signals.append({**base, "type": PDMR_BUY, "status": HIT, "value_gbp": p["value_gbp"],
                                 "evidence": p["evidence"]})
-            checked.append({**r, "status": p["status"], "reason": p.get("reason")})
+            checked.append({**r, "status": p["status"], "reason": p.get("reason"), "value_gbp": p.get("value_gbp")})
         else:
             checked.append({**r, "status": u["status"], "reason": u.get("reason")})
     return {"ticker": t, "status": "OK", "signals": signals, "checked": checked, "today": len(todays),

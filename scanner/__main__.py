@@ -106,6 +106,14 @@ def cmd_scan(args) -> int:
         _summary("## Exit events\n\n" + "\n".join(f"- **{e['type']}** {e['ticker']}: {e['message']}" for e in events))
         if not dry:
             notify.alert_exits(events, _repo_url())
+    from . import heartbeat
+    recs = com.get("records") or []
+    c = heartbeat.counts("COMMERCE")
+    heartbeat.record("COMMERCE", heartbeat.entry(
+        datetime.now(timezone.utc).isoformat(timespec="minutes"), companies, com.get("watch") or [],
+        sum(1 for r in recs if str(r.get("outcome") or "").startswith(("NOT_CHECKED", "DATA_MISSING"))),
+        heartbeat.commerce_near(recs), c["warn"], c["error"] + (com["sources_ok"] == 0 and marker_ok == 0),
+        note=f"{meta['runtime_sec']}s; {com['sources_ok']} commerce sources answered"), dry_run=dry)
     if com["sources_ok"] == 0 and marker_ok == 0:
         raise ZeroSources(f"zero data sources succeeded across {len(companies)} tickers "
                           "(commerce layers A/B/C and every marker source)")
@@ -252,12 +260,33 @@ def cmd_fast_watch(args) -> int:
     return 0
 
 
+def _catalyst_heartbeat(out: dict, dry_run: bool) -> None:
+    """One evening catalyst scan feeds three engines: INSIDER, PEAD and MATERIAL_8K."""
+    from . import heartbeat
+    from .catalysts import DATA_MISSING, HIT
+    res, s = out["results"], out["summary"]
+    of = lambda *types: [r for r in res if r.get("type") in types]
+    for eng, types, near, primary in (
+            ("INSIDER", ("INSIDER_CLUSTER", "INSIDER_SINGLE_LARGE"), heartbeat.insider_near, True),
+            ("PEAD", ("PEAD_BREAKOUT",), heartbeat.pead_near, False),
+            ("MATERIAL_8K", ("MATERIAL_8K",), heartbeat.material_near, False)):
+        rows, c = of(*types), heartbeat.counts(eng, primary)
+        if eng == "MATERIAL_8K" and not rows:
+            continue  # the sweep was not part of this run
+        heartbeat.record(eng, heartbeat.entry(
+            s["run_utc"], s["tickers"], [r for r in rows if r.get("status") == HIT],
+            [r for r in rows if r.get("status") == DATA_MISSING and r.get("type") != "INSIDER_SINGLE_LARGE"],
+            near(rows), c["warn"], c["error"]), dry_run=dry_run)
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"),
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    from . import heartbeat
+    heartbeat.install()  # counts this run's [WARN] / [ERROR] records for data/heartbeat.json
     p = argparse.ArgumentParser(prog="scanner", description="Social Arbitrage Stock Scanner")
     p.add_argument("command", nargs="?", default=None,
                    choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site",
@@ -317,23 +346,50 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "catalysts":  # standalone PEAD + insider-cluster scanner (catalyst-scan.yml)
         from .catalysts import fast_watch, run as catalysts
-        print(catalysts.report(catalysts.scan(dry_run=args.dry_run, material_fn=fast_watch.material_check)))
+        out = catalysts.scan(dry_run=args.dry_run, material_fn=fast_watch.material_check)
+        print(catalysts.report(out))
+        _catalyst_heartbeat(out, args.dry_run)
         return 0
     if args.command == "scorecard":  # 30-day paper ledger forward returns (scorecard.yml)
-        from . import scorecard
-        print(scorecard.report(scorecard.run(dry_run=args.dry_run)))
+        from . import heartbeat, scorecard
+        out = scorecard.run(dry_run=args.dry_run)
+        print(scorecard.report(out))
+        c = heartbeat.counts("SCORECARD")
+        heartbeat.record("SCORECARD", heartbeat.entry(out["run_utc"], out["tickers"], out["cells_filled"], 0, [],
+                                                      c["warn"], c["error"], note=f"{out['priced']} tickers priced"),
+                         dry_run=args.dry_run)
+        heartbeat.send_digest(dry_run=args.dry_run)  # daily proof of life, signals or not
         return 0
     if args.command == "watch-rns":  # UK RNS wire checker, 07:05 + 12:30 UTC (uk-rns-watch.yml)
+        from . import heartbeat
         from .catalysts import uk_rns
-        print(uk_rns.report(uk_rns.scan(dry_run=args.dry_run)))
+        out = uk_rns.scan(dry_run=args.dry_run)
+        print(uk_rns.report(out))
+        s, c = out["summary"], heartbeat.counts("UK_RNS")
+        heartbeat.record("UK_RNS", heartbeat.entry(s["run_utc"], s["tickers"], s["hits"], s["data_missing"],
+                                                   heartbeat.uk_rns_near(out["results"]), c["warn"], c["error"],
+                                                   note=f"{s.get('announcements_today', 0)} announcements today"),
+                         dry_run=args.dry_run)
         return 0
     if args.command == "watch-options":  # US unusual call volume checker (options-watch.yml)
+        from . import heartbeat
         from .catalysts import options_flow
-        print(options_flow.report(options_flow.scan(dry_run=args.dry_run)))
+        out = options_flow.scan(dry_run=args.dry_run)
+        print(options_flow.report(out))
+        s, c = out["summary"], heartbeat.counts("OPTIONS_SWEEP")
+        heartbeat.record("OPTIONS_SWEEP", heartbeat.entry(s["run_utc"], s["tickers"], s["hits"], s["data_missing"],
+                                                          heartbeat.options_near(out["results"]), c["warn"], c["error"]),
+                         dry_run=args.dry_run)
         return 0
     if args.command == "confluence":  # read-only cross-compare of the independent scanners
-        from . import confluence
-        print(confluence.report(confluence.run(dry_run=args.dry_run)))
+        from . import confluence, heartbeat
+        out = confluence.run(dry_run=args.dry_run)
+        print(confluence.report(out))
+        s, c = out["summary"], heartbeat.counts("CONFLUENCE")
+        heartbeat.record("CONFLUENCE", heartbeat.entry(s["run_utc"], None, s.get("new") or [], 0, [],
+                                                       c["warn"], c["error"],
+                                                       note=f"{len(s.get('overlaps') or [])} overlaps in {s['window_days']}d"),
+                         dry_run=args.dry_run)
         return 0
     if args.command in ("prepare-reporters", "watch-earnings", "watch-insiders", "merge-catalyst-state"):
         return cmd_fast_watch(args)

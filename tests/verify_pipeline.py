@@ -6,8 +6,9 @@
 Every engine runs on its public entry point with injected fakes, in a temp data dir or dry-run mode:
 COMMERCE, INSIDER_CLUSTER, UK_RNS (contract win + PDMR pence maths), OPTIONS_SWEEP, PEAD, MATERIAL_8K
 (commercial vs routine 8-K), confluence's 45-day overlap, the scorecard's entry session and GBX maths,
-merge3.py's three-way merge of concurrent ledger / state edits, and the dashboard script parsing every
-ledger header. The live data/ directory is hashed before and after: nothing here may touch it.
+merge3.py's three-way merge of concurrent ledger / state edits, the dashboard script parsing every
+ledger header, the system heartbeat (per-engine health, near-misses, its dashboard rendering) and the
+22:45 UTC proof-of-life digest (dry run: printed, never sent). The live data/ directory is hashed before and after: nothing here may touch it.
 """
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scanner import confluence, csvlog, ledger, scorecard, timing  # noqa: E402
+from scanner import confluence, csvlog, heartbeat, ledger, notify, scorecard, timing  # noqa: E402
 from scanner.catalysts import (DATA_MISSING, HIT, INSIDER_CLUSTER, NO_SIGNAL, PEAD_BREAKOUT,  # noqa: E402
                                fast_watch as fw, insider, options_flow as opt, pead, squeeze, store, uk_rns as rns)
 from scanner.commerce import run as commerce  # noqa: E402
@@ -229,6 +230,19 @@ def test_merge3_keeps_keys_from_concurrent_state_edits():
     assert merged["last_run"] == {"hits": 2}                         # newer write wins on a scalar
 
 
+def test_merge3_keeps_both_engines_from_concurrent_heartbeat_writes():
+    m = _merge3()
+    e = lambda t, n: heartbeat.entry(t, n, 0)
+    base = json.dumps({"engines": {"PEAD": e("2026-12-06T21:35+00:00", 260)}, "updated": "2026-12-06T21:35+00:00"})
+    remote = json.dumps({"engines": {"PEAD": e("2026-12-06T21:35+00:00", 260),
+                                     "UK_RNS": e("2026-12-07T12:30+00:00", 48)}, "updated": "2026-12-07T12:30+00:00"})
+    ours = json.dumps({"engines": {"PEAD": e("2026-12-06T21:35+00:00", 260),
+                                   "OPTIONS_SWEEP": e("2026-12-07T12:31+00:00", 212)}, "updated": "2026-12-07T12:31+00:00"})
+    merged = json.loads(m.merge_text("data/heartbeat.json", base, remote, ours))
+    assert set(merged["engines"]) == {"PEAD", "UK_RNS", "OPTIONS_SWEEP"}
+    assert merged["engines"]["UK_RNS"]["tickers"] == 48 and merged["engines"]["OPTIONS_SWEEP"]["tickers"] == 212
+
+
 # ---------------------------------------------------------------- dashboard
 
 def _js(expr: str, data=None):
@@ -267,6 +281,134 @@ def test_dashboard_parses_every_ledger_header_and_new_tags():
     assert all(got[k] for k in got), got                              # every ledger parsed to one row
     for name, (f, r) in rows.items():                                  # headers round-trip exactly
         assert _js("C.parseCSV(D)", files[name]) == csvlog.parse(files[name])[1]
+
+
+# ---------------------------------------------------------------- heartbeat + daily digest
+
+HB_NOW = datetime(2026, 12, 7, 22, 45, tzinfo=timezone.utc)
+
+
+def _seed_heartbeat(d: Path) -> None:
+    """One evening of engine runs in a temp data dir, recorded the way the CLI records them."""
+    run = lambda h, m=0: datetime(2026, 12, 7, h, m, tzinfo=timezone.utc).isoformat(timespec="minutes")
+    lag = {"ticker": "GIII", "outcome": "REJECTED_LAG: 9 mainstream finance stories in 30d",
+           "layer_b": {"hits": ["news", "news_quiet_wall_street"], "min_sources": 2}}
+    weak = {"ticker": "COCO", "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+            "layer_b": {"hits": ["autocomplete"], "min_sources": 2}}
+    heartbeat.record("COMMERCE", heartbeat.entry(run(18, 6), 260, [], 0, heartbeat.commerce_near([lag, weak]),
+                                                 warn=2), data_dir=d)
+    one = {"ticker": "CROX", "type": INSIDER_CLUSTER, "status": NO_SIGNAL, "insider_count": 1, "total_usd": 180000.0}
+    heartbeat.record("INSIDER", heartbeat.entry(run(21, 35), 260, [], 48, heartbeat.insider_near([one])), data_dir=d)
+    elf = {"ticker": "ELF", "type": PEAD_BREAKOUT, "status": NO_SIGNAL,
+           "gates": {"eps": {"status": "PASS"}, "reaction": {"status": "PASS"}, "volume": {"status": "PASS"},
+                     "high": {"status": "FAIL"}}}
+    heartbeat.record("PEAD", heartbeat.entry(run(21, 35), 260, [], 10, heartbeat.pead_near([elf]), error=1),
+                     data_dir=d)
+    heartbeat.record("SCORECARD", heartbeat.entry(run(22, 45), 1, 0), data_dir=d)
+    store.append_ledger([{"date": "2026-12-06", "run_utc": "2026-12-06T18:25+00:00", "ticker": "AOUT",
+                          "type": PEAD_BREAKOUT, "close": 19.25, "alerted": True}], store.ledger_path(store.PEAD, d))
+    store.append_ledger([{"date": "2026-12-07", "run_utc": run(21, 35), "ticker": "DECK", "type": INSIDER_CLUSTER,
+                          "alerted": True}], store.ledger_path(store.INSIDER, d))
+
+
+def test_heartbeat_records_each_engine_and_its_near_misses(tmp_path):
+    _seed_heartbeat(tmp_path)
+    hb = heartbeat.load(tmp_path)
+    assert set(hb["engines"]) == {"COMMERCE", "INSIDER", "PEAD", "SCORECARD"}
+    c = hb["engines"]["COMMERCE"]
+    assert (c["tickers"], c["hits"], c["warn"], c["error"]) == (260, 0, 2, 0)
+    assert [m["ticker"] for m in c["near_misses"]] == ["GIII", "COCO"]
+    assert [m["score"] for m in c["near_misses"]] == [0.9, 0.3]
+    d = insider.DEFAULTS
+    want = round(0.95 * max(180000 / d["min_total_usd"] * 0.5, 180000 / d["min_single_usd"]), 2)
+    assert hb["engines"]["INSIDER"]["near_misses"][0]["score"] == want
+    assert hb["engines"]["PEAD"]["near_misses"][0]["detail"] == "3/4 PEAD gates pass; failed high"
+    # a dry run never writes the heartbeat
+    heartbeat.record("UK_RNS", heartbeat.entry("2026-12-07T07:05+00:00", 48, 0), dry_run=True, data_dir=tmp_path)
+    assert "UK_RNS" not in heartbeat.load(tmp_path)["engines"]
+
+
+def test_heartbeat_counts_warnings_and_errors_per_engine():
+    import logging
+    c = heartbeat.Counter()
+    for name, lvl in (("scanner.catalysts.pead", logging.WARNING), ("scanner.catalysts.pead", logging.ERROR),
+                      ("scanner.sources.news", logging.WARNING), ("yfinance", logging.ERROR),
+                      ("scanner.catalysts.insider", logging.INFO)):
+        c.handle(logging.LogRecord(name, lvl, __file__, 1, "x", None, None))
+    assert c.for_engine("PEAD", primary=False) == {"warn": 1, "error": 1}
+    assert c.for_engine("INSIDER", primary=True) == {"warn": 1, "error": 0}     # takes the shared news warning
+    assert c.for_engine("INSIDER", primary=False) == {"warn": 0, "error": 0}    # INFO and yfinance never count
+
+
+def test_daily_digest_dry_run_prints_and_sends_nothing(tmp_path, capsys):
+    _seed_heartbeat(tmp_path)
+    out = heartbeat.send_digest(dry_run=True, now=HB_NOW, data_dir=tmp_path, send=tfw.never)
+    assert out["sent"] == 0 and out["dry_run"] is True
+    assert out["title"] == "Scanner daily 2026-12-07: 4/8 engines ran, 1 new alert"
+    lines = out["body"].splitlines()
+    assert lines[0] == "Engines today: COMMERCE, INSIDER, PEAD, SCORECARD | health 2 warn / 1 error"
+    assert lines[1] == "Not run today: UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, CONFLUENCE"
+    assert lines[2] == "New alerts today: 1 (INSIDER 1)"
+    assert lines[3].startswith("Top near-miss: GIII (COMMERCE, 90% of trigger): demand confirmed")
+    assert lines[4] == ("Open ledger positions (2): DECK INSIDER 2026-12-07 awaiting first close; "
+                        "AOUT PEAD 2026-12-06 awaiting first close")
+    assert "[dry-run] would push daily digest: Scanner daily 2026-12-07" in capsys.readouterr().out
+    assert sorted(f.name for f in tmp_path.iterdir()) == ["heartbeat.json", "insider_ledger.csv", "pead_ledger.csv"]
+
+
+def test_daily_digest_goes_out_once_even_on_a_quiet_day(tmp_path):
+    sent = []
+    out = heartbeat.send_digest(now=HB_NOW, data_dir=tmp_path, send=lambda t, b: sent.append((t, b)) or 1)
+    assert out["sent"] == 1 and len(sent) == 1
+    assert sent[0][0] == "Scanner daily 2026-12-07: 0/8 engines ran, 0 new alerts"
+    assert "Top near-miss: none recorded" in sent[0][1] and "Open ledger positions (0): none" in sent[0][1]
+
+
+def test_ntfy_topic_never_reaches_the_logs(monkeypatch, caplog):
+    topic = "scanner-test-topic-9f3k2"
+    monkeypatch.setenv("NTFY_TOPIC", topic)
+    monkeypatch.delenv("NTFY_SERVER", raising=False)
+    monkeypatch.delenv("WEBHOOK_URL", raising=False)
+
+    class Refused:
+        def post(self, url, **kw):
+            raise RuntimeError(f"403 Client Error: Forbidden for url: {url}")
+    monkeypatch.setattr(notify.http, "session", lambda: Refused())
+    assert notify._send("t", "b") == 0
+    assert "ntfy failed" in caplog.text and "<redacted>" in caplog.text
+    assert topic not in caplog.text
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_dashboard_heartbeat_rows_and_near_misses(tmp_path):
+    _seed_heartbeat(tmp_path)
+    hb = json.loads(heartbeat.path(tmp_path).read_text(encoding="utf-8"))
+    scanners = [{"key": "PEAD", "rows": [{"ticker": "AOUT", "price_0d": "19.0"}]},
+                {"key": "INSIDER", "rows": [{"ticker": "DECK", "price_0d": ""}]}]
+    got = _js("({rows: C.heartbeatRows(D.hb, D.sc), near: C.nearMisses(D.hb, 10), none: C.heartbeatRows(null, [])})",
+              {"hb": hb, "sc": scanners})
+    assert [r["engine"] for r in got["rows"]] == heartbeat.ENGINES                  # same 8 engines, same order
+    rows = {r["engine"]: r for r in got["rows"]}
+    assert (rows["COMMERCE"]["status"], rows["COMMERCE"]["tickers"], rows["COMMERCE"]["warn"]) == ("WARN", 260, 2)
+    assert (rows["PEAD"]["status"], rows["PEAD"]["total_signals"]) == ("ERROR", 1)
+    assert (rows["INSIDER"]["status"], rows["INSIDER"]["error"], rows["INSIDER"]["total_signals"]) == ("OK", 0, 1)
+    assert (rows["SCORECARD"]["status"], rows["SCORECARD"]["total_signals"]) == ("OK", 1)   # rows with an entry
+    assert rows["UK_RNS"]["status"] == "NO_RUN" and rows["UK_RNS"]["run_utc"] is None
+    scores = [m["score"] for m in got["near"]]
+    assert got["near"][0]["ticker"] == "GIII" and scores == sorted(scores, reverse=True) and len(scores) == 4
+    assert all(r["status"] == "NO_RUN" for r in got["none"])                         # no heartbeat file yet
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_dashboard_page_script_parses():
+    """index.html's inline script (heartbeat section included) is valid JavaScript."""
+    import re
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    code = max(re.findall(r"<script>(.*?)</script>", html, re.S), key=len)
+    assert "heartbeatHTML" in code and "nearMisses" in code
+    r = subprocess.run([NODE, "-e", "new Function(require('fs').readFileSync(0, 'utf8'))"], input=code,
+                       capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
 
 
 if __name__ == "__main__":

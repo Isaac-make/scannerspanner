@@ -57,7 +57,7 @@ jobs:
       - name: Check dashboard payload
         if: always()
         run: python -m scanner site --check
-      # Read-only cross-compare of the three independent scanners (writes only data/confluence_*)
+      # Read-only cross-compare of the three independent scanners (writes only data/confluence_* and its data/heartbeat.json entry)
       - name: Confluence cross-compare
         if: always()
         run: |
