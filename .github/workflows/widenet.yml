@@ -1,0 +1,56 @@
+name: Wide-Net discovery
+
+# Wide-Net Discovery Engine (scanner/wide_net.py): WIDENET_SOCIAL / WIDENET_CATALYST / WIDENET_FILING
+# -> data/widenet_state.json, data/widenet_ledger.csv. Free public sources only (no SerpApi).
+# Started only by clock.yml (pinged every 15 min by cron-job.org), never by a `schedule:`
+# trigger: every 2 hours at :15 UTC (00:15, 02:15, ... 22:15), every day.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Read-only pass, no pushes, no commit
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scanner-widenet   # own lane: only a second run of this workflow queues behind it
+  cancel-in-progress: false
+
+jobs:
+  widenet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+      BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+      DRY: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Wide-Net discovery (social, charts / prediction markets, contracts / 8-Ks)
+        run: |
+          set -- watch-widenet
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
+      # Read-only cross-compare of all sources (writes only data/confluence_* and its data/heartbeat.json entry)
+      - name: Confluence cross-compare
+        if: always()
+        run: |
+          set -- confluence
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
+      # commit-data merges a conflicting data file three-way with merge3.py and retries the push
+      - uses: ./.github/actions/commit-data
+        if: always() && inputs.dry_run != true
+        with:
+          message: "widenet: run ${{ github.run_id }} [skip ci]"

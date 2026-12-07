@@ -354,6 +354,7 @@ const CAT_DESC = {
   UK_RNS: "London RNS: trading ahead of expectations or raised guidance, and open-market director (PDMR) purchases",
   OPTIONS: "US unusual call buying 1–90 days out: whole-chain calls vs open interest, or one strike swept (stock $2.00+, strike up to 1.25× the price)",
   MATERIAL_8K: "SEC 8-K Items 1.01 / 7.01 / 8.01 naming a commercial catalyst, +5% on 2× volume, no more than +15% in the 30 days before",
+  WIDENET: "Wide-Net discovery beyond the universe: Reddit / Bluesky mention spikes (+300% vs 14 days), App Store / Steam chart jumps and Polymarket / Kalshi swings naming a listed company, federal contracts ≥ 10% of revenue and material 8-Ks at ≤ $10B caps; never more than +20% in the 30 days before",
   CONFLUENCE: "Tickers flagged by two or more independent scanners inside the rolling window",
 };
 const CAT_COLS = {
@@ -371,6 +372,10 @@ const CAT_COLS = {
   MATERIAL_8K: [["Items", r => esc(r.items || "—")], ["Catalyst", r => `<span class="hint">${esc(r.catalyst || "—")}</span>`],
     ["Move", r => catRet(r.move_pct)], ["Volume", r => r.volume_multiple ? `${esc(r.volume_multiple)}×` : "—"],
     ["Accepted (UTC)", r => esc((r.accepted_utc || "").replace("T", " ").slice(0, 16) || "—")]],
+  WIDENET: [["Type", r => typeBadge(r.type)],
+    ["Signal", r => safeUrl(r.url) ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener">${esc(r.signal_detail || "signal")}</a>` : esc(r.signal_detail || "—")],
+    ["Entry", r => money(r.entry_price)], ["30d before", r => catRet(r.move_30d_pct)],
+    ["Squeeze", r => `<span class="hint">${esc(r.squeeze || "—")}</span>`]],
   CONFLUENCE: [["Label", r => `<span class="badge up">${esc(r.label || "—")}</span>`], ["Scanners", r => esc(r.scanners || "—")],
     ["Summary", r => `<span class="hint">${esc(r.summary || "")}</span>`], ["Target", r => gbp(r.target_gbp)]],
 };

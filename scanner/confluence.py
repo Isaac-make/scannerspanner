@@ -17,6 +17,8 @@ Hits read (newest per scanner per ticker, signal date inside the rolling window,
   OPTIONS_SWEEP    data/options_ledger.csv rows and stamps in data/options_state.json
   MATERIAL_8K      data/material_8k_ledger.csv rows and MATERIAL_8K:<ticker> stamps in
                    data/material_8k_state.json (8-K Item 1.01 / 7.01 / 8.01 + >= +5% on >= 2x volume)
+  WIDENET          data/widenet_ledger.csv rows and stamps in data/widenet_state.json
+                   (WIDENET_SOCIAL, WIDENET_CATALYST and WIDENET_FILING all vote as the one WIDENET source)
 
 Two or more distinct sources on the same ticker inside the window. Among the original three
 scanners the labels are unchanged:
@@ -32,6 +34,13 @@ When MATERIAL_8K (a PRE-JUMP source) is one of the votes, out of six:
   two PRE-JUMP sources         -> [CONFLUENCE | PRE_JUMP_PAIR]    (e.g. MATERIAL_8K + INSIDER_CLUSTER)
   any other pair               -> [CONFLUENCE | 2/6]              (MATERIAL_8K + PEAD)
   three to six sources         -> [CONFLUENCE | 3/6] ... [CONFLUENCE | 6/6]
+When WIDENET (a PRE-JUMP source) is one of the votes, out of seven:
+  two PRE-JUMP sources         -> [CONFLUENCE | PRE_JUMP_PAIR]    (e.g. WIDENET + INSIDER_CLUSTER,
+                                                                   WIDENET + OPTIONS_SWEEP)
+  any other pair               -> [CONFLUENCE | 2/7]              (WIDENET + PEAD)
+  three to seven sources       -> [CONFLUENCE | 3/7] ... [CONFLUENCE | 7/7]
+  The confluence ledger has no widenet_date column (its schema is frozen for the 30-day test):
+  the WIDENET date and signal are in its `scanners` and `summary` columns.
 Every new overlap also gets the short-squeeze multiplier tag when short interest qualifies.
 Each combination (ticker + exact scanner set) alerts once per window: high-priority push first,
 then a ledger row and a dedupe stamp, both written atomically. --dry-run writes and sends nothing.
@@ -54,15 +63,18 @@ log = logging.getLogger(__name__)
 
 COMMERCE, INSIDER_CLUSTER, PEAD = timing.COMMERCE, timing.INSIDER_CLUSTER, timing.PEAD
 UK_RNS, OPTIONS_SWEEP, MATERIAL_8K = timing.UK_RNS, timing.OPTIONS_SWEEP, timing.MATERIAL_8K
-SCANNERS = (COMMERCE, INSIDER_CLUSTER, PEAD, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K)
+WIDENET = timing.WIDENET
+WIDENET_TYPES = (timing.WIDENET_SOCIAL, timing.WIDENET_CATALYST, timing.WIDENET_FILING)
+SCANNERS = (COMMERCE, INSIDER_CLUSTER, PEAD, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET)
 CORE = {COMMERCE, INSIDER_CLUSTER, PEAD}                      # the original three scanners
-PRE_JUMP = {COMMERCE, INSIDER_CLUSTER, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K}  # sources that fire before the move
+PRE_JUMP = {COMMERCE, INSIDER_CLUSTER, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET}  # sources that fire before the move
 UK_RNS_TYPES = (timing.UK_RNS_UPGRADE, timing.UK_RNS_COMMERCIAL, timing.UK_PDMR_BUY)
 PRE_JUMP_DOUBLE, PRE_JUMP_PAIR = "PRE_JUMP_DOUBLE", "PRE_JUMP_PAIR"
 DEFAULTS = {"window_days": 45, "min_scanners": 2,
             "sizing_gbp": {PRE_JUMP_DOUBLE: 2000, "3/3": 2500, "2/3": 1500, PRE_JUMP_PAIR: 2000,
                            "2/5": 1500, "3/5": 2500, "4/5": 3000, "5/5": 3500,
-                           "2/6": 1500, "3/6": 2500, "4/6": 3000, "5/6": 3500, "6/6": 4000}}
+                           "2/6": 1500, "3/6": 2500, "4/6": 3000, "5/6": 3500, "6/6": 4000,
+                           "2/7": 1500, "3/7": 2500, "4/7": 3000, "5/7": 3500, "6/7": 4000, "7/7": 4500}}
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "label", "scanners", "commerce_date", "insider_date", "pead_date",
                  "uk_rns_date", "options_date", "material_8k_date", "days_to_earnings", "timing", "squeeze",
                  "target_gbp", "summary", "alerted"]
@@ -148,7 +160,8 @@ def read_hits(today: date, window_days: int = 45, data_dir=None) -> list[dict]:
                              "source": f"{kind}_state.json"})
     for scanner, kind, types in ((UK_RNS, "uk_rns", UK_RNS_TYPES),
                                  (OPTIONS_SWEEP, "options", (OPTIONS_SWEEP,)),
-                                 (MATERIAL_8K, "material_8k", (MATERIAL_8K,))):
+                                 (MATERIAL_8K, "material_8k", (MATERIAL_8K,)),
+                                 (WIDENET, "widenet", WIDENET_TYPES)):
         for r in _csv(d / f"{kind}_ledger.csv"):
             if r.get("type") not in types:
                 continue
@@ -158,6 +171,8 @@ def read_hits(today: date, window_days: int = 45, data_dir=None) -> list[dict]:
             elif scanner == MATERIAL_8K:
                 summary = (f"8-K Item {r.get('items')} filed {r.get('filed')}, {float(r.get('move_pct') or 0):+.1f}% "
                            f"on {r.get('volume_multiple')}x volume")
+            elif scanner == WIDENET:
+                summary = f"{r['type']}: {r.get('signal_detail', '')}"
             else:
                 summary = (f"{int(float(r.get('call_volume') or 0)):,} calls = {r.get('volume_oi_ratio')}x OI, "
                            f"C/P {r.get('call_put_ratio')}, 30d {r.get('return_30d_pct')}%")
@@ -195,9 +210,9 @@ def label(scanners) -> str:
 
 
 def _of(scanners) -> int:
-    """How many sources a combination is counted out of: 3 (original), 5, or 6 with MATERIAL_8K."""
+    """How many sources a combination is counted out of: 3 (original), 5, 6 with MATERIAL_8K, 7 with WIDENET."""
     s = set(scanners)
-    return 3 if s <= CORE else 6 if MATERIAL_8K in s else 5
+    return 3 if s <= CORE else 7 if WIDENET in s else 6 if MATERIAL_8K in s else 5
 
 
 def overlaps(hits: list[dict], min_scanners: int = 2) -> list[dict]:
@@ -276,7 +291,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, cf
         st["alerted"][k] = today.isoformat()  # ... record second
         hd = {s: o["hits"][s]["date"].isoformat() for s in o["scanners"]}
         rows.append({"date": today.isoformat(), "run_utc": run_utc, "ticker": o["ticker"], "label": o["label"],
-                     "scanners": "+".join(o["scanners"]), **{DATE_COLUMN[s]: d for s, d in hd.items()},
+                     "scanners": "+".join(o["scanners"]), **{DATE_COLUMN[s]: d for s, d in hd.items() if s in DATE_COLUMN},
                      "days_to_earnings": o["pre_earnings"]["days_to_earnings"], "timing": o["pre_earnings"]["timing"],
                      "squeeze": squeeze.ledger_value(o["squeeze"]),
                      "target_gbp": sizing.get(o["label"]),

@@ -331,9 +331,10 @@ def test_no_workflow_runs_a_separate_legacy_marker_scan():
     standalone catalyst scanners and the intraday catalyst watcher (all started by clock.yml)."""
     routed = sorted({wf for _, _, wf, _ in _clock()["ROUTES"]})
     assert routed == ["catalyst-scan.yml", "daily-scan.yml", "fast-catalyst-watch.yml", "options-watch.yml",
-                      "scorecard.yml", "uk-rns-watch.yml"]
+                      "scorecard.yml", "uk-rns-watch.yml", "widenet.yml"]
     times = lambda name: [at for at, _, wf, _ in _clock()["ROUTES"] if wf == name]
     assert times("uk-rns-watch.yml") == ["07:00", "12:30"]   # pre-open + midday
+    assert times("widenet.yml") == [f"{h:02d}:15" for h in range(0, 24, 2)]   # every 2 h at :15
     assert times("scorecard.yml") == ["22:45"]
     sc = yaml.safe_load((ROOT / ".github/workflows/scorecard.yml").read_text(encoding="utf-8"))
     assert sc["concurrency"] == {"group": "scanner-scorecard", "cancel-in-progress": False}
@@ -440,7 +441,7 @@ CLOCK_SPEC = [
     ("19:45", WD, "options-watch.yml", LIVE),
     ("21:30", WD, "catalyst-scan.yml", LIVE),
     ("22:45", WD, "scorecard.yml", LIVE),
-]
+] + [(f"{h:02d}:15", ALL, "widenet.yml", LIVE) for h in range(0, 24, 2)]  # Wide-Net, every 2 h, every day
 
 
 def test_clock_is_dispatch_only_with_actions_write_and_one_lane():
@@ -469,7 +470,7 @@ def test_clock_routes_every_slot_of_the_week_exactly_as_specified():
             assert sorted((wf, sorted(inp.items())) for wf, inp in got) == want, start
         assert len({wf for wf, _ in want}) == len(want), start  # one dispatch per workflow per slot
         routed += len(want)
-    assert routed == 10 * 5 + 2 * 7  # ten weekday routes, two daily ones
+    assert routed == 10 * 5 + 2 * 7 + 12 * 7  # ten weekday routes, two daily ones, twelve Wide-Net slots a day
 
 
 def test_clock_inputs_are_ones_each_target_workflow_accepts():
@@ -522,7 +523,8 @@ def test_clock_passes_watch_windows_and_does_nothing_off_slot_or_dry(monkeypatch
     assert runs == [("workflow", "run", "fast-catalyst-watch.yml", "-R", "owner/repo", "--ref", "main",
                      "-f", "mode=watch-insiders", "-f", "max_iterations=0", "-f", "dry_run=false",
                      "-f", "duration_minutes=255", "-f", "until_utc=18:15")]
-    assert _run_clock(monkeypatch, "2026-12-08T14:15")[1] == []        # nothing due at 14:15
+    assert [r[2] for r in _run_clock(monkeypatch, "2026-12-08T14:15")[1]] == ["widenet.yml"]  # only Wide-Net
+    assert _run_clock(monkeypatch, "2026-12-08T14:30")[1] == []        # nothing due at 14:30
     assert _run_clock(monkeypatch, "2026-12-12T21:30")[1] == []        # Saturday: weekday-only route
     assert _run_clock(monkeypatch, "2026-12-12T11:00")[1] != []        # but the daily scan runs
     code, runs, checks = _run_clock(monkeypatch, "2026-12-07T06:00", dry=True)
@@ -551,7 +553,7 @@ def test_clock_is_the_sole_dispatcher():
         if name != "clock.yml":
             assert "gh workflow run" not in text and "/dispatches" not in text, name
     assert routed == {"daily-scan.yml", "uk-rns-watch.yml", "options-watch.yml", "catalyst-scan.yml",
-                      "fast-catalyst-watch.yml", "scorecard.yml"}
+                      "fast-catalyst-watch.yml", "scorecard.yml", "widenet.yml"}
 
 
 def test_fast_watch_jobs_follow_the_mode_and_window_the_clock_passes():

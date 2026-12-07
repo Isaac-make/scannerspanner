@@ -213,6 +213,41 @@ confluence:                      # python -m scanner confluence (read-only cross
     "4/6": 3000
     "5/6": 3500
     "6/6": 4000
+    "2/7": 1500                  # any other pair incl. WIDENET (e.g. WIDENET + PEAD)
+    "3/7": 2500                  # three of the seven sources (WIDENET one of them)
+    "4/7": 3000
+    "5/7": 3500
+    "6/7": 4000
+    "7/7": 4500
+
+widenet:                         # python -m scanner watch-widenet (every 2 h at :15 UTC, widenet.yml); no SerpApi
+  subreddits: [wallstreetbets, stocks, investing, BuyItForLife, gaming, SkincareAddiction]  # via Arctic Shift
+  reddit_pages: 3                # x100 newest posts per subreddit in the last 24 h
+  spike_pct: 300.0               # WIDENET_SOCIAL: 24 h unique authors >= +300% over the 14-day daily baseline ...
+  min_mentions: 8                # ... and at least this many authors (no 1 -> 4 "spikes")
+  baseline_days: 14
+  min_baseline_days: 7           # days of history before a name can fire (first week after launch: warming up)
+  bluesky_max_queries: 20        # Bluesky confirmation searches per run (BLUESKY_* secrets)
+  min_rank_jump: 20              # WIDENET_CATALYST: App Store top grossing (vs yesterday) / Steam most played (vs last week)
+  apple_limit: 200
+  steam_max_details: 15
+  min_prob_shift: 0.15           # Polymarket / Kalshi: >= 15 probability points in 24 h ...
+  prob_band: [0.05, 0.95]        # ... and still a live question (not resolving / past its deadline)
+  polymarket_limit: 500          # ... over the 500 busiest Polymarket markets
+  polymarket_min_volume_24h: 10000.0
+  kalshi_categories: [Companies, Financials, Science and Technology, Entertainment]
+  kalshi_pages: 5
+  kalshi_min_volume_24h: 100.0
+  max_market_cap_usd: 10000000000  # WIDENET_FILING: small / mid caps only
+  min_award_share: 0.10          # USAspending award >= 10% of trailing revenue
+  min_award_usd: 5000000
+  award_lookback_days: 14        # USAspending posts awards days after they are made
+  award_pages: 3
+  edgar_pages: 3                 # x100 newest 8-Ks (EDGAR current feed); Items 1.01 / 7.01
+  max_8k_texts: 30               # 8-K full texts read per run (SEC fair access)
+  max_return_30d_pct: 20.0       # every hit: 30-day return still <= +20% (not yet priced in)
+  min_price: 1.0
+  timeout: 30
 
 options:                         # python -m scanner watch-options (19:45 UTC, US tickers)
   min_dte: 1                     # expiries 1-90 days out (0DTE excluded as noise)

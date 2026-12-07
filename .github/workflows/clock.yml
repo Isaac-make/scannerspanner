@@ -67,7 +67,7 @@ jobs:
               ("21:00", WEEKDAYS, FAST, {**EARNINGS, "duration_minutes": "75", "until_utc": "22:15"}),
               ("21:30", WEEKDAYS, "catalyst-scan.yml", LIVE),
               ("22:45", WEEKDAYS, "scorecard.yml", LIVE),
-          ]
+          ] + [(f"{h:02d}:15", DAILY, "widenet.yml", LIVE) for h in range(0, 24, 2)]  # Wide-Net, every 2 h
 
 
           def slot(now):

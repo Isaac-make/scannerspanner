@@ -23,6 +23,8 @@ this file in Node and checks the two agree on the same ledger rows). A file that
       state: "options_state.json", workflow: "options-watch.yml" },
     { key: "MATERIAL_8K", name: "Material 8-K", ledger: "material_8k_ledger.csv", date: "date",
       state: "material_8k_state.json", workflow: "fast-catalyst-watch.yml" },
+    { key: "WIDENET", name: "Wide-Net discovery", ledger: "widenet_ledger.csv", date: "date",
+      state: "widenet_state.json", workflow: "widenet.yml" },
     { key: "CONFLUENCE", name: "Confluence", ledger: "confluence_ledger.csv", date: "date" },
   ];
   const WINDOW_END = "2027-01-06"; // = scanner/scorecard.py WINDOW_END
@@ -128,7 +130,8 @@ this file in Node and checks the two agree on the same ledger rows). A file that
   // engine key -> [display name, ledger scanner key whose rows are its signals to date]
   const ENGINES = [["COMMERCE", "Commerce", "COMMERCE"], ["INSIDER", "Insider buying", "INSIDER"],
     ["UK_RNS", "UK RNS", "UK_RNS"], ["OPTIONS_SWEEP", "Options sweep", "OPTIONS"], ["PEAD", "Earnings drift (PEAD)", "PEAD"],
-    ["MATERIAL_8K", "Material 8-K", "MATERIAL_8K"], ["CONFLUENCE", "Confluence", "CONFLUENCE"], ["SCORECARD", "Scorecard", null]];
+    ["MATERIAL_8K", "Material 8-K", "MATERIAL_8K"], ["WIDENET", "Wide-Net discovery", "WIDENET"],
+    ["CONFLUENCE", "Confluence", "CONFLUENCE"], ["SCORECARD", "Scorecard", null]];
 
   function engineStatus(e) {
     if (!e || !e.run_utc) return "NO_RUN";

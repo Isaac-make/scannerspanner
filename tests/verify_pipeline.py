@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scanner import confluence, csvlog, heartbeat, ledger, notify, scorecard, timing  # noqa: E402
+from scanner import confluence, csvlog, heartbeat, ledger, notify, scorecard, timing, wide_net  # noqa: E402
 from scanner.catalysts import (DATA_MISSING, HIT, INSIDER_CLUSTER, NO_SIGNAL, PEAD_BREAKOUT,  # noqa: E402
                                fast_watch as fw, insider, options_flow as opt, pead, squeeze, store, uk_rns as rns)
 from scanner.commerce import run as commerce  # noqa: E402
@@ -268,6 +268,8 @@ def test_dashboard_parses_every_ledger_header_and_new_tags():
                                                            "catalyst": "distribution agreement",
                                                            "accepted_utc": "2026-12-07T16:05:12+00:00"}),
         "confluence_ledger.csv": (confluence.LEDGER_FIELDS, {"date": "2026-12-07", "ticker": "ELF", "label": "2/3"}),
+        "widenet_ledger.csv": (wide_net.LEDGER_FIELDS, {"date": "2026-12-07", "ticker": "KTOS", "type": "WIDENET_FILING",
+                                                        "signal_detail": '$310.0M award = 27% of revenue, "Air Force"'}),
     }
     files = {name: csvlog.render(f + csvlog.SCORE_COLS, [r]) for name, (f, r) in rows.items()}
     expr = """C.load('data/', async url => {
@@ -344,10 +346,10 @@ def test_daily_digest_dry_run_prints_and_sends_nothing(tmp_path, capsys):
     _seed_heartbeat(tmp_path)
     out = heartbeat.send_digest(dry_run=True, now=HB_NOW, data_dir=tmp_path, send=tfw.never)
     assert out["sent"] == 0 and out["dry_run"] is True
-    assert out["title"] == "Scanner daily 2026-12-07: 4/8 engines ran, 1 new alert"
+    assert out["title"] == "Scanner daily 2026-12-07: 4/9 engines ran, 1 new alert"
     lines = out["body"].splitlines()
     assert lines[0] == "Engines today: COMMERCE, INSIDER, PEAD, SCORECARD | health 2 warn / 1 error"
-    assert lines[1] == "Not run today: UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, CONFLUENCE"
+    assert lines[1] == "Not run today: UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET, CONFLUENCE"
     assert lines[2] == "New alerts today: 1 (INSIDER 1)"
     assert lines[3].startswith("Top near-miss: GIII (COMMERCE, 90% of trigger): demand confirmed")
     assert lines[4] == ("Open ledger positions (2): DECK INSIDER 2026-12-07 awaiting first close; "
@@ -360,7 +362,7 @@ def test_daily_digest_goes_out_once_even_on_a_quiet_day(tmp_path):
     sent = []
     out = heartbeat.send_digest(now=HB_NOW, data_dir=tmp_path, send=lambda t, b: sent.append((t, b)) or 1)
     assert out["sent"] == 1 and len(sent) == 1
-    assert sent[0][0] == "Scanner daily 2026-12-07: 0/8 engines ran, 0 new alerts"
+    assert sent[0][0] == "Scanner daily 2026-12-07: 0/9 engines ran, 0 new alerts"
     assert "Top near-miss: none recorded" in sent[0][1] and "Open ledger positions (0): none" in sent[0][1]
 
 
@@ -387,7 +389,7 @@ def test_dashboard_heartbeat_rows_and_near_misses(tmp_path):
                 {"key": "INSIDER", "rows": [{"ticker": "DECK", "price_0d": ""}]}]
     got = _js("({rows: C.heartbeatRows(D.hb, D.sc), near: C.nearMisses(D.hb, 10), none: C.heartbeatRows(null, [])})",
               {"hb": hb, "sc": scanners})
-    assert [r["engine"] for r in got["rows"]] == heartbeat.ENGINES                  # same 8 engines, same order
+    assert [r["engine"] for r in got["rows"]] == heartbeat.ENGINES                  # same 9 engines, same order
     rows = {r["engine"]: r for r in got["rows"]}
     assert (rows["COMMERCE"]["status"], rows["COMMERCE"]["tickers"], rows["COMMERCE"]["warn"]) == ("WARN", 260, 2)
     assert (rows["PEAD"]["status"], rows["PEAD"]["total_signals"]) == ("ERROR", 1)

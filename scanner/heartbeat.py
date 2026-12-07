@@ -4,7 +4,7 @@ data/heartbeat.json (written at the end of each non-dry run; read by the dashboa
   {"updated": ISO UTC,
    "engines": {ENGINE: {"run_utc", "tickers", "hits", "data_missing", "warn", "error",
                          "near_misses": [{"ticker", "score" 0-1, "detail"}], "note"}}}
-Engines: COMMERCE, INSIDER, UK_RNS, OPTIONS_SWEEP, PEAD, MATERIAL_8K, CONFLUENCE, SCORECARD. Each run
+Engines: COMMERCE, INSIDER, UK_RNS, OPTIONS_SWEEP, PEAD, MATERIAL_8K, WIDENET, CONFLUENCE, SCORECARD. Each run
 replaces only its own engine's key, so two workflows pushing at once merge cleanly (merge3.py merges
 JSON key by key).
 
@@ -32,19 +32,20 @@ from .state import atomic_write_text
 
 log = logging.getLogger(__name__)
 
-ENGINES = ["COMMERCE", "INSIDER", "UK_RNS", "OPTIONS_SWEEP", "PEAD", "MATERIAL_8K", "CONFLUENCE", "SCORECARD"]
+ENGINES = ["COMMERCE", "INSIDER", "UK_RNS", "OPTIONS_SWEEP", "PEAD", "MATERIAL_8K", "WIDENET", "CONFLUENCE",
+           "SCORECARD"]
 FILE = "heartbeat.json"
 MAX_NEAR = 5
 # module logger prefix -> engine (longest prefix wins); anything else counts for the run's own engine
 LOGGER_ENGINE = {"scanner.catalysts.insider": "INSIDER", "scanner.catalysts.pead": "PEAD",
                  "scanner.catalysts.fast_watch": "MATERIAL_8K", "scanner.catalysts.uk_rns": "UK_RNS",
                  "scanner.catalysts.options_flow": "OPTIONS_SWEEP", "scanner.confluence": "CONFLUENCE",
-                 "scanner.scorecard": "SCORECARD", "scanner.commerce": "COMMERCE"}
+                 "scanner.scorecard": "SCORECARD", "scanner.commerce": "COMMERCE", "scanner.wide_net": "WIDENET"}
 # which ledger holds each engine's signals (scorecard.LEDGERS names), for "signals to date" / "new today"
 LEDGER = {"COMMERCE": ("paper_ledger.csv", "entry_date"), "INSIDER": ("insider_ledger.csv", "date"),
           "PEAD": ("pead_ledger.csv", "date"), "UK_RNS": ("uk_rns_ledger.csv", "date"),
           "OPTIONS_SWEEP": ("options_ledger.csv", "date"), "MATERIAL_8K": ("material_8k_ledger.csv", "date"),
-          "CONFLUENCE": ("confluence_ledger.csv", "date")}
+          "WIDENET": ("widenet_ledger.csv", "date"), "CONFLUENCE": ("confluence_ledger.csv", "date")}
 
 
 def path(data_dir=None) -> Path:
@@ -202,6 +203,13 @@ def uk_rns_near(results: list[dict]) -> list[dict]:
                 out.append({"ticker": r["ticker"], "score": 0.9 * val / 50_000, "detail": str(v.get("reason"))[:100]})
             elif "qualified" in str(v.get("reason")) or "mixed" in str(v.get("reason")):
                 out.append({"ticker": r["ticker"], "score": 0.5, "detail": str(v.get("reason"))[:100]})
+    return _top(out)
+
+
+def widenet_near(results: list[dict]) -> list[dict]:
+    """Wide-Net candidates that reached part of their trigger (scanner/wide_net.py sets `closeness`)."""
+    out = [{"ticker": r["ticker"], "score": 0.95 * float(r["closeness"]), "detail": f"{r['type']}: {r['reason']}"[:140]}
+           for r in results or [] if r.get("status") != "HIT" and r.get("ticker") and _f(r.get("closeness"))]
     return _top(out)
 
 

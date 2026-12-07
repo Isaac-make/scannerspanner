@@ -291,7 +291,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("command", nargs="?", default=None,
                    choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site",
                             "catalysts", "prepare-reporters", "watch-earnings", "watch-insiders",
-                            "merge-catalyst-state", "confluence", "watch-rns", "watch-options", "scorecard"])
+                            "merge-catalyst-state", "confluence", "watch-rns", "watch-options", "scorecard",
+                            "watch-widenet"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
@@ -380,6 +381,17 @@ def main(argv: list[str] | None = None) -> int:
         heartbeat.record("OPTIONS_SWEEP", heartbeat.entry(s["run_utc"], s["tickers"], s["hits"], s["data_missing"],
                                                           heartbeat.options_near(out["results"]), c["warn"], c["error"]),
                          dry_run=args.dry_run)
+        return 0
+    if args.command == "watch-widenet":  # Wide-Net discovery, every 2 h at :15 (widenet.yml)
+        from . import heartbeat, wide_net
+        out = wide_net.scan(dry_run=args.dry_run)
+        print(wide_net.report(out))
+        s, c = out["summary"], heartbeat.counts("WIDENET")
+        heartbeat.record("WIDENET", heartbeat.entry(
+            s["run_utc"], s["tickers"], s["hits"], s["data_missing"], heartbeat.widenet_near(out["results"]),
+            c["warn"], c["error"] + len(s["errors"]),
+            note=f"{s['runtime_sec']}s; " + ", ".join(f"{k} {m['candidates']}" for k, m in s["modules"].items())),
+            dry_run=args.dry_run)
         return 0
     if args.command == "confluence":  # read-only cross-compare of the independent scanners
         from . import confluence, heartbeat

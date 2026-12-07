@@ -366,13 +366,14 @@ def material_hit(d, ticker, day, items="1.01", move=8.0, vol=2.5):
 
 def test_material_8k_is_a_pre_jump_source():
     assert confluence.MATERIAL_8K in confluence.PRE_JUMP and confluence.MATERIAL_8K in confluence.SCANNERS
-    assert confluence.PRE_JUMP == {"COMMERCE", "INSIDER_CLUSTER", "UK_RNS", "OPTIONS_SWEEP", "MATERIAL_8K"}
+    assert confluence.PRE_JUMP == {"COMMERCE", "INSIDER_CLUSTER", "UK_RNS", "OPTIONS_SWEEP", "MATERIAL_8K", "WIDENET"}
     assert timing.prefix("MATERIAL_8K") == "[PRE-JUMP | MATERIAL_8K]"
     assert confluence.label({"COMMERCE", "MATERIAL_8K"}) == "PRE_JUMP_PAIR"
     assert confluence.label({"INSIDER_CLUSTER", "MATERIAL_8K"}) == "PRE_JUMP_PAIR"
     assert confluence.label({"PEAD", "MATERIAL_8K"}) == "2/6"
     assert confluence.label({"COMMERCE", "INSIDER_CLUSTER", "MATERIAL_8K"}) == "3/6"
-    assert confluence.label(confluence.SCANNERS) == "6/6"
+    assert confluence.label(set(confluence.SCANNERS) - {"WIDENET"}) == "6/6"
+    assert confluence.label(confluence.SCANNERS) == "7/7"
     assert confluence.label({"COMMERCE", "INSIDER_CLUSTER", "PEAD"}) == "3/3"      # older labels unchanged
     assert confluence.label({"OPTIONS_SWEEP", "PEAD"}) == "2/5"
 

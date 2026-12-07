@@ -51,7 +51,7 @@ log = logging.getLogger(__name__)
 LEDGERS = [("COMMERCE", "paper_ledger.csv", "entry_date"), ("INSIDER", "insider_ledger.csv", "date"),
            ("PEAD", "pead_ledger.csv", "date"), ("UK_RNS", "uk_rns_ledger.csv", "date"),
            ("OPTIONS", "options_ledger.csv", "date"), ("MATERIAL_8K", "material_8k_ledger.csv", "date"),
-           ("CONFLUENCE", "confluence_ledger.csv", "date")]
+           ("WIDENET", "widenet_ledger.csv", "date"), ("CONFLUENCE", "confluence_ledger.csv", "date")]
 HORIZONS = (1, 5, 10, 20)
 SCORE_COLS = csvlog.SCORE_COLS
 WINDOW_END = date(2027, 1, 6)
