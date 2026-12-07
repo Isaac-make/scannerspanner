@@ -111,22 +111,16 @@
   }
  },
  "last_run": {
-  "data_missing": 27,
+  "data_missing": 29,
   "dry_run": false,
-  "duplicates_suppressed": [
-   "WIDENET_CATALYST:TSLA",
-   "WIDENET_RVOL:TWG"
-  ],
+  "duplicates_suppressed": [],
   "errors": [],
-  "hits": [
-   "WIDENET_CATALYST:TSLA",
-   "WIDENET_RVOL:TWG"
-  ],
+  "hits": [],
   "modules": {
    "catalyst": {
-    "candidates": 9,
+    "candidates": 8,
     "errors": [],
-    "hits": 1
+    "hits": 0
    },
    "filing": {
     "candidates": 0,
@@ -134,21 +128,21 @@
     "hits": 0
    },
    "rvol": {
-    "candidates": 21,
+    "candidates": 0,
     "errors": [],
-    "hits": 1
+    "hits": 0
    },
    "social": {
-    "candidates": 27,
+    "candidates": 29,
     "errors": [],
     "hits": 0
    }
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-07T20:16+00:00",
-  "runtime_sec": 63,
-  "tickers": 48
+  "run_utc": "2026-12-07T22:15+00:00",
+  "runtime_sec": 57,
+  "tickers": 29
  },
  "mentions": {
   "ALGN": {
@@ -181,8 +175,11 @@
   "EPC": {
    "2026-12-07": 1
   },
+  "FOSL": {
+   "2026-12-07": 1
+  },
   "HNST": {
-   "2026-12-07": 5
+   "2026-12-07": 6
   },
   "LULU": {
    "2026-12-07": 1
@@ -212,7 +209,10 @@
    "2026-12-07": 1
   },
   "POST": {
-   "2026-12-07": 10
+   "2026-12-07": 11
+  },
+  "RL": {
+   "2026-12-07": 1
   },
   "SATA": {
    "2026-12-07": 1
@@ -221,6 +221,9 @@
    "2026-12-07": 1
   },
   "SNDK": {
+   "2026-12-07": 1
+  },
+  "THG.L": {
    "2026-12-07": 1
   },
   "TSLA": {
