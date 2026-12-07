@@ -2,6 +2,7 @@
  "alerted": {
   "PEAD_BREAKOUT:AOUT": "2026-12-06"
  },
+ "form4_seen": {},
  "last_run": {
   "data_missing": 0,
   "hits": 1,
@@ -10,5 +11,6 @@
   ],
   "run_utc": "2026-12-06T18:25+00:00",
   "tickers": 101
- }
+ },
+ "seen": {}
 }
