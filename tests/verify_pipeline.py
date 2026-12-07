@@ -13,7 +13,10 @@ the 13D / 13G parser, the RVOL >= 3.0x detector, the market-wide EDGAR poller, t
 mid-loop instant ntfy dedupe, and Task F's Scoreboard Verdict (friction-adjusted hit rates,
 £1,000-per-alert virtual P&L, PROVEN EDGE / TESTING / NO EDGE, the digest's standings), and Task G's
 dashboard (four panels in order, signal feed, health pill / heartbeat drawer, no requests for missing files), and
-Task H's open-trade mark-to-market (scorecard_marks.json, entry wait text, net £1,000 P&L, Open P&L pill). The live data/ directory is hashed before and after: nothing here may touch it.
+Task H's open-trade mark-to-market (scorecard_marks.json, entry wait text, net £1,000 P&L, Open P&L pill), and
+Task I's Wide-Net noise filters (bullish-only prediction-market jumps inside 20-85%, RVOL breakouts of +4% to
++18% after a -15%..+15% month on liquid names) and the NTFY_TOPIC env audit of every alerting workflow.
+The live data/ directory is hashed before and after: nothing here may touch it.
 """
 from __future__ import annotations
 
@@ -609,9 +612,9 @@ def test_rvol_detector_needs_4pct_on_3x_volume_and_quiet_news():
     assert noisy["status"] == NO_SIGNAL and "has a story" in noisy["reason"]
     assert rvol.rvol_signal("ACME", s, None)["status"] == DATA_MISSING
     cheap = rvol.rvol_stats(_rows(last=1.6, prev=1.5, prior_vol=5_000_000, today_vol=20_000_000))
-    assert "price $1.60 < $2.00" in rvol.rvol_signal("PENNY", cheap, 0)["reason"]
+    assert "price $1.60 < $3.00" in rvol.rvol_signal("PENNY", cheap, 0)["reason"]
     uk = rvol.rvol_stats(_rows(last=46.0, prev=44.0, prior_vol=9_000_000, today_vol=30_000_000), "UK")
-    assert "price 46.00p < 50p" in rvol.rvol_signal("TINY.L", uk, 0, "UK")["reason"]
+    assert "price 46.00p < 75p" in rvol.rvol_signal("TINY.L", uk, 0, "UK")["reason"]
     # the module: screener -> volume prefilter -> exact 20-day RVOL -> news only for full passes
     asked = []
     out, errs = rvol.module({}, datetime(2026, 12, 7, 15, 0, tzinfo=timezone.utc), {"rvol_regions": ["US"]},
@@ -621,6 +624,96 @@ def test_rvol_detector_needs_4pct_on_3x_volume_and_quiet_news():
     assert errs == [] and [(r["ticker"], r["status"]) for r in out] == [("ACME", HIT)] and asked == ["ACME"]
     assert rvol.open_regions(datetime(2026, 12, 7, 15, 0, tzinfo=timezone.utc)) == ["US", "UK"]
     assert rvol.open_regions(datetime(2026, 12, 6, 15, 0, tzinfo=timezone.utc)) == []      # Sunday
+
+
+# ---------------------------------------------------------------- Task I: Wide-Net noise filters + ntfy env audit
+
+def test_widenet_catalyst_fires_only_on_bullish_jumps_inside_20_to_85pct():
+    c = wide_net.DEFAULTS
+    assert (c["min_prob_shift"], c["prob_band"]) == (0.15, [0.20, 0.85])
+    tsla = {"question": "Tesla and SpaceX merger officially announced by December 31?", "oneDayPriceChange": -0.48,
+            "volume24hr": 5e5, "lastTradePrice": 0.30, "slug": "tsla-spacex"}       # 7 Dec live hit: -48 pts, still 30%
+    poly = [tsla,
+            {"question": "up 16 to 19%", "oneDayPriceChange": 0.16, "volume24hr": 5e5, "lastTradePrice": 0.19},
+            {"question": "up 20 to 90%", "oneDayPriceChange": 0.20, "volume24hr": 5e5, "lastTradePrice": 0.90},
+            {"question": "up 15 to 20%", "oneDayPriceChange": 0.15, "volume24hr": 5e5, "lastTradePrice": 0.20},
+            {"question": "up 15 to 85%", "oneDayPriceChange": 0.15, "volume24hr": 5e5, "lastTradePrice": 0.85},
+            {"question": "up 14 to 50%", "oneDayPriceChange": 0.14, "volume24hr": 5e5, "lastTradePrice": 0.50}]
+    assert [m["question"] for m in wide_net.prob_shift_polymarket(poly, c)] == ["up 15 to 20%", "up 15 to 85%"]
+    km = lambda last, prev: {"title": f"{prev}->{last}", "last_price_dollars": str(last), "previous_price_dollars": str(prev),
+                             "volume_24h_fp": "500"}
+    kal = [{"category": "Companies", "title": "Tesla", "series_ticker": "KXTSLA",
+            "markets": [km(0.30, 0.78), km(0.50, 0.35), km(0.92, 0.60), km(0.49, 0.35)]}]
+    assert [m["question"] for m in wide_net.prob_shift_kalshi(kal, c)] == ["0.35->0.5"]  # -48 / >85% / +14 rejected
+    assert all(m["shift"] > 0 for m in wide_net.prob_shift_kalshi(kal, c))
+
+
+def _path(old: float, prev: float, last: float, prior_vol: float = 1_000_000, today_vol: float = 3_500_000):
+    """40 calendar-day sessions: `old` up to 30 days before yesterday, then `prev`; today closes at `last`."""
+    start = date(2026, 10, 1)
+    rows = [(start + timedelta(days=i), old if i <= 9 else prev, prior_vol) for i in range(40)]
+    return rows + [(start + timedelta(days=40), last, today_vol)]
+
+
+def test_widenet_rvol_wants_a_controlled_breakout_not_a_chased_spike():
+    from scanner import rvol
+    sig = lambda rows, region="US", t="X": rvol.rvol_signal(t, rvol.rvol_stats(rows, region), 0, region)
+    good = rvol.rvol_stats(_path(10.0, 10.4, 11.18))                      # +7.5% on 3.5x, +4% over 30 days
+    assert (good["pct_1d"], good["rvol"], good["ret30_prior"]) == (7.5, 3.5, 4.0)
+    assert rvol.rvol_signal("GOOD", good, 0)["status"] == HIT
+    wff = rvol.rvol_stats(_path(10.0, 5.42, 15.539, prior_vol=2_000_000, today_vol=7_000_000))  # 7 Dec live hit
+    assert (wff["pct_1d"], wff["ret30_prior"]) == (186.7, -45.8)
+    r = rvol.rvol_signal("WFF", wff, 0)
+    assert r["status"] == NO_SIGNAL and "already-chased spike (> +18%)" in r["reason"]
+    twg = sig(_path(5.0, 5.0, 8.0, prior_vol=2_000_000, today_vol=10_000_000), t="TWG")   # +60% on a flat month
+    assert twg["status"] == NO_SIGNAL and "+60.0% today" in twg["reason"]
+    bounce = sig(_path(10.0, 5.42, 5.80, prior_vol=2_000_000, today_vol=7_000_000))       # +7% after -45.8%
+    assert bounce["status"] == NO_SIGNAL and "fell -45.8% in 30d" in bounce["reason"]
+    assert sig(_path(10.0, 10.0, 11.80))["status"] == HIT                                # +18.0% exactly
+    assert sig(_path(10.0, 10.0, 11.81))["status"] == NO_SIGNAL                          # +18.1%
+    assert sig(_path(10.0, 11.5, 12.5))["status"] == HIT                                 # 30d +15.0%
+    assert "already ran +15.5% in 30d" in sig(_path(10.0, 11.55, 12.5))["reason"]
+    assert sig(_path(10.0, 8.5, 9.2))["status"] == HIT                                   # 30d -15.0%
+    assert "fell -15.5% in 30d" in sig(_path(10.0, 8.45, 9.2))["reason"]
+    assert "price $2.90 < $3.00" in sig(_path(2.6, 2.7, 2.90, prior_vol=5_000_000, today_vol=20_000_000))["reason"]
+    assert sig(_path(2.9, 3.0, 3.20, prior_vol=2_000_000, today_vol=7_000_000))["status"] == HIT     # $3.20, $6M/day
+    thin = sig(_path(10.0, 10.0, 10.75, prior_vol=490_000, today_vol=1_715_000))                    # $4.9M/day
+    assert thin["status"] == NO_SIGNAL and "avg daily value $4,900,000 < 5,000,000" in thin["reason"]
+    assert "price 70.00p < 75p" in sig(_path(65.0, 66.0, 70.0, 9e6, 3.2e7), "UK")["reason"]
+    assert sig(_path(78.0, 80.0, 86.0, 6e6, 2.1e7), "UK")["status"] == HIT                        # 86p, £4.8M/day
+    asked = []                                                             # the module: no news request for rejects
+    rows = {"GOOD": _path(10.0, 10.4, 11.18), "WFF": _path(10.0, 5.42, 15.539, 2e6, 7e6),
+            "TWG": _path(5.0, 5.0, 8.0, 2e6, 1e7)}
+    out, errs = rvol.module({}, datetime(2026, 12, 7, 15, 0, tzinfo=timezone.utc), {"rvol_regions": ["US"]},
+                            screen_fn=lambda r: [{"ticker": t, "volume": 3.5e6, "avg3m": 1e6, "region": "US"} for t in rows],
+                            daily_fn=rows.get, news_fn=lambda t, now: asked.append(t) or 0)
+    assert errs == [] and sorted((r["ticker"], r["status"]) for r in out) == \
+        [("GOOD", HIT), ("TWG", NO_SIGNAL), ("WFF", NO_SIGNAL)] and asked == ["GOOD"]
+
+
+ALERTING = {"daily-scan.yml", "uk-rns-watch.yml", "options-watch.yml", "catalyst-scan.yml", "fast-catalyst-watch.yml",
+            "rns-fast-watch.yml", "scorecard.yml", "widenet.yml", "manual-lookup.yml", "notify-test.yml"}
+SILENT = {"backtest.yml", "track-position.yml"}       # run the scanner but never push (no notify call on their path)
+
+
+def test_every_alerting_workflow_gets_ntfy_topic_from_secrets():
+    import yaml
+    wf = ROOT / ".github" / "workflows"
+    runs_scanner = {p.name for p in wf.glob("*.yml") if "python -m scanner" in p.read_text(encoding="utf-8")}
+    assert runs_scanner == ALERTING | SILENT, "a workflow runs the scanner: classify it as ALERTING or SILENT"
+    clock = (wf / "clock.yml").read_text(encoding="utf-8")
+    routed = {p.name for p in wf.glob("*.yml") if p.name != "clock.yml" and p.stem in clock}
+    assert routed & ALERTING and routed <= ALERTING | SILENT | {"tests.yml"}
+    for name in sorted(ALERTING):
+        doc = yaml.safe_load((wf / name).read_text(encoding="utf-8"))
+        top = doc.get("env") or {}
+        for job_id, job in (doc.get("jobs") or {}).items():
+            for step in job.get("steps") or []:
+                if "python -m scanner" not in (step.get("run") or ""):
+                    continue
+                env = {**top, **(job.get("env") or {}), **(step.get("env") or {})}
+                assert env.get("NTFY_TOPIC") == "${{ secrets.NTFY_TOPIC }}", \
+                    f"{name} / {job_id} / {step.get('name')}: NTFY_TOPIC must come from secrets.NTFY_TOPIC"
 
 
 def test_instant_alerts_fire_mid_loop_once_per_key_across_threads_and_polls(tmp_path):

@@ -233,8 +233,8 @@ widenet:                         # python -m scanner watch-widenet (every 2 h at
   min_rank_jump: 20              # WIDENET_CATALYST: App Store top grossing (vs yesterday) / Steam most played (vs last week)
   apple_limit: 200
   steam_max_details: 15
-  min_prob_shift: 0.15           # Polymarket / Kalshi: >= 15 probability points in 24 h ...
-  prob_band: [0.05, 0.95]        # ... and still a live question (not resolving / past its deadline)
+  min_prob_shift: 0.15           # Polymarket / Kalshi: odds UP >= 15 probability points in 24 h (drops never fire) ...
+  prob_band: [0.20, 0.85]        # ... and now 20-85%: still a live question (not resolving / past its deadline)
   polymarket_limit: 500          # ... over the 500 busiest Polymarket markets
   polymarket_min_volume_24h: 10000.0
   kalshi_categories: [Companies, Financials, Science and Technology, Entertainment]

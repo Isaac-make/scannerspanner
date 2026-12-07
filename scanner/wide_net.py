@@ -64,7 +64,7 @@ DEFAULTS = {
     "reddit_pages": 3, "spike_pct": 300.0, "min_mentions": 8, "baseline_days": 14, "min_baseline_days": 7,
     "bluesky_max_queries": 20,
     "min_rank_jump": 20, "apple_limit": 200, "steam_max_details": 15,
-    "min_prob_shift": 0.15, "prob_band": [0.05, 0.95], "polymarket_limit": 500, "polymarket_min_volume_24h": 10000.0,
+    "min_prob_shift": 0.15, "prob_band": [0.20, 0.85], "polymarket_limit": 500, "polymarket_min_volume_24h": 10000.0,
     "kalshi_categories": ["Companies", "Financials", "Science and Technology", "Entertainment"],
     "kalshi_pages": 5, "kalshi_min_volume_24h": 100.0,
     "max_market_cap_usd": 10e9, "min_award_share": 0.10, "min_award_usd": 5e6, "award_lookback_days": 14,
@@ -396,19 +396,20 @@ def chart_history(st: dict, chart: str, today: date, ranks: dict) -> dict:
 
 
 def _live(price: Optional[float], c: dict) -> bool:
-    """Still a live question: between the probability band's ends (a market collapsing to 0-5% or
-    jumping to 95-100% is usually resolving or a deadline passing, not new information)."""
+    """Still a live question: inside the probability band (default 20-85%; a market collapsing toward
+    0% or jumping past 85% is usually resolving or a deadline passing, not new information)."""
     lo, hi = c["prob_band"]
     return price is not None and lo <= price <= hi
 
 
 def prob_shift_polymarket(markets: list[dict], c: dict) -> list[dict]:
-    """Pure: markets that moved >= min_prob_shift (probability points) in 24 h on real volume."""
+    """Pure: markets whose odds ROSE >= min_prob_shift (probability points) in 24 h on real volume and
+    still sit inside prob_band. Bullish only: a drop (e.g. a merger market -48 pts) never fires."""
     out = []
     for m in markets or []:
         ch, vol = _f(m.get("oneDayPriceChange")), _f(m.get("volume24hr")) or 0
         last = _f(m.get("lastTradePrice"))
-        if ch is None or abs(ch) < c["min_prob_shift"] or vol < c["polymarket_min_volume_24h"] or not _live(last, c):
+        if ch is None or ch < c["min_prob_shift"] or vol < c["polymarket_min_volume_24h"] or not _live(last, c):
             continue
         out.append({"source": "polymarket", "text": f"{m.get('question') or ''} {m.get('groupItemTitle') or ''}",
                     "question": m.get("question") or "", "shift": ch, "price": _f(m.get("lastTradePrice")),
@@ -417,6 +418,7 @@ def prob_shift_polymarket(markets: list[dict], c: dict) -> list[dict]:
 
 
 def prob_shift_kalshi(events: list[dict], c: dict) -> list[dict]:
+    """Pure: as prob_shift_polymarket (bullish jumps only, inside prob_band) for Kalshi markets."""
     out = []
     for e in events or []:
         if e.get("category") not in c["kalshi_categories"]:
@@ -424,7 +426,7 @@ def prob_shift_kalshi(events: list[dict], c: dict) -> list[dict]:
         for m in e.get("markets") or []:
             last, prev = _f(m.get("last_price_dollars")), _f(m.get("previous_price_dollars"))
             vol = _f(m.get("volume_24h_fp")) or 0
-            if (last is None or prev is None or abs(last - prev) < c["min_prob_shift"]
+            if (last is None or prev is None or round(last - prev, 4) < c["min_prob_shift"]
                     or vol < c["kalshi_min_volume_24h"] or not _live(last, c)):
                 continue
             out.append({"source": "kalshi", "text": f"{e.get('title') or ''} {m.get('title') or ''} {m.get('yes_sub_title') or ''}",
@@ -503,7 +505,7 @@ def catalyst_module(st: dict, resolver: Resolver, now: datetime, c: dict, fetche
         for m in parse(raw or [], c):
             for t in sorted(resolver.find(m["text"], sec_names=True, proper=True)):
                 results.append({"ticker": t, "type": CATALYST, "status": HIT, "source": key, "url": m["url"],
-                                "closeness": min(abs(m["shift"]) / c["min_prob_shift"], 1.0),
+                                "closeness": min(m["shift"] / c["min_prob_shift"], 1.0),
                                 "reason": f"{name}: \"{m['question'][:120]}\" moved {m['shift'] * 100:+.0f} pts in 24h"
                                           f" (now {m['price'] * 100:.0f}%)" if m["price"] is not None else
                                           f"{name}: \"{m['question'][:120]}\" moved {m['shift'] * 100:+.0f} pts in 24h"})

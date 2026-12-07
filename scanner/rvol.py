@@ -1,14 +1,16 @@
 """Wide-Net RVOL module: unusual volume on quiet news, US and London.
 
-  [PRE-JUMP | WIDENET_RVOL]  a liquid stock (US >= $2.00, London >= 50p; 20-session average daily
-                             value >= $2M / £1.5M) is up >= +4% today on >= 3.0x its 20-session
-                             average volume (today's volume so far / the 20 sessions before today),
-                             had not already run (<= +15% over the 30 days to yesterday's close), and
+  [PRE-JUMP | WIDENET_RVOL]  a liquid stock (US >= $3.00, London >= 75p; 20-session average daily
+                             value >= $5M / £4M) is up +4% to +18% today (a controlled breakout, not
+                             an already-chased +60% spike) on >= 3.0x its 20-session average volume
+                             (today's volume so far / the 20 sessions before today), was flat-ish
+                             before (-15% to +15% over the 30 days to yesterday's close: neither
+                             already run nor a collapse bouncing), and
                              the news is quiet (<= 2 Yahoo Finance headlines in the last 48 h): money
                              is moving before a story explains it.
 
-Candidates come from Yahoo Finance's screener (yfinance.screen: today's gainers >= +4% with a price
-floor, one request per region), pre-filtered on the screener's own volume / 3-month average, then
+Candidates come from Yahoo Finance's screener (yfinance.screen: today's gainers +4% to +18% with a
+price floor, one request per region), pre-filtered on the screener's own volume / 3-month average, then
 confirmed on daily history from the shared run cache (scanner.marketdata). Runs while that market is
 open (US 09:30-16:00 New York, London 08:00-16:30 London), inside the Wide-Net job; writes only
 Wide-Net's files.
@@ -27,9 +29,10 @@ from .catalysts import DATA_MISSING, HIT, NO_SIGNAL
 log = logging.getLogger(__name__)
 
 RVOL = timing.WIDENET_RVOL
-MIN_PCT, MIN_MULT, MAX_RUN_30D, MAX_NEWS_48H = 4.0, 3.0, 15.0, 2
-MIN_PRICE = {"US": 2.0, "UK": 50.0}          # London quotes are in pence on Yahoo (50p)
-MIN_ADV = {"US": 2_000_000.0, "UK": 1_500_000.0}  # $ / £ (London: pence x volume / 100)
+MIN_PCT, MAX_PCT, MIN_MULT, MAX_NEWS_48H = 4.0, 18.0, 3.0, 2
+MIN_RUN_30D, MAX_RUN_30D = -15.0, 15.0        # 30-day return to yesterday's close
+MIN_PRICE = {"US": 3.0, "UK": 75.0}          # London quotes are in pence on Yahoo (75p)
+MIN_ADV = {"US": 5_000_000.0, "UK": 4_000_000.0}  # $ / £ (London: pence x volume / 100; £4M ~ $5M)
 PRESCREEN_MULT = 2.0                          # screener volume / 3-month average, before the exact check
 MAX_CANDIDATES = 40
 HOURS = {"US": (ZoneInfo("America/New_York"), dtime(9, 30), dtime(16, 0)),
@@ -67,7 +70,7 @@ def rvol_stats(rows: list[tuple], region: str = "US") -> dict:
 
 def rvol_signal(ticker: str, stats: dict, news_48h: Optional[int], region: str = "US",
                 min_pct: float = MIN_PCT, min_mult: float = MIN_MULT, max_run: float = MAX_RUN_30D,
-                max_news: int = MAX_NEWS_48H) -> dict:
+                max_news: int = MAX_NEWS_48H, max_pct: float = MAX_PCT, min_run: float = MIN_RUN_30D) -> dict:
     """Pure: HIT when every gate passes; NO_SIGNAL names the first that fails; DATA_MISSING without data."""
     base = {"ticker": ticker, "type": RVOL, "source": f"yahoo_screener_{region.lower()}"}
     if not stats or stats.get("error"):
@@ -81,12 +84,16 @@ def rvol_signal(ticker: str, stats: dict, news_48h: Optional[int], region: str =
         why = f"avg daily value {'£' if region == 'UK' else '$'}{stats['adv']:,.0f} < {MIN_ADV[region]:,.0f}"
     elif stats["pct_1d"] < min_pct:
         why = f"up {stats['pct_1d']:+.1f}% (< +{min_pct:g}%)"
+    elif stats["pct_1d"] > max_pct:
+        why = f"up {stats['pct_1d']:+.1f}% today: an already-chased spike (> +{max_pct:g}%)"
     elif stats["rvol"] is None or stats["rvol"] < min_mult:
         why = f"volume {stats['rvol'] or 0:.1f}x 20-day average (< {min_mult:g}x)"
     elif stats.get("ret30_prior") is None:
         why = "no 30-day history"
     elif stats["ret30_prior"] > max_run:
         why = f"already ran {stats['ret30_prior']:+.1f}% in 30d (> +{max_run:g}%)"
+    elif stats["ret30_prior"] < min_run:
+        why = f"fell {stats['ret30_prior']:+.1f}% in 30d: a dead-cat bounce, not a base (< {min_run:g}%)"
     elif news_48h is None:
         return {**base, "status": DATA_MISSING, "reason": "RVOL: news feed unavailable (quiet-news check)"}
     elif news_48h > max_news:
@@ -129,11 +136,12 @@ def news_count(ticker: str, now: datetime) -> Optional[int]:
 
 
 def screen(region: str) -> list[dict]:
-    """yfinance screener: today's >= +4% gainers above the price floor (one request per region)."""
+    """yfinance screener: today's +4% to +18% gainers above the price floor (one request per region)."""
     import yfinance as yf
     from yfinance import EquityQuery as Q
     from . import limits
-    where = [Q("gt", ["percentchange", MIN_PCT]), Q("gte", ["intradayprice", MIN_PRICE[region]]),
+    where = [Q("gt", ["percentchange", MIN_PCT]), Q("lte", ["percentchange", MAX_PCT]),
+             Q("gte", ["intradayprice", MIN_PRICE[region]]),
              Q("gt", ["dayvolume", 100_000])]
     where.append(Q("eq", ["region", "us"]) if region == "US" else Q("eq", ["exchange", "LSE"]))
     limits.host("yahoo").wait()
