@@ -11,7 +11,8 @@ ledger header, the system heartbeat (per-engine health, near-misses, its dashboa
 22:45 UTC proof-of-life digest (dry run: printed, never sent), and Task E's thread-safe SEC token bucket,
 the 13D / 13G parser, the RVOL >= 3.0x detector, the market-wide EDGAR poller, the UK RNS fast poller and
 mid-loop instant ntfy dedupe, and Task F's Scoreboard Verdict (friction-adjusted hit rates,
-£1,000-per-alert virtual P&L, PROVEN EDGE / TESTING / NO EDGE, the digest's standings). The live data/ directory is hashed before and after: nothing here may touch it.
+£1,000-per-alert virtual P&L, PROVEN EDGE / TESTING / NO EDGE, the digest's standings), and Task G's
+dashboard (four panels in order, signal feed, health pill / heartbeat drawer, no requests for missing files). The live data/ directory is hashed before and after: nothing here may touch it.
 """
 from __future__ import annotations
 
@@ -835,7 +836,185 @@ def test_dashboard_scoreboard_matches_the_python_maths():
     for k, rows in sets.items():
         assert js[k] == scorecard.verdict(k, rows), k
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    assert "Scoreboard Verdict: right or wrong?" in html and "CAT.verdicts" in html
+    assert 'panel("01", "Scoreboard Verdict", "Is it right or wrong?' in html and "CAT.verdicts" in html
+
+
+# ---------------------------------------------------------------- Task G: dashboard redesign
+
+PAGE = ROOT / "index.html"
+MANIFEST = ROOT / "assets" / "data-files.json"
+AOUT_ROW = {"date": "2026-12-06", "run_utc": "2026-12-06T18:25+00:00", "ticker": "AOUT", "type": PEAD_BREAKOUT,
+            "eps_surprise_pct": "54.55", "reaction_gain_pct": "13.45", "volume_multiple": "3.53", "close": "19.25",
+            "stop_loss": "18.78", "exit_date": "2027-02-01", "squeeze": "NO_TENSION", "alerted": "True"}
+
+
+def _page(expr: str, data=None):
+    """Run index.html's inline script in Node against a stub DOM (C = catalysts.js, DATA = data), then
+    evaluate `expr` in the page's own scope (its top-level consts / lets / functions)."""
+    prog = f"""(() => {{
+const vm = require('vm'), fs = require('fs');
+const C = require({json.dumps(str(JS))});
+const DATA = JSON.parse(fs.readFileSync(0, 'utf8'));
+const el = () => ({{ innerHTML: '', className: '', href: '', onclick: null }}), els = {{}};
+Object.assign(globalThis, {{
+  Catalysts: C, C, DATA, window: globalThis,
+  location: {{ hostname: 'isaac-make.github.io', pathname: '/scannerspanner/', hash: '' }},
+  document: {{ getElementById: id => (els[id] = els[id] || el()), querySelectorAll: () => [], querySelector: () => null,
+               addEventListener() {{}}, removeEventListener() {{}}, body: {{ classList: {{ add() {{}}, remove() {{}} }} }} }},
+  addEventListener() {{}}, scrollTo() {{}}, fetch: () => new Promise(() => {{}}), ELS: els,
+}});
+const html = fs.readFileSync({json.dumps(str(PAGE))}, 'utf8');
+const code = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(m => m[1]).sort((a, b) => b.length - a.length)[0];
+vm.runInThisContext(code);
+Promise.resolve(vm.runInThisContext({json.dumps("(" + expr + ")")})).then(v => process.stdout.write(JSON.stringify(v)));
+}})();
+"""
+    r = subprocess.run([NODE, "-e", prog], input=json.dumps(data), capture_output=True, text=True,
+                       encoding="utf-8", timeout=60)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def _fake_fetch(files: dict) -> str:
+    """A fetch() over `files` (name -> body) that records every URL asked for in globalThis.ASKED."""
+    return """(globalThis.ASKED = [], async url => {
+      const name = url.replace(/^(data|assets)\\//, '').replace(/\\?.*$/, '');
+      ASKED.push(name);
+      if (!(name in FILES)) return { ok: false, status: 404 };
+      const body = FILES[name];
+      return { ok: true, text: async () => body, json: async () => (typeof body === 'string' ? JSON.parse(body) : body) };
+    })""".replace("FILES", files)
+
+
+def _hb(engines: dict) -> dict:
+    return {"updated": "2026-12-07T21:40+00:00", "engines": engines}
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_dashboard_asks_only_for_files_the_pages_manifest_lists():
+    pead = csvlog.render(store.LEDGER_FIELDS + csvlog.SCORE_COLS, [AOUT_ROW])
+    present = {"data-files.json": {"files": ["site.json", "pead_ledger.csv", "pead_state.json", None]},
+               "pead_ledger.csv": pead, "pead_state.json": {"last_run": {"tickers": 101, "hits": 1}}}
+    expr = f"""(async () => {{
+      const f = {_fake_fetch("D.files")};
+      const x = await C.load('data/', f, 'assets/data-files.json');
+      return {{ asked: ASKED, rows: x.scanners.map(s => s.rows.length), files: x.data_files }};
+    }})()"""
+    got = _js(expr, {"files": present})
+    assert got["asked"][0] == "data-files.json"
+    assert sorted(got["asked"][1:]) == ["pead_ledger.csv", "pead_state.json"]   # no request for a file not there: no 404
+    assert got["rows"] == [0, 0, 1, 0, 0, 0, 0, 0] and got["files"] == ["pead_ledger.csv", "pead_state.json", "site.json"]
+    # the list cannot be trusted -> every file is tried, as before (and a missing one is still just empty)
+    for manifest in ("{% comment %}raw Liquid{% endcomment %}{\"files\": [{% for f in x %}]}",   # opened without Jekyll
+                     {"files": ["pead_ledger.csv"]},                                            # no site.json: looks wrong
+                     None):                                                                     # 404
+        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})
+        got = _js(expr, {"files": files})
+        assert len(got["asked"]) == 1 + 8 + 6 + 1 and got["files"] is None and got["rows"][2] == 1, manifest
+    page = PAGE.read_text(encoding="utf-8")
+    assert 'Catalysts.load("data/", fetch, "assets/data-files.json")' in page
+
+
+def test_pages_manifest_template_renders_valid_json():
+    """assets/data-files.json is a Jekyll page: front matter, then one Liquid loop over site.static_files.
+    Render it the way Jekyll would for a sample site and check the dashboard gets plain JSON."""
+    import re
+    text = MANIFEST.read_text(encoding="utf-8")
+    assert text.startswith("---\n") and "\nlayout: null\n" in text.split("---")[1]
+    body = text.split("---", 2)[2]
+    body = re.sub(r"{% comment %}.*?{% endcomment %}", "", body, flags=re.S)
+    m = re.fullmatch(r'\s*(.*?){% for f in site\.static_files %}{% assign p = f\.path \| split: "/" %}'
+                     r'{% if p\.size == 3 and p\[1\] == "data" %}(.*?){% endif %}{% endfor %}(.*?)\s*', body, re.S)
+    assert m, body
+    head, item, tail = m.groups()
+    paths = ["/data/site.json", "/data/pead_ledger.csv", "/data/runs/2026-12-07.json", "/assets/catalysts.js",
+             "/data/cache/x.json", "/index.html", "/data/heartbeat.json"]
+    names = [p.rsplit("/", 1)[1] for p in paths if len(p.split("/")) == 3 and p.split("/")[1] == "data"]
+    out = (head.replace("{{ site.time | date_to_xmlschema }}", "2026-12-07T18:00:00+00:00")
+           + "".join(item.replace("{{ f.name }}", n) for n in names) + tail)
+    doc = json.loads(out)
+    assert doc["files"] == ["site.json", "pead_ledger.csv", "heartbeat.json", None]
+    if NODE:
+        got = _js("""C.dataFiles('assets/data-files.json', async () => ({ ok: true, json: async () => D }))
+                     .then(s => s && [...s].sort())""", doc)
+        assert got == ["heartbeat.json", "pead_ledger.csv", "site.json"]
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_signal_feed_rows_newest_first_with_new_hits_flagged():
+    sc = [{"key": "PEAD", "date": "date", "rows": [AOUT_ROW]},
+          {"key": "OPTIONS", "date": "date", "rows": [{"date": "2026-12-01", "run_utc": "2026-12-01T19:50+00:00", "ticker": "CROX",
+                                                     "trigger": "SWEEP", "call_volume": "5200", "volume_oi_ratio": "4.1",
+                                                     "spot": "101.5", "ret_5d_pct": "3.0", "ret_20d_pct": ""}]},
+          {"key": "UK_RNS", "date": "date", "rows": [{"date": "2026-12-07", "run_utc": "2026-12-07T07:10+00:00", "ticker": "W7L.L",
+                                                    "type": "UK_RNS_COMMERCIAL", "headline": "Supply deal", "price_0d": "412.5"}]},
+          {"key": "COMMERCE", "date": "entry_date", "rows": [{"entry_date": "2026-11-20", "ticker": "ELF", "layer": "B",
+                                                             "phrase": "sold out", "entry_price": "88"}]}]
+    got = _js("C.signalFeed(D, '2026-12-07T18:00:00Z')", sc)
+    assert [f["ticker"] for f in got] == ["W7L.L", "AOUT", "CROX", "ELF"]
+    w, a, c, e = got
+    assert (w["tag"], w["uk"], w["entry"], w["is_new"], w["summary"]) == ("UK_RNS", True, 412.5, True, "UK_RNS_COMMERCIAL · Supply deal")
+    assert (a["tag"], a["entry"], a["stop"], a["is_new"], a["ret_pct"]) == ("PEAD", 19.25, 18.78, True, None)
+    assert a["summary"] == "EPS surprise +54.5% · reaction +13.4% · 3.53× volume" and a["alerted"] is True
+    assert a["alert_utc"] == "2026-12-06T18:25+00:00"
+    assert (c["tag"], c["entry"], c["ret_pct"], c["ret_horizon"], c["is_new"]) == ("OPTIONS_SWEEP", 101.5, 3.0, 5, False)
+    assert c["net_pct"] == pytest.approx(2.7) and c["summary"] == "SWEEP · 5,200 calls · vol/OI 4.1"
+    assert (e["alert_utc"], e["summary"], e["entry"]) == ("2026-11-20T00:00:00+00:00", "B · sold out", 88)
+    assert _js("C.signalFeed(D, '2026-12-10T18:00:00Z').map(f => f.is_new)", sc) == [False] * 4   # 72 h later: nothing new
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_health_pill_and_heartbeat_drawer_open_only_on_warn_or_error():
+    ok = {"run_utc": "2026-12-07T21:35+00:00", "tickers": 260, "hits": 0, "warn": 0, "error": 0}
+    for engines, pill, opened in (({}, "0/9 Engines Healthy", False),
+                                  ({"PEAD": ok, "INSIDER": ok}, "2/9 Engines Healthy", False),
+                                  ({"PEAD": ok, "UK_RNS": ok | {"warn": 2}}, "1/9 Engines Healthy", True),
+                                  ({"PEAD": ok | {"error": 1}}, "0/9 Engines Healthy", True)):
+        got = _page("""(() => { CAT = { scanners: C.SCANNERS.map(s => ({ ...s, rows: [] })), heartbeat: DATA, verdicts: [] };
+          headerBar(); return { pill: ELS.pill.innerHTML, cls: ELS.pill.className, hb: heartbeatHTML(),
+                                sum: C.healthSummary(C.heartbeatRows(DATA, CAT.scanners)) }; })()""", _hb(engines))
+        assert got["pill"] == f"<i></i>{pill}", engines
+        assert ('<details class="drawer" open>' in got["hb"]) is opened, engines
+        assert got["sum"]["alert"] is opened
+    assert got["cls"] == "pill bad"
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_dashboard_renders_four_sections_in_order_with_the_signal_spotlight():
+    fresh = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(timespec="minutes")   # NEW = within 72 h of now
+    pead = csvlog.render(store.LEDGER_FIELDS + csvlog.SCORE_COLS, [AOUT_ROW | {"run_utc": fresh}])
+    near = [{"ticker": f"N{i}", "score": round(0.95 - i / 20, 2), "detail": f"gate {i}"} for i in range(7)]
+    hb = _hb({"PEAD": {"run_utc": "2026-12-07T21:35+00:00", "tickers": 101, "hits": 1, "warn": 0, "error": 0, "near_misses": near}})
+    files = {"data-files.json": {"files": ["site.json", "pead_ledger.csv", "heartbeat.json"]}, "pead_ledger.csv": pead, "heartbeat.json": hb}
+    got = _page(f"""(async () => {{
+      CAT = await C.load('data/', {_fake_fetch("DATA")}, 'assets/data-files.json');
+      D = {{ generated: '2026-12-07T12:33:00+00:00' }};
+      location.hash = '';
+      render();
+      return {{ main: ELS.main.innerHTML, foot: ELS.foot.innerHTML, pill: ELS.pill.innerHTML, upd: ELS.updated.innerHTML }};
+    }})()""", files)
+    main = got["main"]
+    ids = ['id="scoreboard"', 'id="signals-feed"', 'id="near-misses"', 'id="heartbeat"']
+    assert [main.index(i) for i in ids] == sorted(main.index(i) for i in ids)          # 01 -> 04, in this order
+    assert main.count('<section class="panel"') == 4
+    assert "<h2>Scoreboard Verdict</h2>" in main and "Is it right or wrong?" in main and "PROVEN EDGE = expectancy above +0.50%" in main
+    assert "<h2>Live signals</h2>" in main and '<div class="spot is-new">' in main and "<b>AOUT</b>" in main
+    assert "EPS surprise +54.5% · reaction +13.4% · 3.53× volume" in main and "$19.25" in main and "$18.78" in main
+    assert '<button data-feed="PEAD" aria-pressed="false">PEAD 1</button>' in main
+    assert main.count('data-l="Closeness"') == 7 and "Show 2 more</summary>" in main      # 5 shown, 2 in the drawer
+    assert '<details class="drawer">' in main                                           # all ran engines OK: collapsed
+    assert got["pill"] == "<i></i>1/9 Engines Healthy"
+    assert got["upd"].startswith("Updated <b>2026-12-07 21:40 UTC</b>")                 # newest of site / heartbeat / runs
+    assert '<a href="#rules"' in got["foot"] and '<a href="#today"' in got["foot"]      # deep dives kept, out of the way
+
+
+def test_page_is_dark_and_responsive_with_no_sidebar():
+    page = PAGE.read_text(encoding="utf-8")
+    assert "color-scheme: dark;" in page and '<meta name="viewport" content="width=device-width' in page
+    assert '<header class="bar">' in page and 'id="pill"' in page and 'id="updated"' in page and "ScannerSpanner</a>" in page
+    assert 'class="side"' not in page and 'id="tabs"' not in page
+    assert "@media (max-width: 760px)" in page and "table.rt, .rt tbody, .rt tr, .rt td { display: block;" in page
+    assert "scoreboardHTML() + feedHTML() + nearHTML() + heartbeatHTML()" in page
 
 
 if __name__ == "__main__":

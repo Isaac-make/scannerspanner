@@ -6,7 +6,12 @@ the six paper ledgers for alerts and forward returns. Nothing here is written an
 
 The scorecard maths mirrors scanner/scorecard.py summarize() (tests/test_catalysts_page.py runs
 this file in Node and checks the two agree on the same ledger rows). A file that is missing
-(a scanner that has never alerted has no ledger yet) is simply empty, never an error. */
+(a scanner that has never alerted has no ledger yet) is simply empty, never an error.
+
+No 404s for files that do not exist yet: load() first reads assets/data-files.json, which GitHub
+Pages (Jekyll) builds on every deploy from the files actually under data/, and only asks for files
+on that list. If the list cannot be read (opened without Jekyll, or it looks wrong) every file is
+tried as before, and a missing one is still just empty. */
 (function (root) {
   "use strict";
 
@@ -196,8 +201,26 @@ this file in Node and checks the two agree on the same ledger rows). A file that
     return all.sort((a, b) => b.score - a.score || String(b.run_utc).localeCompare(String(a.run_utc))).slice(0, n);
   }
 
-  async function load(base, fetchFn) {
+  // assets/data-files.json -> Set of file names under data/, or null when unknown (then try every
+  // file). Raw Liquid (no Jekyll) is not JSON; a list without site.json (always committed) is not trusted.
+  async function dataFiles(url, fetchFn) {
+    if (!url) return null;
+    try {
+      const res = await fetchFn(`${url}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return null;
+      const files = ((await res.json()) || {}).files;
+      if (!Array.isArray(files)) return null;
+      const names = new Set(files.filter(f => typeof f === "string" && f));
+      return names.has("site.json") ? names : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function load(base, fetchFn, manifestUrl) {
+    const present = await dataFiles(manifestUrl, fetchFn);
     const get = async (file, kind) => {
+      if (present && !present.has(file)) return null;  // not created yet: do not ask (no 404)
       try {
         const res = await fetchFn(`${base}${file}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return null;
@@ -213,11 +236,67 @@ this file in Node and checks the two agree on the same ledger rows). A file that
     }));
     const heartbeat = await get("heartbeat.json", "json");
     return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)),
-             verdicts: scanners.map(s => verdict(s.key, s.rows)), heartbeat };
+             verdicts: scanners.map(s => verdict(s.key, s.rows)), heartbeat, data_files: present ? [...present].sort() : null };
+  }
+
+  // ---- Dashboard: live signals feed, health pill, last update ----
+  const sgn = v => `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
+  // one line saying what fired, from each ledger's own columns
+  function catalystSummary(key, r) {
+    const n = c => num(r[c]);
+    const j = (...xs) => xs.filter(Boolean).join(" · ");
+    switch (key) {
+      case "INSIDER": return j(r.type, n("insider_count") != null && `${n("insider_count")} insider${n("insider_count") === 1 ? "" : "s"}`,
+                               n("total_usd") != null && `$${Math.round(n("total_usd")).toLocaleString("en-US")} bought`);
+      case "PEAD": return j(n("eps_surprise_pct") != null && `EPS surprise ${sgn(n("eps_surprise_pct"))}`,
+                            n("reaction_gain_pct") != null && `reaction ${sgn(n("reaction_gain_pct"))}`,
+                            n("volume_multiple") != null && `${n("volume_multiple")}× volume`) || r.reason || "";
+      case "UK_RNS": return j(r.type, r.headline);
+      case "OPTIONS": return j(r.trigger || r.type, n("call_volume") != null && `${n("call_volume").toLocaleString("en-US")} calls`,
+                               n("volume_oi_ratio") != null && `vol/OI ${n("volume_oi_ratio")}`);
+      case "MATERIAL_8K": return j(r.items && `Items ${r.items}`, r.catalyst, n("move_pct") != null && `move ${sgn(n("move_pct"))}`);
+      case "WIDENET": return j(r.type, r.signal_detail);
+      case "CONFLUENCE": return j(r.label, r.scanners, r.summary);
+      case "COMMERCE": return j(r.layer, r.phrase);
+      default: return r.type || "";
+    }
+  }
+
+  // every ledger row of every engine, newest alert first; is_new = alerted within `newHours` of `now`
+  function signalFeed(scanners, now, newHours = 72) {
+    const t0 = Date.parse(now), out = [];
+    for (const s of scanners || []) {
+      for (const r of s.rows || []) {
+        const date = r[s.date] || r.date || "";
+        const at = r.run_utc || r.accepted_utc || (date ? `${date.slice(0, 10)}T00:00:00+00:00` : "");
+        const ms = Date.parse(at), best = bestRet(r);
+        out.push({ engine: s.key, tag: ENGINE_NAME[s.key] || s.key, ticker: r.ticker || "", uk: /\.L$/i.test(r.ticker || ""),
+                   summary: catalystSummary(s.key, r), alert_utc: at || null, ms: Number.isFinite(ms) ? ms : null,
+                   entry: num(r.price_0d) ?? num(r.close) ?? num(r.entry_price) ?? num(r.spot), stop: num(r.stop_loss),
+                   ret_pct: best ? best[0] : null, ret_horizon: best ? best[1] : null, net_pct: tradeRet(r),
+                   alerted: String(r.alerted || "").toLowerCase() === "true",
+                   is_new: Number.isFinite(ms) && Number.isFinite(t0) && t0 - ms <= newHours * 3600e3 && ms - t0 <= 3600e3 });
+      }
+    }
+    return out.sort((a, b) => (b.ms ?? -Infinity) - (a.ms ?? -Infinity) || a.ticker.localeCompare(b.ticker));
+  }
+
+  // header pill: X of N engines OK; alert = any engine reporting WARN / ERROR (opens the heartbeat drawer)
+  function healthSummary(rows) {
+    const c = k => (rows || []).filter(r => r.status === k).length;
+    const total = (rows || []).length, warn = c("WARN"), error = c("ERROR");
+    return { total, ok: c("OK"), warn, error, ran: total - c("NO_RUN"), alert: warn + error > 0 };
+  }
+
+  // newest of a list of timestamps (ISO strings; blanks / junk ignored), as an ISO string, or null
+  function newestUtc(list) {
+    const ms = (list || []).map(s => Date.parse(s || "")).filter(Number.isFinite);
+    return ms.length ? new Date(Math.max(...ms)).toISOString() : null;
   }
 
   const api = { SCANNERS, WINDOW_END, ENGINES, FRICTION_PCT, STAKE_GBP, parseCSV, num, summarize, verdict, verdictBadge,
-                windowDay, lastRun, newestFirst, engineStatus, heartbeatRows, nearMisses, load };
+                windowDay, lastRun, newestFirst, engineStatus, heartbeatRows, nearMisses, dataFiles, load,
+                catalystSummary, signalFeed, healthSummary, newestUtc };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);

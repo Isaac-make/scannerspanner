@@ -1,0 +1,5 @@
+---
+layout: null
+sitemap: false
+---
+{% comment %}Built by GitHub Pages (Jekyll) on every deploy: the names of the files directly under data/ right now. assets/catalysts.js asks only for files on this list, so the browser logs no 404 for a ledger or state file a scanner has not created yet. Opened without Jekyll this is not JSON, and the dashboard falls back to trying every file.{% endcomment %}{"generated": "{{ site.time | date_to_xmlschema }}", "files": [{% for f in site.static_files %}{% assign p = f.path | split: "/" %}{% if p.size == 3 and p[1] == "data" %}"{{ f.name }}", {% endif %}{% endfor %}null]}

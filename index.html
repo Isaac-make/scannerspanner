@@ -3,200 +3,251 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Scanner Spanner</title>
+<title>ScannerSpanner</title>
+<meta name="theme-color" content="#0a0d12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-/* Same shell as the household budget site: left sidebar on desktop (top bar + pill tabs on phones),
-   white rounded cards on a pale blue-grey page, one blue accent, tap-a-tile sheets for detail. */
+/* Dark financial-terminal shell: one header bar, then four panels (Scoreboard, Live signals,
+   Near-misses, Engine heartbeat). Deep-dive views (commerce ladder, ledgers, rules...) sit behind
+   links in the footer. Tables become stacked cards under 760px: nothing scrolls sideways. */
 :root {
-  color-scheme: light;
-  --bg: #f3f5fb; --surface: #fff; --surface-2: #f4f6fc; --line: #e7eaf3;
-  --fg: #0f1733; --muted: #6b7391;
-  --blue: #4256f4; --blue-2: #6070ff; --blue-soft: #eef0ff;
-  --green: #0f9a58; --green-dim: #e2f6eb; --red: #e0434a; --red-dim: #fdeced;
-  --amber: #b97400; --amber-dim: #fff3d6;
-  --shadow: 0 1px 2px rgba(16,24,64,.04), 0 6px 20px rgba(16,24,64,.05);
+  color-scheme: dark;
+  --bg: #0a0d12; --surface: #0f131a; --surface-2: #141922; --surface-3: #1a202b;
+  --line: #1d2430; --line-2: #2a3342;
+  --fg: #e6e9ef; --muted: #8b94a7; --dim: #5f687a;
+  --accent: #5b9cff; --accent-soft: rgba(91,156,255,.12);
+  --green: #2fd17c; --green-dim: rgba(47,209,124,.12); --red: #ff6464; --red-dim: rgba(255,100,100,.12);
+  --amber: #f2b33d; --amber-dim: rgba(242,179,61,.13); --flat-dim: rgba(139,148,167,.12);
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --r: 14px;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
-a { color: var(--blue); }
-
-.shell { display: grid; grid-template-columns: 244px minmax(0, 1fr); min-height: 100vh; }
-.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: #fafbfe; border-right: 1px solid var(--line); padding: 22px 14px; display: flex; flex-direction: column; gap: 22px; }
-.brand { white-space: nowrap; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; letter-spacing: -.01em; padding: 0 8px; }
-.brand .logo { width: 36px; height: 36px; border-radius: 11px; background: linear-gradient(135deg, var(--blue-2), var(--blue)); color: #fff; display: grid; place-items: center; box-shadow: 0 6px 14px rgba(66,86,244,.3); flex: none; }
-.brand .logo svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-nav.tabs { display: flex; flex-direction: column; gap: 4px; }
-nav.tabs a, .side-foot a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; color: #3b4261; text-decoration: none; font-weight: 500; font-size: .95rem; }
-nav.tabs svg, .side-foot svg { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: #7a82a0; }
-nav.tabs a:hover, .side-foot a:hover { background: #eef0f8; color: var(--fg); }
-nav.tabs a[aria-current="page"] { background: #fff; color: var(--fg); font-weight: 700; box-shadow: var(--shadow); }
-nav.tabs a[aria-current="page"] svg { color: var(--blue); }
-nav.tabs .count { margin-left: auto; font-size: .75rem; font-weight: 700; color: var(--muted); }
-.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 2px; }
-.side-foot .cap { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 0 12px 4px; }
-.main-col { min-width: 0; }
-header.top { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; padding: 18px 28px 0; }
-main { padding: 14px 28px 60px; max-width: 1280px; }
-.status { display: inline-flex; align-items: center; gap: 7px; font-size: .82rem; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
-.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-.status.ok i { background: var(--green); } .status.bad i { background: var(--red); }
-@media (max-width: 900px) {
-  .shell { display: block; min-height: 0; }
-  .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px; border-right: none; border-bottom: 1px solid var(--line); }
-  .side-foot { display: none; }
-  nav.tabs { order: 3; flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 6px; margin: 0 -16px; padding: 0 16px; width: calc(100% + 32px); }
-  nav.tabs::-webkit-scrollbar { display: none; }
-  nav.tabs a { white-space: nowrap; padding: 8px 14px; border-radius: 999px; background: #eef0f8; font-size: .9rem; }
-  nav.tabs svg, nav.tabs .count { display: none; }
-  nav.tabs a[aria-current="page"] { background: var(--blue); color: #fff; box-shadow: none; }
-  header.top { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; padding: 0; }
-  main { padding: 14px 16px 60px; }
-}
-
-h2 { font-weight: 800; font-size: 1.65rem; letter-spacing: -.025em; margin: 0; line-height: 1.2; text-wrap: balance; }
-h3 { font-weight: 700; font-size: 1.02rem; margin: 0 0 14px; letter-spacing: -.01em; }
-.sub { color: var(--muted); font-size: .92rem; margin: 4px 0 0; }
-.view-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 28px 0 12px; }
-.section-head h3 { margin: 0; font-size: 1.15rem; }
-.hint { font-size: .84rem; color: var(--muted); }
+a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+b, strong { font-weight: 600; }
+.dim { color: var(--dim); } .hint { font-size: .82rem; color: var(--muted); } .mono, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .pos { color: var(--green); } .neg { color: var(--red); }
 
-.grid { display: grid; gap: 16px; }
-.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 1100px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 720px) { .g2 { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 420px) { .grid.g4 { gap: 10px; } }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; min-width: 0; box-shadow: var(--shadow); }
-.kpi .label { font-weight: 600; font-size: .95rem; }
-.kpi .value { font-weight: 800; font-size: 2rem; letter-spacing: -.03em; line-height: 1.1; margin-top: 10px; font-variant-numeric: tabular-nums; }
-.kpi .note { font-size: .85rem; color: var(--muted); margin-top: 6px; }
-@media (max-width: 420px) { .card { padding: 16px; } .kpi .value { font-size: 1.55rem; } .kpi .label { font-size: .85rem; } }
-.badge { display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; flex: none; }
+/* ---- header bar ---- */
+.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right)) 12px max(20px, env(safe-area-inset-left));
+  background: rgba(10,13,18,.86); backdrop-filter: saturate(140%) blur(10px); -webkit-backdrop-filter: saturate(140%) blur(10px); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
+.brand:hover { text-decoration: none; }
+.brand .logo { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface-2); display: grid; place-items: center; flex: none; }
+.brand .logo svg { width: 17px; height: 17px; stroke: var(--green); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.bar-r { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 600; border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 12px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+.pill.ok { color: var(--green); border-color: rgba(47,209,124,.35); } .pill.ok i { background: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
+.pill.warn { color: var(--amber); border-color: rgba(242,179,61,.35); } .pill.warn i { background: var(--amber); }
+.pill.bad { color: var(--red); border-color: rgba(255,100,100,.35); } .pill.bad i { background: var(--red); }
+.upd { font-size: .8rem; color: var(--muted); font-family: var(--mono); }
+.upd b { color: var(--fg); font-weight: 500; }
+
+/* ---- layout + panels ---- */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 22px max(20px, env(safe-area-inset-right)) 40px max(20px, env(safe-area-inset-left)); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px 22px; margin-bottom: 18px; min-width: 0; }
+.panel-head, .drawer > summary { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.idx { font-family: var(--mono); font-size: .72rem; color: var(--dim); border: 1px solid var(--line-2); border-radius: 6px; padding: 2px 6px; margin-top: 3px; flex: none; }
+.ttl { flex: 1 1 260px; min-width: 0; }
+.panel h2, .drawer h2 { margin: 0; font-size: 1.12rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; }
+.q { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
+.meta { font-size: .8rem; color: var(--muted); font-family: var(--mono); margin-top: 4px; }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+.kpis .k { background: var(--surface-2); padding: 12px 14px; min-width: 0; }
+.kpis small { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.kpis b { display: block; font-family: var(--mono); font-size: 1.28rem; font-weight: 600; margin: 4px 0 2px; letter-spacing: -.02em; }
+.kpis b em { font-style: normal; font-size: .8rem; font-family: var(--font); }
+.kpis .k > span { font-size: .78rem; color: var(--dim); }
+@media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---- tables ---- */
+table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+th { text-align: left; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); font-weight: 600; padding: 0 10px 8px; white-space: nowrap; border-bottom: 1px solid var(--line-2); }
+td { padding: 10px; border-top: 1px solid var(--line); vertical-align: top; font-variant-numeric: tabular-nums; }
+tr:first-child + tr td { border-top: none; }
+.rt td.num, .rt th.num { text-align: right; white-space: nowrap; }
+.rt tr.quiet td { color: var(--dim); }
+.rt tr.quiet td b { color: var(--muted); font-weight: 500; }
+.feed td.wide { max-width: 360px; }
+.feed .sum { color: var(--muted); }
+.feed tr.new td:first-child { box-shadow: inset 2px 0 0 var(--green); }
+.feed tr.top td { background: rgba(47,209,124,.04); }
+.tscroll { overflow-x: auto; margin: 0 -4px; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); }
+.tag { display: inline-block; font-family: var(--mono); font-size: .7rem; font-weight: 500; letter-spacing: .02em; color: var(--accent); background: var(--accent-soft); border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+.meter { display: inline-block; vertical-align: middle; width: 70px; height: 5px; border-radius: 3px; background: var(--surface-3); overflow: hidden; margin-right: 8px; }
+.meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), var(--green)); }
+@media (max-width: 760px) {
+  table.rt, .rt tbody, .rt tr, .rt td { display: block; width: 100%; }
+  .rt tr.h { display: none; }
+  .rt tr { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; background: var(--surface-2); }
+  .rt td { border: 0; padding: 3px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 14px; text-align: right; max-width: none !important; }
+  .rt td::before { content: attr(data-l); flex: none; color: var(--dim); font-family: var(--font); font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; text-align: left; }
+  .rt td.lead { font-size: .98rem; padding-bottom: 5px; } .rt td.lead::before { content: none; }
+  .rt td.wide { display: block; text-align: left; } .rt td.wide::before { display: block; margin-bottom: 1px; }
+  .rt tr.quiet { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; }
+  .rt tr.quiet td { display: none; } .rt tr.quiet td.lead, .rt tr.quiet td.vd { display: block; width: auto; padding: 0; }
+  .rt tr.quiet td.vd::before { content: none; }
+  .feed tr.new { border-left: 2px solid var(--green); } .feed tr.new td:first-child { box-shadow: none; }
+}
+
+/* ---- live signals: spotlight + filters ---- */
+.spot { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; border: 1px solid var(--line-2); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; background: linear-gradient(135deg, rgba(91,156,255,.07), rgba(91,156,255,0) 60%), var(--surface-2); }
+.spot.is-new { border-color: rgba(47,209,124,.45); background: linear-gradient(135deg, rgba(47,209,124,.09), rgba(47,209,124,0) 60%), var(--surface-2); }
+.spot small { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.spot-t { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.spot-t b { font-family: var(--mono); font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; }
+.spot p { margin: 6px 0 0; color: var(--muted); font-size: .88rem; }
+.spot-r { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; align-content: center; }
+.spot-r b { font-family: var(--mono); font-weight: 500; font-size: .92rem; }
+@media (max-width: 640px) { .spot { grid-template-columns: minmax(0, 1fr); } }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.filters button { font: inherit; font-size: .76rem; font-weight: 600; border: 1px solid var(--line-2); background: transparent; border-radius: 999px; padding: 4px 11px; cursor: pointer; color: var(--muted); font-family: var(--mono); }
+.filters button:hover { color: var(--fg); border-color: var(--dim); }
+.filters button[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+
+/* ---- drawers (heartbeat, near-miss overflow) ---- */
+.drawer > summary { cursor: pointer; list-style: none; margin: 0; align-items: center; }
+.drawer > summary::-webkit-details-marker, .more > summary::-webkit-details-marker { display: none; }
+.drawer[open] > summary { margin-bottom: 16px; }
+.chev { width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; margin: 0 6px 4px auto; flex: none; }
+.drawer[open] .chev { transform: rotate(-135deg); margin-bottom: 0; }
+.more { margin-top: 8px; } .more > summary { cursor: pointer; list-style: none; font-size: .8rem; color: var(--accent); padding: 6px 0; }
+.more[open] > summary { margin-bottom: 6px; }
+
+/* ---- badges ---- */
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: .68rem; font-weight: 700; letter-spacing: .04em; padding: 2px 8px; border-radius: 5px; white-space: nowrap; flex: none; text-transform: uppercase; }
 .badge.up { background: var(--green-dim); color: var(--green); }
 .badge.down { background: var(--red-dim); color: var(--red); }
 .badge.warn { background: var(--amber-dim); color: var(--amber); }
-.badge.flat { background: #eef0f7; color: var(--muted); }
-.badge.blue { background: var(--blue-soft); color: var(--blue); }
+.badge.flat { background: var(--flat-dim); color: var(--muted); }
+.badge.blue { background: var(--accent-soft); color: var(--accent); }
+.badge.new { background: var(--green); color: #04130b; }
 
-.hero { position: relative; overflow: hidden; border-radius: 24px; padding: 24px 26px; color: #fff; background: radial-gradient(120% 140% at 100% 0%, #7584ff 0%, rgba(117,132,255,0) 55%), linear-gradient(135deg, #4a5cf6, #3443dc); box-shadow: 0 14px 30px rgba(66,86,244,.28); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: end; margin-bottom: 16px; }
-.hero.win { background: radial-gradient(120% 140% at 100% 0%, #3fd18b 0%, rgba(63,209,139,0) 55%), linear-gradient(135deg, #12a865, #0b7f4b); box-shadow: 0 14px 30px rgba(15,154,88,.28); }
-.hero .label { font-weight: 600; opacity: .85; }
-.hero .big { font-size: 2.5rem; font-weight: 800; letter-spacing: -.035em; line-height: 1.08; margin-top: 6px; }
-.hero .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.hero .chip { background: rgba(255,255,255,.16); border-radius: 999px; padding: 5px 12px; font-size: .84rem; font-weight: 600; color: #fff; text-decoration: none; }
-.hero a.chip:hover { background: rgba(255,255,255,.26); }
-.bars { display: flex; align-items: flex-end; justify-content: flex-end; gap: 4px; height: 96px; }
-.bars span { flex: 1; min-width: 4px; max-width: 18px; background: rgba(255,255,255,.35); border-radius: 4px 4px 2px 2px; position: relative; }
-.bars span.hit { background: #fff; }
-.bars-cap { font-size: .78rem; opacity: .8; margin-top: 6px; text-align: right; }
-@media (max-width: 720px) { .hero { grid-template-columns: minmax(0, 1fr); padding: 20px; } .hero .big { font-size: 1.9rem; } .bars { height: 60px; } }
+.empty { text-align: center; padding: 28px 16px; color: var(--muted); font-size: .88rem; }
+.empty b { display: block; color: var(--fg); font-size: .98rem; margin-bottom: 3px; }
+.empty.slim { padding: 18px 12px; }
 
-.tiles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
-.tile { text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 14px; box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0; transition: transform .12s, box-shadow .12s, border-color .12s; }
-.tile:hover { border-color: #cfd5f7; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(16,24,64,.05), 0 12px 28px rgba(16,24,64,.08); }
+/* ---- footer + deep-dive navigation ---- */
+.foot { border-top: 1px solid var(--line); margin-top: 8px; }
+.foot-in { max-width: 1180px; margin: 0 auto; padding: 20px max(20px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left)); display: grid; gap: 12px; }
+.foot-in div { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.foot-in small { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); font-weight: 600; min-width: 110px; }
+.foot-in a { font-size: .84rem; color: var(--muted); } .foot-in a:hover { color: var(--fg); }
+.foot-in p { margin: 4px 0 0; font-size: .76rem; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.crumbs a { font-size: .8rem; color: var(--muted); border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 11px; }
+.crumbs a:hover { color: var(--fg); text-decoration: none; }
+.crumbs a[aria-current="page"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.crumbs a.back { color: var(--fg); border-color: transparent; padding-left: 0; }
+
+/* ---- deep-dive views (existing views, restyled) ---- */
+h2 { font-weight: 700; font-size: 1.4rem; letter-spacing: -.02em; margin: 0; line-height: 1.25; }
+h3 { font-weight: 600; font-size: .98rem; margin: 0 0 12px; letter-spacing: -.01em; }
+.sub { color: var(--muted); font-size: .88rem; margin: 4px 0 0; }
+.view-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin: 26px 0 10px; }
+.section-head h3 { margin: 0; font-size: 1.02rem; }
+.grid { display: grid; gap: 12px; }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .g2 { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; min-width: 0; }
+.kpi .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.kpi .value { font-family: var(--mono); font-weight: 600; font-size: 1.6rem; letter-spacing: -.03em; line-height: 1.15; margin-top: 8px; }
+.kpi .note { font-size: .8rem; color: var(--dim); margin-top: 4px; }
+@media (max-width: 420px) { .card { padding: 14px; } .kpi .value { font-size: 1.3rem; } }
+.hero { border: 1px solid var(--line-2); border-radius: var(--r); padding: 20px 22px; background: linear-gradient(135deg, rgba(91,156,255,.09), rgba(91,156,255,0) 55%), var(--surface); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: end; margin-bottom: 14px; }
+.hero.win { border-color: rgba(47,209,124,.45); background: linear-gradient(135deg, rgba(47,209,124,.1), rgba(47,209,124,0) 55%), var(--surface); }
+.hero .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.hero .big { font-size: 1.7rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; margin-top: 6px; }
+.hero .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.hero .chip { border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 10px; font-size: .78rem; color: var(--muted); font-family: var(--mono); }
+.bars { display: flex; align-items: flex-end; justify-content: flex-end; gap: 3px; height: 80px; }
+.bars span { flex: 1; min-width: 3px; max-width: 14px; background: var(--surface-3); border-radius: 2px; }
+.bars span.hit { background: var(--green); }
+.bars-cap { font-size: .74rem; color: var(--dim); margin-top: 6px; text-align: right; }
+@media (max-width: 720px) { .hero { grid-template-columns: minmax(0, 1fr); padding: 16px; } .hero .big { font-size: 1.4rem; } .bars { height: 50px; } }
+.tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.tile { text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0; transition: border-color .12s, background .12s; }
+.tile:hover { border-color: var(--line-2); background: var(--surface-2); }
 .tile-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-.tile-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tile-val { font-weight: 800; font-size: 1.35rem; letter-spacing: -.025em; margin-top: 6px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tile-note { font-size: .83rem; color: var(--muted); }
-.pips { display: flex; gap: 4px; margin-top: 10px; }
-.pips i { flex: 1; height: 6px; border-radius: 3px; background: #e3e6f1; }
+.tile-name { font-family: var(--mono); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-val { font-weight: 600; font-size: 1.05rem; margin-top: 4px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-note { font-size: .78rem; color: var(--dim); }
+.pips { display: flex; gap: 3px; margin-top: 9px; }
+.pips i { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-3); }
 .pips i.PASS { background: var(--green); } .pips i.FAIL { background: var(--red); }
-.pips i.NO_DATA, .pips i.NOT_RUN { background: #c3c8db; } .pips i.DATA_UNAVAILABLE_RETRY { background: var(--amber); }
+.pips i.NO_DATA, .pips i.NOT_RUN { background: var(--line-2); } .pips i.DATA_UNAVAILABLE_RETRY { background: var(--amber); }
 .pips i.WATCH, .pips i.DATA_MISSING, .pips i.INVENTORY_UNAVAILABLE, .pips i.SKIPPED { background: var(--amber); }
-@media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tile { padding: 13px 12px 12px; border-radius: 16px; } .tile-val { font-size: 1.12rem; } }
-
-.empty { text-align: center; padding: 34px 20px; color: var(--muted); }
-.empty b { display: block; color: var(--fg); font-size: 1.05rem; margin-bottom: 4px; }
-
-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-th { text-align: left; font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; padding: 0 10px 8px; }
-td { padding: 10px; border-top: 1px solid var(--line); vertical-align: top; font-variant-numeric: tabular-nums; }
-.tscroll { overflow-x: auto; margin: 0 -6px; }
-tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); }
-
-.gate { display: flex; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+@media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .tile { padding: 11px; } }
+.gate { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .gate:first-child { border-top: none; }
-.gate .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 800; flex: none; }
+.gate .ic { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: .76rem; font-weight: 800; flex: none; background: var(--flat-dim); color: var(--muted); }
 .gate .ic.PASS { background: var(--green-dim); color: var(--green); }
 .gate .ic.FAIL { background: var(--red-dim); color: var(--red); }
-.gate .ic.NO_DATA { background: #eef0f7; color: var(--muted); }
 .gate .ic.DATA_UNAVAILABLE_RETRY, .gate .ic.WATCH, .gate .ic.DATA_MISSING, .gate .ic.INVENTORY_UNAVAILABLE, .gate .ic.SKIPPED { background: var(--amber-dim); color: var(--amber); }
-.gate .ic.NOT_RUN { background: #eef0f7; color: var(--muted); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--muted); }
-.legend i { display: inline-block; width: 18px; height: 6px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
-.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
-.filters button { font: inherit; font-size: .82rem; font-weight: 600; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; cursor: pointer; color: var(--fg); }
-.filters button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
-.gate b { display: block; font-size: .92rem; }
-.gate span { font-size: .86rem; color: var(--muted); overflow-wrap: anywhere; }
-
-.sheet-bg { position: fixed; inset: 0; z-index: 40; background: rgba(15,23,51,.38); display: flex; align-items: center; justify-content: center; padding: 20px; }
-.sheet { background: #fff; border-radius: 24px; width: min(620px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; padding: 22px; box-shadow: 0 30px 80px rgba(15,23,51,.28); overscroll-behavior: contain; animation: pop .16s ease-out; }
+.gate b { display: block; font-size: .9rem; }
+.gate span { font-size: .84rem; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .78rem; color: var(--muted); }
+.legend i { display: inline-block; width: 16px; height: 5px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+.sheet-bg { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.sheet { background: var(--surface); border: 1px solid var(--line-2); border-radius: 16px; width: min(620px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; padding: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.5); overscroll-behavior: contain; animation: pop .16s ease-out; }
 .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
-.sheet-head h3 { margin: 0; font-size: 1.25rem; }
-.sheet .close { border: none; background: #eef0f7; width: 38px; height: 38px; border-radius: 50%; font-size: 1.3rem; line-height: 1; padding: 0; flex: none; color: var(--fg); cursor: pointer; }
-.sheet-sec { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
-.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
-.fact { background: var(--surface-2); border-radius: 14px; padding: 10px 12px; }
-.fact small { display: block; color: var(--muted); font-size: .76rem; font-weight: 600; }
-.fact b { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-@media (max-width: 640px) { .sheet-bg { align-items: flex-end; padding: 0; } .sheet { border-radius: 24px 24px 0 0; max-height: 92vh; padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px)); animation: up .2s ease-out; } }
+.sheet-head h3 { margin: 0; font-size: 1.15rem; }
+.sheet .close { border: 1px solid var(--line-2); background: var(--surface-2); width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem; line-height: 1; padding: 0; flex: none; color: var(--fg); cursor: pointer; }
+.sheet-sec { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
+.fact { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.fact small { display: block; color: var(--dim); font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.fact b { font-family: var(--mono); font-weight: 500; font-size: .88rem; }
+@media (max-width: 640px) { .sheet-bg { align-items: flex-end; padding: 0; } .sheet { border-radius: 16px 16px 0 0; max-height: 92vh; padding: 16px 14px calc(20px + env(safe-area-inset-bottom, 0px)); animation: up .2s ease-out; } }
 @keyframes pop { from { transform: scale(.97); opacity: 0; } }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
 body.sheet-open { overflow: hidden; }
-
-.btn { font: inherit; font-weight: 600; font-size: .9rem; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--fg); padding: 9px 16px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-.btn:hover { border-color: #c9cfe6; background: #fafbff; }
-.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; box-shadow: 0 4px 12px rgba(66,86,244,.25); }
-.btn.primary:hover { background: #3647e6; }
-.btns { display: flex; gap: 10px; flex-wrap: wrap; }
-.rule { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.btn { font: inherit; font-weight: 600; font-size: .84rem; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--fg); padding: 7px 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--dim); text-decoration: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #06101f; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.rule { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .rule:first-of-type { border-top: none; }
-.rule .n { width: 30px; height: 30px; border-radius: 10px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-weight: 800; font-size: .85rem; flex: none; }
-.rule b { display: block; } .rule span { color: var(--muted); font-size: .9rem; }
+.rule .n { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--accent); display: grid; place-items: center; font-family: var(--mono); font-size: .78rem; flex: none; }
+.rule b { display: block; } .rule span { color: var(--muted); font-size: .88rem; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<div class="shell">
-  <aside class="side">
-    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg></span>Scanner Spanner</div>
-    <nav class="tabs" id="tabs"></nav>
-    <div class="side-foot">
-      <div class="cap">Run on GitHub</div>
-      <a id="lnk-scan" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Run a scan</a>
-      <a id="lnk-lookup" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Check a product</a>
-      <a id="lnk-backtest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Backtest</a>
-      <a id="lnk-track" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Track a position</a>
-    </div>
-  </aside>
-  <div class="main-col">
-    <header class="top"><span class="status" id="status"><i></i>Loading…</span></header>
-    <main id="main"><div class="card empty">Loading…</div></main>
-  </div>
-</div>
+<header class="bar">
+  <a class="brand" href="#"><span class="logo"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg></span>ScannerSpanner</a>
+  <div class="bar-r"><span class="pill" id="pill"><i></i>Loading…</span><span class="upd" id="updated">—</span></div>
+</header>
+<main class="wrap" id="main"><section class="panel"><div class="empty">Loading…</div></section></main>
+<footer class="foot" id="foot"></footer>
 <div id="sheet-root"></div>
 
 <script src="assets/catalysts.js"></script>
 <script>
 "use strict";
 const VIEWS = [
-  ["today", "Today", '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],
-  ["catalysts", "Catalysts", '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],
-  ["ledger", "Paper ledger", '<path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/>'],
-  ["signals", "Signals", '<path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/>'],
-  ["positions", "Positions", '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'],
-  ["backtests", "Backtests", '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'],
-  ["lookups", "Lookups", '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'],
-  ["history", "History", '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'],
-  ["rules", "Rules", '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'],
+  ["dashboard", "Dashboard", "Scoreboard, live signals, near-misses, engine heartbeat"],
+  ["today", "Commerce ladder", "The daily commerce-first scan: every ticker, every layer"],
+  ["catalysts", "Catalysts", "Every catalyst ledger row by row, and the 30-day forward-return scorecard"],
+  ["ledger", "Paper ledger", "Commerce WATCH and marker rows with 30 / 60 / 90-day results"],
+  ["signals", "Signals", "Commerce WATCH alerts and legacy screener signals"],
+  ["positions", "Positions", "Tracked holdings and exit alerts"],
+  ["backtests", "Backtests", "The rules replayed on past dates"],
+  ["lookups", "Lookups", "Products checked by hand"],
+  ["history", "History", "One row per daily scan"],
+  ["rules", "Rules", "How every scan works"],
 ];
 const VERDICT = {
   UNDENIABLE: ["up", "Undeniable"], CONTRARIAN_TURNAROUND: ["blue", "Turnaround"],
@@ -219,10 +270,6 @@ const REPO = (() => {
 })();
 const GH = `https://github.com/${REPO}`;
 const wf = f => `${GH}/actions/workflows/${f}`;
-document.getElementById("lnk-scan").href = wf("daily-scan.yml");
-document.getElementById("lnk-lookup").href = wf("manual-lookup.yml");
-document.getElementById("lnk-backtest").href = wf("backtest.yml");
-document.getElementById("lnk-track").href = wf("track-position.yml");
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const badge = v => { const [k, t] = VERDICT[v] || ["flat", v || "—"]; return `<span class="badge ${k}">${esc(t)}</span>`; };
@@ -339,6 +386,7 @@ function wireTiles() {
   document.querySelectorAll("[data-src]").forEach(el => el.onclick = () =>
     (el.dataset.src === "com" ? openCommerceSheet : openSheet)(SRC[el.dataset.src][+el.dataset.i]));
   document.querySelectorAll("[data-filter]").forEach(el => el.onclick = () => { COMFILTER = el.dataset.filter; render(); });
+  document.querySelectorAll("[data-feed]").forEach(el => el.onclick = () => { FEED = el.dataset.feed; render(); });
 }
 const head = (t, s, right = "") => `<div class="view-head"><div><h2>${t}</h2><p class="sub">${s}</p></div>${right}</div>`;
 const empty = (t, s, btn = "") => `<div class="card empty"><b>${t}</b>${s}${btn ? `<div style="margin-top:14px">${btn}</div>` : ""}</div>`;
@@ -385,27 +433,117 @@ function catRunCard(s) {
   return kpi(esc(s.name), `${L.hits ?? 0} hit${L.hits === 1 ? "" : "s"}`,
     `Last run ${ago(L.run_utc)} · ${L.tickers ?? "?"} tickers${L.data_missing ? ` · <span class="badge warn">${L.data_missing} missing</span>` : ""}`);
 }
-// ---- System heartbeat & engine health (top of Today) ----
-const HB_BADGE = { OK: ["up", "OK"], WARN: ["warn", "Warnings"], ERROR: ["down", "Errors"], NO_RUN: ["flat", "No run yet"] };
-function heartbeatHTML() {
-  if (!CAT) return "";
-  const rows = Catalysts.heartbeatRows(CAT.heartbeat, CAT.scanners);
-  const near = Catalysts.nearMisses(CAT.heartbeat, 10);
-  const ok = rows.filter(r => r.status === "OK").length, ran = rows.filter(r => r.status !== "NO_RUN").length;
-  const cnt = (v, kind) => v == null ? '<span class="hint">—</span>' : v ? `<span class="badge ${kind}">${v}</span>` : '<span class="hint">0</span>';
-  const health = `<div class="section-head"><h3>System heartbeat &amp; engine health</h3><span class="hint">${ok} of ${rows.length} engines healthy · ${ran} have run · <a href="${GH}/blob/HEAD/data/heartbeat.json" target="_blank" rel="noopener">heartbeat.json ↗</a></span></div>
-    <div class="card"><div class="tscroll"><table><tr><th>Engine</th><th>Status</th><th>Last run (UTC)</th><th>Tickers checked</th><th>Hits</th><th>Warnings</th><th>Errors</th><th>Signals to date</th></tr>
-    ${rows.map(r => { const [k, t] = HB_BADGE[r.status]; return `<tr><td><b>${esc(r.name)}</b>${r.note ? `<br><span class="hint">${esc(r.note)}</span>` : ""}</td>
-      <td><span class="badge ${k}">${t}</span></td><td>${r.run_utc ? `${esc(r.run_utc.replace("T", " ").slice(0, 16))}<br><span class="hint">${ago(r.run_utc)}</span>` : '<span class="hint">—</span>'}</td>
-      <td>${r.tickers ?? '<span class="hint">—</span>'}${r.data_missing ? ` <span class="badge warn">${r.data_missing} missing</span>` : ""}</td>
-      <td>${r.hits ?? '<span class="hint">—</span>'}</td><td>${cnt(r.warn, "warn")}</td><td>${cnt(r.error, "down")}</td><td>${r.total_signals}</td></tr>`; }).join("")}</table></div></div>`;
-  const nm = `<div class="section-head"><h3>Top near-misses / active watchlist</h3><span class="hint">Closest to firing on each engine's latest run (100% = trigger)</span></div>` +
-    (near.length ? `<div class="card"><div class="tscroll"><table><tr><th>Ticker</th><th>Engine</th><th>Closeness</th><th>Why it did not fire</th><th>Run</th></tr>
-    ${near.map(m => `<tr><td><b>${esc(m.ticker)}</b></td><td>${esc(m.name)}</td><td>${Math.round(m.score * 100)}%</td><td><span class="hint">${esc(m.detail)}</span></td>
-      <td>${m.run_utc ? ago(m.run_utc) : "—"}</td></tr>`).join("")}</table></div></div>`
-      : `<div class="card hint">No near-misses recorded yet: they appear after each engine's next live run.</div>`);
-  return health + nm;
+// ---- Dashboard: header bar + four panels (Scoreboard, Live signals, Near-misses, Engine heartbeat) ----
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const utc = s => { const d = new Date(s || ""); return isNaN(d) ? "—" : `${d.toISOString().slice(0, 16).replace("T", " ")} UTC`; };
+const utcShort = s => { const d = new Date(s || ""); return isNaN(d) ? "—" : `${String(d.getUTCDate()).padStart(2, "0")} ${MON[d.getUTCMonth()]} ${d.toISOString().slice(11, 16)}`; };
+const dash = '<span class="dim">—</span>';
+const p2 = v => v == null ? dash : `<span class="${pcls(v)}">${v > 0 ? "+" : ""}${v.toFixed(2)}%</span>`;
+const gbpPnl = v => v == null ? dash : v === 0 ? '<span class="dim">£0.00</span>' : `<span class="${pcls(v)}">${v < 0 ? "-" : "+"}£${Math.abs(v).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
+const px = (v, uk) => v == null ? dash : uk ? `${v.toLocaleString("en-GB", { maximumFractionDigits: 2 })}p` : `$${v.toFixed(2)}`;
+const td = (label, html, cls = "") => `<td data-l="${label}"${cls ? ` class="${cls}"` : ""}>${html}</td>`;
+const panel = (idx, title, q, meta, body, id) => `<section class="panel" id="${id}"><div class="panel-head"><span class="idx">${idx}</span>
+  <div class="ttl"><h2>${title}</h2>${q ? `<p class="q">${q}</p>` : ""}</div>${meta ? `<div class="meta">${meta}</div>` : ""}</div>${body}</section>`;
+const VB = { "PROVEN EDGE": "up", "NO EDGE": "down", "TESTING": "flat" };
+
+// 01 · Scoreboard Verdict (CAT.verdicts = scorecard.verdict per engine, computed in assets/catalysts.js)
+function scoreboardHTML() {
+  const V = CAT.verdicts || [], sum = k => V.reduce((a, v) => a + (v[k] || 0), 0);
+  const wins = sum("wins"), scored = sum("scored"), open = sum("open"), alerts = sum("alerts");
+  const proven = V.filter(v => v.verdict === "PROVEN EDGE").length, none = V.filter(v => v.verdict === "NO EDGE").length;
+  const rate = v => v == null ? dash : `${v.toFixed(1)}%`;
+  const kpis = `<div class="kpis">
+    <div class="k"><small>Simulated P&amp;L</small><b>${gbpPnl(sum("pnl_gbp"))}</b><span>£${Catalysts.STAKE_GBP.toLocaleString("en-GB")} per alert, net of friction</span></div>
+    <div class="k"><small>Win rate</small><b>${scored ? `${(100 * wins / scored).toFixed(1)}%` : "—"}</b><span>${wins} of ${scored} scored trade${scored === 1 ? "" : "s"} won</span></div>
+    <div class="k"><small>Alerts</small><b>${alerts}</b><span>${scored} scored · ${open} open</span></div>
+    <div class="k"><small>Verdicts</small><b>${proven} <em class="pos">edge</em> · ${none} <em class="neg">no edge</em></b><span>${V.length - proven - none} of ${V.length} still testing</span></div></div>`;
+  const rows = V.map(v => `<tr${v.alerts ? "" : ' class="quiet"'}>${td("Engine", `<b>${esc(v.engine)}</b>`, "lead")}
+    ${td("Verdict", `<span class="badge ${VB[v.verdict] || "flat"}">${esc(v.verdict)}</span>`, "vd")}${td("Scored / open", `${v.scored} / ${v.open}`, "num")}
+    ${td("Hit +5d", rate(v.hit_5d_pct), "num")}${td("Hit +20d", rate(v.hit_20d_pct), "num")}${td("Expectancy", p2(v.expectancy_pct), "num")}
+    ${td("Avg win / loss", `${p2(v.avg_win_pct)} <span class="dim">/</span> ${p2(v.avg_loss_pct)}`, "num")}${td("£1,000/alert P&amp;L", gbpPnl(v.pnl_gbp), "num")}</tr>`).join("");
+  return panel("01", "Scoreboard Verdict", "Is it right or wrong? Every alert as a virtual trade, net of costs", `${wins}/${scored} winning virtual trades`,
+    kpis + `<table class="rt"><tr class="h"><th>Engine</th><th>Verdict</th><th class="num">Scored / open</th><th class="num">Hit +5d</th><th class="num">Hit +20d</th>
+      <th class="num">Expectancy</th><th class="num">Avg win / loss</th><th class="num">£1,000/alert P&amp;L</th></tr>${rows}</table>
+    <p class="hint" style="margin:12px 0 0">A virtual £${Catalysts.STAKE_GBP.toLocaleString("en-GB")} per alert, bought at the entry-session close. Returns are net of a round-trip friction buffer (${Catalysts.FRICTION_PCT.US.toFixed(2)}% US, ${Catalysts.FRICTION_PCT.UK.toFixed(2)}% UK .L); a trade's return is its net +20d once in, else net +5d. PROVEN EDGE = expectancy above +0.50% with at least 5 scored trades; NO EDGE = negative expectancy with at least 5; otherwise TESTING. No real trades are placed.</p>`,
+    "scoreboard");
 }
+
+// 02 · Live signals: every ledger row of every engine, newest first (assets/catalysts.js signalFeed)
+let FEED = "all";
+function feedHTML() {
+  const all = Catalysts.signalFeed(CAT.scanners, new Date().toISOString());
+  const fresh = all.filter(f => f.is_new).length, top = all[0];
+  const tags = [...new Map(all.map(f => [f.engine, f.tag])).entries()];
+  const keep = f => FEED === "all" || (FEED === "new" ? f.is_new : f.engine === FEED);
+  const shown = all.filter(keep).slice(0, 60);
+  const ret = f => f.ret_pct == null ? '<span class="dim">open</span>'
+    : `<span class="${pcls(f.ret_pct)}">${f.ret_pct > 0 ? "+" : ""}${f.ret_pct.toFixed(1)}%</span> <span class="dim">${f.ret_horizon}d</span>`;
+  const newB = f => f.is_new ? ' <span class="badge new">New</span>' : "";
+  const spot = top ? `<div class="spot${top.is_new ? " is-new" : ""}"><div><small>${top.is_new ? "New signal" : "Latest signal"}</small>
+      <div class="spot-t"><b>${esc(top.ticker)}</b><span class="tag">${esc(top.tag)}</span>${newB(top)}</div><p>${esc(top.summary || "—")}</p></div>
+      <div class="spot-r"><div><small>Alert</small><b>${utc(top.alert_utc)}</b></div><div><small>Entry</small><b>${px(top.entry, top.uk)}</b></div>
+      <div><small>Stop</small><b>${px(top.stop, top.uk)}</b></div><div><small>Return</small><b>${ret(top)}</b></div></div></div>` : "";
+  const chips = [["all", `All ${all.length}`], ["new", `New ${fresh}`], ...tags.map(([k, t]) => [k, `${t} ${all.filter(f => f.engine === k).length}`])];
+  const table = shown.length ? `<table class="rt feed"><tr class="h"><th>Ticker</th><th>Engine</th><th>Catalyst</th><th>Alert (UTC)</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Return</th></tr>
+    ${shown.map(f => `<tr class="${[f.is_new && "new", f === top && "top"].filter(Boolean).join(" ")}">${td("Ticker", `<b class="mono">${esc(f.ticker)}</b>${newB(f)}`, "lead")}
+      ${td("Engine", `<span class="tag">${esc(f.tag)}</span>`)}${td("Catalyst", `<span class="sum">${esc(f.summary || "—")}</span>`, "wide")}
+      ${td("Alert (UTC)", utcShort(f.alert_utc), "mono")}${td("Entry", px(f.entry, f.uk), "num")}${td("Stop", px(f.stop, f.uk), "num")}${td("Return", ret(f), "num")}</tr>`).join("")}</table>
+    ${all.filter(keep).length > shown.length ? `<p class="hint">Newest ${shown.length}; every row is in the engines' CSV ledgers (Catalysts deep dive).</p>` : ""}`
+    : `<div class="empty"><b>${all.length ? "Nothing in this filter" : "No alerts yet"}</b>${all.length ? "Pick another filter." : "Every engine's alerts land here the moment one fires."}</div>`;
+  return panel("02", "Live signals", "Active and recent alerts across all engines, newest first", `${all.length} alert${all.length === 1 ? "" : "s"} · ${fresh} new in 72 h`,
+    spot + (all.length ? `<div class="filters" role="group" aria-label="Filter signals">${chips.map(([k, t]) => `<button data-feed="${esc(k)}" aria-pressed="${FEED === k}">${esc(t)}</button>`).join("")}</div>` : "") + table,
+    "signals-feed");
+}
+
+// 03 · Top near-misses (heartbeat.json near_misses, closest to firing first)
+function nearHTML() {
+  const near = Catalysts.nearMisses(CAT.heartbeat, 10);
+  const row = m => `<tr>${td("Ticker", `<b class="mono">${esc(m.ticker)}</b>`, "lead")}${td("Engine", `<span class="tag">${esc(m.engine)}</span>`)}
+    ${td("Closeness", `<span class="meter"><i style="width:${Math.min(100, Math.max(0, Math.round(m.score * 100)))}%"></i></span>${Math.round(m.score * 100)}%`, "num")}
+    ${td("Why it has not fired", `<span class="hint">${esc(m.detail || "—")}</span>`, "wide")}${td("Run", m.run_utc ? ago(m.run_utc) : "—", "num")}</tr>`;
+  const tbl = list => `<table class="rt"><tr class="h"><th>Ticker</th><th>Engine</th><th class="num">Closeness</th><th>Why it has not fired</th><th class="num">Run</th></tr>${list.map(row).join("")}</table>`;
+  const body = near.length ? tbl(near.slice(0, 5)) + (near.length > 5 ? `<details class="more"><summary>Show ${near.length - 5} more</summary>${tbl(near.slice(5))}</details>` : "")
+    : `<div class="empty slim"><b>Watchlist is empty</b>Near-misses appear after each engine's next live run (100% = it would have fired).</div>`;
+  return panel("03", "Top near-misses", "The closest candidates on each engine's latest run", near.length ? `top ${Math.min(5, near.length)} of ${near.length}` : "", body, "near-misses");
+}
+
+// 04 · Engine heartbeat: collapsed while every engine that ran is OK; opens itself on any WARN / ERROR
+const HB_BADGE = { OK: ["up", "OK"], WARN: ["warn", "Warn"], ERROR: ["down", "Error"], NO_RUN: ["flat", "No run yet"] };
+function heartbeatHTML() {
+  const rows = Catalysts.heartbeatRows(CAT.heartbeat, CAT.scanners), h = Catalysts.healthSummary(rows);
+  const cnt = (v, kind) => v == null ? dash : v ? `<span class="badge ${kind}">${v}</span>` : '<span class="dim">0</span>';
+  const table = `<table class="rt"><tr class="h"><th>Engine</th><th>Status</th><th>Last run (UTC)</th><th class="num">Tickers</th><th class="num">Hits</th><th class="num">Warn</th><th class="num">Error</th><th class="num">Signals to date</th></tr>
+    ${rows.map(r => { const [k, t] = HB_BADGE[r.status]; return `<tr>${td("Engine", `<b>${esc(r.name)}</b>${r.note ? `<br><span class="hint">${esc(r.note)}</span>` : ""}`, "lead")}
+      ${td("Status", `<span class="badge ${k}">${t}</span>`)}${td("Last run (UTC)", r.run_utc ? `${utcShort(r.run_utc)} <span class="dim">· ${ago(r.run_utc)}</span>` : dash, "mono")}
+      ${td("Tickers", `${r.tickers ?? dash}${r.data_missing ? ` <span class="badge warn">${r.data_missing} missing</span>` : ""}`, "num")}
+      ${td("Hits", r.hits ?? dash, "num")}${td("Warn", cnt(r.warn, "warn"), "num")}${td("Error", cnt(r.error, "down"), "num")}${td("Signals to date", r.total_signals, "num")}</tr>`; }).join("")}</table>`;
+  const state = `${h.ok} of ${h.total} healthy · ${h.ran} have run${h.warn ? ` · ${h.warn} warning` : ""}${h.error ? ` · ${h.error} with errors` : ""}`;
+  return `<section class="panel" id="heartbeat"><details class="drawer"${h.alert ? " open" : ""}><summary><span class="idx">04</span>
+    <div class="ttl"><h2>Engine heartbeat</h2><p class="q">${state}</p></div><span class="chev" aria-hidden="true"></span></summary>${table}
+    <p class="hint" style="margin:12px 0 0">From <a href="${GH}/blob/HEAD/data/heartbeat.json" target="_blank" rel="noopener">heartbeat.json ↗</a>, written at the end of every live run. Opens by itself when an engine reports a warning or an error.</p></details></section>`;
+}
+
+function headerBar() {
+  const pill = document.getElementById("pill"), upd = document.getElementById("updated");
+  if (!CAT) { pill.className = "pill"; pill.innerHTML = "<i></i>Engines unavailable"; }
+  else {
+    const h = Catalysts.healthSummary(Catalysts.heartbeatRows(CAT.heartbeat, CAT.scanners));
+    pill.className = `pill ${h.error ? "bad" : h.warn ? "warn" : h.ok && h.ok === h.ran ? "ok" : ""}`;
+    pill.innerHTML = `<i></i>${h.ok}/${h.total} Engines Healthy`;
+  }
+  const hb = (CAT && CAT.heartbeat) || {};
+  const last = Catalysts.newestUtc([D && D.generated, hb.updated, ...Object.values(hb.engines || {}).map(e => e && e.run_utc),
+    ...((CAT && CAT.scanners) || []).map(s => s.last_run && s.last_run.run_utc)]);
+  upd.innerHTML = last ? `Updated <b>${utc(last)}</b> <span class="dim">· ${ago(last)}</span>` : "No run recorded yet";
+}
+
+function footerHTML() {
+  const run = [["daily-scan.yml", "Run a scan"], ["manual-lookup.yml", "Check a product"], ["backtest.yml", "Backtest"], ["track-position.yml", "Track a position"]];
+  return `<div class="foot-in"><div><small>Deep dives</small>${VIEWS.slice(1).map(([k, t, d]) => `<a href="#${k}" title="${esc(d)}">${t}</a>`).join("")}</div>
+    <div><small>Run on GitHub</small>${run.map(([f, t]) => `<a href="${wf(f)}" target="_blank" rel="noopener">${t} ↗</a>`).join("")}</div>
+    <p class="dim">Paper trading only: no real orders are placed. Data = the files the scanners commit under data/.</p></div>`;
+}
+
 function catRecent(days) {
   if (!CAT) return 0;
   const cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
@@ -533,17 +671,7 @@ const R = {
     const day = Catalysts.windowDay(new Date().toISOString());
     const named = CAT.scanners.filter(s => s.state);
     const who = b => b ? `<b>${esc(b[2])}</b> <span class="${pcls(b[0])}">${pct(b[0])}</span> <span class="hint">${b[1]}d</span>` : "—";
-    const gbp = v => v == null ? "—" : `<span class="${pcls(v)}">${v < 0 ? "-" : "+"}£${Math.abs(v).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
-    const rate = v => v == null ? "—" : `${v.toFixed(1)}%`;
-    const vb = { "PROVEN EDGE": "up", "NO EDGE": "down", "TESTING": "flat" };
-    const V = CAT.verdicts || [], vTotal = V.reduce((a, v) => a + v.pnl_gbp, 0);
-    const board = `<div class="section-head"><h3>Scoreboard Verdict: right or wrong?</h3><span class="hint">${V.reduce((a, v) => a + v.wins, 0)}/${V.reduce((a, v) => a + v.scored, 0)} winning virtual trades · simulated P&amp;L ${gbp(vTotal)}</span></div>
-      <div class="card"><div class="tscroll"><table><tr><th>Engine</th><th>Alerts</th><th>Scored / Open</th><th>Hit +5d</th><th>Hit +20d</th><th>Avg win</th><th>Avg loss</th><th>Expectancy</th><th>£1,000/alert P&amp;L</th><th>Verdict</th></tr>
-      ${V.map(v => `<tr><td><b>${esc(v.engine)}</b></td><td>${v.alerts}</td><td>${v.scored} / ${v.open}</td><td>${rate(v.hit_5d_pct)}</td><td>${rate(v.hit_20d_pct)}</td>
-        <td>${catRet(v.avg_win_pct)}</td><td>${catRet(v.avg_loss_pct)}</td><td>${catRet(v.expectancy_pct)}</td><td>${gbp(v.pnl_gbp)}</td>
-        <td><span class="badge ${vb[v.verdict] || "flat"}">${esc(v.verdict)}</span></td></tr>`).join("")}</table></div>
-      <p class="hint" style="margin:10px 0 0">A virtual £${Catalysts.STAKE_GBP.toLocaleString("en-GB")} per alert, bought at the entry-session close. Returns are net of a round-trip friction buffer (${Catalysts.FRICTION_PCT.US.toFixed(2)}% US, ${Catalysts.FRICTION_PCT.UK.toFixed(2)}% UK .L); a trade's return is its net +20d once in, else net +5d. PROVEN EDGE = expectancy above +0.50% with at least 5 scored trades; NO EDGE = negative expectancy with at least 5; otherwise TESTING. No real trades are placed.</p></div>`;
-    const score = board + `<div class="section-head"><h3>30-day paper ledger scorecard</h3><span class="hint">Day ${day} of 30 · window ends ${fdate(Catalysts.WINDOW_END)} · win = +5d return above 0%</span></div>
+    const score = `<div class="section-head"><h3>30-day paper ledger scorecard</h3><span class="hint">Day ${day} of 30 · window ends ${fdate(Catalysts.WINDOW_END)} · win = +5d return above 0%</span></div>
       <div class="card"><div class="tscroll"><table><tr><th>Scanner</th><th>Alerts</th><th>Scored +5d</th><th>Win rate</th><th>Avg +5d</th><th>Avg +10d</th><th>Avg +20d</th><th>Best</th><th>Worst</th></tr>
       ${CAT.summary.map((x, i) => `<tr><td><b>${esc(CAT.scanners[i].name)}</b></td><td>${x.alerts}</td><td>${x.scored_5d}</td>
         <td>${x.win_rate_pct == null ? "—" : `${x.win_rate_pct.toFixed(1)}%`}</td><td>${catRet(x.avg_5d)}</td><td>${catRet(x.avg_10d)}</td><td>${catRet(x.avg_20d)}</td>
@@ -710,34 +838,33 @@ function btTile(ev, i) {
   </button>`;
 }
 
-function render() {
-  const view = (location.hash.slice(1) || "today");
-  const v = VIEWS.some(x => x[0] === view) ? view : "today";
-  const counts = { catalysts: catRecent(7), signals: (D.signals || []).length, positions: (D.positions || []).length, backtests: (D.backtests || []).length, lookups: (D.lookups || []).length };
-  document.getElementById("tabs").innerHTML = VIEWS.map(([k, t, ic]) =>
-    `<a href="#${k}" ${k === v ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24">${ic}</svg>${t}${counts[k] ? `<span class="count">${counts[k]}</span>` : ""}</a>`).join("");
-  document.getElementById("main").innerHTML = (v === "today" ? heartbeatHTML() : "") + R[v]();
+function render(top = false) {
+  const raw = location.hash.slice(1);
+  const v = VIEWS.some(x => x[0] === raw) ? raw : "dashboard";
+  headerBar();
+  const waiting = () => empty("Waiting for the first run", "data/site.json appears after the first scan, lookup or backtest runs on GitHub.",
+    `<a class="btn primary" href="${wf("daily-scan.yml")}" target="_blank" rel="noopener">Run a scan</a>`);
+  document.getElementById("main").innerHTML = v === "dashboard"
+    ? (CAT ? scoreboardHTML() + feedHTML() + nearHTML() + heartbeatHTML()
+           : `<section class="panel"><div class="empty"><b>Engine files unavailable</b>The ledgers under data/ could not be read. Reload to try again.</div></section>`)
+    : `<nav class="crumbs" aria-label="Deep dives"><a class="back" href="#">← Dashboard</a>${VIEWS.slice(1).map(([k, t]) =>
+        `<a href="#${k}"${k === v ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` + (D ? R[v]() : waiting());
+  document.getElementById("foot").innerHTML = footerHTML();
   wireTiles();
-  window.scrollTo(0, 0);
+  if (top) window.scrollTo(0, 0);
 }
 
+// site.json (commerce + deep dives) and the engines' files load side by side; the engines' optional
+// files are asked for only if assets/data-files.json lists them, so a missing ledger is no 404.
 async function load() {
-  const st = document.getElementById("status");
-  try {
-    const cat = Catalysts.load("data/", fetch).then(x => { CAT = x; if (D) render(); }).catch(() => {});
-    const res = await fetch(`data/site.json?t=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) throw new Error(res.status);
-    D = await res.json();
-    st.className = "status ok"; st.innerHTML = `<i></i>Updated ${ago(D.generated)}`;
-    render();
-  } catch (e) {
-    st.className = "status bad"; st.innerHTML = "<i></i>No data yet";
-    document.getElementById("main").innerHTML = empty("Waiting for the first run",
-      "data/site.json appears after the first scan, lookup or backtest runs on GitHub.",
-      `<a class="btn primary" href="${wf("daily-scan.yml")}" target="_blank" rel="noopener">Run a scan</a>`);
-  }
+  const [d, cat] = await Promise.all([
+    fetch(`data/site.json?t=${Date.now()}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
+    Catalysts.load("data/", fetch, "assets/data-files.json").catch(() => null),
+  ]);
+  D = d; CAT = cat;
+  render();
 }
-window.addEventListener("hashchange", () => D && render());
+window.addEventListener("hashchange", () => render(true));
 load();
 </script>
 </body>
