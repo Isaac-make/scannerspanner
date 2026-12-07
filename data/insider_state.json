@@ -1,12 +1,30 @@
 {
- "alerted": {},
+ "alerted": {
+  "INSIDER_CLUSTER:OFRM": "2026-12-07",
+  "INSIDER_SINGLE_LARGE:BLMN": "2026-12-07",
+  "INSIDER_SINGLE_LARGE:BOOT": "2026-12-07",
+  "INSIDER_SINGLE_LARGE:SONO": "2026-12-07"
+ },
  "form4_seen": {
   "0001014108-26-000071": "2026-12-07"
  },
  "insider_buys": {
+  "ARLO": [
+   {
+    "date": "2026-11-09",
+    "director": true,
+    "owner": "Faison Ralph E",
+    "owner_cik": "0001189819",
+    "price": 12.1699,
+    "role": "Director",
+    "shares": 8250.0,
+    "usd": 100401.68
+   }
+  ],
   "BGS": [
    {
     "date": "2026-11-18",
+    "director": true,
     "owner": "Mills Robert D",
     "owner_cik": "0001601974",
     "price": 3.5959,
@@ -15,9 +33,34 @@
     "usd": 249713.68
    }
   ],
+  "BLMN": [
+   {
+    "date": "2026-11-11",
+    "director": true,
+    "owner": "Spanos Mike",
+    "owner_cik": "0001719998",
+    "price": 10.04,
+    "role": "CEO",
+    "shares": 50000.0,
+    "usd": 502000.0
+   }
+  ],
+  "BOOT": [
+   {
+    "date": "2026-11-12",
+    "director": false,
+    "owner": "Watkins James M",
+    "owner_cik": "0001562356",
+    "price": 135.37,
+    "role": "CFO & SECRETARY",
+    "shares": 2000.0,
+    "usd": 270740.0
+   }
+  ],
   "NOMD": [
    {
     "date": "2026-11-09",
+    "director": true,
     "owner": "BALDEW RUBEN",
     "owner_cik": "0002111999",
     "price": 11.9538,
@@ -26,9 +69,82 @@
     "usd": 100160.89
    }
   ],
+  "OFRM": [
+   {
+    "date": "2026-11-16",
+    "director": false,
+    "owner": "Foraker John M.",
+    "owner_cik": "0001545600",
+    "price": 10.43,
+    "role": "See Remarks",
+    "shares": 10000.0,
+    "usd": 104300.0
+   },
+   {
+    "date": "2026-11-16",
+    "director": true,
+    "owner": "PEIROS LARRY",
+    "owner_cik": "0001184042",
+    "price": 10.9,
+    "role": "Director",
+    "shares": 27624.0,
+    "usd": 301101.6
+   },
+   {
+    "date": "2026-11-16",
+    "director": true,
+    "owner": "ROBB WALTER E IV",
+    "owner_cik": "0001202538",
+    "price": 10.72,
+    "role": "Director",
+    "shares": 4664.0,
+    "usd": 49998.08
+   },
+   {
+    "date": "2026-11-17",
+    "director": true,
+    "owner": "Morris Scott James",
+    "owner_cik": "0001623963",
+    "price": 11.81,
+    "role": "Director",
+    "shares": 8500.0,
+    "usd": 100385.0
+   },
+   {
+    "date": "2026-11-18",
+    "director": true,
+    "owner": "Garner Jennifer Anne",
+    "owner_cik": "0002083657",
+    "price": 11.698,
+    "role": "Director",
+    "shares": 8000.0,
+    "usd": 93584.0
+   },
+   {
+    "date": "2026-11-18",
+    "director": true,
+    "owner": "Morris Scott James",
+    "owner_cik": "0001623963",
+    "price": 11.81,
+    "role": "Director",
+    "shares": 12000.0,
+    "usd": 141720.0
+   },
+   {
+    "date": "2026-11-19",
+    "director": true,
+    "owner": "Garner Jennifer Anne",
+    "owner_cik": "0002083657",
+    "price": 12.2136,
+    "role": "Director",
+    "shares": 2000.0,
+    "usd": 24427.2
+   }
+  ],
   "SONO": [
    {
     "date": "2026-11-12",
+    "director": true,
     "owner": "Kennedy Joseph Jude",
     "owner_cik": "0001806159",
     "price": 18.77,
@@ -38,6 +154,7 @@
    },
    {
     "date": "2026-11-13",
+    "director": true,
     "owner": "Kennedy Joseph Jude",
     "owner_cik": "0001806159",
     "price": 18.23,
@@ -49,6 +166,7 @@
   "WEST": [
    {
     "date": "2026-11-19",
+    "director": false,
     "owner": "Pledger Thomas Christopher",
     "owner_cik": "0001933995",
     "price": 7.43,
@@ -70,11 +188,16 @@
   ]
  },
  "last_run": {
-  "data_missing": 19,
-  "hits": 0,
-  "new_signals": [],
-  "run_utc": "2026-12-06T18:25+00:00",
-  "tickers": 101
+  "data_missing": 48,
+  "hits": 1,
+  "new_signals": [
+   "INSIDER_CLUSTER:OFRM",
+   "INSIDER_SINGLE_LARGE:SONO",
+   "INSIDER_SINGLE_LARGE:BOOT",
+   "INSIDER_SINGLE_LARGE:BLMN"
+  ],
+  "run_utc": "2026-12-07T21:31+00:00",
+  "tickers": 260
  },
  "seen": {}
 }

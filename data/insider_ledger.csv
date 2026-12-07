@@ -1,0 +1,5 @@
+date,run_utc,ticker,type,eps_surprise_pct,reaction_gain_pct,volume_multiple,insider_count,total_usd,close,stop_loss,exit_date,days_to_earnings,timing,squeeze,reason,alerted
+2026-12-07,2026-12-07T21:31+00:00,SONO,INSIDER_SINGLE_LARGE,,,,1,1871497.4,,16.8435,2027-01-12,57,,[SQUEEZE_TENSION: 16% short | 6.8d cover],"Kennedy Joseph Jude (Director) bought $1,871,497 in 30 days",True
+2026-12-07,2026-12-07T21:31+00:00,BOOT,INSIDER_SINGLE_LARGE,,,,1,270740.0,,121.833,2027-01-11,58,,NO_TENSION,"Watkins James M (CFO & SECRETARY) bought $270,740 in 30 days",True
+2026-12-07,2026-12-07T21:31+00:00,OFRM,INSIDER_CLUSTER,,,,5,815515.88,,10.0836,2027-01-18,94,,NO_TENSION,"5 insiders bought $815,516 in 30 days",True
+2026-12-07,2026-12-07T21:31+00:00,BLMN,INSIDER_SINGLE_LARGE,,,,1,502000.0,,9.036,2027-01-08,79,,NO_TENSION,"Spanos Mike (CEO) bought $502,000 in 30 days",True
