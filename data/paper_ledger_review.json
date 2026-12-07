@@ -1,0 +1,80 @@
+{
+ "as_of": "2026-12-07",
+ "rows": [
+  {
+   "entry_date": "2026-12-07",
+   "ticker": "OXM",
+   "phrase": "SPILLOVER: 'Tommy Bahama' US 9 news outlets: What Brands Can Learn From Lilly Pulitzer and Target\u2019s Sold-Out Collaboration - www.entrepreneur.com",
+   "confidence": "UNCONFIRMED",
+   "matched_alias": "Oxford Industries",
+   "posts": "",
+   "communities": "0",
+   "markers": "",
+   "sources": "SPILLOVER",
+   "entry_price": "",
+   "move_30d_pct": "",
+   "flags": "",
+   "alerted": "yes",
+   "layer": "SPILLOVER",
+   "revenue_band": "LOW",
+   "revenue_source": "SEC_VERIFIED",
+   "next_earnings": "2026-12-09T21:00:00+00:00",
+   "t48_exit": "2026-12-07T21:00:00+00:00",
+   "target_shares": "58",
+   "quote_currency": "USD",
+   "squeeze": "[SQUEEZE_TENSION: 49% short | 8.7d cover]",
+   "alert_utc": "2026-12-07T18:01+00:00",
+   "forward": {
+    "30d": null,
+    "60d": null,
+    "90d": null
+   }
+  },
+  {
+   "entry_date": "2026-12-07",
+   "ticker": "DEBS.L",
+   "phrase": "SPILLOVER: 'boohoo' GB 7 news outlets: Pippa Middleton's new Karen Millen dress just went viral - and now it's like gold dust - HELLO! \u00b7 7 independent buyers on",
+   "confidence": "CONFIRMED",
+   "matched_alias": "boohoo group",
+   "posts": "",
+   "communities": "0",
+   "markers": "",
+   "sources": "SPILLOVER",
+   "entry_price": "",
+   "move_30d_pct": "",
+   "flags": "",
+   "alerted": "yes",
+   "layer": "SPILLOVER",
+   "revenue_band": "LOW",
+   "revenue_source": "CONFIG_ESTIMATE",
+   "next_earnings": "2027-06-15T10:00:00+00:00",
+   "t48_exit": "2027-06-11T10:00:00+00:00",
+   "target_shares": "3773",
+   "quote_currency": "GBp",
+   "squeeze": "DATA_MISSING",
+   "alert_utc": "2026-12-07T18:01+00:00",
+   "forward": {
+    "30d": null,
+    "60d": null,
+    "90d": null
+   }
+  }
+ ],
+ "summary": {
+  "30d": {
+   "n": 0,
+   "avg_pct": null,
+   "hit_rate_pct": null
+  },
+  "60d": {
+   "n": 0,
+   "avg_pct": null,
+   "hit_rate_pct": null
+  },
+  "90d": {
+   "n": 0,
+   "avg_pct": null,
+   "hit_rate_pct": null
+  }
+ }
+}

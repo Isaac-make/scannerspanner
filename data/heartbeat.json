@@ -1,0 +1,51 @@
+{
+ "engines": {
+  "COMMERCE": {
+   "data_missing": 0,
+   "error": 0,
+   "hits": 3,
+   "near_misses": [
+    {
+     "detail": "demand confirmed; Wall Street lag: 7 mainstream finance stories in 30d",
+     "score": 0.9,
+     "ticker": "COCO"
+    },
+    {
+     "detail": "demand confirmed; Wall Street lag: 12 mainstream finance stories in 30d",
+     "score": 0.9,
+     "ticker": "HELE"
+    },
+    {
+     "detail": "demand confirmed; Wall Street lag: 7 mainstream finance stories in 30d",
+     "score": 0.9,
+     "ticker": "ODD"
+    },
+    {
+     "detail": "demand confirmed; Wall Street lag: volume 3.35x its prior 60-day average",
+     "score": 0.9,
+     "ticker": "DOCS.L"
+    },
+    {
+     "detail": "demand confirmed; Wall Street lag: 2 mainstream finance stories in 30d",
+     "score": 0.9,
+     "ticker": "W7L.L"
+    }
+   ],
+   "note": "406s; 761 commerce sources answered",
+   "run_utc": "2026-12-07T18:08+00:00",
+   "tickers": 260,
+   "warn": 18
+  },
+  "CONFLUENCE": {
+   "data_missing": 0,
+   "error": 0,
+   "hits": 0,
+   "near_misses": [],
+   "note": "0 overlaps in 45d",
+   "run_utc": "2026-12-07T18:08+00:00",
+   "tickers": null,
+   "warn": 0
+  }
+ },
+ "updated": "2026-12-07T18:08+00:00"
+}
