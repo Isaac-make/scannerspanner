@@ -6,6 +6,8 @@
   [PRE-JUMP | MATERIAL_8K]       8-K Item 1.01/7.01/8.01 + >= +5% on >= 2x volume
                                                          -> data/material_8k_ledger.csv, data/material_8k_state.json
   [PRE-JUMP | WIDENET_SOCIAL / WIDENET_CATALYST / WIDENET_FILING]   Wide-Net discovery (scanner/wide_net.py)
+  [PRE-JUMP | WIDENET_13D / WIDENET_13G]   activist 13D / >= 25% 13G stake raise (scanner/filing_poller.py)
+  [PRE-JUMP | WIDENET_RVOL]      >= +4% on >= 3.0x 20-day volume, quiet news (scanner/rvol.py)
                                                          -> data/widenet_ledger.csv, data/widenet_state.json
 
 A PRE-JUMP hit whose next earnings date (yfinance, only when it is a valid future date) is
@@ -27,12 +29,15 @@ UK_RNS_COMMERCIAL = "UK_RNS_COMMERCIAL"
 MATERIAL_8K = "MATERIAL_8K"
 WIDENET = "WIDENET"  # scanner/wide_net.py; the three types below all vote as this one source
 WIDENET_SOCIAL, WIDENET_CATALYST, WIDENET_FILING = "WIDENET_SOCIAL", "WIDENET_CATALYST", "WIDENET_FILING"
+WIDENET_13D, WIDENET_13G, WIDENET_RVOL = "WIDENET_13D", "WIDENET_13G", "WIDENET_RVOL"  # also vote as WIDENET
 EXTRA_PREFIX = {UK_RNS_UPGRADE: "[PRE-JUMP | UK_RNS_UPGRADE]", UK_PDMR_BUY: "[PRE-JUMP | UK_PDMR_BUY]",
                 UK_RNS_COMMERCIAL: "[PRE-JUMP | UK_RNS_COMMERCIAL]", MATERIAL_8K: "[PRE-JUMP | MATERIAL_8K]",
                 UK_RNS: "[PRE-JUMP | UK_RNS]", OPTIONS_SWEEP: "[PRE-JUMP | OPTIONS_SWEEP]",
                 INSIDER_SINGLE_LARGE: "[PRE-JUMP | INSIDER_SINGLE_LARGE]",
                 WIDENET: "[PRE-JUMP | WIDENET]", WIDENET_SOCIAL: "[PRE-JUMP | WIDENET_SOCIAL]",
-                WIDENET_CATALYST: "[PRE-JUMP | WIDENET_CATALYST]", WIDENET_FILING: "[PRE-JUMP | WIDENET_FILING]"}
+                WIDENET_CATALYST: "[PRE-JUMP | WIDENET_CATALYST]", WIDENET_FILING: "[PRE-JUMP | WIDENET_FILING]",
+                WIDENET_13D: "[PRE-JUMP | WIDENET_13D]", WIDENET_13G: "[PRE-JUMP | WIDENET_13G]",
+                WIDENET_RVOL: "[PRE-JUMP | WIDENET_RVOL]"}
 PRE_EARNINGS_WINDOW = "PRE_EARNINGS_WINDOW"
 
 

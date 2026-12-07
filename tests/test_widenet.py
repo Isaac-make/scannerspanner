@@ -406,3 +406,24 @@ def test_only_the_8k_and_its_press_releases_are_read_never_contract_boilerplate(
     assert "Permian" in body and "SM Energy & partner" in body and "supply agreement" not in body
     assert wn.classify_filing(body + " x" * 120, ["1.01"])["status"] == NO_SIGNAL                     # an asset sale
     assert wn.filing_body("plain <b>text</b>") == "plain  text "                                     # no documents: all
+
+
+def test_rvol_and_13d_modules_alert_through_widenet_and_the_poller_window_skips_edgar(tmp_path):
+    rvol_hit = {"ticker": "QUIET", "type": wn.RVOL, "source": "yahoo_screener_us", "status": "HIT",
+                "reason": "+6.0% on 4.1x 20-day volume, last $12.00, 1 headline(s) in 48h (quiet news)",
+                "market": {"close": 12.0, "ret30": 2.0, "market_cap": None}}
+    own_hit = {"ticker": "LEVR", "type": wn.OWN_13D, "source": "edgar_13d", "status": "HIT", "url": "https://sec/x",
+               "reason": "New activist 13D by Lever Capital LP: \"... to unlock shareholder value\"",
+               "market": {"close": 30.0, "ret30": 5.0, "market_cap": None}}
+    out, sent = _scan(tmp_path, extra_modules={"rvol": lambda: ([rvol_hit], []), "ownership": lambda: ([own_hit], [])})
+    assert {"WIDENET_RVOL:QUIET", "WIDENET_13D:LEVR"} <= set(out["summary"]["new"])
+    assert out["summary"]["modules"]["rvol"]["hits"] == 1 and out["summary"]["modules"]["ownership"]["hits"] == 1
+    titles = [t for t, _ in sent]
+    assert any(t.startswith("[PRE-JUMP | WIDENET_RVOL] QUIET") for t in titles)
+    assert any(t.startswith("[PRE-JUMP | WIDENET_13D] LEVR") for t in titles)
+    rows = {r["ticker"]: r for r in store.read_ledger(tmp_path / wn.LEDGER_FILE)}
+    assert rows["QUIET"]["type"] == "WIDENET_RVOL" and rows["LEVR"]["type"] == "WIDENET_13D"
+    # weekdays 14:00-22:30 UTC the warm-loop poller owns EDGAR: the 2-hourly job skips the 8-K feed and 13D/13G
+    assert wn.in_poller_window(datetime(2026, 12, 7, 14, 15, tzinfo=timezone.utc))
+    assert not wn.in_poller_window(datetime(2026, 12, 7, 22, 30, tzinfo=timezone.utc))
+    assert not wn.in_poller_window(datetime(2026, 12, 6, 16, 15, tzinfo=timezone.utc))   # Sunday

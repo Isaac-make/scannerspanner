@@ -59,7 +59,8 @@ NY = ZoneInfo("America/New_York")
 REG_OPEN, REG_CLOSE = dtime(9, 30), dtime(16, 0)
 ATOM = "{http://www.w3.org/2005/Atom}"
 CURRENT = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type={form}&count=100&start={start}&output=atom"
-TITLE_RE = re.compile(r"^(?P<form>\S+) - (?P<name>.*) \((?P<cik>\d{10})\) \((?P<role>[^)]+)\)$")
+# form may contain a space ("SCHEDULE 13D", "SCHEDULE 13G/A"): everything before the first " - "
+TITLE_RE = re.compile(r"^(?P<form>.+?) - (?P<name>.*) \((?P<cik>\d{10})\) \((?P<role>[^)]+)\)$")
 ITEM_RE = re.compile(r"Item (\d+\.\d+)")
 FILED_RE = re.compile(r"Filed:</b>\s*(\d{4}-\d{2}-\d{2})")
 EARNINGS_8K = "EARNINGS_8K"
@@ -291,12 +292,12 @@ def day_move(bars: list[tuple[date, float, float]], min_sessions: int = 10) -> O
             "volume": int(vol), "avg_volume": int(avg), "volume_multiple": round(vol / avg, 2)}
 
 
+BARS_TTL = 240.0  # an intraday 8-K recheck needs today's bar at most 4 minutes old
+
+
 def _day_bars(ticker: str) -> list[tuple[date, float, float]]:
-    import yfinance as yf
-    h = yf.Ticker(ticker).history(period="3mo", interval="1d", auto_adjust=False)
-    if h is None or h.empty:
-        return []
-    return [(ts.date(), float(c), float(v)) for ts, c, v in zip(h.index, h["Close"], h["Volume"])]
+    from .. import marketdata  # shared cache: one download per ticker per BARS_TTL across engines
+    return marketdata.daily(ticker, marketdata.SESSIONS_3MO, ttl=BARS_TTL)
 
 
 def material_signal(ticker: str, filing: dict, move: Optional[dict], min_move_pct: float = MIN_MOVE_PCT,
@@ -391,9 +392,9 @@ def _filing_url(cik, f: dict) -> Optional[str]:
 # ---------------------------------------------------------------- 1) shortlist
 
 def _earnings_times(ticker: str) -> list[datetime]:
-    import yfinance as yf
+    from .. import marketdata
     from ..commerce.earnings import to_utc
-    df = yf.Ticker(ticker).get_earnings_dates(limit=6)
+    df = marketdata.earnings_dates(ticker, limit=6)
     if df is None or df.empty:
         log.warning("[WARN] yfinance returned no earnings dates for %s (throttled or none listed)", ticker)
         return []
@@ -560,7 +561,8 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
                    clock: Callable = time.monotonic, sleep: Callable = time.sleep, max_pages: int = 3,
                    cfg: Optional[dict] = None, earnings_fn: Optional[Callable] = None,
                    material: bool = False, bars_fn: Callable = _day_bars, material_recheck_s: float = 300,
-                   min_move_pct: float = MIN_MOVE_PCT, min_volume_multiple: float = MIN_VOLUME_MULTIPLE) -> dict:
+                   min_move_pct: float = MIN_MOVE_PCT, min_volume_multiple: float = MIN_VOLUME_MULTIPLE,
+                   market: bool = False, market_poller=None) -> dict:
     from . import insider
     from .run import alert_text, ledger_row, tag_pre_earnings
     state_path = Path(state_path or store.state_path(store.INSIDER))
@@ -593,6 +595,10 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
     feed_seen: set[str] = set()
     alerts: list[str] = []
     stats = {"feed_entries": 0, "universe_filings": 0, "purchases": 0, "material_8k_filings": 0, "feed_errors": 0}
+    poller = market_poller
+    if market and poller is None:  # market-wide 8-K / Form 4 / 13D / 13G pass every 120 s (filing_poller)
+        poller = _market_poller(state_path.parent, ciks, {c["ticker"].upper() for c in companies}, today, dry_run,
+                                send, get, now_fn, clock)
 
     def material_pass() -> None:
         """Live 8-K Atom feed: universe 8-Ks filed today with Item 1.01 / 7.01 / 8.01 (no 2.02)."""
@@ -667,6 +673,8 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
         stats["feed_entries"] += len(entries)
         for e in entries:
             feed_seen.add(e["accession"])
+        if poller is not None:
+            poller.feed_form4(entries)
         for e in entries:
             c = watched.get(e["cik"])
             if e["form"] != "4" or e["role"] != "Issuer" or not c or e["accession"] in st["form4_seen"] or not e["link"]:
@@ -708,6 +716,11 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
                 store.append_ledger([ledger_row(res, today.isoformat(), now_fn().isoformat(timespec="minutes"),
                                                 bool(n))], ledger_path)
             alerts.append(k)
+        if poller is not None:
+            try:  # never lets the market-wide pass take the universe watcher down
+                alerts.extend(poller.maybe_run())
+            except Exception:
+                log.exception("market-wide EDGAR pass failed")
         return False
 
     n = run_loop(step, _duration(duration_minutes, until_utc, now), interval_seconds, max_iterations, clock, sleep)
@@ -717,6 +730,26 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
     m_changed = material and not dry_run and json.dumps(mst, sort_keys=True, default=str) != m_before
     if m_changed:
         store.save(mst, m_state_path)
+    w_changed = bool(poller is not None and not dry_run and poller.stats["passes"])
+    if w_changed and poller.state_path:
+        store.save(poller.st, poller.state_path)  # accession stamps from the last pass
     return {"status": "DONE", "iterations": n, "alerts": alerts, "watched_ciks": len(watched), **stats,
             "material_pending": sorted(f["ticker"] for f in m_pending.values()) if material else None,
-            "changed": changed or m_changed}
+            "market": poller.stats if poller is not None else None,
+            "changed": changed or m_changed or w_changed}
+
+
+def _market_poller(data_dir: Path, ciks: dict, universe: set, today: date, dry_run: bool, send: Callable,
+                   get: Callable, now_fn: Callable, clock: Callable):
+    """filing_poller.MarketPoller on Wide-Net's files beside the insider state; confluence runs on a new HIT."""
+    from .. import confluence, filing_poller, wide_net
+    cik_ticker: dict[int, str] = {}
+    for t, cik in ciks.items():  # company_tickers order: the primary listing of each CIK comes first
+        if re.fullmatch(r"[A-Z]{1,5}", t or ""):
+            cik_ticker.setdefault(int(cik), t)
+    sp, lp = Path(data_dir) / wide_net.STATE_FILE, Path(data_dir) / wide_net.LEDGER_FILE
+    st = store.load(sp)
+    store.prune(st, today, wide_net.DEDUP_DAYS)
+    return filing_poller.MarketPoller(
+        st, cik_ticker, universe, today, dry_run, send, state_path=sp, ledger_path=lp, get=get, clock=clock,
+        now_fn=now_fn, confluence_fn=lambda: confluence.run(dry_run=False, data_dir=data_dir))

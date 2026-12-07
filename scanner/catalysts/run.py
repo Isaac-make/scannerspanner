@@ -113,46 +113,50 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
     for st in states.values():
         store.prune(st, today, DEDUP_DAYS)
 
-    results: list[dict] = []
-    with cf.ThreadPoolExecutor(max_workers=int(cfg.get("workers", 4))) as ex:
-        for res in ex.map(lambda c: _check_one(c, now, cfg, pead_fn, insider_fn, material_fn), companies):
-            results += res
-
     run_utc = now.isoformat(timespec="minutes")
     ins = states[store.INSIDER]
-    # seed the intraday Form 4 watcher's rolling 30-day tracker (fast_watch.watch_insiders)
-    for r in results:
-        if r["type"] == INSIDER_CLUSTER and r["status"] != DATA_MISSING:
-            if r.get("buys"):
-                ins.setdefault("insider_buys", {})[r["ticker"]] = r["buys"]
-            else:
-                ins.setdefault("insider_buys", {}).pop(r["ticker"], None)
-    results += [r["single_large"] for r in results if r.get("single_large")]  # only set when no cluster
-    hits = [r for r in results if r["status"] == HIT]
-    new, dupes, sent = [], [], 0
-    rows = {k: [] for k in kinds}
-    for s in hits:
-        kind, k = store.KIND[s["type"]], store.key(s)
-        st = states[kind]
-        if store.recently_alerted(st, k, today, DEDUP_DAYS):
-            dupes.append(k)
-            continue
+    # one instant alerter per state file: a HIT is pushed the moment its ticker's checks finish (not
+    # after the whole universe), stamped and saved at once, so it can never alert twice
+    alerters = {k: store.InstantAlerter(states[k], today, DEDUP_DAYS, dry_run, send, alert_text,
+                                        lambda s, ok: ledger_row(s, today.isoformat(), run_utc, ok),
+                                        path=None if dry_run else store.state_path(k, data_dir), log=log)
+                for k in kinds}
+
+    def prepare(s: dict) -> None:
         if s["type"] in PRE_JUMP_TYPES:
             tag_pre_earnings(s, now, earnings_fn)
         s["squeeze"] = squeeze.check(s["ticker"])  # multiplier tag, never a gate
-        new.append(s)
-        title, body = alert_text(s)
-        if dry_run:
-            print(f"[dry-run] would push: {title}\n  " + body.replace("\n", "\n  "))
-            continue
-        try:
-            n = send(title, body)
-        except Exception as exc:  # the push is best-effort; the ledger row still lands
-            log.error("catalyst alert failed for %s: %s", k, exc)
-            n = 0
-        sent += n
-        st["alerted"][k] = today.isoformat()
-        rows[kind].append(ledger_row(s, today.isoformat(), run_utc, bool(n)))
+
+    def finish(res: list[dict]) -> tuple[list[dict], list[dict]]:
+        for r in res:  # seed the intraday Form 4 watcher's rolling 30-day tracker (fast_watch.watch_insiders)
+            if r["type"] == INSIDER_CLUSTER and r["status"] != DATA_MISSING:
+                if r.get("buys"):
+                    ins.setdefault("insider_buys", {})[r["ticker"]] = r["buys"]
+                else:
+                    ins.setdefault("insider_buys", {}).pop(r["ticker"], None)
+        singles = [r["single_large"] for r in res if r.get("single_large")]  # only set when no cluster
+        for s in res + singles:
+            if s["status"] == HIT:
+                try:
+                    alerters[store.KIND[s["type"]]](s, prepare)
+                except Exception:  # one bad alert must not stop the scan
+                    log.exception("catalyst alert failed for %s", store.key(s))
+        return res, singles
+
+    by_index: dict[int, tuple[list[dict], list[dict]]] = {}
+    with cf.ThreadPoolExecutor(max_workers=int(cfg.get("workers", 8))) as ex:
+        futs = {ex.submit(_check_one, c, now, cfg, pead_fn, insider_fn, material_fn): i for i, c in enumerate(companies)}
+        for f in cf.as_completed(futs):  # alerts go out as each ticker completes
+            by_index[futs[f]] = finish(f.result())
+    # same order as a sequential scan: every company's checks, then the single-large signals
+    results = ([r for i in sorted(by_index) for r in by_index[i][0]]
+               + [r for i in sorted(by_index) for r in by_index[i][1]])
+    order = {store.key(r): n for n, r in enumerate(results)}
+    new = sorted((s for s in results if s["status"] == HIT and store.key(s) in
+                  {k for a in alerters.values() for k in a.new}), key=lambda s: order[store.key(s)])
+    dupes = sorted({k for a in alerters.values() for k in a.dupes}, key=lambda k: order.get(k, 0))
+    sent = sum(a.sent for a in alerters.values())
+    rows = {k: alerters[k].rows for k in kinds}
 
     by = lambda typ, status: sum(1 for r in results if r["type"] == typ and r["status"] == status)
     summary = {"run_utc": run_utc, "tickers": len(companies), "dry_run": dry_run,

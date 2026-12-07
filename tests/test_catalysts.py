@@ -321,7 +321,10 @@ def test_state_and_ledger_are_written_atomically(tmp_path, monkeypatch):
     real = store.atomic_write_text
     monkeypatch.setattr(store, "atomic_write_text", lambda p, t: (written.append(p.name), real(p, t)))
     fake_run(tmp_path, NOW)
-    assert written == ["insider_ledger.csv", "insider_state.json", "pead_ledger.csv", "pead_state.json"]
+    # each instant alert saves its state file at once (mid-scan), then the end of run writes every file
+    mid, end = written[:-4], written[-4:]
+    assert end == ["insider_ledger.csv", "insider_state.json", "pead_ledger.csv", "pead_state.json"]
+    assert sorted(mid) == ["insider_state.json", "pead_state.json"]
     assert not [p for p in tmp_path.iterdir() if p.suffix == ".tmp"]
 
 

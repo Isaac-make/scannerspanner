@@ -49,6 +49,7 @@ jobs:
 
           WEEKDAYS, DAILY = tuple(range(5)), tuple(range(7))  # Monday = 0
           FAST, RNS, SCAN = "fast-catalyst-watch.yml", "uk-rns-watch.yml", "daily-scan.yml"
+          RNS_FAST = "rns-fast-watch.yml"
           LIVE = {"dry_run": "false"}
           EARNINGS = {"mode": "watch-earnings", "max_iterations": "0", **LIVE}   # 0 = stay warm
           INSIDERS = {"mode": "watch-insiders", "max_iterations": "0", **LIVE}
@@ -56,10 +57,11 @@ jobs:
           # (slot start HH:MM UTC, days, workflow, dispatch inputs)
           ROUTES = [
               ("06:00", WEEKDAYS, FAST, {"mode": "prepare-reporters", **LIVE}),
-              ("07:00", WEEKDAYS, RNS, LIVE),                                  # the 07:05 pre-open check
+              ("07:00", WEEKDAYS, RNS_FAST, {"duration_minutes": "285", "until_utc": "11:45", "max_iterations": "0", **LIVE}),
               ("11:00", DAILY, SCAN, LIVE),
               ("11:30", WEEKDAYS, FAST, {**EARNINGS, "duration_minutes": "120", "until_utc": "13:30"}),
-              ("12:30", WEEKDAYS, RNS, LIVE),
+              ("11:45", WEEKDAYS, RNS_FAST, {"duration_minutes": "290", "until_utc": "16:35", "max_iterations": "0", **LIVE}),
+              ("16:45", WEEKDAYS, RNS, LIVE),                                  # batch safety net after the fast window
               ("14:00", WEEKDAYS, FAST, {**INSIDERS, "duration_minutes": "255", "until_utc": "18:15"}),
               ("18:00", DAILY, SCAN, LIVE),
               ("18:15", WEEKDAYS, FAST, {**INSIDERS, "duration_minutes": "255", "until_utc": "22:30"}),

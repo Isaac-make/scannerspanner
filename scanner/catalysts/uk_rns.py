@@ -1,9 +1,11 @@
-"""UK RNS wire checker, 07:05 and 12:30 UTC: `python -m scanner watch-rns [--dry-run]`.
+"""UK RNS wire checker: `python -m scanner watch-rns [--dry-run]` (16:45 UTC batch safety net) and
+`python -m scanner watch-rns-fast` (Investegate's live feed every 3 minutes, 07:00-16:35 UTC; fast_watch).
 
 For the London `.L` tickers in config/universe.yaml, reads today's announcements from Investegate's
 public company pages (https://www.investegate.co.uk/company/<EPIC>: date, London time, headline,
 link) and the text of each of today's announcements. A browser User-Agent and a 20 s timeout are
-used and requests are spaced 1 s apart. If Investegate refuses the page (non-200, timeout) or
+used; 8 companies are read in parallel and all Investegate requests share one 3/s token bucket
+(scanner.limits; Yahoo's feed has its own). If Investegate refuses the page (non-200, timeout) or
 shows no announcement table, the ticker falls back to Yahoo Finance's public RSS headline feed
 (https://feeds.finance.yahoo.com/rss/2.0/headline?s=<TICKER>.L): today's items are checked for
 upgrade language in their headline + summary. That feed is news *about* the company, not the RNS
@@ -39,6 +41,7 @@ Push first, record second. --dry-run reads everything and writes / sends nothing
 """
 from __future__ import annotations
 
+import concurrent.futures as cf
 import html as htmllib
 import logging
 import re
@@ -108,7 +111,12 @@ def _default_send(title: str, body: str) -> int:
     return _send(title, body)
 
 
+WORKERS = 8  # companies checked in parallel; each site's shared token bucket keeps the request rate polite
+
+
 def _get(url: str):
+    from .. import limits
+    limits.host("investegate" if "investegate" in url else "yahoo").wait()  # shared across worker threads
     return http.get(url, headers=HEADERS, timeout=20)
 
 
@@ -275,7 +283,7 @@ def fallback(company: dict, now: datetime, get: Callable, why: str) -> dict:
             "source": "yahoo_rss", "reason": f"fallback: {why}"}
 
 
-def check(company: dict, now: datetime, get: Callable = _get, sleep: Callable = time.sleep, pause: float = 1.0) -> dict:
+def check(company: dict, now: datetime, get: Callable = _get, sleep: Callable = time.sleep, pause: float = 0.0) -> dict:
     """Never raises. {"ticker", "status": OK/DATA_MISSING, "signals", "checked", "source"}."""
     t = company["ticker"]
     epic = t[:-2] if t.upper().endswith(".L") else t
@@ -290,26 +298,175 @@ def check(company: dict, now: datetime, get: Callable = _get, sleep: Callable = 
     todays = [r for r in rows if r["released_utc"].astimezone(LONDON).date() == today and r["released_utc"] <= now]
     signals, checked = [], []
     for r in todays:
-        sleep(pause)
+        if pause > 0:  # pacing now comes from the per-site token bucket in _get
+            sleep(pause)
         try:
             body = text_of(get(r["url"]).text)
         except Exception as exc:
             checked.append({**r, "status": DATA_MISSING, "reason": f"announcement {type(exc).__name__}"})
             continue
-        base = {"ticker": t, "released_utc": r["released_utc"].isoformat(timespec="minutes"),
-                "headline": r["headline"], "url": r["url"], "source": "investegate"}
-        sig, u = news_signals(base, r["headline"] + ". " + body)
+        sig, chk = classify_announcement(t, r, body)
         signals += sig
-        if PDMR_TITLE_RE.search(r["headline"]):
-            p = pdmr_buy(body)
-            if p["status"] == HIT:
-                signals.append({**base, "type": PDMR_BUY, "status": HIT, "value_gbp": p["value_gbp"],
-                                "evidence": p["evidence"]})
-            checked.append({**r, "status": p["status"], "reason": p.get("reason"), "value_gbp": p.get("value_gbp")})
-        else:
-            checked.append({**r, "status": u["status"], "reason": u.get("reason")})
+        checked.append(chk)
     return {"ticker": t, "status": "OK", "signals": signals, "checked": checked, "today": len(todays),
             "source": "investegate"}
+
+
+def classify_announcement(t: str, r: dict, body: str) -> tuple[list[dict], dict]:
+    """Pure: one announcement (row + body text) -> (signals, checked entry). Shared by the batch
+    check and the fast poller, so both apply exactly the same rules."""
+    base = {"ticker": t, "released_utc": r["released_utc"].isoformat(timespec="minutes"),
+            "headline": r["headline"], "url": r["url"], "source": "investegate"}
+    signals, u = news_signals(base, r["headline"] + ". " + body)
+    if PDMR_TITLE_RE.search(r["headline"]):
+        p = pdmr_buy(body)
+        if p["status"] == HIT:
+            signals = signals + [{**base, "type": PDMR_BUY, "status": HIT, "value_gbp": p["value_gbp"],
+                                  "evidence": p["evidence"]}]
+        return signals, {**r, "status": p["status"], "reason": p.get("reason"), "value_gbp": p.get("value_gbp")}
+    return signals, {**r, "status": u["status"], "reason": u.get("reason")}
+
+
+# ---------------------------------------------------------------- fast poller (every 3 minutes)
+
+TODAY_URL = "https://www.investegate.co.uk/today-announcements?page={page}"
+FAST_INTERVAL_S = 180.0
+FAST_MAX_PAGES = 6      # ~50 announcements a page: 300 a pass covers a busy 07:00 burst
+FAST_MAX_TRIES = 3
+TODAY_ROW_RE = re.compile(
+    r"<td>\s*(\d\d \w{3} \d{4} \d\d:\d\d [AP]M)\s*</td>.*?/company/([A-Za-z0-9.]+)\">[^<]*</a></div></div>"
+    r".*?class=\"announcement-link\"\s+href=\"([^\"]+?/(\d+))\">([^<]*)</a>", re.S)
+
+
+def parse_today(page: str) -> list[dict]:
+    """Pure: Investegate's all-company "today" page -> [{id, epic, released_utc, headline, url}], newest first."""
+    out = []
+    for chunk in (page or "").split("<tr>")[1:]:
+        m = TODAY_ROW_RE.search(chunk)
+        if not m:
+            continue
+        d, epic, url, aid, headline = m.groups()
+        try:
+            local = datetime.strptime(d, "%d %b %Y %I:%M %p").replace(tzinfo=LONDON)
+        except ValueError:
+            continue
+        out.append({"id": int(aid), "epic": epic.upper(), "released_utc": local.astimezone(timezone.utc),
+                    "headline": htmllib.unescape(headline).strip(), "url": url})
+    return out
+
+
+def fast_watch(*, duration_minutes: float = 300, interval_seconds: float = FAST_INTERVAL_S,
+               max_iterations: Optional[int] = None, until_utc: Optional[str] = None, dry_run: bool = False,
+               now_fn: Optional[Callable] = None, companies: Optional[list[dict]] = None, get: Callable = _get,
+               send: Optional[Callable] = None, clock: Callable = time.monotonic, sleep: Callable = time.sleep,
+               data_dir=None, max_pages: int = FAST_MAX_PAGES, confluence_fn: Optional[Callable] = None,
+               squeeze_fn: Optional[Callable] = None) -> dict:
+    """`python -m scanner watch-rns-fast`: Investegate's live all-company feed every 3 minutes,
+    07:00-16:35 UTC Mon-Fri (rns-fast-watch.yml, started by clock.yml). New announcements by the
+    universe's London companies are read at once and classified exactly as the batch check does;
+    a HIT is pushed immediately (urgent), stamped in data/uk_rns_state.json (30-day dedupe, shared
+    with the batch run) and written to data/uk_rns_ledger.csv, then confluence runs. The highest
+    announcement id seen is kept in the state (fast_last_id), so the next job resumes where this
+    one stopped; an announcement whose text could not be read is retried on the next passes."""
+    from .fast_watch import _duration, _urgent_send, run_loop
+    now_fn = now_fn or (lambda: datetime.now(timezone.utc))
+    send = send or _urgent_send
+    squeeze_fn = squeeze_fn or (lambda t: squeeze.check(t, timeout=5.0))
+    if dry_run:
+        max_iterations = 1
+    now = now_fn()
+    today = now.date()
+    epics = {c["ticker"][:-2].upper(): c for c in (companies if companies is not None else config.universe())
+             if c["ticker"].upper().endswith(".L")}
+    sp, lp = store._dir(data_dir) / "uk_rns_state.json", store._dir(data_dir) / "uk_rns_ledger.csv"
+    st = store.load(sp)
+    store.prune(st, today, DEDUP_DAYS)
+    last = st.get("fast_last_id") or {}
+    last_id = int(last.get("id") or 0) if last.get("date") == today.isoformat() else 0
+    retry: dict[int, int] = {}
+    done_ids: set[int] = set()
+    retry_rows: dict[int, dict] = {}
+    run_utc = lambda: now_fn().isoformat(timespec="minutes")  # noqa: E731
+    alerter = store.InstantAlerter(st, today, DEDUP_DAYS, dry_run, send, alert_text,
+                                   lambda s, ok: {**s, "date": today.isoformat(), "run_utc": run_utc(),
+                                                  "squeeze": squeeze.ledger_value(s.get("squeeze")), "alerted": ok},
+                                   path=None if dry_run else sp, log=log)
+    stats = {"pages": 0, "announcements": 0, "universe": 0, "read_failed": 0, "hits": 0, "feed_errors": 0}
+
+    def prepare(s: dict) -> None:
+        s["squeeze"] = squeeze_fn(s["ticker"])
+
+    def read(r: dict):
+        try:
+            return r, text_of(get(r["url"]).text)
+        except Exception as exc:
+            return r, exc
+
+    def step(i: int) -> bool:
+        nonlocal last_id
+        rows: list[dict] = []
+        page_error = False
+        for page in range(1, max_pages + 1):
+            try:
+                es = parse_today(get(TODAY_URL.format(page=page)).text)
+            except Exception as exc:
+                stats["feed_errors"] += 1
+                page_error = True
+                log.warning("[WARN] Investegate today page %d failed (%s)", page, type(exc).__name__)
+                break
+            stats["pages"] += 1
+            rows += es
+            if not es or min(e["id"] for e in es) <= last_id or es[-1]["released_utc"].astimezone(LONDON).date() != today:
+                break  # reached what the last pass saw, or yesterday
+        fresh = [r for r in rows if r["id"] > last_id and r["id"] not in done_ids and r["released_utc"].astimezone(LONDON).date() == today]
+        stats["announcements"] += len(fresh)
+        done_ids.update(r["id"] for r in fresh if r["epic"] not in epics)
+        if rows and not page_error:  # a missing page: keep the mark, so its rows are read next pass
+            last_id = max([last_id] + [r["id"] for r in rows])
+        todo = {r["id"]: r for r in fresh if r["epic"] in epics}
+        todo.update({k: v for k, v in retry_rows.items() if k not in todo})
+        stats["universe"] += len([r for r in fresh if r["epic"] in epics])
+        before = len(alerter.new)
+        if todo:
+            with cf.ThreadPoolExecutor(max_workers=min(WORKERS, len(todo)), thread_name_prefix="rns-fast") as ex:
+                done = list(ex.map(read, todo.values()))
+            for r, body in done:
+                t = epics[r["epic"]]["ticker"]
+                if isinstance(body, Exception):
+                    stats["read_failed"] += 1
+                    retry[r["id"]] = retry.get(r["id"], 0) + 1
+                    if retry[r["id"]] < FAST_MAX_TRIES:
+                        retry_rows[r["id"]] = r
+                    else:
+                        retry_rows.pop(r["id"], None)
+                        done_ids.add(r["id"])
+                    continue
+                retry_rows.pop(r["id"], None)
+                done_ids.add(r["id"])
+                sigs, _ = classify_announcement(t, r, body)
+                for s in sigs:
+                    stats["hits"] += 1
+                    try:
+                        alerter(s, prepare)  # instant: push, stamp, save; never the same key twice
+                    except Exception:
+                        log.exception("RNS fast alert failed for %s", store.key(s))
+        new = alerter.new[before:]
+        if not dry_run:
+            st["fast_last_id"] = {"date": today.isoformat(), "id": last_id}
+            if new:
+                rows_, alerter.rows = alerter.rows, []
+                store.append_ledger(rows_, lp, LEDGER_FIELDS)
+                if confluence_fn:
+                    try:
+                        confluence_fn()
+                    except Exception:
+                        log.exception("mid-loop confluence failed")
+            store.save(st, sp)
+        return False
+
+    n = run_loop(step, _duration(duration_minutes, until_utc, now), interval_seconds, max_iterations, clock, sleep)
+    return {"status": "DONE", "iterations": n, "alerts": list(alerter.new), "duplicates": list(alerter.dupes),
+            "last_id": last_id, **stats, "changed": not dry_run and n > 0}
 
 
 # ---------------------------------------------------------------- run
@@ -337,14 +494,14 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
     sp, lp = store._dir(data_dir) / "uk_rns_state.json", store._dir(data_dir) / "uk_rns_ledger.csv"
     st = store.load(sp)
     store.prune(st, today, DEDUP_DAYS)
-    results = []
-    for i, c in enumerate(companies):
-        if i:
-            sleep(1.0)
-        results.append(check(c, now, get=get, sleep=sleep))
+    # parallel: WORKERS companies at once (was one at a time with a 1 s sleep between them); the
+    # Investegate / Yahoo token buckets in _get keep the combined request rate polite
+    with cf.ThreadPoolExecutor(max_workers=WORKERS, thread_name_prefix="uk-rns") as ex:
+        results = list(ex.map(lambda c: check(c, now, get=get, sleep=sleep), companies))
     hits = [s for r in results for s in r["signals"]]
-    for s in hits:
-        s["squeeze"] = squeeze.check(s["ticker"])
+    with cf.ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        for s, sq in zip(hits, ex.map(lambda s: squeeze.check(s["ticker"]), hits)):
+            s["squeeze"] = sq
     run_utc = now.isoformat(timespec="minutes")
     out = store.alert_new(hits, st, today, DEDUP_DAYS, dry_run, send, alert_text,
                           lambda s, ok: {**s, "date": today.isoformat(), "run_utc": run_utc,

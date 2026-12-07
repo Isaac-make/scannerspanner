@@ -51,7 +51,12 @@ class RateLimiter:
             self._last = now
 
 
-LIMITER = RateLimiter()
+# The process-wide SEC limiter: a thread-safe token bucket, 7.5/s with no burst, so any 1-second window
+# holds at most 8 requests however many worker threads share it (scanner.limits). RateLimiter above is
+# kept for callers that want a simple minimum-gap limiter.
+from ..limits import SEC_RATE, TokenBucket  # noqa: E402
+
+LIMITER = TokenBucket(SEC_RATE)
 
 
 def headers() -> dict:

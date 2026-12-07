@@ -189,8 +189,8 @@ def _fetch(sym: str, today: date, lo: int, hi: int) -> tuple[list[dict], list[tu
         chains.append({"expiry": e, "dte": dte, "call_volume": _n(calls["volume"].sum()),
                        "call_oi": _n(calls["openInterest"].sum()), "put_volume": _n(ch.puts["volume"].sum()),
                        "strikes": strikes})
-    h = t.history(period="3mo", interval="1d", auto_adjust=False)
-    closes = [] if h is None or h.empty else [(ts.date(), _n(c)) for ts, c in h["Close"].items()]
+    from .. import marketdata  # shared, cached daily history (one download per ticker per run)
+    closes = [(d, _n(c)) for d, c, _ in marketdata.daily(sym, marketdata.SESSIONS_3MO)]
     return chains, closes
 
 

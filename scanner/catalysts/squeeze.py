@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 
 SQUEEZE_TENSION, NO_TENSION, DATA_MISSING = "SQUEEZE_TENSION", "NO_TENSION", "DATA_MISSING"
 MIN_SHORT_PCT, MIN_SHORT_RATIO = 0.15, 5.0
-_POOL = cf.ThreadPoolExecutor(max_workers=2, thread_name_prefix="squeeze")
+_POOL = cf.ThreadPoolExecutor(max_workers=8, thread_name_prefix="squeeze")
 
 
 def _num(x: Any) -> Optional[float]:
@@ -47,8 +47,8 @@ def evaluate(short_pct: Any, short_ratio: Any, min_pct: float = MIN_SHORT_PCT,
 
 def fetch(ticker: str) -> dict:
     """yfinance short interest. Network: tests replace this function."""
-    import yfinance as yf
-    info = yf.Ticker(ticker).get_info() or {}
+    from .. import marketdata  # cached get_info, shared with Wide-Net's market cap
+    info = marketdata.info(ticker)
     return {"short_pct": info.get("shortPercentOfFloat"), "short_ratio": info.get("shortRatio")}
 
 

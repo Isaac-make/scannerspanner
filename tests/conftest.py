@@ -9,3 +9,10 @@ import pytest
 def no_short_interest_network(monkeypatch):
     from scanner.catalysts import squeeze
     monkeypatch.setattr(squeeze, "fetch", lambda ticker: {})
+
+
+@pytest.fixture(autouse=True)
+def no_widenet_extra_network(monkeypatch):
+    """Wide-Net's 13D/13G and RVOL modules read EDGAR and Yahoo's screener: off unless a test injects them."""
+    from scanner import wide_net
+    monkeypatch.setattr(wide_net, "default_extra_modules", lambda *a, **k: {})

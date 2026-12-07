@@ -30,7 +30,7 @@ log = logging.getLogger(__name__)
 
 ET = ZoneInfo("America/New_York")
 MARKET_CLOSE = time(16, 0)
-_POOL = cf.ThreadPoolExecutor(max_workers=4, thread_name_prefix="pead")
+_POOL = cf.ThreadPoolExecutor(max_workers=8, thread_name_prefix="pead")
 DEFAULTS = {"max_trading_days": 5, "min_eps_surprise_pct": 15.0, "min_reaction_gain_pct": 5.0,
             "min_volume_multiple": 2.5, "volume_lookback": 30, "max_below_52w_high_pct": 10.0,
             "exit_days": 60}
@@ -123,23 +123,15 @@ def evaluate(ticker: str, reports: list[dict], bars: list[dict], now: datetime, 
 
 
 def _fetch(sym: str) -> tuple[list[dict], list[dict]]:
-    import yfinance as yf
-    t = yf.Ticker(sym)
+    """Earnings dates + 1 year of daily bars from the run-wide cache (scanner.marketdata): the same
+    download serves the 8-K, options and Wide-Net checks for this ticker."""
+    from .. import marketdata
     reports = []
-    df = t.get_earnings_dates(limit=8)
+    df = marketdata.earnings_dates(sym, limit=8)
     if df is not None and not df.empty:
         for ts, row in df.iterrows():
             reports.append({"when": to_utc(ts), "estimate": row.get("EPS Estimate"), "actual": row.get("Reported EPS")})
-    h = t.history(period="1y", interval="1d", auto_adjust=False)
-    bars = []
-    if h is not None and not h.empty:
-        for ts, row in h.iterrows():
-            vals = [_num(row.get(k)) for k in ("Open", "High", "Low", "Close", "Volume")]
-            if None in vals or vals[3] <= 0:
-                continue
-            bars.append({"date": ts.date(), "open": vals[0], "high": vals[1], "low": vals[2], "close": vals[3],
-                         "volume": vals[4]})
-    return reports, bars
+    return reports, marketdata.bars(sym)
 
 
 def check(company: dict, now: datetime, cfg: Optional[dict] = None, fetch: Callable = _fetch,

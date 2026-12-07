@@ -250,6 +250,7 @@ def cmd_fast_watch(args) -> int:
                             ("max_iterations", args.max_iterations), ("until_utc", args.until_utc)) if v is not None}
     if args.command == "watch-insiders":  # the same loop also polls the 8-K feed for MATERIAL_8K
         kw["material"] = True
+        kw["market"] = True  # ... and every US 8-K / Form 4 / 13D / 13G every 120 s (filing_poller)
     fn = fast_watch.watch_earnings if args.command == "watch-earnings" else fast_watch.watch_insiders
     out = fn(dry_run=args.dry_run, **kw)
     print(json.dumps(out, sort_keys=True, default=str))
@@ -292,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
                    choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site",
                             "catalysts", "prepare-reporters", "watch-earnings", "watch-insiders",
                             "merge-catalyst-state", "confluence", "watch-rns", "watch-options", "scorecard",
-                            "watch-widenet"])
+                            "watch-widenet", "watch-rns-fast"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
@@ -361,7 +362,16 @@ def main(argv: list[str] | None = None) -> int:
                          dry_run=args.dry_run)
         heartbeat.send_digest(dry_run=args.dry_run)  # daily proof of life, signals or not
         return 0
-    if args.command == "watch-rns":  # UK RNS wire checker, 07:05 + 12:30 UTC (uk-rns-watch.yml)
+    if args.command == "watch-rns-fast":  # Investegate live feed every 3 min, 07:00-16:35 UTC (rns-fast-watch.yml)
+        import json
+        from . import confluence
+        from .catalysts import uk_rns
+        kw = {k: v for k, v in (("duration_minutes", args.duration_minutes), ("interval_seconds", args.interval_seconds),
+                                ("max_iterations", args.max_iterations), ("until_utc", args.until_utc)) if v is not None}
+        out = uk_rns.fast_watch(dry_run=args.dry_run, confluence_fn=lambda: confluence.run(dry_run=False), **kw)
+        print(json.dumps(out, sort_keys=True, default=str))
+        return 0
+    if args.command == "watch-rns":  # UK RNS wire checker: the 16:45 UTC safety net (uk-rns-watch.yml)
         from . import heartbeat
         from .catalysts import uk_rns
         out = uk_rns.scan(dry_run=args.dry_run)

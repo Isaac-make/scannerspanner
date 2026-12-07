@@ -19,7 +19,7 @@ spec.loader.exec_module(merge3)
 
 LANES = {"daily-scan.yml": "scanner-daily", "uk-rns-watch.yml": "scanner-uk-rns",
          "options-watch.yml": "scanner-options", "catalyst-scan.yml": "scanner-catalysts",
-         "scorecard.yml": "scanner-scorecard"}
+         "scorecard.yml": "scanner-scorecard", "rns-fast-watch.yml": "scanner-rns-fast"}
 
 
 def wf(name):

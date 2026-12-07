@@ -18,7 +18,8 @@ Hits read (newest per scanner per ticker, signal date inside the rolling window,
   MATERIAL_8K      data/material_8k_ledger.csv rows and MATERIAL_8K:<ticker> stamps in
                    data/material_8k_state.json (8-K Item 1.01 / 7.01 / 8.01 + >= +5% on >= 2x volume)
   WIDENET          data/widenet_ledger.csv rows and stamps in data/widenet_state.json
-                   (WIDENET_SOCIAL, WIDENET_CATALYST and WIDENET_FILING all vote as the one WIDENET source)
+                   (WIDENET_SOCIAL, WIDENET_CATALYST, WIDENET_FILING, WIDENET_13D, WIDENET_13G and
+                   WIDENET_RVOL all vote as the one WIDENET source)
 
 Two or more distinct sources on the same ticker inside the window. Among the original three
 scanners the labels are unchanged:
@@ -64,7 +65,8 @@ log = logging.getLogger(__name__)
 COMMERCE, INSIDER_CLUSTER, PEAD = timing.COMMERCE, timing.INSIDER_CLUSTER, timing.PEAD
 UK_RNS, OPTIONS_SWEEP, MATERIAL_8K = timing.UK_RNS, timing.OPTIONS_SWEEP, timing.MATERIAL_8K
 WIDENET = timing.WIDENET
-WIDENET_TYPES = (timing.WIDENET_SOCIAL, timing.WIDENET_CATALYST, timing.WIDENET_FILING)
+WIDENET_TYPES = (timing.WIDENET_SOCIAL, timing.WIDENET_CATALYST, timing.WIDENET_FILING,
+                 timing.WIDENET_13D, timing.WIDENET_13G, timing.WIDENET_RVOL)
 SCANNERS = (COMMERCE, INSIDER_CLUSTER, PEAD, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET)
 CORE = {COMMERCE, INSIDER_CLUSTER, PEAD}                      # the original three scanners
 PRE_JUMP = {COMMERCE, INSIDER_CLUSTER, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET}  # sources that fire before the move

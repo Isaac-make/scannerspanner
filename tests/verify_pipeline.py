@@ -8,7 +8,9 @@ COMMERCE, INSIDER_CLUSTER, UK_RNS (contract win + PDMR pence maths), OPTIONS_SWE
 (commercial vs routine 8-K), confluence's 45-day overlap, the scorecard's entry session and GBX maths,
 merge3.py's three-way merge of concurrent ledger / state edits, the dashboard script parsing every
 ledger header, the system heartbeat (per-engine health, near-misses, its dashboard rendering) and the
-22:45 UTC proof-of-life digest (dry run: printed, never sent). The live data/ directory is hashed before and after: nothing here may touch it.
+22:45 UTC proof-of-life digest (dry run: printed, never sent), and Task E's thread-safe SEC token bucket,
+the 13D / 13G parser, the RVOL >= 3.0x detector, the market-wide EDGAR poller, the UK RNS fast poller and
+mid-loop instant ntfy dedupe. The live data/ directory is hashed before and after: nothing here may touch it.
 """
 from __future__ import annotations
 
@@ -411,6 +413,327 @@ def test_dashboard_page_script_parses():
     r = subprocess.run([NODE, "-e", "new Function(require('fs').readFileSync(0, 'utf8'))"], input=code,
                        capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert r.returncode == 0, r.stderr
+
+
+# ---------------------------------------------------------------- Task E: limiter, 13D/13G, RVOL, instant alerts
+
+def _windows_ok(starts: list[float], limit: int = 8) -> int:
+    """The most calls inside any closed 1-second window starting at a call."""
+    starts = sorted(starts)
+    return max((sum(1 for t in starts if s <= t <= s + 1.0) for s in starts), default=0)
+
+
+def test_sec_token_bucket_caps_any_one_second_window_at_8_across_threads():
+    import threading
+    from scanner import limits
+    from scanner.commerce import sec_revenue
+    assert isinstance(sec_revenue.LIMITER, limits.TokenBucket) and sec_revenue.LIMITER.rate <= 8
+    frozen = limits.TokenBucket(limits.SEC_RATE, clock=lambda: 100.0)   # 12 threads x 10 calls at one instant
+    starts, lock = [], threading.Lock()
+
+    def worker():
+        for _ in range(10):
+            s = frozen.reserve()
+            with lock:
+                starts.append(s)
+
+    ts = [threading.Thread(target=worker) for _ in range(12)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert len(starts) == 120 and len(set(starts)) == 120          # every caller got its own slot
+    assert _windows_ok(starts) == 8                                # never 9 in any closed 1 s window
+    assert max(starts) - min(starts) == pytest.approx(119 / limits.SEC_RATE)
+
+
+def test_sec_token_bucket_real_threads_and_every_sec_call_goes_through_it(monkeypatch):
+    import threading
+    import time as _t
+    from scanner import http, limits
+    from scanner.commerce import sec_revenue
+    bucket = limits.TokenBucket(limits.SEC_RATE)
+    starts, lock = [], threading.Lock()
+    real = bucket.reserve
+
+    def spy():
+        s = real()
+        with lock:
+            starts.append(s)
+        return s
+
+    bucket.reserve = spy
+    t0 = _t.monotonic()
+    ts = [threading.Thread(target=lambda: [bucket.wait() for _ in range(3)]) for _ in range(8)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert len(starts) == 24 and _windows_ok(starts) <= 8
+    assert _t.monotonic() - t0 >= 23 / limits.SEC_RATE - 0.05       # 24 calls really took >= ~3.1 s
+    # insider._sec_get (used by fast_watch, wide_net and filing_poller) waits at the shared limiter
+    before = sec_revenue.LIMITER.calls
+    monkeypatch.setattr(http, "get", lambda url, **kw: type("R", (), {"text": "", "url": url})())
+    insider._sec_get("https://www.sec.gov/x")
+    assert sec_revenue.LIMITER.calls == before + 1
+
+
+ACTIVIST_13D = """<edgarSubmission><headerData><submissionType>SCHEDULE 13D</submissionType></headerData><formData>
+<coverPageHeader><dateOfEvent>12/01/2026</dateOfEvent><issuerInfo><issuerCIK>0000012345</issuerCIK>
+<issuerName>Acme Brands, Inc.</issuerName></issuerInfo></coverPageHeader>
+<reportingPersons><reportingPersonInfo><reportingPersonName>Lever Capital LP</reportingPersonName>
+<percentOfClass>6.2</percentOfClass><aggregateAmountOwned>3100000.00</aggregateAmountOwned></reportingPersonInfo>
+<reportingPersonInfo><reportingPersonName>Lever GP LLC</reportingPersonName><percentOfClass>0</percentOfClass>
+</reportingPersonInfo></reportingPersons>
+<items1To7><item4><transactionPurpose>The Reporting Persons acquired the Shares because they believe the Shares are
+undervalued. The Reporting Persons intend to engage with the Board regarding a review of strategic alternatives
+in order to unlock shareholder value, and may seek board representation.</transactionPurpose></item4></items1To7>
+</formData></edgarSubmission>"""
+PASSIVE_13D = ACTIVIST_13D.replace(
+    ACTIVIST_13D[ACTIVIST_13D.index("<transactionPurpose>"):ACTIVIST_13D.index("</transactionPurpose>")],
+    "<transactionPurpose>The Reporting Persons acquired the Shares for investment purposes. Except as set forth "
+    "herein, the Reporting Persons have no present plans or proposals that relate to a sale of the company or "
+    "changes to the board of directors.")
+
+
+def _13g(form: str, pct: str, prev: str = "") -> str:
+    return (f"<edgarSubmission><headerData><submissionType>{form}</submissionType>"
+            + (f"<previousAccessionNumber>{prev}</previousAccessionNumber>" if prev else "")
+            + "</headerData><formData><coverPageHeader><amendmentNo>2</amendmentNo><issuerInfo><issuerCik>0000012345"
+              "</issuerCik><issuerName>Acme Brands, Inc.</issuerName></issuerInfo></coverPageHeader>"
+              "<coverPageHeaderReportingPersonDetails><reportingPersonName>Big Holder LLC</reportingPersonName>"
+              f"<reportingPersonBeneficiallyOwnedAggregateNumberOfShares>1000</reportingPersonBeneficiallyOwnedAggregateNumberOfShares>"
+              f"<classPercent>{pct}</classPercent></coverPageHeaderReportingPersonDetails></formData></edgarSubmission>")
+
+
+def test_13d_13g_parser_activist_purpose_and_stake_raise():
+    from scanner import filing_poller as fp
+    d = fp.parse_ownership(ACTIVIST_13D)
+    assert (d["form"], d["issuer_cik"], d["issuer"], d["percent"]) == ("SCHEDULE 13D", 12345, "Acme Brands, Inc.", 6.2)
+    assert d["filers"] == ["Lever Capital LP", "Lever GP LLC"]
+    v = fp.classify_13d(d)
+    assert v["status"] == HIT and "undervalued" in v["evidence"]
+    p = fp.classify_13d(fp.parse_ownership(PASSIVE_13D))       # "investment purposes" + negated plans
+    assert p["status"] == NO_SIGNAL and "investment purposes" in p["reason"]
+    assert fp.classify_13d({**d, "form": "SCHEDULE 13D/A"})["status"] == NO_SIGNAL   # amendments are not new 13Ds
+    # 13G/A: +25% relative raise over the filing it amends (the accession's leading zeros restored)
+    g = fp.parse_ownership(_13g("SCHEDULE 13G/A", "7.5", "1376474-24-000692"))
+    assert g["previous_accession"] == "0001376474-24-000692" and g["percent"] == 7.5
+    prev = fp.parse_ownership(_13g("SCHEDULE 13G", "6.0"))
+    hit = fp.classify_13g(g, prev)
+    assert hit["status"] == HIT and hit["raise_pct"] == 25.0 and "6% -> 7.5%" in hit["evidence"]
+    assert fp.classify_13g(fp.parse_ownership(_13g("SCHEDULE 13G/A", "7.0", "1-24-1")), prev)["status"] == NO_SIGNAL
+    assert fp.classify_13g(prev, None)["status"] == NO_SIGNAL                         # an initial 13G
+    assert fp.classify_13g(g, None)["status"] == DATA_MISSING                         # previous stake unreadable
+    # pre-XML filings: Item 4 and the percent of class from the submission text
+    t = fp.parse_ownership_text("CONFORMED SUBMISSION TYPE: SC 13D\n<p>Percent of class represented by amount in "
+                                "row (11) 8.1%</p> Item 4. Purpose of Transaction. We intend to nominate directors "
+                                "and pursue a proxy contest. Item 5. Interest")
+    assert t["form"] == "SC 13D" and t["percent"] == 8.1 and fp.classify_13d(t)["status"] == HIT
+
+
+class _R:
+    def __init__(self, text="", data=None):
+        self.text, self._data = text, data
+
+    def json(self):
+        return self._data
+
+
+def _sec_fake(docs: dict, calls: list):
+    def get(url):
+        calls.append(url)
+        for k, v in docs.items():
+            if k in url:
+                return v
+        raise RuntimeError(f"unexpected url {url}")
+    return get
+
+
+LIQUID = {"close": 24.0, "ret30": 3.0, "adv": 9_000_000.0}
+LINK = "https://www.sec.gov/Archives/edgar/data/12345/000110465926000001/0001104659-26-000001-index.htm"
+E13D = {"form": "SCHEDULE 13D", "name": "Acme Brands, Inc.", "cik": 12345, "role": "Subject",
+        "accession": "0001104659-26-000001", "link": LINK, "updated": "2026-12-07T15:02:11-05:00"}
+
+
+def test_edgar_atom_titles_with_a_spaced_form_parse():
+    """getcurrent titles read 'SCHEDULE 13D - <name> (<cik>) (Subject)': the form has a space."""
+    atom = ('<feed xmlns="http://www.w3.org/2005/Atom">'
+            + "".join(f'<entry><title>{t}</title><link href="{LINK}"/><summary>&lt;b&gt;Filed:&lt;/b&gt; 2026-12-07 '
+                      f'AccNo: x</summary><updated>2026-12-07T11:56:12-05:00</updated>'
+                      f'<id>urn:tag:sec.gov,2008:accession-number=0001104659-26-00000{i}</id></entry>'
+                      for i, t in enumerate(["SCHEDULE 13D - SITEGROUND CAPITAL LTD (0002164892) (Filed by)",
+                                             "SCHEDULE 13D - LanzaTech Global, Inc. (0001843724) (Subject)",
+                                             "SCHEDULE 13G/A - NCR Voyix Corp (0000070866) (Subject)",
+                                             "8-K - Acme - Holdings Inc (0000012345) (Filer)"]))
+            + "</feed>")
+    es = fw.parse_atom(atom)
+    assert [(e["form"], e["cik"], e["role"]) for e in es] == [
+        ("SCHEDULE 13D", 2164892, "Filed by"), ("SCHEDULE 13D", 1843724, "Subject"),
+        ("SCHEDULE 13G/A", 70866, "Subject"), ("8-K", 12345, "Filer")]
+    assert es[3]["name"] == "Acme - Holdings Inc" and es[1]["filed"] == "2026-12-07"
+
+
+def test_13d_liquidity_gate_runs_before_any_document_request():
+    from scanner import filing_poller as fp
+    calls = []
+    get = _sec_fake({"index.json": _R(data={"directory": {"item": [{"name": "primary_doc.xml"}]}}),
+                     "primary_doc.xml": _R(ACTIVIST_13D)}, calls)
+    r = fp.evaluate("13D", E13D, "ACME", get, lambda t: LIQUID)
+    assert r["status"] == HIT and r["type"] == timing.WIDENET_13D and "Lever Capital LP" in r["reason"]
+    assert [c.rsplit("/", 1)[-1] for c in calls] == ["index.json", "primary_doc.xml"]
+    for liq, why in (({**LIQUID, "close": 1.5}, "price $1.50 < $2.00"),
+                     ({**LIQUID, "adv": 900_000.0}, "< $2,000,000"),
+                     ({**LIQUID, "ret30": 22.0}, "already ran +22.0% in 30d")):
+        calls.clear()
+        r = fp.evaluate("13D", E13D, "ACME", get, lambda t, l=liq: l)
+        assert r["status"] == NO_SIGNAL and why in r["reason"] and calls == []       # no SEC request spent
+
+
+def _rows(n_prior: int = 40, prior_vol: float = 1_000_000, today_vol: float = 3_200_000, last: float = 10.5,
+          prev: float = 10.0):
+    start = date(2026, 10, 1)
+    rows = [(start + timedelta(days=i), prev, prior_vol) for i in range(n_prior)]
+    return rows + [(start + timedelta(days=n_prior), last, today_vol)]
+
+
+def test_rvol_detector_needs_4pct_on_3x_volume_and_quiet_news():
+    from scanner import rvol
+    s = rvol.rvol_stats(_rows())
+    assert s["rvol"] == 3.2 and s["pct_1d"] == 5.0 and s["adv"] == 10_000_000 and s["ret30_prior"] == 0.0
+    hit = rvol.rvol_signal("ACME", s, news_48h=1)
+    assert hit["status"] == HIT and hit["type"] == timing.WIDENET_RVOL and "3.2x 20-day volume" in hit["reason"]
+    assert rvol.rvol_signal("ACME", rvol.rvol_stats(_rows(today_vol=2_900_000)), 0)["status"] == NO_SIGNAL   # 2.9x
+    assert rvol.rvol_signal("ACME", rvol.rvol_stats(_rows(today_vol=3_000_000)), 0)["status"] == HIT         # 3.0x exactly
+    assert rvol.rvol_signal("ACME", rvol.rvol_stats(_rows(last=10.3)), 0)["status"] == NO_SIGNAL            # +3%
+    noisy = rvol.rvol_signal("ACME", s, news_48h=5)
+    assert noisy["status"] == NO_SIGNAL and "has a story" in noisy["reason"]
+    assert rvol.rvol_signal("ACME", s, None)["status"] == DATA_MISSING
+    cheap = rvol.rvol_stats(_rows(last=1.6, prev=1.5, prior_vol=5_000_000, today_vol=20_000_000))
+    assert "price $1.60 < $2.00" in rvol.rvol_signal("PENNY", cheap, 0)["reason"]
+    uk = rvol.rvol_stats(_rows(last=46.0, prev=44.0, prior_vol=9_000_000, today_vol=30_000_000), "UK")
+    assert "price 46.00p < 50p" in rvol.rvol_signal("TINY.L", uk, 0, "UK")["reason"]
+    # the module: screener -> volume prefilter -> exact 20-day RVOL -> news only for full passes
+    asked = []
+    out, errs = rvol.module({}, datetime(2026, 12, 7, 15, 0, tzinfo=timezone.utc), {"rvol_regions": ["US"]},
+                            screen_fn=lambda r: [{"ticker": "ACME", "volume": 3.2e6, "avg3m": 1e6, "region": "US"},
+                                                 {"ticker": "SLOW", "volume": 1.1e6, "avg3m": 1e6, "region": "US"}],
+                            daily_fn=lambda t: _rows(), news_fn=lambda t, now: asked.append(t) or 0)
+    assert errs == [] and [(r["ticker"], r["status"]) for r in out] == [("ACME", HIT)] and asked == ["ACME"]
+    assert rvol.open_regions(datetime(2026, 12, 7, 15, 0, tzinfo=timezone.utc)) == ["US", "UK"]
+    assert rvol.open_regions(datetime(2026, 12, 6, 15, 0, tzinfo=timezone.utc)) == []      # Sunday
+
+
+def test_instant_alerts_fire_mid_loop_once_per_key_across_threads_and_polls(tmp_path):
+    import threading
+    sent, lock = [], threading.Lock()
+
+    def send(title, body):
+        with lock:
+            sent.append(title)
+        return 1
+
+    sp = tmp_path / "widenet_state.json"
+    st = store.load(sp)
+    al = store.InstantAlerter(st, date(2026, 12, 7), 14, False, send, lambda s: (f"[X] {s['ticker']}", "b"),
+                              lambda s, ok: {"ticker": s["ticker"], "alerted": ok}, path=sp)
+    sig = {"type": timing.WIDENET_13D, "ticker": "ACME"}
+    ts = [threading.Thread(target=al, args=(dict(sig),)) for _ in range(8)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert sent == ["[X] ACME"] and len(al.dupes) == 7 and len(al.rows) == 1
+    assert store.load(sp)["alerted"] == {"WIDENET_13D:ACME": "2026-12-07"}     # saved the moment it was pushed
+    again = store.InstantAlerter(store.load(sp), date(2026, 12, 8), 14, False, send, lambda s: ("t", "b"), path=sp)
+    assert again(dict(sig)) is None and sent == ["[X] ACME"]                   # next poll / next job: no repeat
+
+
+def test_market_poller_pushes_a_13d_mid_loop_once_and_runs_confluence(tmp_path):
+    from scanner import filing_poller as fp, wide_net as wn
+    sent, conf, calls = [], [], []
+    docs = {"type=SCHEDULE+13D": _R("13D"), "type=SCHEDULE+13G": _R("none"), "type=8-K": _R("none"),
+            "index.json": _R(data={"directory": {"item": [{"name": "primary_doc.xml"}]}}),
+            "primary_doc.xml": _R(ACTIVIST_13D)}
+    feed = lambda text: [E13D, {**E13D, "cik": 999, "role": "Filed by"}] if text == "13D" else []
+    sp, lp = tmp_path / wn.STATE_FILE, tmp_path / wn.LEDGER_FILE
+    p = fp.MarketPoller(store.load(sp), {12345: "ACME"}, set(), date(2026, 12, 7), False,
+                        lambda t, b: sent.append((t, b)) or 1, state_path=sp, ledger_path=lp,
+                        get=_sec_fake(docs, calls), liq_fn=lambda t: LIQUID, parse_feed=feed,
+                        now_fn=lambda: datetime(2026, 12, 7, 20, 3, tzinfo=timezone.utc),
+                        confluence_fn=lambda: conf.append(1), enrich=lambda s: s.update(pre_earnings={}))
+    assert p.run() == ["WIDENET_13D:ACME"] and p.run() == []                   # second pass: same filing, no push
+    assert [t for t, _ in sent] == ["[PRE-JUMP | WIDENET_13D] ACME"] and conf == [1]
+    assert "undervalued" in sent[0][1] and "6.2% of class" in sent[0][1] and "$24.00" in sent[0][1]
+    st = store.load(sp)
+    assert st["alerted"] == {"WIDENET_13D:ACME": "2026-12-07"} and "13d:0001104659-26-000001" in st["seen"]
+    rows = list(csv.DictReader(open(lp, encoding="utf-8")))
+    assert [(r["ticker"], r["type"], r["engine"], r["source"]) for r in rows] == [("ACME", "WIDENET_13D", "WIDENET", "edgar_13d")]
+    assert sum(1 for c in calls if c.endswith("primary_doc.xml")) == 1         # the filing was read once
+    # confluence counts the new types as the one PRE-JUMP WIDENET source
+    assert timing.WIDENET_13D in confluence.WIDENET_TYPES and timing.WIDENET_RVOL in confluence.WIDENET_TYPES
+
+
+TODAY_PAGE = """<table><tbody>
+<tr><td>07 Dec 2026 09:31 AM</td><td><a class="regulatory source-RNS">RNS</a></td><td>
+<div class="align-items-center d-flex"><div><a href="https://www.investegate.co.uk/company/ACME">Acme plc (ACME)</a></div></div></td>
+<td><a class="announcement-link" href="https://www.investegate.co.uk/announcement/rns/acme--acme/contract-win/9912950">Contract Win</a></td></tr>
+<tr><td>07 Dec 2026 09:30 AM</td><td><a class="regulatory source-RNS">RNS</a></td><td>
+<div class="align-items-center d-flex"><div><a href="https://www.investegate.co.uk/company/OTHR">Other plc (OTHR)</a></div></div></td>
+<td><a class="announcement-link" href="https://www.investegate.co.uk/announcement/rns/other--othr/results/9912949">Results</a></td></tr>
+</tbody></table>"""
+
+
+def test_uk_rns_fast_poller_alerts_mid_loop_once_and_resumes(tmp_path):
+    now = datetime(2026, 12, 7, 9, 33, tzinfo=timezone.utc)
+    sent, conf, reads = [], [], []
+
+    def get(url):
+        if "today-announcements" in url:
+            return _R(TODAY_PAGE if url.endswith("page=1") else "")
+        reads.append(url)
+        return _R("<p>Acme plc is pleased to announce a major contract win with a leading UK retailer, worth "
+                  "£12m over three years.</p>")
+
+    kw = dict(now_fn=lambda: now, companies=[{"ticker": "ACME.L"}], get=get, data_dir=tmp_path,
+              send=lambda t, b: sent.append(t) or 1, confluence_fn=lambda: conf.append(1),
+              squeeze_fn=lambda t: None, clock=lambda: 0.0, sleep=lambda s: None)
+    out = rns.fast_watch(max_iterations=2, interval_seconds=180, duration_minutes=10, **kw)
+    assert out["iterations"] == 2 and out["alerts"] == ["UK_RNS_COMMERCIAL:ACME.L"] and len(reads) == 1
+    assert sent == ["[PRE-JUMP | UK_RNS_COMMERCIAL] ACME.L"] and conf == [1]
+    st = store.load(tmp_path / "uk_rns_state.json")
+    assert st["fast_last_id"] == {"date": "2026-12-07", "id": 9912950} and "UK_RNS_COMMERCIAL:ACME.L" in st["alerted"]
+    assert len(list(csv.DictReader(open(tmp_path / "uk_rns_ledger.csv", encoding="utf-8")))) == 1
+    out2 = rns.fast_watch(max_iterations=1, **kw)                               # the 11:45 job resumes: no repeat
+    assert out2["announcements"] == 0 and sent == ["[PRE-JUMP | UK_RNS_COMMERCIAL] ACME.L"] and len(reads) == 1
+    dry = rns.fast_watch(dry_run=True, **{**kw, "data_dir": tmp_path / "dry"})
+    assert dry["alerts"] == ["UK_RNS_COMMERCIAL:ACME.L"] and len(sent) == 1 and not (tmp_path / "dry").exists()
+
+
+def test_merge_catalyst_state_folds_the_pollers_files(tmp_path):
+    base, ours = tmp_path / "base", tmp_path / "ours"
+    base.mkdir(), ours.mkdir()
+    store.save({"alerted": {"WIDENET_SOCIAL:GME": "2026-12-06"}, "seen": {"8k:a": "2026-12-06"}, "mentions": {"x": 1}},
+               base / "widenet_state.json")
+    store.save({"alerted": {"WIDENET_13D:ACME": "2026-12-07"}, "seen": {"13d:b": "2026-12-07"}}, ours / "widenet_state.json")
+    store.save({"alerted": {"UK_RNS_COMMERCIAL:ACME.L": "2026-12-07"}}, ours / "uk_rns_state.json")
+    done = store.merge_dir(ours, base)
+    assert sorted(done) == ["uk_rns_state.json", "widenet_state.json"]
+    m = store.load(base / "widenet_state.json")
+    assert m["alerted"] == {"WIDENET_SOCIAL:GME": "2026-12-06", "WIDENET_13D:ACME": "2026-12-07"}
+    assert m["seen"] == {"8k:a": "2026-12-06", "13d:b": "2026-12-07"} and m["mentions"] == {"x": 1}
+
+
+def test_shared_run_cache_makes_one_request_per_key_across_threads():
+    import threading
+    import time as _t
+    from scanner.cache import TTLCache
+    c, n = TTLCache(), []
+
+    def fetch():
+        n.append(1)
+        _t.sleep(0.05)
+        return {"close": 1.0}
+
+    out = []
+    ts = [threading.Thread(target=lambda: out.append(c.get_or_set(("liquidity", "ACME"), fetch))) for _ in range(8)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert len(n) == 1 and out == [{"close": 1.0}] * 8 and c.misses == 1 and c.hits == 7
 
 
 if __name__ == "__main__":

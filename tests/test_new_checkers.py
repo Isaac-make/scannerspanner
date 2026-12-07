@@ -669,3 +669,12 @@ def test_cli_watch_rns_and_watch_options_dry_run(monkeypatch, capsys):
     assert cli.main(["watch-rns", "--dry-run"]) == 0 and cli.main(["watch-options", "--dry-run"]) == 0
     assert seen == [("rns", True), ("options", True)]
     assert capsys.readouterr().out.count("dry run: nothing written or sent") == 2
+
+
+def test_cli_watch_rns_fast_dry_run(monkeypatch, capsys):
+    from scanner import __main__ as cli
+    seen = {}
+    monkeypatch.setattr(rns, "fast_watch", lambda **kw: seen.update(kw) or {"status": "DONE", "alerts": []})
+    assert cli.main(["watch-rns-fast", "--dry-run", "--max-iterations", "1"]) == 0
+    assert seen["dry_run"] is True and seen["max_iterations"] == 1 and callable(seen["confluence_fn"])
+    assert '"status": "DONE"' in capsys.readouterr().out

@@ -146,7 +146,9 @@ runtime:
 
 commerce:                        # commerce-first ladder (python -m scanner scan), 11:00 + 18:00 UTC, before markers
   budget_minutes: 20             # no new ticker starts after this (260+ tickers, every one evaluated every run)
-  workers: 4                     # tickers evaluated in parallel (network-bound free sources)
+  workers: 4                     # tickers evaluated in parallel (network-bound free sources). Kept at 4: the scan is
+                                 # gated by Google News' process-wide pacing (sources/news.py MIN_GAP); 8 workers
+                                 # measured 406s vs 376s with 24 vs 10 HTTP 429 lines (2026-12-07 dry runs)
   watch_ttl_days: 14             # WATCH entries in data/state.json older than this are pruned (and may re-alert)
   shopify:                       # Layer A, channel SHOPIFY
     max_pages: 10                # hard cap: 10 pages x 250 = 2,500 products

@@ -21,7 +21,7 @@ from typing import Any, Callable, Optional
 log = logging.getLogger(__name__)
 
 DATA_MISSING = "DATA_MISSING"
-_POOL = cf.ThreadPoolExecutor(max_workers=2, thread_name_prefix="earnings")
+_POOL = cf.ThreadPoolExecutor(max_workers=8, thread_name_prefix="earnings")
 
 
 def to_utc(x: Any) -> Optional[datetime]:

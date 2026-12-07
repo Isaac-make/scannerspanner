@@ -10,6 +10,8 @@ name: Fast catalyst watch
 #   21:00 UTC Mon-Fri  watch-earnings, after-close window: 75 min, until 22:15 UTC
 #   14:00 UTC Mon-Fri  watch-insiders, part 1: 255 min, until 18:15 UTC
 #   18:15 UTC Mon-Fri  watch-insiders, part 2: 255 min, until 22:30 UTC (a GitHub-hosted job is capped at 6 h)
+#   watch-insiders also runs the market-wide EDGAR pass every 120 s (scanner/filing_poller.py: every US
+#   8-K / Form 4 / SCHEDULE 13D / 13G -> Wide-Net files, instant push, confluence at once).
 # clock.yml passes each window as duration_minutes + until_utc, with max_iterations=0 (stay warm).
 on:
   workflow_dispatch:
@@ -145,7 +147,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
-      - name: Warm loop (30 s)
+      - name: Warm loop (30 s; market-wide EDGAR pass every 120 s)
         run: |
           set -- watch-insiders --duration-minutes "$DURATION" --interval-seconds 30 --until-utc "$UNTIL"
           if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
@@ -155,7 +157,7 @@ jobs:
         id: merge
         if: always() && inputs.dry_run != true
         run: |
-          FILES="data/insider_state.json data/insider_ledger.csv data/pead_state.json data/pead_ledger.csv data/material_8k_state.json data/material_8k_ledger.csv"
+          FILES="data/insider_state.json data/insider_ledger.csv data/pead_state.json data/pead_ledger.csv data/material_8k_state.json data/material_8k_ledger.csv data/widenet_state.json data/widenet_ledger.csv data/confluence_state.json data/confluence_ledger.csv"
           if git diff --quiet HEAD -- $FILES && [ -z "$(git ls-files --others --exclude-standard $FILES)" ]; then
             echo "state unchanged: nothing to commit"; echo "commit=false" >> "$GITHUB_OUTPUT"; exit 0
           fi

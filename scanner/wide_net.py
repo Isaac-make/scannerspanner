@@ -52,7 +52,8 @@ log = logging.getLogger(__name__)
 
 WIDENET = timing.WIDENET
 SOCIAL, CATALYST, FILING = timing.WIDENET_SOCIAL, timing.WIDENET_CATALYST, timing.WIDENET_FILING
-TYPES = (SOCIAL, CATALYST, FILING)
+OWN_13D, OWN_13G, RVOL = timing.WIDENET_13D, timing.WIDENET_13G, timing.WIDENET_RVOL
+TYPES = (SOCIAL, CATALYST, FILING, OWN_13D, OWN_13G, RVOL)
 DEDUP_DAYS = 14
 STATE_FILE, LEDGER_FILE = "widenet_state.json", "widenet_ledger.csv"
 LEDGER_FIELDS = ["date", "run_utc", "alert_utc", "ticker", "type", "engine", "signal_detail", "source", "url",
@@ -94,7 +95,18 @@ SUFFIX_RE = re.compile(r"\b(the|inc|incorporated|corp|corporation|co|company|com
                        r"holdings?|group|sa|nv|ag|se|de|class [a-c]|ord|ordinary shares?|common stock|new|/\w\w)\b")
 PLAIN_TICKER_RE = re.compile(r"^[A-Z]{1,5}$")
 CASHTAG_RE = re.compile(r"(?<![\w$])\$([A-Za-z]{1,5})(?![A-Za-z0-9])")
-_POOL = cf.ThreadPoolExecutor(max_workers=4, thread_name_prefix="widenet")
+_POOL = cf.ThreadPoolExecutor(max_workers=8, thread_name_prefix="widenet")
+WORKERS = 8  # parallel lookups (Yahoo context, 8-K texts); SEC calls still share the <= 8/s limiter
+
+
+def prefetch(fn: Callable, items) -> list:
+    """fn over items on up to WORKERS threads (order kept). A separate short-lived pool, so a fn that
+    itself waits on _POOL (context) can never deadlock it. Exceptions propagate per item."""
+    items = list(items)
+    if len(items) <= 1:
+        return [fn(i) for i in items]
+    with cf.ThreadPoolExecutor(max_workers=min(WORKERS, len(items)), thread_name_prefix="widenet-pf") as ex:
+        return list(ex.map(fn, items))
 
 
 def _f(x: Any) -> Optional[float]:
@@ -205,13 +217,11 @@ def sec_companies() -> list[dict]:
 
 def market(ticker: str) -> dict:
     """yfinance: last close, 30-day return, market cap (USD for US listings). Network: tests replace it."""
-    import yfinance as yf
+    from . import marketdata  # run-wide cache: shares history / info downloads with every engine
     from .catalysts.options_flow import return_30d
-    t = yf.Ticker(ticker)
-    h = t.history(period="3mo", interval="1d", auto_adjust=False)
-    closes = [] if h is None or h.empty else [(ts.date(), _f(c)) for ts, c in h["Close"].items() if _f(c)]
+    closes = [(d, _f(c)) for d, c, _ in marketdata.daily(ticker, marketdata.SESSIONS_3MO) if _f(c)]
     try:
-        cap = _f(t.fast_info.get("marketCap"))
+        cap = _f(marketdata.info(ticker).get("marketCap"))
     except Exception:
         cap = None
     return {"close": closes[-1][1] if closes else None,
@@ -631,6 +641,7 @@ def filing_module(st: dict, resolver: Resolver, now: datetime, c: dict, awards_f
         awards = []
         errors.append(f"USAspending unavailable ({type(exc).__name__})")
         log.warning("[WARN] USAspending failed: %s", str(exc)[:120])
+    picked = []
     for a in awards:
         k = "award:" + a["award_id"]
         if k in seen:
@@ -640,6 +651,9 @@ def filing_module(st: dict, resolver: Resolver, now: datetime, c: dict, awards_f
         if not t:
             continue  # private or unlisted recipient: not a stock signal (not stamped: a later parent match may appear)
         seen[k] = today
+        picked.append((a, t))
+    prefetch(ctx, sorted({t for _, t in picked}))  # every price lookup at once (cached per run)
+    for a, t in picked:
         why = lag_gate(ctx(t), c, c["max_market_cap_usd"])
         if why:
             results.append({"ticker": t, "type": FILING, "source": "usaspending", "status": NO_SIGNAL,
@@ -652,7 +666,7 @@ def filing_module(st: dict, resolver: Resolver, now: datetime, c: dict, awards_f
         filings = []
         errors.append(f"EDGAR 8-K feed unavailable ({type(exc).__name__})")
         log.warning("[WARN] EDGAR current 8-K feed failed: %s", str(exc)[:120])
-    texts = 0
+    cands = []
     for f in filings:
         k = "8k:" + f["accession"]
         items = sorted(set(f.get("items") or []) & {"1.01", "7.01"})
@@ -662,17 +676,25 @@ def filing_module(st: dict, resolver: Resolver, now: datetime, c: dict, awards_f
         seen[k] = today
         if t in resolver.universe:
             continue  # MATERIAL_8K owns the universe's 8-Ks (one filing, one vote)
+        cands.append((f, k, items, t))
+    prefetch(ctx, sorted({t for *_, t in cands}))
+    to_read = []
+    for f, k, items, t in cands:
         url = f.get("link") or ""
         why = lag_gate(ctx(t), c, c["max_market_cap_usd"])
         if why:
             results.append({"ticker": t, "type": FILING, "source": "edgar_8k", "url": url, "status": NO_SIGNAL,
                             "reason": f"8-K Item {'/'.join(items)} ({f['name']}); {why}"})
             continue
-        if texts >= int(c["max_8k_texts"]):
+        if len(to_read) >= int(c["max_8k_texts"]):
             del seen[k]  # retried next run
             continue
-        texts += 1
-        v = classify_filing(text_fn(f["cik"], f["accession"]), items)
+        to_read.append((f, k, items, t))
+    # the 8-K texts in parallel: each request still waits its turn at the shared SEC limiter (<= 8/s)
+    bodies = prefetch(lambda x: text_fn(x[0]["cik"], x[0]["accession"]), to_read)
+    for (f, k, items, t), body in zip(to_read, bodies):
+        url = f.get("link") or ""
+        v = classify_filing(body, items)
         r = {"ticker": t, "type": FILING, "source": "edgar_8k", "url": url, "status": v["status"],
              "accession": f["accession"]}
         if v["status"] == HIT:
@@ -690,13 +712,56 @@ def filing_module(st: dict, resolver: Resolver, now: datetime, c: dict, awards_f
 
 # ---------------------------------------------------------------- run
 
+def in_poller_window(now: datetime) -> bool:
+    """Weekdays 14:00-22:30 UTC: the watch-insiders loop's market-wide EDGAR pass (filing_poller) owns
+    the 8-K / 13D / 13G feeds then, every 120 s; this 2-hourly job skips them (one filing, one alert)."""
+    u = now.astimezone(timezone.utc)
+    return u.weekday() < 5 and (14, 0) <= (u.hour, u.minute) < (22, 30)
+
+
+def ownership_module(st: dict, resolver: "Resolver", now: datetime, c: dict, get: Optional[Callable] = None,
+                     liq_fn: Optional[Callable] = None, parse_feed: Optional[Callable] = None) -> tuple[list[dict], list[str]]:
+    """SCHEDULE 13D / 13G (filing_poller's parser and gates) for the hours the poller is not running."""
+    from . import filing_poller as fp
+    from .catalysts.fast_watch import CURRENT, parse_atom
+    get, parse_feed = get or _sec_get, parse_feed or parse_atom
+    entries, errors = [], []
+    for kind in ("13D", "13G"):
+        try:
+            entries += [(kind, e) for e in parse_feed(get(CURRENT.format(form=fp.FEEDS[kind].replace(" ", "+"), start=0)).text)]
+        except Exception as exc:
+            errors.append(f"EDGAR {fp.FEEDS[kind]} feed unavailable ({type(exc).__name__})")
+    seen = st.setdefault("seen", {})
+    cands = fp.candidates(entries, seen, resolver.cik_ticker, resolver.universe)[: int(c.get("max_ownership_docs", 30))]
+    res = prefetch(lambda x: fp.evaluate(x[0], x[1], x[2], get, liq_fn or fp._liquidity), cands)
+    for (kind, e, _), r in zip(cands, res):
+        if r["status"] != DATA_MISSING:
+            seen[f"{kind.lower()}:{e['accession']}"] = now.date().isoformat()
+    return res, errors
+
+
+def rvol_module(st: dict, now: datetime, c: dict) -> tuple[list[dict], list[str]]:
+    from . import rvol
+    return rvol.module(st, now, c, prefetch=prefetch)
+
+
+def default_extra_modules(st: dict, resolver: "Resolver", now: datetime, c: dict) -> dict:
+    """The two Task-E modules. Tests replace this function (conftest), so no test reaches the network."""
+    mods = {"rvol": lambda: rvol_module(st, now, c)}
+    if not in_poller_window(now):
+        mods["ownership"] = lambda: ownership_module(st, resolver, now, c)
+    return mods
+
+
 def alert_text(s: dict) -> tuple[str, str]:
     m = s.get("market") or {}
     lines = [s["reason"]]
     if s.get("url"):
         lines.append(s["url"])
     cap = f", market cap ${m['market_cap'] / 1e9:,.2f}B" if m.get("market_cap") else ""
-    lines.append(f"30-day return {m['ret30']:+.1f}% (not yet priced in), last ${m['close']:,.2f}{cap}")
+    if m.get("ret30") is not None and m.get("close"):
+        last = f"{m['close']:,.2f}p" if s["ticker"].upper().endswith(".L") else f"${m['close']:,.2f}"
+        lines.append(f"30-day return {m['ret30']:+.1f}% (not yet priced in), last {last}{cap}")
     lines.append(timing.line(s.get("pre_earnings")))
     if s.get("squeeze"):
         lines.append(squeeze.line(s["squeeze"]))
@@ -741,7 +806,8 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, cfg: Optional[di
          posts_fn: Optional[Callable] = None, bsky: Callable = _bsky, fetchers: Optional[dict] = None,
          awards_fn: Optional[Callable] = None, filings_fn: Optional[Callable] = None, text_fn: Callable = _text,
          revenue_fn: Optional[Callable] = None, market_fn: Callable = market, send: Callable = _default_send,
-         squeeze_fn: Callable = squeeze.check, earnings_fn: Optional[Callable] = None) -> dict:
+         squeeze_fn: Callable = squeeze.check, earnings_fn: Optional[Callable] = None,
+         extra_modules: Optional[dict] = None) -> dict:
     t0 = time.monotonic()
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     today = now.date()
@@ -762,27 +828,40 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, cfg: Optional[di
     fetchers = {"apple": fetch_apple, "steam": fetch_steam, "polymarket": fetch_polymarket, "kalshi": fetch_kalshi,
                 **(fetchers or {})}
     modules = {}
-    for name, fn in (
-            ("social", lambda: social_module(st, resolver, now, c, posts_fn or reddit_posts, bsky)),
+    jobs = [("social", lambda: social_module(st, resolver, now, c, posts_fn or reddit_posts, bsky)),
             ("catalyst", lambda: catalyst_module(st, resolver, now, c, fetchers)),
             ("filing", lambda: filing_module(st, resolver, now, c, awards_fn or (lambda c_: fetch_awards(c_, now)),
                                              filings_fn or fetch_8ks, text_fn,
-                                             revenue_fn or (lambda t: _revenue(t, today)), ctx))):
+                                             revenue_fn or (lambda t: _revenue(t, today)), ctx))]
+    if filings_fn is None and in_poller_window(now):
+        filings_fn = lambda c_: []  # noqa: E731  the warm-loop poller reads the 8-K feed every 120 s now
+    if extra_modules is None:
+        extra_modules = default_extra_modules(st, resolver, now, c)
+    jobs += [(name, fn) for name, fn in extra_modules.items()]
+
+    def run_module(job):
+        name, fn = job
         try:
-            res, errs = fn()
+            return fn()
         except Exception as exc:  # one module failing never stops the others
-            res, errs = [], [f"{name} module failed ({type(exc).__name__})"]
             log.error("[ERROR] Wide-Net %s module failed: %s", name, exc)
+            return [], [f"{name} module failed ({type(exc).__name__})"]
+
+    # the modules run concurrently (each writes its own keys of the state); results keep module order
+    outs = prefetch(run_module, jobs)
+    for (name, _), (res, errs) in zip(jobs, outs):
         modules[name] = {"candidates": len(res), "hits": sum(1 for r in res if r["status"] == HIT), "errors": errs}
         errors += errs
         for r in res:
             r["module"] = name
         modules[name]["results"] = res
     results = [r for m in modules.values() for r in m.pop("results")]
+    prefetch(ctx, sorted({r["ticker"] for r in results if r["status"] == HIT and r.get("ticker")
+                          and r.get("module") not in ("ownership", "rvol")}))
     # every HIT must still be un-run (social and catalyst; filing checked its own cap + lag already)
     for r in results:
-        if r["status"] != HIT or not r.get("ticker"):
-            continue
+        if r["status"] != HIT or not r.get("ticker") or r.get("module") in ("ownership", "rvol"):
+            continue  # those two gate liquidity / the 30-day run themselves (before today's move)
         m = ctx(r["ticker"])
         r["market"] = m
         why = lag_gate(m, c)
@@ -793,15 +872,16 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, cfg: Optional[di
         if r["status"] == HIT and store.key(r) not in seen_keys:
             seen_keys.add(store.key(r))
             hits.append(r)
-    for s in hits:
-        if store.recently_alerted(st, store.key(s), today, DEDUP_DAYS):
-            continue  # alert_new reports it as a duplicate; don't spend the lookups
+    def enrich(s: dict) -> None:
         s["squeeze"] = squeeze_fn(s["ticker"])
         try:
             days = (earnings_fn or timing.next_earnings_days)(s["ticker"], now)
         except Exception:
             days = None
         s["pre_earnings"] = timing.pre_earnings(days)
+
+    # alert_new reports already-alerted ones as duplicates; don't spend their lookups
+    prefetch(enrich, [s for s in hits if not store.recently_alerted(st, store.key(s), today, DEDUP_DAYS)])
     run_utc = now.isoformat(timespec="minutes")
     out = store.alert_new(hits, st, today, DEDUP_DAYS, dry_run, send, alert_text,
                           lambda s, ok: _row(s, ok, today, run_utc), log)

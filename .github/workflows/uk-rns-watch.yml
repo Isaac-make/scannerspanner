@@ -3,8 +3,9 @@ name: UK RNS watch
 # UK RNS wire checker (scanner/catalysts/uk_rns.py): UK_RNS_UPGRADE + UK_PDMR_BUY -> data/uk_rns_state.json, data/uk_rns_ledger.csv.
 # Started only by clock.yml (pinged every 15 min by cron-job.org), never by a `schedule:`
 # trigger, so a delayed GitHub cron can't start a second run of the same slot:
-#   07:00 UTC slot Mon-Fri: pre-open (before the 08:00 LSE open in GMT; 08:00 London in BST)
-#   12:30 UTC Mon-Fri: midday, catches intraday trading updates + PDMR dealings
+#   16:45 UTC Mon-Fri: end-of-day safety net over every London ticker's company page. The live
+#   07:00-16:35 UTC window belongs to rns-fast-watch.yml (Investegate's feed every 3 minutes);
+#   both share data/uk_rns_state.json, so an announcement alerts once.
 on:
   workflow_dispatch:
     inputs:
