@@ -930,7 +930,9 @@ def test_repo_uk_listings_are_complete_and_use_config_revenue():
     assert len(uk) >= 15
     for c in uk:
         assert c["currency"] == "GBp" and c["geo"] == "GB" and c["trailing_revenue_currency"] == "GBP"
-        assert 1e7 < c["trailing_revenue"] < 5e9
+        # pounds, not pence: a sanity range (JD Sports ~£12.6bn is the largest; the commerce revenue
+        # bands then reject anything above $5bn as TOO_LARGE, but the other scanners still use it)
+        assert 1e7 < c["trailing_revenue"] < 2e10
         date.fromisoformat(c["trailing_revenue_as_of"])
         got = sec_revenue.trailing_revenue(c, TODAY, facts_fn=lambda k: pytest.fail("SEC called"),
                                            cik_fn=lambda: pytest.fail("SEC called"))

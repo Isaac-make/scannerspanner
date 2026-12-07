@@ -64,17 +64,6 @@ companies:
     products:
       - {name: "Vita Coco", msrp: 2.99}
 
-  - ticker: ZVIA
-    name: Zevia
-    relationship: owner
-    currency: USD
-    geo: US
-    channel: SHOPIFY
-    shop_domain: zevia.com
-    brands: [Zevia]
-    products:
-      - {name: "Zevia", msrp: 7.49}
-
   - ticker: LWAY
     name: Lifeway Foods
     relationship: owner
@@ -166,15 +155,6 @@ companies:
     brands: [Sonos]
     products:
       - {name: "Sonos Ace", msrp: 449.00}
-
-  - ticker: GPRO
-    name: GoPro
-    relationship: owner
-    currency: USD
-    geo: US
-    channel: WHOLESALE_ONLY
-    brands: [GoPro]
-    products: []
 
   - ticker: TBCH
     name: Turtle Beach
@@ -394,15 +374,6 @@ companies:
   # REVB.L (Revolution Beauty) removed 2026-12-06: not listed / tradable on Trading 212.
 
   # --- Licensing traps (kept here so they are explicitly excluded) ---
-  - ticker: XELB
-    name: Xcel Brands
-    relationship: licensor
-    currency: USD
-    geo: US
-    channel: WHOLESALE_ONLY
-    brands: [Halston, Judith Ripka, C Wonder]
-    products: []
-
   # ---- expanded universe (2026-12-06): vetted live with yfinance (USD market cap $0.15-7.5B,
   # ---- >= $1M/day traded US or >= £250k/day UK) and a /products.json probe for SHOPIFY.
 
@@ -585,7 +556,7 @@ companies:
     search_terms: ["LaCroix"]
     products: []
 
-  - ticker: MGPI
+  - ticker: CASK                      # was MGPI (renamed Sempreon, CIK 835011)
     name: "Sempreon"
     relationship: owner
     currency: USD
@@ -961,18 +932,6 @@ companies:
     search_terms: ["Quest protein bar", "OWYN"]
     products: []
 
-  - ticker: UTZ
-    name: "Utz Brands Inc"
-    relationship: owner
-    currency: USD
-    geo: US
-    category: snacks
-    channel: SHOPIFY
-    shop_domain: utzsnacks.com             # /products.json answered as Shopify
-    brands: ["Utz", "Zapp's", "Boulder Canyon", "On The Border chips"]
-    search_terms: ["Utz chips", "Zapp's chips"]
-    products: []
-
   - ticker: MAT
     name: "Mattel"
     relationship: owner
@@ -1159,4 +1118,1179 @@ companies:
     trailing_revenue: 659699968
     trailing_revenue_currency: GBP
     trailing_revenue_as_of: "2026-05-31"          # yfinance TTM, most recent quarter
+    products: []
+
+  # ---- Added 2026-12-07: liquid US consumer product & retail names. Each was checked on 2026-12-07:
+  # live yfinance quote with a daily bar in the last week, price >= $2.00, ~$2M+/day traded
+  # (20-day average), and a CIK in SEC company_tickers.json. WHOLESALE_ONLY until a store's
+  # /products.json is confirmed as Shopify (Layer B covers them every run).
+  - ticker: SN
+    name: "SharkNinja"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["SharkNinja", "Ninja Creami", "Ninja Air Fryer", "Shark FlexStyle"]
+    search_terms: ["Ninja Creami", "Shark FlexStyle"]
+    products: []
+
+  - ticker: DECK
+    name: "Deckers Outdoor"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: footwear
+    channel: WHOLESALE_ONLY
+    brands: ["Hoka", "UGG", "Teva"]
+    search_terms: ["Hoka shoes", "UGG boots"]
+    products: []
+
+  - ticker: ANF
+    name: "Abercrombie & Fitch"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Abercrombie", "Abercrombie & Fitch", "Hollister", "Gilly Hicks"]
+    products: []
+
+  - ticker: CELH
+    name: "Celsius Holdings"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: beverages
+    channel: WHOLESALE_ONLY
+    brands: ["Celsius", "Alani Nu"]
+    search_terms: ["Celsius energy drink", "Alani Nu"]
+    products: []
+
+  - ticker: ONON
+    name: "On Holding"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: footwear
+    channel: WHOLESALE_ONLY
+    brands: ["On Running", "On Cloud", "Cloudmonster"]
+    search_terms: ["On Running shoes", "On Cloud shoes"]
+    products: []
+
+  - ticker: CAVA
+    name: "CAVA Group"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["CAVA"]
+    search_terms: ["CAVA restaurant"]
+    products: []
+
+  - ticker: SG
+    name: "Sweetgreen"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Sweetgreen"]
+    products: []
+
+  - ticker: BROS
+    name: "Dutch Bros"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Dutch Bros"]
+    products: []
+
+  - ticker: WING
+    name: "Wingstop"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Wingstop"]
+    products: []
+
+  - ticker: SHAK
+    name: "Shake Shack"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Shake Shack"]
+    products: []
+
+  - ticker: BOOT
+    name: "Boot Barn"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Boot Barn"]
+    products: []
+
+  - ticker: FIVE
+    name: "Five Below"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Five Below"]
+    products: []
+
+  - ticker: ULTA
+    name: "Ulta Beauty"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: beauty
+    channel: WHOLESALE_ONLY
+    brands: ["Ulta Beauty", "Ulta"]
+    search_terms: ["Ulta Beauty"]
+    products: []
+
+  - ticker: GRMN
+    name: "Garmin"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: electronics
+    channel: WHOLESALE_ONLY
+    brands: ["Garmin"]
+    search_terms: ["Garmin watch"]
+    products: []
+
+  - ticker: LOGI
+    name: "Logitech"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: electronics
+    channel: WHOLESALE_ONLY
+    brands: ["Logitech", "Logitech G"]
+    products: []
+
+  - ticker: PLNT
+    name: "Planet Fitness"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: fitness
+    channel: WHOLESALE_ONLY
+    brands: ["Planet Fitness"]
+    products: []
+
+  - ticker: SFM
+    name: "Sprouts Farmers Market"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: grocery
+    channel: WHOLESALE_ONLY
+    brands: ["Sprouts", "Sprouts Farmers Market"]
+    search_terms: ["Sprouts Farmers Market"]
+    products: []
+
+  - ticker: CHWY
+    name: "Chewy"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: pet
+    channel: WHOLESALE_ONLY
+    brands: ["Chewy"]
+    search_terms: ["Chewy pet"]
+    products: []
+
+  - ticker: WSM
+    name: "Williams-Sonoma"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["Williams Sonoma", "Pottery Barn", "West Elm"]
+    products: []
+
+  - ticker: RH
+    name: "RH"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["RH", "Restoration Hardware"]
+    search_terms: ["Restoration Hardware"]
+    products: []
+
+  - ticker: ETSY
+    name: "Etsy"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Etsy", "Depop"]
+    products: []
+
+  - ticker: HIMS
+    name: "Hims & Hers Health"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: beauty
+    channel: WHOLESALE_ONLY
+    brands: ["Hims & Hers", "Hims", "Hers"]
+    search_terms: ["Hims & Hers"]
+    products: []
+
+  - ticker: UAA
+    name: "Under Armour"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Under Armour"]
+    products: []
+
+  - ticker: PVH
+    name: "PVH"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Calvin Klein", "Tommy Hilfiger"]
+    products: []
+
+  - ticker: URBN
+    name: "Urban Outfitters"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Urban Outfitters", "Anthropologie", "Free People", "FP Movement"]
+    products: []
+
+  - ticker: AEO
+    name: "American Eagle Outfitters"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["American Eagle", "Aerie", "OFFLINE by Aerie"]
+    products: []
+
+  - ticker: BKE
+    name: "The Buckle"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Buckle"]
+    search_terms: ["Buckle jeans"]
+    products: []
+
+  - ticker: VSXY
+    name: "Victoria's Secret & Co."
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Victoria's Secret", "Victoria's Secret PINK"]
+    products: []
+
+  - ticker: REF
+    name: "Reformation"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Reformation"]
+    search_terms: ["Reformation dress"]
+    products: []
+
+  - ticker: CAL
+    name: "Caleres"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: footwear
+    channel: WHOLESALE_ONLY
+    brands: ["Famous Footwear", "Sam Edelman", "Naturalizer"]
+    products: []
+
+  - ticker: GCO
+    name: "Genesco"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: footwear
+    channel: WHOLESALE_ONLY
+    brands: ["Journeys", "Johnston & Murphy", "Schuh"]
+    products: []
+
+  - ticker: ZUMZ
+    name: "Zumiez"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Zumiez"]
+    products: []
+
+  - ticker: SFIX
+    name: "Stitch Fix"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Stitch Fix"]
+    products: []
+
+  - ticker: DBI
+    name: "Designer Brands"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: footwear
+    channel: WHOLESALE_ONLY
+    brands: ["DSW", "Topo Athletic", "Keds"]
+    products: []
+
+  - ticker: LEVI
+    name: "Levi Strauss & Co."
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Levi's", "Beyond Yoga"]
+    search_terms: ["Levi's jeans", "Beyond Yoga"]
+    products: []
+
+  - ticker: VFC
+    name: "V.F. Corporation"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Vans", "The North Face"]
+    products: []
+
+  - ticker: GAP
+    name: "The Gap"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Gap", "Old Navy", "Banana Republic", "Athleta"]
+    search_terms: ["Old Navy", "Athleta", "Banana Republic"]
+    products: []
+
+  - ticker: COTY
+    name: "Coty"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: beauty
+    channel: WHOLESALE_ONLY
+    brands: ["CoverGirl", "Rimmel", "Sally Hansen"]
+    products: []
+
+  - ticker: SBH
+    name: "Sally Beauty Holdings"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: beauty
+    channel: WHOLESALE_ONLY
+    brands: ["Sally Beauty"]
+    products: []
+
+  - ticker: BBWI
+    name: "Bath & Body Works"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: beauty
+    channel: WHOLESALE_ONLY
+    brands: ["Bath & Body Works"]
+    products: []
+
+  - ticker: PTLO
+    name: "Portillo's"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Portillo's"]
+    products: []
+
+  - ticker: KRUS
+    name: "Kura Sushi USA"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Kura Sushi"]
+    products: []
+
+  - ticker: FWRG
+    name: "First Watch Restaurant Group"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["First Watch"]
+    search_terms: ["First Watch restaurant"]
+    products: []
+
+  - ticker: PZZA
+    name: "Papa John's"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Papa John's"]
+    products: []
+
+  - ticker: WEN
+    name: "The Wendy's Company"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Wendy's"]
+    products: []
+
+  - ticker: CBRL
+    name: "Cracker Barrel"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Cracker Barrel"]
+    products: []
+
+  - ticker: DPZ
+    name: "Domino's Pizza"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Domino's"]
+    search_terms: ["Domino's pizza"]
+    products: []
+
+  - ticker: JACK
+    name: "Jack in the Box"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Jack in the Box"]
+    products: []
+
+  - ticker: LOCO
+    name: "El Pollo Loco"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["El Pollo Loco"]
+    products: []
+
+  - ticker: CAKE
+    name: "The Cheesecake Factory"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Cheesecake Factory", "North Italia"]
+    products: []
+
+  - ticker: BJRI
+    name: "BJ's Restaurants"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["BJ's Restaurant"]
+    products: []
+
+  - ticker: TXRH
+    name: "Texas Roadhouse"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Texas Roadhouse", "Bubba's 33"]
+    products: []
+
+  - ticker: TR
+    name: "Tootsie Roll Industries"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: snacks
+    channel: WHOLESALE_ONLY
+    brands: ["Tootsie Roll", "Tootsie Pop", "Dubble Bubble"]
+    products: []
+
+  - ticker: PRMB
+    name: "Primo Brands"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: beverages
+    channel: WHOLESALE_ONLY
+    brands: ["Poland Spring", "Primo Water", "Saratoga Water"]
+    products: []
+
+  - ticker: OFRM
+    name: "Once Upon A Farm"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: snacks
+    channel: WHOLESALE_ONLY
+    brands: ["Once Upon a Farm"]
+    products: []
+
+  - ticker: WOOF
+    name: "Petco Health and Wellness"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: pet
+    channel: WHOLESALE_ONLY
+    brands: ["Petco"]
+    products: []
+
+  - ticker: XPOF
+    name: "Xponential Fitness"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: fitness
+    channel: WHOLESALE_ONLY
+    brands: ["Club Pilates", "StretchLab", "YogaSix"]
+    products: []
+
+  - ticker: LTH
+    name: "Life Time Group"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: fitness
+    channel: WHOLESALE_ONLY
+    brands: ["Life Time"]
+    search_terms: ["Life Time fitness"]
+    products: []
+
+  - ticker: CALY
+    name: "Callaway Golf Company"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: fitness
+    channel: WHOLESALE_ONLY
+    brands: ["Callaway", "Odyssey putter", "TravisMathew"]
+    search_terms: ["Callaway golf"]
+    products: []
+
+  - ticker: SGI
+    name: "Somnigroup International"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["Tempur-Pedic", "Sealy", "Stearns & Foster", "Mattress Firm"]
+    products: []
+
+  - ticker: HVT
+    name: "Haverty Furniture"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["Havertys"]
+    products: []
+
+  - ticker: BOBS
+    name: "Bob's Discount Furniture"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["Bob's Discount Furniture"]
+    products: []
+
+  - ticker: FND
+    name: "Floor & Decor"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["Floor & Decor"]
+    products: []
+
+  - ticker: W
+    name: "Wayfair"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["Wayfair", "AllModern", "Joss & Main", "Birch Lane", "Perigold"]
+    products: []
+
+  - ticker: OLLI
+    name: "Ollie's Bargain Outlet"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Ollie's", "Ollie's Bargain Outlet"]
+    search_terms: ["Ollie's Bargain Outlet"]
+    products: []
+
+  - ticker: SIG
+    name: "Signet Jewelers"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Kay Jewelers", "Zales", "Jared", "Blue Nile"]
+    products: []
+
+  - ticker: EYE
+    name: "National Vision"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["America's Best", "Eyeglass World"]
+    products: []
+
+  - ticker: SVV
+    name: "Savers Value Village"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Savers", "Value Village"]
+    search_terms: ["Value Village"]
+    products: []
+
+  - ticker: REAL
+    name: "The RealReal"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["The RealReal"]
+    products: []
+
+  - ticker: ASO
+    name: "Academy Sports and Outdoors"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Academy Sports"]
+    products: []
+
+  - ticker: GO
+    name: "Grocery Outlet"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: grocery
+    channel: WHOLESALE_ONLY
+    brands: ["Grocery Outlet"]
+    products: []
+
+  - ticker: NGVC
+    name: "Natural Grocers"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: grocery
+    channel: WHOLESALE_ONLY
+    brands: ["Natural Grocers"]
+    products: []
+
+  - ticker: BRCB
+    name: "Black Rock Coffee Bar"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Black Rock Coffee Bar"]
+    products: []
+
+  - ticker: JMKE
+    name: "Jersey Mike's Subs"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Jersey Mike's"]
+    products: []
+
+  - ticker: DKS
+    name: "DICK'S Sporting Goods"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Dick's Sporting Goods", "Foot Locker", "Golf Galaxy"]
+    products: []
+
+  - ticker: BURL
+    name: "Burlington Stores"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Burlington", "Burlington Coat Factory"]
+    search_terms: ["Burlington Coat Factory"]
+    products: []
+
+  - ticker: HAS
+    name: "Hasbro"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: toys
+    channel: WHOLESALE_ONLY
+    brands: ["Hasbro", "Nerf", "Play-Doh", "Monopoly", "Magic: The Gathering"]
+    products: []
+
+  - ticker: HOG
+    name: "Harley-Davidson"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: recreation
+    channel: WHOLESALE_ONLY
+    brands: ["Harley-Davidson"]
+    products: []
+
+  - ticker: PII
+    name: "Polaris"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: recreation
+    channel: WHOLESALE_ONLY
+    brands: ["Polaris RZR", "Polaris Slingshot"]
+    search_terms: ["Polaris RZR"]
+    products: []
+
+  - ticker: BC
+    name: "Brunswick"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: recreation
+    channel: WHOLESALE_ONLY
+    brands: ["Mercury Marine", "Sea Ray", "Boston Whaler", "Bayliner"]
+    products: []
+
+  - ticker: THO
+    name: "THOR Industries"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: recreation
+    channel: WHOLESALE_ONLY
+    brands: ["Airstream", "Jayco", "Thor Motor Coach"]
+    products: []
+
+  - ticker: WGO
+    name: "Winnebago Industries"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: recreation
+    channel: WHOLESALE_ONLY
+    brands: ["Winnebago", "Grand Design RV", "Chris-Craft", "Barletta"]
+    products: []
+
+  - ticker: MBUU
+    name: "Malibu Boats"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: recreation
+    channel: WHOLESALE_ONLY
+    brands: ["Malibu Boats", "Axis Wake", "Cobalt Boats"]
+    products: []
+
+  - ticker: MCFT
+    name: "MasterCraft Boat Holdings"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: recreation
+    channel: WHOLESALE_ONLY
+    brands: ["MasterCraft"]
+    products: []
+
+  - ticker: CWH
+    name: "Camping World"
+    relationship: owner
+    currency: USD
+    geo: US
+    category: recreation
+    channel: WHOLESALE_ONLY
+    brands: ["Camping World", "Good Sam"]
+    products: []
+
+  # ---- Added 2026-12-07: liquid London consumer & retail names. Each was checked on 2026-12-07:
+  # live yfinance quote in pence with a daily bar in the last week and ~£0.5M+/day traded (20-day
+  # average). trailing_revenue = Yahoo totalRevenue (trailing twelve months, reported in GBP),
+  # as_of = Yahoo's most recent quarter end; used as CONFIG_ESTIMATE (no SEC data).
+  - ticker: GRG.L
+    name: "Greggs"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Greggs"]
+    search_terms: ["Greggs"]
+    trailing_revenue: 2225000000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-06-27"
+    products: []
+
+  - ticker: DNLM.L
+    name: "Dunelm Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["Dunelm"]
+    trailing_revenue: 1825500000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-06-27"
+    products: []
+
+  - ticker: JD.L
+    name: "JD Sports Fashion"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["JD Sports"]
+    trailing_revenue: 12621000000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-08-01"
+    products: []
+
+  - ticker: FRAS.L
+    name: "Frasers Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Sports Direct", "House of Fraser", "Flannels"]
+    search_terms: ["Sports Direct"]
+    trailing_revenue: 5325900000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-04-26"
+    products: []
+
+  - ticker: NXT.L
+    name: "NEXT"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: apparel
+    channel: WHOLESALE_ONLY
+    brands: ["Next", "Lipsy", "FatFace"]
+    search_terms: ["Next clothing", "Lipsy"]
+    trailing_revenue: 7203900000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-08-01"
+    products: []
+
+  - ticker: CURY.L
+    name: "Currys"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: electronics
+    channel: WHOLESALE_ONLY
+    brands: ["Currys"]
+    trailing_revenue: 9254000000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-05-02"
+    products: []
+
+  - ticker: DOM.L
+    name: "Domino's Pizza Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Domino's Pizza UK"]
+    search_terms: ["Domino's UK"]
+    trailing_revenue: 707500000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-06-28"
+    products: []
+
+  - ticker: MAB.L
+    name: "Mitchells & Butlers"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Toby Carvery", "Harvester", "All Bar One", "Miller & Carter"]
+    trailing_revenue: 2746000000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-09-26"
+    products: []
+
+  - ticker: GNC.L
+    name: "Greencore Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: snacks
+    channel: WHOLESALE_ONLY
+    brands: ["Greencore"]
+    trailing_revenue: 3378000000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-09-25"
+    products: []
+
+  - ticker: PETS.L
+    name: "Pets at Home Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: pet
+    channel: WHOLESALE_ONLY
+    brands: ["Pets at Home"]
+    trailing_revenue: 1500400000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-10-08"
+    products: []
+
+  - ticker: HFD.L
+    name: "Halfords Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Halfords"]
+    trailing_revenue: 1861700000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-10-02"
+    products: []
+
+  - ticker: WOSG.L
+    name: "Watches of Switzerland Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["Watches of Switzerland", "Mappin & Webb", "Goldsmiths"]
+    trailing_revenue: 1827900000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-05-03"
+    products: []
+
+  - ticker: BME.L
+    name: "B&M European Value Retail"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["B&M", "B&M Bargains"]
+    search_terms: ["B&M Bargains"]
+    trailing_revenue: 5874000000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-09-26"
+    products: []
+
+  - ticker: AO.L
+    name: "AO World"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: electronics
+    channel: WHOLESALE_ONLY
+    brands: ["AO.com"]
+    trailing_revenue: 1298500000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-09-30"
+    products: []
+
+  - ticker: SMWH.L
+    name: "WH Smith"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: retail
+    channel: WHOLESALE_ONLY
+    brands: ["WHSmith"]
+    trailing_revenue: 1625000000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-08-31"
+    products: []
+
+  - ticker: JDW.L
+    name: "J D Wetherspoon"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: restaurants
+    channel: WHOLESALE_ONLY
+    brands: ["Wetherspoons", "Wetherspoon"]
+    search_terms: ["Wetherspoons"]
+    trailing_revenue: 2238000000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-07-26"
+    products: []
+
+  - ticker: WIX.L
+    name: "Wickes Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: home
+    channel: WHOLESALE_ONLY
+    brands: ["Wickes"]
+    trailing_revenue: 1653600000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-06-27"
+    products: []
+
+  - ticker: TBTG.L
+    name: "The Beauty Tech Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: beauty
+    channel: WHOLESALE_ONLY
+    brands: ["CurrentBody", "ZIIP", "Tria Beauty"]
+    search_terms: ["CurrentBody LED mask"]
+    trailing_revenue: 165400000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-06-30"
+    products: []
+
+  - ticker: APN.L
+    name: "Applied Nutrition"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: beverages
+    channel: WHOLESALE_ONLY
+    brands: ["Applied Nutrition", "ABE pre-workout"]
+    search_terms: ["Applied Nutrition"]
+    trailing_revenue: 161600000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-07-31"
+    products: []
+
+  - ticker: EVPL.L
+    name: "everplay group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: toys
+    channel: WHOLESALE_ONLY
+    brands: ["Team17"]
+    trailing_revenue: 160600000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-06-30"
+    products: []
+
+  - ticker: FDEV.L
+    name: "Frontier Developments"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: toys
+    channel: WHOLESALE_ONLY
+    brands: ["Frontier Developments", "Planet Coaster", "Jurassic World Evolution"]
+    trailing_revenue: 104800000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-05-31"
+    products: []
+
+  - ticker: BOWL.L
+    name: "Hollywood Bowl Group"
+    relationship: owner
+    currency: GBp
+    geo: GB
+    category: fitness
+    channel: WHOLESALE_ONLY
+    brands: ["Hollywood Bowl"]
+    trailing_revenue: 261600000
+    trailing_revenue_currency: GBP
+    trailing_revenue_as_of: "2026-09-30"
     products: []

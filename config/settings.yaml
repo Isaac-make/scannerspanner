@@ -142,7 +142,7 @@ runtime:
   max_minutes: 20                # hard budget: nothing new starts after this; Action timeout is 30
 
 commerce:                        # commerce-first ladder (python -m scanner scan), 11:00 + 18:00 UTC, before markers
-  budget_minutes: 12             # no new ticker starts after this (100+ tickers, every one evaluated every run)
+  budget_minutes: 16             # no new ticker starts after this (200+ tickers, every one evaluated every run)
   workers: 4                     # tickers evaluated in parallel (network-bound free sources)
   watch_ttl_days: 14             # WATCH entries in data/state.json older than this are pruned (and may re-alert)
   shopify:                       # Layer A, channel SHOPIFY
