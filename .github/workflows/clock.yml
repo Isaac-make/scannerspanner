@@ -1,0 +1,127 @@
+name: Clock
+
+# Master router. GitHub's own `schedule:` triggers run late or not at all at busy times (Monday
+# 2026-12-07: the 06:00, 07:05, 11:00 and 11:30 UTC runs never started), so an outside pinger
+# dispatches this workflow every 15 minutes and it starts whichever scanners are due in the
+# current 15-minute UTC slot (a ping at 06:00-06:14 is the 06:00 slot).
+#
+# No workflow is started twice for one slot: before dispatching, it asks the Actions API whether
+# that workflow already has a workflow_dispatch run created since the slot began, and skips it if
+# so (a second ping in the same slot, or a manual run). Runs of this workflow queue one at a time.
+#
+# Stdlib Python on the runner's own python3 plus the preinstalled gh CLI: no checkout, no pip.
+# Inputs: `at` routes another UTC time instead of now (catch up a missed slot, e.g.
+# 2026-12-07T06:00); `dry_run` only prints what is due and dispatches nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      at:
+        description: Route this UTC time instead of now (YYYY-MM-DDTHH:MM), e.g. to catch up a missed slot
+        type: string
+        default: ""
+      dry_run:
+        description: Only print what is due in the slot; dispatch nothing
+        type: boolean
+        default: false
+
+permissions:
+  actions: write   # dispatch the scanner workflows and read their runs; nothing else
+
+concurrency:
+  group: clock
+  cancel-in-progress: false
+
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch the scanners due in this 15-minute slot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AT: ${{ inputs.at }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, subprocess, sys
+          from datetime import datetime, timezone
+
+          WEEKDAYS, DAILY = tuple(range(5)), tuple(range(7))  # Monday = 0
+          FAST, RNS, SCAN = "fast-catalyst-watch.yml", "uk-rns-watch.yml", "daily-scan.yml"
+          LIVE = {"dry_run": "false"}
+          EARNINGS = {"mode": "watch-earnings", "max_iterations": "0", **LIVE}   # 0 = stay warm
+          INSIDERS = {"mode": "watch-insiders", "max_iterations": "0", **LIVE}
+
+          # (slot start HH:MM UTC, days, workflow, dispatch inputs)
+          ROUTES = [
+              ("06:00", WEEKDAYS, FAST, {"mode": "prepare-reporters", **LIVE}),
+              ("07:00", WEEKDAYS, RNS, LIVE),                                  # the 07:05 pre-open check
+              ("11:00", DAILY, SCAN, LIVE),
+              ("11:30", WEEKDAYS, FAST, {**EARNINGS, "duration_minutes": "120"}),
+              ("12:30", WEEKDAYS, RNS, LIVE),
+              ("14:00", WEEKDAYS, FAST, {**INSIDERS, "duration_minutes": "255"}),
+              ("18:00", DAILY, SCAN, LIVE),
+              ("18:15", WEEKDAYS, FAST, {**INSIDERS, "duration_minutes": "255"}),
+              ("19:45", WEEKDAYS, "options-watch.yml", LIVE),
+              ("21:00", WEEKDAYS, FAST, {**EARNINGS, "duration_minutes": "75"}),
+              ("21:30", WEEKDAYS, "catalyst-scan.yml", LIVE),
+              ("22:45", WEEKDAYS, "scorecard.yml", LIVE),
+          ]
+
+
+          def slot(now):
+              now = now.astimezone(timezone.utc)
+              return now.replace(minute=now.minute // 15 * 15, second=0, microsecond=0)
+
+
+          def due(now):
+              """The slot `now` falls in, and the (workflow, inputs) due in it."""
+              s = slot(now)
+              hm = s.strftime("%H:%M")
+              return s, [(wf, dict(inputs)) for at, days, wf, inputs in ROUTES if at == hm and s.weekday() in days]
+
+
+          def gh(*args):
+              r = subprocess.run(["gh", *args], capture_output=True, text=True)
+              return r.returncode, r.stdout.strip(), r.stderr.strip()
+
+
+          def already_dispatched(repo, wf, since):
+              """True if `wf` has a workflow_dispatch run created at or after the slot start."""
+              code, out, err = gh("api", "-X", "GET", f"repos/{repo}/actions/workflows/{wf}/runs",
+                                  "-f", "event=workflow_dispatch", "-f", f"created=>={since.strftime('%Y-%m-%dT%H:%M:%SZ')}",
+                                  "--jq", ".total_count")
+              if code != 0:
+                  raise RuntimeError(f"cannot list {wf} runs: {err}")
+              return int(out or 0) > 0
+
+
+          def main():
+              repo = os.environ["GITHUB_REPOSITORY"]
+              at, dry = os.environ.get("AT", "").strip(), os.environ.get("DRY") == "true"
+              now = datetime.fromisoformat(at).replace(tzinfo=timezone.utc) if at else datetime.now(timezone.utc)
+              s, todo = due(now)
+              print(f"slot {s:%a %Y-%m-%d %H:%M} UTC: {len(todo)} due" + (" (dry run)" if dry else ""))
+              failed = 0
+              for wf, inputs in todo:
+                  args = [x for k, v in inputs.items() for x in ("-f", f"{k}={v}")]
+                  try:
+                      if already_dispatched(repo, wf, s):
+                          print(f"  skip {wf} {json.dumps(inputs)}: already dispatched in this slot")
+                          continue
+                  except RuntimeError as exc:
+                      print(f"  FAIL {wf}: {exc}")
+                      failed += 1
+                      continue
+                  if dry:
+                      print(f"  would dispatch {wf} {json.dumps(inputs)}")
+                      continue
+                  code, out, err = gh("workflow", "run", wf, "-R", repo, "--ref", "main", *args)
+                  print(f"  {'dispatched' if code == 0 else 'FAIL'} {wf} {json.dumps(inputs)} {out or err}")
+                  failed += code != 0
+              return 1 if failed else 0
+
+
+          if __name__ == "__main__":
+              sys.exit(main())
+          EOF

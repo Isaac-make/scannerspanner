@@ -400,3 +400,136 @@ def test_workflow_runs_twice_daily():
     wf = yaml.safe_load((ROOT / ".github/workflows/daily-scan.yml").read_text(encoding="utf-8"))
     on = wf.get("on") or wf.get(True)
     assert [s["cron"] for s in on["schedule"]] == ["0 11 * * *", "0 18 * * *"]
+
+
+# ---------------------------------------------------------------- clock.yml master router
+
+CLOCK = ROOT / ".github" / "workflows" / "clock.yml"
+WF_DIR = ROOT / ".github" / "workflows"
+
+
+def _clock_wf() -> dict:
+    return yaml.safe_load(CLOCK.read_text(encoding="utf-8"))
+
+
+def _clock_script() -> str:
+    step = _clock_wf()["jobs"]["route"]["steps"][0]
+    lines = step["run"].splitlines()
+    assert lines[0] == "python3 - <<'EOF'" and lines[-1] == "EOF"
+    return "\n".join(lines[1:-1])
+
+
+def _clock() -> dict:
+    ns = {"__name__": "clock_under_test"}  # the script's main() only runs as __main__
+    exec(compile(_clock_script(), str(CLOCK), "exec"), ns)
+    return ns
+
+
+# The spec, written out independently of the script: (slot, days, workflow, inputs)
+WD, ALL = set(range(5)), set(range(7))
+LIVE = {"dry_run": "false"}
+CLOCK_SPEC = [
+    ("06:00", WD, "fast-catalyst-watch.yml", {"mode": "prepare-reporters", **LIVE}),
+    ("07:00", WD, "uk-rns-watch.yml", LIVE),
+    ("12:30", WD, "uk-rns-watch.yml", LIVE),
+    ("11:00", ALL, "daily-scan.yml", LIVE),
+    ("18:00", ALL, "daily-scan.yml", LIVE),
+    ("11:30", WD, "fast-catalyst-watch.yml", {"mode": "watch-earnings", "duration_minutes": "120", "max_iterations": "0", **LIVE}),
+    ("21:00", WD, "fast-catalyst-watch.yml", {"mode": "watch-earnings", "duration_minutes": "75", "max_iterations": "0", **LIVE}),
+    ("14:00", WD, "fast-catalyst-watch.yml", {"mode": "watch-insiders", "duration_minutes": "255", "max_iterations": "0", **LIVE}),
+    ("18:15", WD, "fast-catalyst-watch.yml", {"mode": "watch-insiders", "duration_minutes": "255", "max_iterations": "0", **LIVE}),
+    ("19:45", WD, "options-watch.yml", LIVE),
+    ("21:30", WD, "catalyst-scan.yml", LIVE),
+    ("22:45", WD, "scorecard.yml", LIVE),
+]
+
+
+def test_clock_is_dispatch_only_with_actions_write_and_one_lane():
+    wf = _clock_wf()
+    on = wf.get("on", wf.get(True))  # PyYAML reads a bare `on:` key as True
+    assert list(on) == ["workflow_dispatch"]
+    assert wf["permissions"] == {"actions": "write"}
+    assert wf["concurrency"] == {"group": "clock", "cancel-in-progress": False}
+    step = wf["jobs"]["route"]["steps"]
+    assert len(step) == 1 and "uses" not in step[0]  # no checkout, no setup-python, no pip
+    assert step[0]["env"]["GH_TOKEN"] == "${{ secrets.GITHUB_TOKEN }}"
+
+
+def test_clock_routes_every_slot_of_the_week_exactly_as_specified():
+    from datetime import datetime, timedelta, timezone
+    due = _clock()["due"]
+    monday = datetime(2026, 12, 7, tzinfo=timezone.utc)
+    routed = 0
+    for i in range(7 * 96):  # every 15-minute slot of a week
+        start = monday + timedelta(minutes=15 * i)
+        want = sorted((wf, sorted(inp.items())) for at, days, wf, inp in CLOCK_SPEC
+                      if at == start.strftime("%H:%M") and start.weekday() in days)
+        for offset in (0, 7, 14 * 60 + 59):  # anywhere inside the slot maps to the same slot
+            s, got = due(start + timedelta(seconds=offset))
+            assert s == start
+            assert sorted((wf, sorted(inp.items())) for wf, inp in got) == want, start
+        assert len({wf for wf, _ in want}) == len(want), start  # one dispatch per workflow per slot
+        routed += len(want)
+    assert routed == 10 * 5 + 2 * 7  # ten weekday routes, two daily ones
+
+
+def test_clock_inputs_are_ones_each_target_workflow_accepts():
+    _, routes = None, _clock()["ROUTES"]
+    for at, days, wf, inputs in routes:
+        target = yaml.safe_load((WF_DIR / wf).read_text(encoding="utf-8"))
+        declared = (target.get("on", target.get(True)) or {})["workflow_dispatch"]["inputs"]
+        for k, v in inputs.items():
+            assert k in declared, (wf, k)
+            spec = declared[k]
+            if spec.get("type") == "choice":
+                assert v in spec["options"], (wf, k, v)
+            if spec.get("type") == "boolean":
+                assert v in ("true", "false"), (wf, k, v)
+        assert inputs["dry_run"] == "false", wf  # every routed run is live
+
+
+def _run_clock(monkeypatch, at, dispatched_already=(), dry=False, fail=()):
+    ns = _clock()
+    calls = []
+
+    def fake_gh(*args):
+        calls.append(args)
+        if args[0] == "api":
+            wf = args[3].split("/")[-2]
+            assert "event=workflow_dispatch" in args and any(a.startswith("created=>=") for a in args)
+            return 0, "1" if wf in dispatched_already else "0", ""
+        return (1, "", "boom") if args[2] in fail else (0, "", "")
+
+    ns["gh"] = fake_gh
+    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repo")
+    monkeypatch.setenv("AT", at)
+    monkeypatch.setenv("DRY", "true" if dry else "false")
+    code = ns["main"]()
+    return code, [c for c in calls if c[0] == "workflow"], [c for c in calls if c[0] == "api"]
+
+
+def test_clock_dispatches_what_is_due_and_skips_a_slot_already_dispatched(monkeypatch, capsys):
+    code, runs, checks = _run_clock(monkeypatch, "2026-12-07T18:09")  # Monday 18:00 slot
+    assert code == 0 and runs == [("workflow", "run", "daily-scan.yml", "-R", "owner/repo", "--ref", "main",
+                                   "-f", "dry_run=false")]
+    assert "created=>=2026-12-07T18:00:00Z" in checks[0]
+    code, runs, _ = _run_clock(monkeypatch, "2026-12-07T18:14", dispatched_already={"daily-scan.yml"})
+    assert code == 0 and runs == []  # a second ping in the same slot starts nothing
+    assert "already dispatched in this slot" in capsys.readouterr().out
+
+
+def test_clock_passes_watch_windows_and_does_nothing_off_slot_or_dry(monkeypatch):
+    _, runs, _ = _run_clock(monkeypatch, "2026-12-08T14:00")  # Tuesday insider loop, part 1
+    assert runs == [("workflow", "run", "fast-catalyst-watch.yml", "-R", "owner/repo", "--ref", "main",
+                     "-f", "mode=watch-insiders", "-f", "max_iterations=0", "-f", "dry_run=false",
+                     "-f", "duration_minutes=255")]
+    assert _run_clock(monkeypatch, "2026-12-08T14:15")[1] == []        # nothing due at 14:15
+    assert _run_clock(monkeypatch, "2026-12-12T21:30")[1] == []        # Saturday: weekday-only route
+    assert _run_clock(monkeypatch, "2026-12-12T11:00")[1] != []        # but the daily scan runs
+    code, runs, checks = _run_clock(monkeypatch, "2026-12-07T06:00", dry=True)
+    assert code == 0 and runs == [] and len(checks) == 1
+
+
+def test_clock_exits_nonzero_when_a_dispatch_fails(monkeypatch):
+    code, runs, _ = _run_clock(monkeypatch, "2026-12-07T22:45", fail={"scorecard.yml"})
+    assert code == 1 and len(runs) == 1
