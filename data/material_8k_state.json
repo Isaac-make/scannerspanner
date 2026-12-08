@@ -5,9 +5,9 @@
  "form4_seen": {},
  "last_run": {
   "data_missing": 48,
-  "hits": 0,
+  "hits": 1,
   "new_signals": [],
-  "run_utc": "2026-12-07T21:31+00:00",
+  "run_utc": "2026-12-08T21:31+00:00",
   "tickers": 260
  },
  "seen": {}
