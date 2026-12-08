@@ -1,19 +1,29 @@
 {
  "alerted": {
+  "OPTIONS_SWEEP:GME": "2026-12-08",
+  "OPTIONS_SWEEP:SIG": "2026-12-08",
+  "OPTIONS_SWEEP:TPR": "2026-12-08",
   "OPTIONS_SWEEP:TXRH": "2026-12-07"
  },
  "last_run": {
   "data_missing": 16,
   "dry_run": false,
-  "duplicates_suppressed": [],
-  "hits": [
+  "duplicates_suppressed": [
    "OPTIONS_SWEEP:TXRH"
+  ],
+  "hits": [
+   "OPTIONS_SWEEP:TXRH",
+   "OPTIONS_SWEEP:SIG",
+   "OPTIONS_SWEEP:TPR",
+   "OPTIONS_SWEEP:GME"
   ],
   "new": [
-   "OPTIONS_SWEEP:TXRH"
+   "OPTIONS_SWEEP:SIG",
+   "OPTIONS_SWEEP:TPR",
+   "OPTIONS_SWEEP:GME"
   ],
-  "pushes_sent": 1,
-  "run_utc": "2026-12-07T19:46+00:00",
+  "pushes_sent": 0,
+  "run_utc": "2026-12-08T19:46+00:00",
   "tickers": 212
  }
 }
