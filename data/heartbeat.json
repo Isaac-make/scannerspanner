@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-08T00:17+00:00",
+   "run_utc": "2026-12-08T02:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -196,36 +196,41 @@
    "warn": 0
   },
   "WIDENET": {
-   "data_missing": 17,
+   "data_missing": 25,
    "error": 0,
-   "hits": 2,
+   "hits": 6,
    "near_misses": [
     {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (Rhinebeck Bancorp, Inc.): 'Expand footprint' only (needs a 1.01 commercial agreement or raised guidance)",
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (OppFi Inc.): 'partners with' only (needs a 1.01 commercial agreement or raised guidance)",
      "score": 0.47,
-     "ticker": "RBKB"
+     "ticker": "OPFI"
     },
     {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (DANA Inc): 'Distribution Agreement' only (needs a 1.01 commercial agreement or raised guidance)",
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Empery Digital Inc.): 'partnering with' only (needs a 1.01 commercial agreement or raised guidance)",
      "score": 0.47,
-     "ticker": "DAN"
+     "ticker": "EMPD"
     },
     {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (Neutron Holdings, Inc.): 'partners with' only (needs a 1.01 commercial agreement or raised guidance)",
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Rigetti Computing, Inc.): 'partnering with' only (needs a 1.01 commercial agreement or raised guidance)",
      "score": 0.47,
-     "ticker": "LIME"
+     "ticker": "RGTI"
     },
     {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (Allegiant Travel CO): 'expanded distribution' only (needs a 1.01 commercial agreement or raised guidance)",
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Boundless Bio, Inc.): 'license agreement' only (needs a 1.01 commercial agreement or raised guidance)",
      "score": 0.47,
-     "ticker": "ALGT"
+     "ticker": "BOLD"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 1.01/7.01 (BKV Corp): 'expand our Texas footprint' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "BKV"
     }
    ],
-   "note": "62s; social 16, catalyst 10, filing 77, rvol 0, ownership 10",
-   "run_utc": "2026-12-08T00:15+00:00",
-   "tickers": 104,
-   "warn": 6
+   "note": "44s; social 24, catalyst 10, filing 31, rvol 0, ownership 6",
+   "run_utc": "2026-12-08T02:15+00:00",
+   "tickers": 63,
+   "warn": 3
   }
  },
- "updated": "2026-12-08T00:17+00:00"
+ "updated": "2026-12-08T02:16+00:00"
 }
