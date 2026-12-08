@@ -4,7 +4,7 @@ As of 2026-12-07 · test window 2026-12-07 → 2027-01-06 (day 0 of 30)
 
 ## Scoreboard Verdict
 
-Virtual £1,000 per alert, bought at the entry-session close; returns net of a round-trip friction buffer of 0.30% (US) / 0.80% (UK `.L`). Trade return = net +20d once in, else net +5d. Verdict: PROVEN EDGE = expectancy > +0.50% with >= 5 scored; NO EDGE = negative expectancy with >= 5 scored; otherwise TESTING.
+Virtual £1,000 per alert, bought at the entry-session close; returns net of a round-trip friction buffer of 0.15% (US) / 0.60% (UK `.L`). Trade return = net +20d once in, else net +5d. Verdict: PROVEN EDGE = expectancy > +0.50% with >= 5 scored; NO EDGE = negative expectancy with >= 5 scored; otherwise TESTING.
 
 | Engine | Alerts | Scored / Open | Hit +5d | Hit +20d | Avg win | Avg loss | Expectancy | £1,000/alert P&L | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|

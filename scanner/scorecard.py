@@ -37,7 +37,7 @@ every open alert across the engines, for the dashboard's Open Trades table (open
    "latest_date", "sessions", "ret_pct", "current_ret_pct", "current_value_gbp", "pnl_gbp",
    "entry_close_utc", "note"}], "totals": {"open", "pending", "stake_gbp", "value_gbp", "pnl_gbp"}}
   open     the entry close is in, the +5d close is not: latest_close = the latest completed close,
-           current_ret_pct = its return net of the friction buffer (0.30% US / 0.80% London),
+           current_ret_pct = its return net of the friction buffer (0.15% US / 0.60% London),
            current_value_gbp = £1,000 x (1 + current_ret_pct / 100)
   pending  alerted in the last 7 days, first closing session not printed yet: entry pending,
            0.00% and £1,000.00 until it is
@@ -57,7 +57,8 @@ worst ticker (longest horizon available).
 Scoreboard Verdict, per engine (COMMERCE, INSIDER, UK_RNS, OPTIONS_SWEEP, PEAD, MATERIAL_8K, WIDENET,
 CONFLUENCE): "is it right or wrong?" without a real trade. Every ledger row is one virtual trade of
 £1,000 bought at the entry-session close (price_0d). A round-trip friction / spread buffer is taken
-off every return: 0.30% for US stocks, 0.80% for London `.L` stocks.
+off every return: 0.15% for US stocks, 0.60% for London `.L` stocks (Trading 212 Invest charges no
+commission: the buffer is the round-trip bid-ask spread, plus 0.5% UK stamp duty on London buys).
   scored / open   scored = the +5d return is in; open = still waiting for it
   hit +5d / +20d  % of rows with that horizon whose net (after friction) return is > 0
   trade return    the net +20d return once in, else the net +5d return (one number per trade)
@@ -96,7 +97,7 @@ MARKS = "scorecard_marks.json"
 OPEN_TRADES = "open_trades.json"
 PENDING_DAYS = 7  # an alert still without its first close after this long is a data gap, not a trade
 CLOSE_UTC = {"US": dtime(21, 15), "UK": dtime(16, 45)}  # after the close in either DST state
-FRICTION_PCT = {"US": 0.30, "UK": 0.80}  # round-trip spread + costs taken off every virtual trade
+FRICTION_PCT = {"US": 0.15, "UK": 0.60}  # Trading 212 Invest: 0% commission; round-trip bid-ask spread (+ UK 0.5% stamp duty) only
 STAKE_GBP = 1000.0
 MIN_SCORED, EDGE_PCT = 5, 0.5
 PROVEN, TESTING, NO_EDGE = "PROVEN EDGE", "TESTING", "NO EDGE"

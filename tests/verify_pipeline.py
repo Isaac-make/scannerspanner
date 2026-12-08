@@ -854,18 +854,18 @@ def test_shared_run_cache_makes_one_request_per_key_across_threads():
 # ---------------------------------------------------------------- Task F: Scoreboard Verdict
 
 VERDICT_ROWS = [
-    {"ticker": "AAA", "ret_5d_pct": "0.10"},                          # US: net +5d -0.20 -> loss
-    {"ticker": "BBB", "ret_5d_pct": "0.35", "ret_20d_pct": "4.30"},   # US: +5d net +0.05; trade = net +20d +4.00
-    {"ticker": "CCC.L", "ret_5d_pct": "0.70", "ret_20d_pct": "-1.20"},  # UK: +5d net -0.10; trade -2.00
-    {"ticker": "DDD.L", "ret_5d_pct": "1.00"},                        # UK: net +0.20 -> win
+    {"ticker": "AAA", "ret_5d_pct": "-0.05"},                         # US: net +5d -0.20 -> loss
+    {"ticker": "BBB", "ret_5d_pct": "0.20", "ret_20d_pct": "4.15"},   # US: +5d net +0.05; trade = net +20d +4.00
+    {"ticker": "CCC.L", "ret_5d_pct": "0.50", "ret_20d_pct": "-1.40"},  # UK: +5d net -0.10; trade -2.00
+    {"ticker": "DDD.L", "ret_5d_pct": "0.80"},                        # UK: net +0.20 -> win
     {"ticker": "EEE", "ret_5d_pct": ""},                              # open: no +5d close yet
 ]
 
 
 def test_scoreboard_friction_adjusted_hit_rates_and_expectancy():
-    assert scorecard.friction("BBB") == 0.30 and scorecard.friction("CCC.L") == 0.80
-    assert scorecard.net_ret({"ticker": "X", "ret_5d_pct": "0.30"}, 5) == pytest.approx(0.0)   # a 0.30% US gain is flat
-    assert scorecard.net_ret({"ticker": "X.L", "ret_5d_pct": "0.79"}, 5) < 0                   # under 0.80% is a UK loss
+    assert scorecard.friction("BBB") == 0.15 and scorecard.friction("CCC.L") == 0.60   # Trading 212: 0% commission
+    assert scorecard.net_ret({"ticker": "X", "ret_5d_pct": "0.15"}, 5) == pytest.approx(0.0)   # a 0.15% US gain is flat
+    assert scorecard.net_ret({"ticker": "X.L", "ret_5d_pct": "0.59"}, 5) < 0                   # under 0.60% is a UK loss
     assert scorecard.trade_ret(VERDICT_ROWS[1]) == pytest.approx(4.0)                         # +20d wins over +5d
     assert scorecard.trade_ret(VERDICT_ROWS[4]) is None
     v = scorecard.verdict("COMMERCE", VERDICT_ROWS)
@@ -881,7 +881,7 @@ def test_scoreboard_1000_gbp_per_alert_virtual_pnl():
     v = scorecard.verdict("PEAD", VERDICT_ROWS)
     assert v["pnl_gbp"] == pytest.approx(20.0)                        # £1,000 x (-0.20 + 4.00 - 2.00 + 0.20)%
     one = scorecard.verdict("UK_RNS", [{"ticker": "ACME.L", "ret_5d_pct": "-4.20"}])
-    assert one["pnl_gbp"] == pytest.approx(-50.0)                     # £1,000 x (-4.20 - 0.80)% = -£50.00
+    assert one["pnl_gbp"] == pytest.approx(-48.0)                     # £1,000 x (-4.20 - 0.60)% = -£48.00
     assert scorecard.gbp(-50.0) == "-£50.00" and scorecard.gbp(1234.5) == "+£1,234.50"
     assert scorecard.verdict("WIDENET", [])["pnl_gbp"] == 0
 
@@ -894,7 +894,7 @@ def test_scoreboard_verdict_badges():
     assert vb(5, -0.01) == "NO EDGE" and vb(12, -2.4) == "NO EDGE"
     assert vb(0, None) == "TESTING"
     win = [{"ticker": f"W{i}", "ret_5d_pct": "2.30"} for i in range(5)]          # net +2.00 each
-    lose = [{"ticker": f"L{i}.L", "ret_5d_pct": "0.50"} for i in range(5)]       # net -0.30 each (UK friction)
+    lose = [{"ticker": f"L{i}.L", "ret_5d_pct": "0.50"} for i in range(5)]       # net -0.10 each (UK spread + stamp duty)
     assert scorecard.verdict("INSIDER", win)["verdict"] == "PROVEN EDGE"
     assert scorecard.verdict("INSIDER", win[:4])["verdict"] == "TESTING"
     assert scorecard.verdict("UK_RNS", lose)["verdict"] == "NO EDGE"             # raw +0.50% is a loss after costs
@@ -922,17 +922,17 @@ def test_scorecard_run_writes_the_verdict_from_the_ledgers(tmp_path):
                         fetch=lambda t, s: bars)
     v = {x["engine"]: x for x in out["verdicts"]}["PEAD"]
     assert v["scored"] == 1 and v["wins"] == 1 and v["verdict"] == "TESTING"
-    assert v["pnl_gbp"] == pytest.approx(1000 * ((1.01 ** 20 - 1) * 100 - 0.30) / 100, abs=0.06)
+    assert v["pnl_gbp"] == pytest.approx(1000 * ((1.01 ** 20 - 1) * 100 - 0.15) / 100, abs=0.06)
     md = (tmp_path / scorecard.SUMMARY).read_text(encoding="utf-8")
     assert md.startswith("# 30-day paper ledger scorecard") and "## Scoreboard Verdict" in md and "| PEAD | 1 | 1 / 0 |" in md
 
 
 def test_daily_digest_carries_the_scoreboard_standings(tmp_path):
     store.append_ledger([{"date": "2026-11-20", "run_utc": "2026-11-20T21:35+00:00", "ticker": "DECK",
-                          "type": INSIDER_CLUSTER, "alerted": True, "ret_5d_pct": 3.3, "ret_20d_pct": 6.3}],
+                          "type": INSIDER_CLUSTER, "alerted": True, "ret_5d_pct": 3.15, "ret_20d_pct": 6.15}],
                         store.ledger_path(store.INSIDER, tmp_path), store.LEDGER_FIELDS + ["ret_5d_pct", "ret_20d_pct"])
     store.append_ledger([{"date": "2026-11-21", "run_utc": "2026-11-21T07:10+00:00", "ticker": "ACME.L",
-                          "type": "UK_RNS_COMMERCIAL", "alerted": True, "ret_5d_pct": -1.2}],
+                          "type": "UK_RNS_COMMERCIAL", "alerted": True, "ret_5d_pct": -1.4}],
                         tmp_path / "uk_rns_ledger.csv", rns.LEDGER_FIELDS + ["ret_5d_pct"])
     out = heartbeat.send_digest(dry_run=True, now=HB_NOW, data_dir=tmp_path)
     lines = out["body"].splitlines()
@@ -1071,7 +1071,7 @@ def test_signal_feed_rows_newest_first_with_new_hits_flagged():
     assert a["summary"] == "EPS surprise +54.5% · reaction +13.4% · 3.53× volume" and a["alerted"] is True
     assert a["alert_utc"] == "2026-12-06T18:25+00:00"
     assert (c["tag"], c["entry"], c["ret_pct"], c["ret_horizon"], c["is_new"]) == ("OPTIONS_SWEEP", 101.5, 3.0, 5, False)
-    assert c["net_pct"] == pytest.approx(2.7) and c["summary"] == "SWEEP · 5,200 calls · vol/OI 4.1"
+    assert c["net_pct"] == pytest.approx(2.85) and c["summary"] == "SWEEP · 5,200 calls · vol/OI 4.1"   # 3.00 - 0.15
     assert (e["alert_utc"], e["summary"], e["entry"]) == ("2026-11-20T00:00:00+00:00", "B · sold out", 88)
     assert _js("C.signalFeed(D, '2026-12-10T18:00:00Z').map(f => f.is_new)", sc) == [False] * 4   # 72 h later: nothing new
 
@@ -1205,11 +1205,11 @@ def test_open_trade_mark_to_market_net_of_friction_and_open_pnl():
     m = got["marks"]
     assert (m["status"], m["entry"], m["last"], m["change"], m["sessions"], m["last_date"], m["source"]) == \
         ("marked", 19.25, 19.7, 0.45, 2, "2026-12-09", "marks")
-    assert (m["ret_pct"], m["net_pct"], m["pnl_gbp"]) == (2.34, 2.04, 20.38)              # +$0.45 (+2.0% / +£20.38)
-    assert (got["ledger"]["last"], got["ledger"]["net_pct"], got["ledger"]["source"]) == (19.0, -1.6, "ledger")
-    assert (got["ret1"]["last"], got["ret1"]["net_pct"], got["ret1"]["pnl_gbp"]) == (20.3, 1.2, 12.0)
-    assert (got["day0"]["sessions"], got["day0"]["net_pct"], got["day0"]["pnl_gbp"]) == (0, -0.3, -3.0)   # entry day: costs only
-    assert (got["uk"]["net_pct"], got["uk"]["pnl_gbp"]) == (2.23, 22.3)                    # 3.03% - 0.80% UK friction
+    assert (m["ret_pct"], m["net_pct"], m["pnl_gbp"]) == (2.34, 2.19, 21.88)              # +$0.45 (+2.2% / +£21.88)
+    assert (got["ledger"]["last"], got["ledger"]["net_pct"], got["ledger"]["source"]) == (19.0, -1.45, "ledger")
+    assert (got["ret1"]["last"], got["ret1"]["net_pct"], got["ret1"]["pnl_gbp"]) == (20.3, 1.35, 13.5)
+    assert (got["day0"]["sessions"], got["day0"]["net_pct"], got["day0"]["pnl_gbp"]) == (0, -0.15, -1.5)   # entry day: costs only
+    assert (got["uk"]["net_pct"], got["uk"]["pnl_gbp"]) == (2.43, 24.3)                    # 3.03% - 0.60% UK spread + stamp duty
     assert got["scored"] is None                                                           # +5d in: the Scoreboard owns it
     sc = [{"key": "PEAD", "date": "date", "rows": [{"date": "2026-12-06", "run_utc": "2026-12-06T18:25+00:00", "ticker": "AOUT", "close": "19.25"},
                                                   {"date": "2026-12-07", "run_utc": "2026-12-07T15:00+00:00", "ticker": "SONO"},
@@ -1221,7 +1221,7 @@ def test_open_trade_mark_to_market_net_of_friction_and_open_pnl():
                {"sc": sc, "mark": mark})
     assert feed["rows"] == [["SONO", "waiting", None, True], ["AOUT", "marked", 19.25, False],
                             ["W7L.L", "marked", 4.125, False], ["LWAY", None, 10, False]]
-    assert feed["open"] == {"pnl_gbp": 42.68, "marked": 2, "waiting": 1}                   # 20.38 + 22.30
+    assert feed["open"] == {"pnl_gbp": 46.18, "marked": 2, "waiting": 1}                   # 21.88 + 24.30
 
 
 @pytest.mark.skipif(not NODE, reason="node not installed")
@@ -1242,9 +1242,9 @@ def test_live_signals_show_entry_wait_then_daily_progress_and_open_pnl_pill():
     assert got["feed"].count('<span class="wait">') == 2 and "$19.25 <span class=\"dim\" title=" in got["feed"]
     assert "Open P&amp;L · awaiting entry close" in got["score"] and "0 scored · 1 open" in got["score"]
     got = _page(expr, {"files": marked, "now": "2026-12-09T23:00:00Z"})
-    assert '<span class="pos">+$0.45 (+2.0% / +£20.38)</span> <span class="dim">day 2</span>' in got["feed"]
+    assert '<span class="pos">+$0.45 (+2.2% / +£21.88)</span> <span class="dim">day 2</span>' in got["feed"]
     assert "$19.70 <span class=\"dim\">12-09</span>" in got["feed"]                       # latest close and its session
-    assert '<em class="mtm pos"' in got["score"] and "Open P&amp;L +£20.38</em>" in got["score"]
+    assert '<em class="mtm pos"' in got["score"] and "Open P&amp;L +£21.88</em>" in got["score"]
 
 
 # ---------------------------------------------------------------- Task I: two-tier phone routing + 22:45 digest
@@ -1350,7 +1350,7 @@ def test_digest_lists_top_5_held_alerts_open_marks_and_the_verdict(tmp_path, cap
                                   "  3. ELF OPTIONS_SWEEP: calls 4.0x open interest",       # squeeze tag +0.1
                                   "  4. WFF WIDENET_RVOL: +7.5% on 3.5x 20-day volume",     # pre-earnings +0.1
                                   "  5. TWG WIDENET_RVOL: +6.1% on 3.2x 20-day volume"]
-    assert lines[i + 6] == "Open trades MTM (1, +£20.38): LWAY PEAD day 2 +2.0% net +£20.38"
+    assert lines[i + 6] == "Open trades MTM (1, +£21.88): LWAY PEAD day 2 +2.2% net +£21.88"
     assert lines[i + 7] == "Scoreboard Verdict: PROVEN EDGE none | TESTING 8 engines | NO EDGE none"
     assert lines[-2].startswith("Scoreboard W/scored: ") and lines[-1].startswith("Sim £1,000/alert P&L: ")
     assert out["title"] == "Scanner daily 2026-12-07: 0/9 engines ran, 8 new alerts" and out["sent"] == 1
@@ -1398,19 +1398,19 @@ def test_open_trades_json_net_returns_and_1000_values_after_friction(tmp_path):
     doc = json.loads((tmp_path / scorecard.OPEN_TRADES).read_text(encoding="utf-8"))
     tr = {t["ticker"]: t for t in doc["trades"]}
     assert [t["ticker"] for t in doc["trades"]] == ["DECK", "AOUT", "W7L.L"]  # newest alert first; GONE dropped
-    a = tr["AOUT"]                                                         # US: +5.00% gross - 0.30% friction
+    a = tr["AOUT"]                                                         # US: +5.00% gross - 0.15% spread
     assert (a["status"], a["entry_close"], a["latest_close"], a["sessions"], a["ret_pct"], a["current_ret_pct"],
-            a["current_value_gbp"], a["pnl_gbp"]) == ("open", 10.0, 10.5, 1, 5.0, 4.7, 1047.0, 47.0)
-    w = tr["W7L.L"]                                                        # London: -2.50% gross - 0.80% friction
+            a["current_value_gbp"], a["pnl_gbp"]) == ("open", 10.0, 10.5, 1, 5.0, 4.85, 1048.5, 48.5)
+    w = tr["W7L.L"]                                                        # London: -2.50% gross - 0.60% spread + stamp duty
     assert (w["currency"], w["friction_pct"], w["current_ret_pct"], w["current_value_gbp"], w["pnl_gbp"]) == \
-        ("GBP", 0.8, -3.3, 967.0, -33.0)
+        ("GBP", 0.6, -3.1, 969.0, -31.0)
     dk = tr["DECK"]                                                        # awaiting its first close: neutral
     assert (dk["status"], dk["entry_close"], dk["current_ret_pct"], dk["current_value_gbp"], dk["pnl_gbp"]) == \
         ("pending", None, 0.0, 1000.0, 0.0)
     assert dk["entry_close_utc"] == "2026-12-09T21:00+00:00" and dk["note"] == "Pending the Wed 9 Dec close"
     assert scorecard.pending_note(datetime(2026, 12, 9, 21, 0, tzinfo=timezone.utc),
                                   datetime(2026, 12, 9, 15, 0, tzinfo=timezone.utc)) == "Pending today's close"
-    assert doc["totals"] == {"open": 2, "pending": 1, "stake_gbp": 3000.0, "value_gbp": 3014.0, "pnl_gbp": 14.0}
+    assert doc["totals"] == {"open": 2, "pending": 1, "stake_gbp": 3000.0, "value_gbp": 3017.5, "pnl_gbp": 17.5}
     assert doc["as_of"] == "2026-12-08"
     # +5d in: the trade is scored, it leaves the open book; the nightly run writes the file with the rest
     full = scorecard.run(now=datetime(2026, 12, 15, 23, 0, tzinfo=timezone.utc), data_dir=tmp_path, fetch=lambda t, s: {
@@ -1425,8 +1425,8 @@ def test_open_trades_table_renders_green_red_values_and_portfolio_total(tmp_path
                         fetch=lambda t, s: OT_BARS)["open_trades"]
     got = _js("C.openTrades(D.doc, '2026-12-09T15:00:00Z')", {"doc": doc})
     assert [t["note"] for t in got["trades"]] == ["Pending today's close", "day 1", "day 1"]
-    assert got["totals"] == {"count": 3, "open": 2, "pending": 1, "stake_gbp": 3000, "value_gbp": 3014, "pnl_gbp": 14,
-                             "ret_pct": 0.47}
+    assert got["totals"] == {"count": 3, "open": 2, "pending": 1, "stake_gbp": 3000, "value_gbp": 3017.5, "pnl_gbp": 17.5,
+                             "ret_pct": 0.58}
     files = {"data-files.json": {"files": ["site.json", "open_trades.json"]}, "open_trades.json": doc}
     expr = f"""(async () => {{
       NOW = () => DATA.now;
@@ -1435,11 +1435,12 @@ def test_open_trades_table_renders_green_red_values_and_portfolio_total(tmp_path
     }})()"""
     html = _page(expr, {"files": files, "now": "2026-12-09T15:00:00Z"})
     assert html.index("Open trades") < html.index("No alerts yet")              # top of Section 02
-    assert '<b class="pos">+4.70%</b>' in html and '<b class="pos">£1,047.00</b> <span class="pos">(+£47.00)</span>' in html
-    assert '<b class="neg">-3.30%</b>' in html and '<b class="neg">£967.00</b> <span class="neg">(-£33.00)</span>' in html
+    assert '<b class="pos">+4.85%</b>' in html and '<b class="pos">£1,048.50</b> <span class="pos">(+£48.50)</span>' in html
+    assert '<b class="neg">-3.10%</b>' in html and '<b class="neg">£969.00</b> <span class="neg">(-£31.00)</span>' in html
     assert "£3.90 <span" in html and "$10.50 <span" in html                    # London priced in £ by the scorecard
     assert '<span class="wait">Pending today&#39;s close</span>' in html and '<b class="flat">0.00%</b>' in html
-    assert "Total open portfolio · 3 trades" in html and '<b class="pos">£3,014.00</b>' in html
+    assert "Total open portfolio · 3 trades" in html and '<b class="pos">£3,017.50</b>' in html
+    assert "net of 0.15% US / 0.60% UK friction" in html
     empty = _page(expr, {"files": {"data-files.json": {"files": ["site.json"]}}, "now": "2026-12-09T15:00:00Z"})
     assert "No open trades" in empty
 

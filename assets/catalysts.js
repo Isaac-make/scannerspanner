@@ -108,7 +108,7 @@ tried as before, and a missing one is still just empty. */
   }
 
   // = scorecard.verdict: the Scoreboard Verdict (friction-adjusted hit rates, expectancy, £1,000/alert P&L)
-  const FRICTION_PCT = { US: 0.30, UK: 0.80 }, STAKE_GBP = 1000, MIN_SCORED = 5, EDGE_PCT = 0.5;
+  const FRICTION_PCT = { US: 0.15, UK: 0.60 }, STAKE_GBP = 1000, MIN_SCORED = 5, EDGE_PCT = 0.5;
   const ENGINE_NAME = { OPTIONS: "OPTIONS_SWEEP" };
   const friction = t => FRICTION_PCT[String(t || "").toUpperCase().endsWith(".L") ? "UK" : "US"];
   function netRet(r, n) { const v = num(r[`ret_${n}d_pct`]); return v == null ? null : v - friction(r.ticker); }

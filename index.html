@@ -502,7 +502,7 @@ const signCls = v => v > 0 ? "pos" : v < 0 ? "neg" : "flat";
 const pctTxt = v => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toFixed(2)}%`;
 function openTradesHTML() {
   const ot = Catalysts.openTrades(CAT.openTrades, NOW());
-  const head = `<div class="ot-head"><h3>Open trades</h3><span class="dim">£1,000 virtual stake each · net of 0.30% US / 0.80% UK friction · latest close ${ot.as_of ? esc(ot.as_of) : "—"} (22:45 UTC scorecard)</span></div>`;
+  const head = `<div class="ot-head"><h3>Open trades</h3><span class="dim">£1,000 virtual stake each · net of 0.15% US / 0.60% UK friction (spread + stamp duty, 0% commission) · latest close ${ot.as_of ? esc(ot.as_of) : "—"} (22:45 UTC scorecard)</span></div>`;
   if (!ot.trades.length) return `<div class="ot">${head}<div class="empty slim"><b>No open trades</b>An alert shows here from its first close until its +5d result is scored.</div></div>`;
   const price = (v, t, d) => v == null ? dash : `${t.uk ? "£" : "$"}${(+v).toFixed(2)}${d ? ` <span class="dim">${esc(String(d).slice(5))}</span>` : ""}`;
   const row = t => {
