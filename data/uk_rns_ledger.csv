@@ -1,2 +1,2 @@
-date,run_utc,ticker,type,released_utc,headline,evidence,value_gbp,url,squeeze,reason,alerted,source
-2026-12-08,2026-12-08T12:37+00:00,PFD.L,UK_PDMR_BUY,2026-12-08T12:35+00:00,Director/PDMR Shareholding,Acquisition of Shares,99200.0,https://www.investegate.co.uk/announcement/rns/premier-foods--pfd/director-pdmr-shareholding/9914806,DATA_MISSING,,False,investegate
+date,run_utc,ticker,type,released_utc,headline,evidence,value_gbp,url,squeeze,reason,alerted,source,price_0d,price_1d,ret_1d_pct,price_5d,ret_5d_pct,price_10d,ret_10d_pct,price_20d,ret_20d_pct,max_gain_20d_pct
+2026-12-08,2026-12-08T12:37+00:00,PFD.L,UK_PDMR_BUY,2026-12-08T12:35+00:00,Director/PDMR Shareholding,Acquisition of Shares,99200.0,https://www.investegate.co.uk/announcement/rns/premier-foods--pfd/director-pdmr-shareholding/9914806,DATA_MISSING,,False,investegate,1.963,,,,,,,,,
