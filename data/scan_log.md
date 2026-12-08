@@ -1,5 +1,335 @@
 # Scan log (newest first)
 
+## 2026-12-08 18:07 UTC — commerce ladder + buying-intent markers
+
+## Commerce ladder (DTC stockouts → free demand sources, ≥ 2 of 3 → lag / revenue → WATCH)
+
+Sources answered: 761 · WATCH: 4 · new alerts: 0 · pruned stale WATCH: none · SerpApi 16 calls in 2026-12 · GBPUSD 1.301168441772461 (GBPUSD=X) · Trends enrichment (WATCH only): W7L.L WEAK, DEBS.L SKIPPED, SAM DATA_MISSING, RCKY SKIPPED
+
+| Ticker | Channel | Layer A (DTC) | Layer B (search) | Layer C (social) | Discovery | Outcome |
+|---|---|---|---|---|---|---|
+| FNKO | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| JAKK | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (4+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| COCO | SHOPIFY | OK (17 products) | — | — | DTC_STOCKOUT | REJECTED_LAG: 7 mainstream finance stories in 30d |
+| LWAY | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (news); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (news); needs 2) |
+| VITL | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BRCC | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| MAMA | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (autocomplete); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (autocomplete); needs 2) |
+| HELE | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 11 mainstream finance stories in 30d |
+| HNST | SHOPIFY | OK (203 products) | — | — | — | NO_STOCKOUT |
+| LOVE | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| COOK | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SONO | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| TBCH | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CRSR | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 15 mainstream finance stories in 30d |
+| BBW | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news, soc | NEGATIVE (1+/2-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news, social |
+| FIGS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ODD | WHOLESALE_ONLY | — | SIGNAL: 2/3 free sources agree: autocomplete, news + consume | UNCONFIRMED (0+/0-) | SEARCH_SURGE | REJECTED_LAG: 7 mainstream finance stories in 30d |
+| CLAR | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FOSL | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| VRA | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SOWG | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| NATR | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BYND | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CROX | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ELF | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (autocomplete); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (1/3 free sources (autocomplete); needs 2) |
+| LULU | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (0+/1-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| YETI | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FEVR.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| DOCS.L | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (4+/0-) | SPILLOVER | REJECTED_LAG: volume 3.26x its prior 60-day average |
+| CARD.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| W7L.L | SHOPIFY | OK (93 products) | — | UNCONFIRMED (1+/0-) | DTC_STOCKOUT | WATCH |
+| WINE.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CPRI | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (1+/0-) | SPILLOVER | REJECTED_LAG: 15 mainstream finance stories in 30d |
+| MOV | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| COLM | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CRI | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| GIII | SHOPIFY | OK (1325 products) | — | — | DTC_STOCKOUT | REJECTED_LAG: 13 mainstream finance stories in 30d |
+| GOOS | SHOPIFY | OK (17 products) | — | — | DTC_STOCKOUT | REJECTED_LAG: 9 mainstream finance stories in 30d |
+| JILL | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| KTB | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (2+/0-) | SPILLOVER | REJECTED_LAG: 11 mainstream finance stories in 30d |
+| LE | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| OXM | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 2 mainstream finance stories in 30d |
+| RVLV | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SHOO | SHOPIFY | OK (2446 products) | — | — | DTC_STOCKOUT | REJECTED_LAG: 9 mainstream finance stories in 30d |
+| WWW | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (2+/0-) | SPILLOVER | REJECTED_LAG: price already ran up +15.3% in 30d |
+| IPAR | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| NUS | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (autocomplete); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (autocomplete); needs 2) |
+| FIZZ | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CASK | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| OTLY | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SAM | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (1+/0-) | SPILLOVER | WATCH |
+| WEST | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| WRBY | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in social | NEGATIVE (3+/2-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in social |
+| GOLF | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| PTON | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BIRK | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| RCKY | SHOPIFY | OK (609 products) | — | UNCONFIRMED (0+/0-) | DTC_STOCKOUT | WATCH |
+| WEYS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ARHS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ENR | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ETD | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| HBB | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| LCUT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| LZB | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SMG | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (0+/0-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| SPB | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| WDFC | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| AOUT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FOXF | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| JOUT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| EPC | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (0+/0-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| PBH | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (0+/0-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| CENT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FRPT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BGS | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in social | NEGATIVE (0+/15-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in social |
+| BRBR | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (0+/0-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| DNUT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FLO | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (1+/0-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| JBSS | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (0+/0-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| JJSF | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| NOMD | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SMPL | SHOPIFY | OK (107 products) | — | — | DTC_STOCKOUT | REJECTED_LAG: 3 mainstream finance stories in 30d |
+| MAT | SHOPIFY | OK (2500 products) | — | — | DTC_STOCKOUT | REJECTED_LAG: 19 mainstream finance stories in 30d |
+| HLF | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| USNA | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ASC.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BRBY.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| DEBS.L | WHOLESALE_ONLY | — | SIGNAL: 2/3 free sources agree: news, social + consumer / tr | CONFIRMED (5+/0-) | SPILLOVER | WATCH |
+| THG.L | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (1+/0-) | SPILLOVER | REJECTED_LAG: 17 mainstream finance stories in 30d |
+| BAG.L | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (2+/0-) | SPILLOVER | REJECTED_LAG: 9 mainstream finance stories in 30d |
+| NICL.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| MCB.L | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 9 mainstream finance stories in 30d |
+| MOON.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| PZC.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| PFD.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| GAW.L | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (2+/0-) | SPILLOVER | REJECTED_LAG: 11 mainstream finance stories in 30d |
+| SN | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (3+/0-) | SPILLOVER | REJECTED_LAG: price already ran up +16.6% in 30d |
+| DECK | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ANF | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (2+/0-) | SPILLOVER | REJECTED_LAG: price already ran up +17.4% in 30d |
+| CELH | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (1+/0-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| ONON | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (1+/0-) | SPILLOVER | REJECTED_LAG: 10 mainstream finance stories in 30d |
+| CAVA | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SG | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BROS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (3+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| WING | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SHAK | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BOOT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FIVE | WHOLESALE_ONLY | — | SIGNAL: 2/3 free sources agree: news, social + consumer / tr | CONFIRMED (9+/0-) | SPILLOVER | REJECTED_LAG: 49 mainstream finance stories in 30d |
+| ULTA | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| GRMN | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| LOGI | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| PLNT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SFM | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CHWY | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| WSM | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (3+/0-) | SPILLOVER | REJECTED_LAG: 33 mainstream finance stories in 30d |
+| RH | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ETSY | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| HIMS | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in social | NEGATIVE (0+/2-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in social |
+| UAA | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| PVH | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| URBN | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (4+/0-) | SPILLOVER | REJECTED_LAG: 25 mainstream finance stories in 30d |
+| AEO | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (3+/0-) | SPILLOVER | REJECTED_LAG: 35 mainstream finance stories in 30d |
+| BKE | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| VSXY | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (2+/0-) | SPILLOVER | REJECTED_LAG: 38 mainstream finance stories in 30d |
+| REF | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (autocomplete); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (1/3 free sources (autocomplete); needs 2) |
+| CAL | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| GCO | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ZUMZ | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SFIX | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| DBI | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| LEVI | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (1+/1-) | SPILLOVER | REJECTED_LAG: 5 mainstream finance stories in 30d |
+| VFC | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| GAP | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (3+/0-) | SPILLOVER | REJECTED_LAG: 17 mainstream finance stories in 30d |
+| COTY | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in social | NEGATIVE (0+/2-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in social |
+| SBH | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BBWI | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (2+/1-) | SPILLOVER | REJECTED_LAG: 30 mainstream finance stories in 30d |
+| PTLO | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news, soc | NEGATIVE (0+/2-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news, social |
+| KRUS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FWRG | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| PZZA | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| WEN | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CBRL | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| DPZ | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| JACK | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| LOCO | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CAKE | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (2+/0-) | SPILLOVER | REJECTED_LAG: 17 mainstream finance stories in 30d |
+| BJRI | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| TXRH | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| TR | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (0+/0-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| PRMB | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 6 mainstream finance stories in 30d |
+| OFRM | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in social | NEGATIVE (1+/6-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in social |
+| WOOF | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| XPOF | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| LTH | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CALY | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SGI | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| HVT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BOBS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FND | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| W | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in social | NEGATIVE (0+/2-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in social |
+| OLLI | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SIG | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 24 mainstream finance stories in 30d |
+| EYE | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SVV | WHOLESALE_ONLY | — | SIGNAL: 2/3 free sources agree: news, social | CONFIRMED (5+/0-) | SPILLOVER | REJECTED_LAG: 13 mainstream finance stories in 30d |
+| REAL | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ASO | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (news); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (news); needs 2) |
+| GO | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in social | NEGATIVE (1+/2-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in social |
+| NGVC | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in social | NEGATIVE (0+/2-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in social |
+| BRCB | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| JMKE | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| DKS | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (3+/0-) | SPILLOVER | REJECTED_LAG: 31 mainstream finance stories in 30d |
+| BURL | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (news); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (1/3 free sources (news); needs 2) |
+| HAS | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 30 mainstream finance stories in 30d |
+| HOG | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| PII | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (news); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (news); needs 2) |
+| BC | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (news); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (news); needs 2) |
+| THO | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| WGO | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in social | NEGATIVE (0+/2-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in social |
+| MBUU | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (0+/0-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| MCFT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CWH | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| GRG.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| DNLM.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| JD.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FRAS.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| NXT.L | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 50 mainstream finance stories in 30d |
+| CURY.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| DOM.L | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (news); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (news); needs 2) |
+| MAB.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| GNC.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| PETS.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| HFD.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (3+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| WOSG.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BME.L | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (0+/0-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| AO.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SMWH.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| JDW.L | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (1+/0-) | SPILLOVER | REJECTED_LAG: volume 1.84x its prior 60-day average |
+| WIX.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| TBTG.L | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (news); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (news); needs 2) |
+| APN.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| EVPL.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FDEV.L | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (autocomplete); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (autocomplete); needs 2) |
+| BOWL.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| GIL | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ZGN | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 4 mainstream finance stories in 30d |
+| CTRN | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SHOE | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| TAP | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 17 mainstream finance stories in 30d |
+| M | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| KSS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| PSMT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| WHR | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (0+/0-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| FLXS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ACI | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in social | NEGATIVE (2+/4-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in social |
+| WMK | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| IMKTA | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| VLGEA | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| YSWY | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| NWL | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news | UNCONFIRMED (1+/0-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news |
+| ACU | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| LUXE | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CPB | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in news, soc | NEGATIVE (2+/2-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in news, social |
+| CAG | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (news); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (1/3 free sources (news); needs 2) |
+| POST | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 44 mainstream finance stories in 30d |
+| MZTI | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (news); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (news); needs 2) |
+| DOO | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BLMN | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| DIN | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 4 mainstream finance stories in 30d |
+| WINA | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| QVCG | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| TPB | WHOLESALE_ONLY | — | SIGNAL: 2/3 free sources agree: autocomplete, news + consume | UNCONFIRMED (0+/0-) | SEARCH_SURGE | REJECTED_LAG: 18 mainstream finance stories in 30d |
+| DMC | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| RL | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| TPR | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 8 mainstream finance stories in 30d |
+| AS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BBY | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (4+/0-) | SPILLOVER | REJECTED_LAG: 71 mainstream finance stories in 30d |
+| GME | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (3+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| DDS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BJ | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SJM | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (2+/0-) | SPILLOVER | REJECTED_LAG: 21 mainstream finance stories in 30d |
+| BF-B | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (1+/0-) | SPILLOVER | REJECTED_LAG: 25 mainstream finance stories in 30d |
+| EAT | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 20 mainstream finance stories in 30d |
+| PLAY | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 8 mainstream finance stories in 30d |
+| CRCT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (3+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ARLO | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (news); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (news); needs 2) |
+| HZO | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| HRL | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (1+/0-) | SPILLOVER | REJECTED_LAG: 27 mainstream finance stories in 30d |
+| MKC | WHOLESALE_ONLY | — | SIGNAL: 1/3 free sources agree: news + consumer / trade buzz | UNCONFIRMED (0+/0-) | SPILLOVER | REJECTED_LAG: 24 mainstream finance stories in 30d |
+| STZ | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (news); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (news); needs 2) |
+| RRGB | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| KGF.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| MKS.L | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in social | NEGATIVE (0+/2-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in social |
+| OCDO.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (3+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SSPG.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FSTA.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| DFS.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| YNGA.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| MARS.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| RFX.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| TRN.L | WHOLESALE_ONLY | — | NEGATIVE: recall / delay / discontinued chatter in social | NEGATIVE (0+/2-) | — | REJECTED_SOCIAL: recall / delay / discontinued chatter in social |
+
+### Commerce source status
+
+| Source | Layer | Status | Checked | Answered | Hits | Note |
+|---|---|---|---|---|---|---|
+| Shopify DTC | A | SIGNAL | 9 | 9 | 8 | — |
+| Google Autocomplete | B (free) | SIGNAL | 251 | 251 | 9 | — |
+| Google News RSS | B (free) | SIGNAL | 251 | 250 | 61 | 16 with recall / delay headlines |
+| Bluesky / Reddit / YouTube | B (free) + C | SIGNAL | 253 | 253 | 3 | Bluesky answered 253/253, Reddit fallback 0/0, YouTube 44/70 (YouTube only after another source hit) |
+| SerpApi Google Trends | enrichment | PARTIAL | 2 | 1 | 0 | enrichment on WATCH finalists only; never blocks; 2 not enriched (serpapi: run cap of 2 reached (18:00 UTC run)) |
+| yfinance Earnings | finalists | PARTIAL | 4 | 3 | 0 | DATA_MISSING: missing |
+
+**[PRE-JUMP | COMMERCE] WATCH W7L.L: DTC_STOCKOUT** — social UNCONFIRMED: watching, not pushed
+
+- Warpaint London (W7L.L) · layer DTC_STOCKOUT
+- Signal: FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 9 runs at 60.0
+- Revenue impact: HIGH (CONFIG_ESTIMATE, $125M TTM)
+- Next earnings: DATA_MISSING (missing)
+- Target size: 597 shares @ 1.675 GBP (quoted GBp) · £1,000
+- Social: UNCONFIRMED · lag gate PASS
+- Trends (enrichment): WEAK x2.13 ('W7 makeup', 7 days)
+
+**[PRE-JUMP | COMMERCE] WATCH DEBS.L: SPILLOVER** — already alerted (active WATCH)
+
+- boohoo group (DEBS.L) · layer SPILLOVER
+- Signal: 'boohoo' GB 7 news outlets: Pippa Middleton's new Karen Millen dress just went viral - and now it's like gold dust - HELLO! · 5 independent buyers on social
+- Revenue impact: LOW (CONFIG_ESTIMATE, $1,177M TTM)
+- Next earnings: 2027-06-15T10:00Z, T-48h exit 2027-06-11T10:00Z (rolled back from weekend)
+- Target size: 3846 shares @ 0.26 GBP (quoted GBp) · £1,000
+- Social: CONFIRMED · lag gate PASS
+- Trends (enrichment): SKIPPED (serpapi: run cap of 2 reached (18:00 UTC run))
+
+**[PRE-JUMP | COMMERCE] WATCH SAM: SPILLOVER** — already alerted (active WATCH)
+
+- The Boston Beer Company (SAM) · layer SPILLOVER
+- Signal: 'Truly hard seltzer' US 7 news outlets: Samuel Adams Drops Experimental Collection -- And It Sold Out in 2 Hours - Yahoo
+- Revenue impact: LOW (SEC_VERIFIED, $1,965M TTM)
+- Next earnings: 2027-02-24T21:00Z, T-48h exit 2027-02-22T21:00Z
+- Target size: 6 shares @ 216.22 USD · £1,000 = $1,301 at 1.3012 (GBPUSD=X)
+- Social: UNCONFIRMED · lag gate PASS
+- Trends (enrichment): DATA_MISSING (serpapi: request_failed)
+
+**[PRE-JUMP | COMMERCE] WATCH RCKY: DTC_STOCKOUT** — social UNCONFIRMED: watching, not pushed
+
+- Rocky Brands (RCKY) · layer DTC_STOCKOUT
+- Signal: FULL_PRODUCT Men's Poncho Camp Ankle Deck Boot out 2 runs at 130.0
+- Revenue impact: DATA_MISSING (DATA_MISSING)
+- Next earnings: 2027-02-23T21:00Z, T-48h exit 2027-02-19T21:00Z (rolled back from weekend)
+- Target size: 26 shares @ 48.67 USD · £1,000 = $1,301 at 1.3012 (GBPUSD=X)
+- Social: UNCONFIRMED · lag gate PASS
+- Trends (enrichment): SKIPPED (serpapi: run cap of 2 reached (18:00 UTC run))
+
+_No medium- or high-confidence marker hits on this run._
+
+Marker pass: 98 marker posts, 11 repeated phrases, 1 low-confidence matches dropped, 0 new paper-ledger row(s).
+
+Marker pass sources: arctic_shift SIGNAL · google_news SIGNAL · serpapi_reddit DATA_MISSING
+
+[full detail](runs/2026-12-08T1807.json)
+
+---
+
 ## 2026-12-08 11:08 UTC — commerce ladder + buying-intent markers
 
 ## Commerce ladder (DTC stockouts → free demand sources, ≥ 2 of 3 → lag / revenue → WATCH)
