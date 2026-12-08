@@ -237,7 +237,7 @@
  "form4_seen": {},
  "last_run": {
   "capped": [],
-  "data_missing": 23,
+  "data_missing": 20,
   "dry_run": false,
   "duplicates_suppressed": [],
   "errors": [],
@@ -254,21 +254,21 @@
     "hits": 0
    },
    "rvol": {
-    "candidates": 11,
+    "candidates": 0,
     "errors": [],
     "hits": 0
    },
    "social": {
-    "candidates": 23,
+    "candidates": 20,
     "errors": [],
     "hits": 0
    }
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-08T20:16+00:00",
-  "runtime_sec": 31,
-  "tickers": 34
+  "run_utc": "2026-12-08T22:16+00:00",
+  "runtime_sec": 46,
+  "tickers": 20
  },
  "mentions": {
   "ACI": {
@@ -333,7 +333,7 @@
   },
   "HNST": {
    "2026-12-07": 6,
-   "2026-12-08": 5
+   "2026-12-08": 4
   },
   "LULU": {
    "2026-12-07": 1,
@@ -354,7 +354,7 @@
   },
   "NXT.L": {
    "2026-12-07": 14,
-   "2026-12-08": 13
+   "2026-12-08": 11
   },
   "OKE": {
    "2026-12-07": 1
@@ -374,7 +374,7 @@
   },
   "POST": {
    "2026-12-07": 11,
-   "2026-12-08": 12
+   "2026-12-08": 10
   },
   "RL": {
    "2026-12-07": 1,

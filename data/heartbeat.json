@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-08T21:33+00:00",
+   "run_utc": "2026-12-08T22:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -207,15 +207,15 @@
    "warn": 0
   },
   "WIDENET": {
-   "data_missing": 23,
+   "data_missing": 20,
    "error": 0,
    "hits": 0,
    "near_misses": [],
-   "note": "31s; social 23, catalyst 11, filing 0, rvol 11",
-   "run_utc": "2026-12-08T20:16+00:00",
-   "tickers": 34,
-   "warn": 0
+   "note": "46s; social 20, catalyst 11, filing 0, rvol 0",
+   "run_utc": "2026-12-08T22:16+00:00",
+   "tickers": 20,
+   "warn": 4
   }
  },
- "updated": "2026-12-08T21:33+00:00"
+ "updated": "2026-12-08T22:16+00:00"
 }
