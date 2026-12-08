@@ -1,5 +1,10 @@
 {
  "alerted": {},
+ "fast_last_id": {
+  "date": "2026-12-08",
+  "id": 9914600
+ },
+ "form4_seen": {},
  "last_run": {
   "announcements_today": 3,
   "data_missing": [],
@@ -11,5 +16,6 @@
   "pushes_sent": 0,
   "run_utc": "2026-12-07T12:33+00:00",
   "tickers": 16
- }
+ },
+ "seen": {}
 }
