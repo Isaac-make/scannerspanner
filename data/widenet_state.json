@@ -237,9 +237,10 @@
  "form4_seen": {},
  "last_run": {
   "capped": [
+   "WIDENET_RVOL:MANU: daily cap reached (5 Wide-Net alerts today)",
    "WIDENET_RVOL:VCT.L: daily cap reached (5 Wide-Net alerts today)"
   ],
-  "data_missing": 22,
+  "data_missing": 23,
   "dry_run": false,
   "duplicates_suppressed": [
    "WIDENET_CATALYST:NXT.L"
@@ -262,12 +263,12 @@
     "hits": 0
    },
    "rvol": {
-    "candidates": 2,
+    "candidates": 7,
     "errors": [],
-    "hits": 1
+    "hits": 2
    },
    "social": {
-    "candidates": 22,
+    "candidates": 23,
     "errors": [
      "Arctic Shift r/SkincareAddiction unavailable"
     ],
@@ -276,9 +277,9 @@
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-08T14:16+00:00",
-  "runtime_sec": 68,
-  "tickers": 24
+  "run_utc": "2026-12-08T16:16+00:00",
+  "runtime_sec": 48,
+  "tickers": 30
  },
  "mentions": {
   "ACI": {
@@ -317,7 +318,7 @@
   },
   "DKS": {
    "2026-12-07": 1,
-   "2026-12-08": 2
+   "2026-12-08": 1
   },
   "DRS": {
    "2026-12-08": 1
@@ -340,7 +341,7 @@
   },
   "HNST": {
    "2026-12-07": 6,
-   "2026-12-08": 4
+   "2026-12-08": 5
   },
   "LULU": {
    "2026-12-07": 1,
@@ -348,6 +349,9 @@
   },
   "MRNA": {
    "2026-12-07": 1
+  },
+  "MSTR": {
+   "2026-12-08": 1
   },
   "NFLX": {
    "2026-12-07": 1
@@ -358,7 +362,7 @@
   },
   "NXT.L": {
    "2026-12-07": 14,
-   "2026-12-08": 11
+   "2026-12-08": 12
   },
   "OKE": {
    "2026-12-07": 1
@@ -411,6 +415,9 @@
   "WEN": {
    "2026-12-07": 2,
    "2026-12-08": 6
+  },
+  "WWW": {
+   "2026-12-08": 1
   }
  },
  "seen": {
