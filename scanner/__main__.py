@@ -308,6 +308,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--entry-price", dest="entry_price", type=float)
     p.add_argument("--entry-date", dest="entry_date")
     p.add_argument("--notify", action="store_true", help="lookup: send a push if it passes")
+    p.add_argument("--open-trades-only", dest="open_trades_only", action="store_true",
+                   help="scorecard: price the open trades and write data/open_trades.json only")
     p.add_argument("--dry-run", action="store_true",
                    help="scan: full run without writing state/ledger, sending pushes or spending SerpApi credits")
     p.add_argument("--check", action="store_true",
@@ -354,6 +356,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "scorecard":  # 30-day paper ledger forward returns (scorecard.yml)
         from . import heartbeat, scorecard
+        if args.open_trades_only:  # data/open_trades.json alone (ledgers, summary and marks untouched)
+            out = scorecard.run(dry_run=args.dry_run, open_trades_only=True)
+            t = out["open_trades"]["totals"]
+            print(f"open trades: {t['open']} open, {t['pending']} pending, value £{t['value_gbp']:,.2f} "
+                  f"(P&L £{t['pnl_gbp']:+,.2f}); written {out['written'] or 'none'}")
+            return 0
         out = scorecard.run(dry_run=args.dry_run)
         print(scorecard.report(out))
         c = heartbeat.counts("SCORECARD")

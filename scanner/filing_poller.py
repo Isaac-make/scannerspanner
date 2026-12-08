@@ -4,16 +4,18 @@ Runs every 120 s inside the watch-insiders warm loop (fast-catalyst-watch.yml, 1
 Mon-Fri, started by clock.yml), so a filing is read within ~2 minutes of SEC acceptance. One
 pass reads EDGAR's live "getcurrent" Atom feeds:
 
-  8-K           Item 1.01 / 7.01 by a non-universe filer, a commercial catalyst named in the
-                8-K body or EX-99 press release (wide_net.classify_filing)    -> WIDENET_FILING
+  8-K           Item 1.01 / 7.01 by a non-universe filer, a commercial agreement or raised guidance
+                named in the 8-K body or EX-99 press release (wide_net.classify_filing), and not a
+                biotech / pharma under a $250M market cap (wide_net.biotech_microcap) -> WIDENET_FILING
   4             (entries handed over by the Form 4 loop, no extra request) a non-universe issuer's
                 officer / director open-market purchases >= $250,000 in one filing -> WIDENET_FILING
   SCHEDULE 13D  a NEW activist 13D (not /A) whose Item 4 (purpose of transaction) states a plan to
                 unlock / maximise shareholder value, pursue strategic alternatives or a sale, seek
                 board seats or a proxy contest, or calls the shares undervalued  -> WIDENET_13D
                 ("for investment purposes" alone, or "no present plans or proposals", never fires)
-  SCHEDULE 13G  a 13G amendment whose holder's percent of class rose >= 25% (relative) over the
-                filing it amends (previousAccessionNumber)                       -> WIDENET_13G
+  SCHEDULE 13G  a 13G amendment whose holder's percent of class rose >= 50% (relative) over the
+                filing it amends (previousAccessionNumber) to >= 7.5% of the class -> WIDENET_13G
+                (routine 10-25% passive rebalances, or a jump that still leaves < 7.5%, never fire)
 
 Every candidate must be a liquid, un-run US stock (marketdata.liquidity, cached 6 h): last close
 >= $2.00, 20-session average daily dollar volume >= $2,000,000 and <= +15% over 30 days. The
@@ -46,7 +48,8 @@ log = logging.getLogger(__name__)
 OWN_13D, OWN_13G, FILING = timing.WIDENET_13D, timing.WIDENET_13G, timing.WIDENET_FILING
 INTERVAL_S = 120.0
 MIN_PRICE, MIN_ADV_USD, MAX_RUN_30D = 2.0, 2_000_000.0, 15.0
-MIN_13G_RAISE = 0.25            # +25% relative (e.g. 6.0% -> 7.5% of the class)
+MIN_13G_RAISE = 0.50            # +50% relative (e.g. 6.0% -> 9.0% of the class) ...
+MIN_13G_PCT = 7.5               # ... and the holder now owns >= 7.5% of the class
 MIN_FORM4_USD = 250_000.0
 MAX_DOCS_PER_PASS = 24          # filing documents read per pass (the rest wait for the next pass)
 MAX_FEED_PAGES = 3
@@ -156,8 +159,10 @@ def classify_13d(doc: dict) -> dict:
     return activist_purpose(doc.get("purpose") or "")
 
 
-def classify_13g(doc: dict, prev: Optional[dict], min_raise: float = MIN_13G_RAISE) -> dict:
-    """Pure: a 13G/A that raises the holder's stake by >= min_raise (relative) over the filing it amends."""
+def classify_13g(doc: dict, prev: Optional[dict], min_raise: float = MIN_13G_RAISE,
+                 min_pct: float = MIN_13G_PCT) -> dict:
+    """Pure: a 13G/A that raises the holder's stake by >= min_raise (relative) over the filing it
+    amends AND leaves it holding >= min_pct of the class (a percent of class is required)."""
     form = (doc.get("form") or "").upper()
     if "/A" not in form:
         return {"status": NO_SIGNAL, "reason": f"{form or '13G'}: an initial 13G, not a stake increase"}
@@ -172,9 +177,13 @@ def classify_13g(doc: dict, prev: Optional[dict], min_raise: float = MIN_13G_RAI
     raise_ = new / old - 1
     fmt = (lambda v: f"{v:g}%") if basis.startswith("%") else (lambda v: f"{v:,.0f}")
     detail = f"stake {fmt(old)} -> {fmt(new)}{'' if basis.startswith('%') else basis} ({raise_ * 100:+.0f}%)"
-    if raise_ >= min_raise:
-        return {"status": HIT, "evidence": detail, "raise_pct": round(raise_ * 100, 1)}
-    return {"status": NO_SIGNAL, "reason": f"{detail} < +{min_raise * 100:.0f}%"}
+    if raise_ < min_raise:
+        return {"status": NO_SIGNAL, "reason": f"{detail} < +{min_raise * 100:.0f}% (a routine rebalance)"}
+    if not basis.startswith("%"):
+        return {"status": NO_SIGNAL, "reason": f"{detail}; percent of class unknown (needs >= {min_pct:g}%)"}
+    if new < min_pct:
+        return {"status": NO_SIGNAL, "reason": f"{detail}; now {new:g}% of the class (< {min_pct:g}%)"}
+    return {"status": HIT, "evidence": detail, "raise_pct": round(raise_ * 100, 1)}
 
 
 def liquidity_gate(liq: Optional[dict], min_price: float = MIN_PRICE, min_adv: float = MIN_ADV_USD,
@@ -214,6 +223,11 @@ def _sec_get(url: str):
 def _liquidity(ticker: str) -> dict:
     from . import marketdata
     return marketdata.liquidity(ticker)
+
+
+def _market_cap(ticker: str) -> Optional[float]:
+    from . import marketdata
+    return _num(marketdata.info(ticker).get("marketCap"))
 
 
 def _base(link: str) -> str:
@@ -259,7 +273,8 @@ def _signal(kind: str, e: dict, ticker: str, status: str, text: str, liq: Option
 
 
 def evaluate(kind: str, e: dict, ticker: str, get: Callable = _sec_get, liq_fn: Callable = _liquidity,
-             text_fn: Optional[Callable] = None, form4_fn: Optional[Callable] = None) -> dict:
+             text_fn: Optional[Callable] = None, form4_fn: Optional[Callable] = None,
+             cap_fn: Callable = _market_cap) -> dict:
     """One filing -> a Wide-Net result (HIT / NO_SIGNAL / DATA_MISSING). Never raises. The liquidity
     gate runs first, so an illiquid or already-run stock costs no SEC document request."""
     try:
@@ -286,9 +301,18 @@ def evaluate(kind: str, e: dict, ticker: str, get: Callable = _sec_get, liq_fn: 
             text = (f"13G/A stake raise by {filers or 'holder'}: {v['evidence']}" if v["status"] == HIT
                     else f"13G by {filers or who}: {v['reason']}")
         elif kind == "8-K":
-            from .wide_net import _text, classify_filing
+            from .wide_net import _text, biotech_microcap, classify_filing
             items = sorted(set(e.get("items") or []) & {"1.01", "7.01"})
-            v = classify_filing((text_fn or _text)(e["cik"], e["accession"]), items)
+            body = (text_fn or _text)(e["cik"], e["accession"])
+            v = classify_filing(body, items)
+            if v["status"] == HIT:  # clinical-trial roulette: a micro-cap biotech's "collaboration" 8-K
+                try:
+                    cap = cap_fn(ticker)
+                except Exception:
+                    cap = None
+                bio = biotech_microcap(body, who, cap)
+                if bio:
+                    v = {"status": NO_SIGNAL, "reason": f"{v['catalyst']}, but {bio}"}
             text = (f"8-K Item {'/'.join(items)} filed {e.get('filed')} by {who}: {v['catalyst']}" if v["status"] == HIT
                     else f"8-K Item {'/'.join(items)} ({who}): {v['reason']}")
         else:  # Form 4
@@ -349,8 +373,12 @@ class MarketPoller:
                  parse_feed: Optional[Callable] = None, interval_s: float = INTERVAL_S, clock: Callable = time.monotonic,
                  now_fn: Callable = lambda: datetime.now(timezone.utc), confluence_fn: Optional[Callable] = None,
                  text_fn: Optional[Callable] = None, form4_fn: Optional[Callable] = None,
-                 enrich: Optional[Callable] = None, max_docs: int = MAX_DOCS_PER_PASS, log_=None):
-        from .wide_net import DEDUP_DAYS, _row, alert_text
+                 enrich: Optional[Callable] = None, max_docs: int = MAX_DOCS_PER_PASS, log_=None,
+                 max_per_day: Optional[int] = None, cap_fn: Callable = _market_cap):
+        from .wide_net import DEDUP_DAYS, DailyCap, _row, alert_text, max_alerts_per_day
+        self.cap_fn = cap_fn
+        self.cap = DailyCap([], max_alerts_per_day() if max_per_day is None else int(max_per_day))
+        self.capped: list[str] = []
         self.st, self.cik_ticker, self.universe, self.today = st, cik_ticker, universe, today
         self.get, self.liq_fn, self.clock, self.now_fn = get, liq_fn, clock, now_fn
         self.interval_s, self.max_docs, self.dry_run = interval_s, max_docs, dry_run
@@ -427,12 +455,22 @@ class MarketPoller:
         if later:
             self._form4.extend(e for k, e, _ in later if k == "4")
         before = len(self.alerter.new)
+        from .wide_net import DEDUP_DAYS, logged_today
+        if self.ledger_path:  # rows the 2-hourly Wide-Net job (or an earlier pass) logged today count too
+            self.cap.add(logged_today(self.ledger_path, self.today))
 
         def one(c):
             kind, e, t = c
-            r = evaluate(kind, e, t, self.get, self.liq_fn, self.text_fn, self.form4_fn)
+            r = evaluate(kind, e, t, self.get, self.liq_fn, self.text_fn, self.form4_fn, self.cap_fn)
             if r["status"] != DATA_MISSING:  # unreadable documents are retried next pass
                 seen[f"{kind.lower()}:{e['accession']}"] = self.today.isoformat()
+            if r["status"] == HIT and not store.recently_alerted(self.st, store.key(r), self.today, DEDUP_DAYS):
+                why = self.cap.admit(r)  # hard daily cap: <= max_alerts_per_day Wide-Net rows, one per ticker
+                if why:
+                    r.update(capped=why)
+                    self.capped.append(f"{store.key(r)}: {why}")
+                    log.info("Wide-Net daily cap: %s not logged (%s)", store.key(r), why)
+                    return r
             if r["status"] == HIT:
                 try:
                     self.alerter(r, self.enrich)  # instant push, deduped, state saved at once

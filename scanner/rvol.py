@@ -5,7 +5,9 @@
                              an already-chased +60% spike) on >= 3.0x its 20-session average volume
                              (today's volume so far / the 20 sessions before today), was flat-ish
                              before (-15% to +15% over the 30 days to yesterday's close: neither
-                             already run nor a collapse bouncing), and
+                             already run nor a collapse bouncing), closes in the top 25% of today's
+                             high-low range (no fading rejection wick) above its 50-day moving
+                             average (not a bounce inside a broken downtrend), and
                              the news is quiet (<= 2 Yahoo Finance headlines in the last 48 h): money
                              is moving before a story explains it.
 
@@ -31,6 +33,7 @@ log = logging.getLogger(__name__)
 RVOL = timing.WIDENET_RVOL
 MIN_PCT, MAX_PCT, MIN_MULT, MAX_NEWS_48H = 4.0, 18.0, 3.0, 2
 MIN_RUN_30D, MAX_RUN_30D = -15.0, 15.0        # 30-day return to yesterday's close
+MIN_CLOSE_POS, MA_DAYS = 0.75, 50             # close in the top 25% of today's range; above the 50-day SMA
 MIN_PRICE = {"US": 3.0, "UK": 75.0}          # London quotes are in pence on Yahoo (75p)
 MIN_ADV = {"US": 5_000_000.0, "UK": 4_000_000.0}  # $ / £ (London: pence x volume / 100; £4M ~ $5M)
 PRESCREEN_MULT = 2.0                          # screener volume / 3-month average, before the exact check
@@ -51,11 +54,19 @@ def open_regions(now: datetime) -> list[str]:
 
 
 def rvol_stats(rows: list[tuple], region: str = "US") -> dict:
-    """Pure: [(date, close, volume)] (last row = today) -> today's move, RVOL vs the 20 sessions before
-    today, the 30-day run to yesterday's close and the average daily traded value."""
-    rows = [(d, c, v) for d, c, v in rows if c and c > 0 and v is not None and v == v]
+    """Pure: [(date, close, volume, high, low)] (last row = today; high / low optional) -> today's move,
+    RVOL vs the 20 sessions before today, the 30-day run to yesterday's close, the average daily traded
+    value, where today closed in its high-low range (0 = low, 1 = high) and the 50-day SMA (incl. today)."""
+    full = [r for r in rows if r[1] and r[1] > 0 and r[2] is not None and r[2] == r[2]]
+    hl = full[-1][3:5] if full and len(full[-1]) >= 5 else (None, None)
+    rows = [(d, c, v) for d, c, v, *_ in full]
     if len(rows) < 22:
         return {"error": f"only {len(rows)} sessions of history"}
+    hi, lo = hl
+    pos = None
+    if hi is not None and lo is not None and hi == hi and lo == lo and hi >= lo:
+        pos = round((rows[-1][1] - lo) / (hi - lo), 3) if hi > lo else 1.0
+    sma = round(sum(c for _, c, _ in rows[-MA_DAYS:]) / MA_DAYS, 4) if len(rows) >= MA_DAYS else None
     d_last, close, vol = rows[-1]
     prior = rows[-21:-1]
     avg = sum(v for *_, v in prior) / len(prior)
@@ -65,12 +76,14 @@ def rvol_stats(rows: list[tuple], region: str = "US") -> dict:
     return {"close": close, "pct_1d": round((close / prev_close - 1) * 100, 2), "volume": vol,
             "avg_vol20": avg, "rvol": round(vol / avg, 2) if avg > 0 else None, "adv": adv,
             "ret30_prior": round((prev_close / base[-1] - 1) * 100, 2) if base else None,
+            "close_pos": pos, "sma50": sma,
             "session": d_last.isoformat() if hasattr(d_last, "isoformat") else str(d_last)}
 
 
 def rvol_signal(ticker: str, stats: dict, news_48h: Optional[int], region: str = "US",
                 min_pct: float = MIN_PCT, min_mult: float = MIN_MULT, max_run: float = MAX_RUN_30D,
-                max_news: int = MAX_NEWS_48H, max_pct: float = MAX_PCT, min_run: float = MIN_RUN_30D) -> dict:
+                max_news: int = MAX_NEWS_48H, max_pct: float = MAX_PCT, min_run: float = MIN_RUN_30D,
+                min_close_pos: float = MIN_CLOSE_POS) -> dict:
     """Pure: HIT when every gate passes; NO_SIGNAL names the first that fails; DATA_MISSING without data."""
     base = {"ticker": ticker, "type": RVOL, "source": f"yahoo_screener_{region.lower()}"}
     if not stats or stats.get("error"):
@@ -94,6 +107,15 @@ def rvol_signal(ticker: str, stats: dict, news_48h: Optional[int], region: str =
         why = f"already ran {stats['ret30_prior']:+.1f}% in 30d (> +{max_run:g}%)"
     elif stats["ret30_prior"] < min_run:
         why = f"fell {stats['ret30_prior']:+.1f}% in 30d: a dead-cat bounce, not a base (< {min_run:g}%)"
+    elif stats.get("close_pos") is None:
+        return {**base, "status": DATA_MISSING, "reason": "RVOL: today's high / low unavailable (close-in-range check)"}
+    elif stats["close_pos"] < min_close_pos:
+        why = (f"closed at {stats['close_pos']:.0%} of today's range: a fading wick "
+               f"(needs the top {100 - min_close_pos * 100:.0f}%)")
+    elif stats.get("sma50") is None:
+        why = f"no {MA_DAYS}-day moving average (under {MA_DAYS} sessions of history)"
+    elif stats["close"] <= stats["sma50"]:
+        why = f"close {price} at or below its {MA_DAYS}-day average {stats['sma50']:,.2f}: a broken downtrend"
     elif news_48h is None:
         return {**base, "status": DATA_MISSING, "reason": "RVOL: news feed unavailable (quiet-news check)"}
     elif news_48h > max_news:
@@ -103,7 +125,8 @@ def rvol_signal(ticker: str, stats: dict, news_48h: Optional[int], region: str =
     if why:
         return {**base, "status": NO_SIGNAL, "reason": f"{detail}: {why}", "market": market}
     return {**base, "status": HIT, "market": market, "rvol": stats["rvol"], "pct_1d": stats["pct_1d"],
-            "reason": f"{detail}, {news_48h} headline(s) in 48h (quiet news); 30d run {stats['ret30_prior']:+.1f}%"}
+            "reason": f"{detail}, {news_48h} headline(s) in 48h (quiet news); 30d run {stats['ret30_prior']:+.1f}%; "
+                      f"closed at {stats['close_pos']:.0%} of the day's range, above the {MA_DAYS}-day average"}
 
 
 def count_recent(xml_text: str, now: datetime, hours: int = 48) -> int:
@@ -158,8 +181,9 @@ def screen(region: str) -> list[dict]:
 
 
 def _daily(ticker: str) -> list[tuple]:
+    """[(date, close, volume, high, low)] for the year (today's bar included while the market is open)."""
     from . import marketdata
-    return marketdata.daily(ticker, None, ttl=300)
+    return [(b["date"], b["close"], b["volume"], b["high"], b["low"]) for b in marketdata.bars(ticker, ttl=300)]
 
 
 def module(st: dict, now: datetime, c: dict, screen_fn: Callable = screen, daily_fn: Callable = _daily,

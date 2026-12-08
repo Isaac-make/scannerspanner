@@ -70,7 +70,19 @@ DEFAULTS = {
     "max_market_cap_usd": 10e9, "min_award_share": 0.10, "min_award_usd": 5e6, "award_lookback_days": 14,
     "award_pages": 3, "edgar_pages": 3, "max_8k_texts": 30,
     "max_return_30d_pct": 20.0, "min_price": 1.0, "timeout": 30,
+    "max_alerts_per_day": 5,
 }
+# catalyst strength for the daily cap (higher logs first): 8-K guidance / contract > insider buy /
+# federal award > activist 13D > RVOL > prediction market / chart jump > 13G stake / social spike
+SOURCE_STRENGTH = {"edgar_8k": 5.0, "edgar_form4": 4.5, "usaspending": 4.5}
+TYPE_STRENGTH = {timing.WIDENET_13D: 4.0, timing.WIDENET_RVOL: 3.0, timing.WIDENET_CATALYST: 2.5,
+                 timing.WIDENET_13G: 2.0, timing.WIDENET_SOCIAL: 2.0}
+MIN_BIOTECH_CAP_USD = 250e6
+BIOTECH_NAME_RE = re.compile(r"therapeutic|pharma|\bbio(?:tech\w*|scien\w*|pharm\w*|logic\w*|\b)|oncolog|genomic|vaccin",
+                             re.I)
+CLINICAL_RE = re.compile(r"\bclinical[- ](?:trials?|stud(?:y|ies)|stage|data|hold|programs?)\b"
+                         r"|\bphase\s*(?:1|2|3|i{1,3})[ab]?\b|\bFDA\b|\btopline\b|\bPDUFA\b|\bpivotal (?:trial|study)\b"
+                         r"|\bdrug candidates?\b|\bpatients? (?:were |was )?(?:dosed|enrolled)\b", re.I)
 ARCTIC = "https://arctic-shift.photon-reddit.com/api/posts/search"
 APPLE_TOP_GROSSING = "https://itunes.apple.com/us/rss/topgrossingapplications/limit={n}/json"
 STEAM_MOST_PLAYED = "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/"
@@ -618,6 +630,70 @@ def classify_filing(text: str, items: list[str]) -> dict:
     return {"status": NO_SIGNAL, "reason": f"routine 8-K ({r.group(0)[:60]})" if r else "no commercial catalyst named"}
 
 
+def biotech_microcap(text: str, name: str, market_cap: Optional[float],
+                     min_cap: float = MIN_BIOTECH_CAP_USD) -> Optional[str]:
+    """Pure: why an 8-K catalyst is clinical-trial roulette (None = it is not): a biotech / pharma
+    (by name, or clinical-trial language in the filing) under min_cap market cap, or of unknown cap."""
+    m = BIOTECH_NAME_RE.search(name or "") or CLINICAL_RE.search(text or "")
+    if not m:
+        return None
+    if market_cap is None:
+        return f"biotech/pharma ('{m.group(0)}') of unknown market cap (needs >= ${min_cap / 1e6:,.0f}M)"
+    if market_cap < min_cap:
+        return f"biotech/pharma ('{m.group(0)}') micro-cap ${market_cap / 1e6:,.0f}M < ${min_cap / 1e6:,.0f}M"
+    return None
+
+
+def strength(s: dict) -> float:
+    """Pure: catalyst strength of a Wide-Net HIT for the daily cap (SOURCE_STRENGTH / TYPE_STRENGTH),
+    ties broken by how far past the trigger it is (RVOL multiple, 13G raise, closeness)."""
+    base = SOURCE_STRENGTH.get(s.get("source") or "", 4.0) if s.get("type") == FILING else TYPE_STRENGTH.get(s.get("type"), 1.0)
+    tie = min(float(s.get("rvol") or 0), 10.0) / 100 if s.get("type") == RVOL else min(float(s.get("closeness") or 0), 1.0) / 100
+    return round(base + tie, 4)
+
+
+def max_alerts_per_day() -> int:
+    try:
+        return int((config.settings().get("widenet") or {}).get("max_alerts_per_day", DEFAULTS["max_alerts_per_day"]))
+    except Exception:
+        return int(DEFAULTS["max_alerts_per_day"])
+
+
+def logged_today(ledger_path, today: date) -> list[str]:
+    """Tickers Wide-Net's ledger already holds for `today` (UTC), in order."""
+    from . import csvlog
+    try:
+        rows = csvlog.read(ledger_path)[1]
+    except Exception:
+        return []
+    return list(dict.fromkeys(r.get("ticker") or "" for r in rows if str(r.get("date") or "")[:10] == today.isoformat()))
+
+
+class DailyCap:
+    """Hard Wide-Net quality cap: at most `max_n` ledger rows per UTC day, one per ticker. The batch
+    job offers its HITs strongest first (strength), the warm-loop poller as they arrive; both start
+    from the tickers the ledger already holds for today. Thread-safe."""
+
+    def __init__(self, logged: list[str], max_n: int):
+        import threading
+        self.max_n, self.tickers, self._lock = int(max_n), list(dict.fromkeys(logged)), threading.Lock()
+
+    def add(self, tickers: list[str]) -> None:
+        with self._lock:
+            self.tickers += [t for t in tickers if t not in self.tickers]
+
+    def admit(self, s: dict) -> Optional[str]:
+        """None = admitted (and counted); otherwise why it is not logged."""
+        t = s.get("ticker") or ""
+        with self._lock:
+            if t in self.tickers:
+                return f"{t} already logged by Wide-Net today (one alert per ticker per day)"
+            if len(self.tickers) >= self.max_n:
+                return f"daily cap reached ({self.max_n} Wide-Net alerts today)"
+            self.tickers.append(t)
+            return None
+
+
 def award_signal(a: dict, ticker: str, revenue: Optional[float], c: dict) -> dict:
     """Pure: an award vs the winner's trailing revenue."""
     base = {"ticker": ticker, "type": FILING, "source": "usaspending", "url": a.get("url", ""), "award_id": a["award_id"]}
@@ -699,7 +775,11 @@ def filing_module(st: dict, resolver: Resolver, now: datetime, c: dict, awards_f
         v = classify_filing(body, items)
         r = {"ticker": t, "type": FILING, "source": "edgar_8k", "url": url, "status": v["status"],
              "accession": f["accession"]}
-        if v["status"] == HIT:
+        bio = biotech_microcap(body, f["name"], (ctx(t) or {}).get("market_cap")) if v["status"] == HIT else None
+        if bio:
+            r.update(status=NO_SIGNAL, reason=f"8-K Item {'/'.join(items)} ({f['name']}): {v['catalyst']}, but {bio}",
+                     closeness=0.5)
+        elif v["status"] == HIT:
             r["reason"] = f"8-K Item {'/'.join(items)} filed {f.get('filed')} by {f['name']}: {v['catalyst']}"
         else:
             r["reason"] = f"8-K Item {'/'.join(items)} ({f['name']}): {v['reason']}"
@@ -882,6 +962,17 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, cfg: Optional[di
             days = None
         s["pre_earnings"] = timing.pre_earnings(days)
 
+    # hard daily cap: the strongest new HITs first, <= max_alerts_per_day ledger rows per UTC day,
+    # one per ticker (already-alerted ones are alert_new's duplicates: they write nothing, cost nothing)
+    cap = DailyCap(logged_today(lp, today), int(c["max_alerts_per_day"]))
+    fresh = [s for s in hits if not store.recently_alerted(st, store.key(s), today, DEDUP_DAYS)]
+    capped = []
+    for s in sorted(fresh, key=lambda s: -strength(s)):
+        why = cap.admit(s)
+        if why:
+            s["capped"] = why
+            capped.append(f"{store.key(s)}: {why}")
+    hits = [s for s in hits if not s.get("capped")]
     # alert_new reports already-alerted ones as duplicates; don't spend their lookups
     prefetch(enrich, [s for s in hits if not store.recently_alerted(st, store.key(s), today, DEDUP_DAYS)])
     run_utc = now.isoformat(timespec="minutes")
@@ -889,7 +980,7 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, cfg: Optional[di
                           lambda s, ok: _row(s, ok, today, run_utc), log)
     summary = {"run_utc": run_utc, "dry_run": dry_run, "tickers": len({r["ticker"] for r in results if r.get("ticker")}),
                "data_missing": sum(1 for r in results if r["status"] == DATA_MISSING),
-               "hits": [store.key(s) for s in hits], "errors": errors,
+               "hits": [store.key(s) for s in hits], "capped": capped, "errors": errors,
                "modules": modules, "runtime_sec": round(time.monotonic() - t0),
                **{k: v for k, v in out.items() if k != "rows"}}
     if not dry_run:
@@ -908,6 +999,8 @@ def report(out: dict) -> str:
     lines.append(f"  tickers {s['tickers']} | DATA_MISSING {s['data_missing']} | hits {s['hits'] or 'none'}")
     lines.append(f"  new {s['new'] or 'none'} | suppressed (14d) {s['duplicates_suppressed'] or 'none'} | "
                  f"pushes sent {s['pushes_sent']}")
+    if s.get("capped"):
+        lines.append(f"  daily cap: not logged {'; '.join(s['capped'])}"[:600])
     near = sorted((r for r in out["results"] if r["status"] != HIT and r.get("ticker") and r.get("closeness")),
                   key=lambda r: -r["closeness"])[:8]
     for r in near:

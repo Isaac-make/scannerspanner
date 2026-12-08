@@ -18,7 +18,10 @@ Task I's Wide-Net noise filters (bullish-only prediction-market jumps inside 20-
 +18% after a -15%..+15% month on liquid names) and the NTFY_TOPIC env audit of every alerting workflow, and
 the two-tier phone routing (only CONFLUENCE / INSIDER_CLUSTER / PEAD / UK upgrade / PDMR >= £100k / PROVEN EDGE
 engines push by day; the rest log silently) with the 22:45 UTC digest's top-5 held alerts, open-trade marks
-and verdict line, and clock.yml's 22:45 Mon-Fri scorecard dispatch.
+and verdict line, and clock.yml's 22:45 Mon-Fri scorecard dispatch, and Task J's Open Trades tracker
+(data/open_trades.json: net % and £1,000 value after US / UK friction, pending entries, the dashboard table)
+and Wide-Net precision gates (13G >= +50% to >= 7.5%, RVOL top-25% close above the 50-day average,
+sub-$250M biotech 8-Ks skipped, <= 5 Wide-Net alerts per UTC day, strongest first).
 The live data/ directory is hashed before and after: nothing here may touch it.
 """
 from __future__ import annotations
@@ -32,6 +35,7 @@ import subprocess
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Optional
 
 import pytest
 
@@ -524,12 +528,12 @@ def test_13d_13g_parser_activist_purpose_and_stake_raise():
     p = fp.classify_13d(fp.parse_ownership(PASSIVE_13D))       # "investment purposes" + negated plans
     assert p["status"] == NO_SIGNAL and "investment purposes" in p["reason"]
     assert fp.classify_13d({**d, "form": "SCHEDULE 13D/A"})["status"] == NO_SIGNAL   # amendments are not new 13Ds
-    # 13G/A: +25% relative raise over the filing it amends (the accession's leading zeros restored)
-    g = fp.parse_ownership(_13g("SCHEDULE 13G/A", "7.5", "1376474-24-000692"))
-    assert g["previous_accession"] == "0001376474-24-000692" and g["percent"] == 7.5
+    # 13G/A: >= +50% relative raise over the filing it amends, to >= 7.5% (the accession's leading zeros restored)
+    g = fp.parse_ownership(_13g("SCHEDULE 13G/A", "10.0", "1376474-24-000692"))
+    assert g["previous_accession"] == "0001376474-24-000692" and g["percent"] == 10.0
     prev = fp.parse_ownership(_13g("SCHEDULE 13G", "6.0"))
     hit = fp.classify_13g(g, prev)
-    assert hit["status"] == HIT and hit["raise_pct"] == 25.0 and "6% -> 7.5%" in hit["evidence"]
+    assert hit["status"] == HIT and hit["raise_pct"] == 66.7 and "6% -> 10%" in hit["evidence"]
     assert fp.classify_13g(fp.parse_ownership(_13g("SCHEDULE 13G/A", "7.0", "1-24-1")), prev)["status"] == NO_SIGNAL
     assert fp.classify_13g(prev, None)["status"] == NO_SIGNAL                         # an initial 13G
     assert fp.classify_13g(g, None)["status"] == DATA_MISSING                         # previous stake unreadable
@@ -598,11 +602,13 @@ def test_13d_liquidity_gate_runs_before_any_document_request():
         assert r["status"] == NO_SIGNAL and why in r["reason"] and calls == []       # no SEC request spent
 
 
-def _rows(n_prior: int = 40, prior_vol: float = 1_000_000, today_vol: float = 3_200_000, last: float = 10.5,
-          prev: float = 10.0):
-    start = date(2026, 10, 1)
-    rows = [(start + timedelta(days=i), prev, prior_vol) for i in range(n_prior)]
-    return rows + [(start + timedelta(days=n_prior), last, today_vol)]
+def _rows(n_prior: int = 60, prior_vol: float = 1_000_000, today_vol: float = 3_200_000, last: float = 10.5,
+          prev: float = 10.0, high: Optional[float] = None, low: Optional[float] = None):
+    """(date, close, volume, high, low) bars: flat at `prev`, today closing at `last` (by default at its high)."""
+    start = date(2026, 9, 11)
+    rows = [(start + timedelta(days=i), prev, prior_vol, prev, prev) for i in range(n_prior)]
+    return rows + [(start + timedelta(days=n_prior), last, today_vol, last if high is None else high,
+                    round(min(last, prev) * 0.98, 4) if low is None else low)]
 
 
 def test_rvol_detector_needs_4pct_on_3x_volume_and_quiet_news():
@@ -654,11 +660,15 @@ def test_widenet_catalyst_fires_only_on_bullish_jumps_inside_20_to_85pct():
     assert all(m["shift"] > 0 for m in wide_net.prob_shift_kalshi(kal, c))
 
 
-def _path(old: float, prev: float, last: float, prior_vol: float = 1_000_000, today_vol: float = 3_500_000):
-    """40 calendar-day sessions: `old` up to 30 days before yesterday, then `prev`; today closes at `last`."""
-    start = date(2026, 10, 1)
-    rows = [(start + timedelta(days=i), old if i <= 9 else prev, prior_vol) for i in range(40)]
-    return rows + [(start + timedelta(days=40), last, today_vol)]
+def _path(old: float, prev: float, last: float, prior_vol: float = 1_000_000, today_vol: float = 3_500_000,
+          high: Optional[float] = None, low: Optional[float] = None):
+    """60 calendar-day sessions: `old` up to 30 days before yesterday, then `prev`; today closes at `last`
+    (by default at the day's high, the low 2% under the lower of yesterday's and today's close)."""
+    start = date(2026, 9, 11)
+    rows = [(start + timedelta(days=i), old if i <= 29 else prev, prior_vol, old if i <= 29 else prev,
+             old if i <= 29 else prev) for i in range(60)]
+    return rows + [(start + timedelta(days=60), last, today_vol, last if high is None else high,
+                    round(min(last, prev) * 0.98, 4) if low is None else low)]
 
 
 def test_widenet_rvol_wants_a_controlled_breakout_not_a_chased_spike():
@@ -1011,9 +1021,9 @@ def test_dashboard_asks_only_for_files_the_pages_manifest_lists():
     for manifest in ("{% comment %}raw Liquid{% endcomment %}{\"files\": [{% for f in x %}]}",   # opened without Jekyll
                      {"files": ["pead_ledger.csv"]},                                            # no site.json: looks wrong
                      None):                                                                     # 404
-        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 8 ledgers, 6 states, heartbeat, marks
+        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 8 ledgers, 6 states, heartbeat, marks, open trades
         got = _js(expr, {"files": files})
-        assert len(got["asked"]) == 1 + 8 + 6 + 2 and got["files"] is None and got["rows"][2] == 1, manifest
+        assert len(got["asked"]) == 1 + 8 + 6 + 3 and got["files"] is None and got["rows"][2] == 1, manifest
     page = PAGE.read_text(encoding="utf-8")
     assert 'Catalysts.load("data/", fetch, "assets/data-files.json")' in page
 
@@ -1357,6 +1367,184 @@ def test_clock_dispatches_the_scorecard_digest_at_2245_utc_mon_to_fri(monkeypatc
             assert [r[2] for r in runs] == (["scorecard.yml"] if day <= 11 else []), (day, hm)
     _, runs, _ = tdash._run_clock(monkeypatch, "2026-12-07T22:50", dispatched_already={"scorecard.yml"})
     assert runs == []                                                     # one digest per evening, never two
+
+
+# ---------------------------------------------------------------- Task J: Open Trades tracker + Wide-Net precision
+
+def _ot_ledgers(d: Path) -> None:
+    store.append_ledger([{"date": "2026-12-07", "run_utc": "2026-12-07T14:00+00:00", "ticker": "AOUT", "type": PEAD_BREAKOUT,
+                          "alerted": True}], store.ledger_path(store.PEAD, d))
+    store.append_ledger([{"date": "2026-12-08", "run_utc": "2026-12-08T22:00+00:00", "ticker": "DECK", "type": INSIDER_CLUSTER,
+                          "alerted": True},                                     # after the US close: enters Wed
+                         {"date": "2026-11-20", "run_utc": "2026-11-20T15:00+00:00", "ticker": "GONE",
+                          "type": INSIDER_CLUSTER, "alerted": True}],           # never priced, too old: not a trade
+                        store.ledger_path(store.INSIDER, d))
+    store.append_ledger([{"date": "2026-12-07", "run_utc": "2026-12-07T07:10+00:00", "ticker": "W7L.L",
+                          "type": "UK_RNS_COMMERCIAL", "alerted": True}], d / "uk_rns_ledger.csv", rns.LEDGER_FIELDS)
+
+
+OT_BARS = {"AOUT": [(date(2026, 12, 7), 10.0, 10.1, 9.9, 10.0), (date(2026, 12, 8), 10.2, 10.6, 10.1, 10.5)],
+           "W7L.L": [(date(2026, 12, 7), 4.0, 4.0, 4.0, 4.0), (date(2026, 12, 8), 3.95, 3.97, 3.88, 3.9)],
+           "DECK": [(date(2026, 12, 8), 150.0, 151.0, 149.0, 150.5)]}
+
+
+def test_open_trades_json_net_returns_and_1000_values_after_friction(tmp_path):
+    _ot_ledgers(tmp_path)
+    now = datetime(2026, 12, 8, 23, 0, tzinfo=timezone.utc)
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    out = scorecard.run(now=now, data_dir=tmp_path, fetch=lambda t, s: OT_BARS, open_trades_only=True)
+    assert out["written"] == [scorecard.OPEN_TRADES]                       # backfill mode: nothing else touched
+    assert {p.name: p.read_bytes() for p in tmp_path.iterdir() if p.name != scorecard.OPEN_TRADES} == before
+    doc = json.loads((tmp_path / scorecard.OPEN_TRADES).read_text(encoding="utf-8"))
+    tr = {t["ticker"]: t for t in doc["trades"]}
+    assert [t["ticker"] for t in doc["trades"]] == ["DECK", "AOUT", "W7L.L"]  # newest alert first; GONE dropped
+    a = tr["AOUT"]                                                         # US: +5.00% gross - 0.30% friction
+    assert (a["status"], a["entry_close"], a["latest_close"], a["sessions"], a["ret_pct"], a["current_ret_pct"],
+            a["current_value_gbp"], a["pnl_gbp"]) == ("open", 10.0, 10.5, 1, 5.0, 4.7, 1047.0, 47.0)
+    w = tr["W7L.L"]                                                        # London: -2.50% gross - 0.80% friction
+    assert (w["currency"], w["friction_pct"], w["current_ret_pct"], w["current_value_gbp"], w["pnl_gbp"]) == \
+        ("GBP", 0.8, -3.3, 967.0, -33.0)
+    dk = tr["DECK"]                                                        # awaiting its first close: neutral
+    assert (dk["status"], dk["entry_close"], dk["current_ret_pct"], dk["current_value_gbp"], dk["pnl_gbp"]) == \
+        ("pending", None, 0.0, 1000.0, 0.0)
+    assert dk["entry_close_utc"] == "2026-12-09T21:00+00:00" and dk["note"] == "Pending the Wed 9 Dec close"
+    assert scorecard.pending_note(datetime(2026, 12, 9, 21, 0, tzinfo=timezone.utc),
+                                  datetime(2026, 12, 9, 15, 0, tzinfo=timezone.utc)) == "Pending today's close"
+    assert doc["totals"] == {"open": 2, "pending": 1, "stake_gbp": 3000.0, "value_gbp": 3014.0, "pnl_gbp": 14.0}
+    assert doc["as_of"] == "2026-12-08"
+    # +5d in: the trade is scored, it leaves the open book; the nightly run writes the file with the rest
+    full = scorecard.run(now=datetime(2026, 12, 15, 23, 0, tzinfo=timezone.utc), data_dir=tmp_path, fetch=lambda t, s: {
+        **OT_BARS, "AOUT": OT_BARS["AOUT"] + [(date(2026, 12, d), 10.5, 10.6, 10.4, 10.6) for d in (9, 10, 11, 14)]})
+    assert "AOUT" not in {t["ticker"] for t in full["open_trades"]["trades"]} and scorecard.OPEN_TRADES in full["written"]
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_open_trades_table_renders_green_red_values_and_portfolio_total(tmp_path):
+    _ot_ledgers(tmp_path)
+    doc = scorecard.run(dry_run=True, now=datetime(2026, 12, 8, 23, 0, tzinfo=timezone.utc), data_dir=tmp_path,
+                        fetch=lambda t, s: OT_BARS)["open_trades"]
+    got = _js("C.openTrades(D.doc, '2026-12-09T15:00:00Z')", {"doc": doc})
+    assert [t["note"] for t in got["trades"]] == ["Pending today's close", "day 1", "day 1"]
+    assert got["totals"] == {"count": 3, "open": 2, "pending": 1, "stake_gbp": 3000, "value_gbp": 3014, "pnl_gbp": 14,
+                             "ret_pct": 0.47}
+    files = {"data-files.json": {"files": ["site.json", "open_trades.json"]}, "open_trades.json": doc}
+    expr = f"""(async () => {{
+      NOW = () => DATA.now;
+      CAT = await C.load('data/', {_fake_fetch("DATA.files")}, 'assets/data-files.json');
+      return feedHTML();
+    }})()"""
+    html = _page(expr, {"files": files, "now": "2026-12-09T15:00:00Z"})
+    assert html.index("Open trades") < html.index("No alerts yet")              # top of Section 02
+    assert '<b class="pos">+4.70%</b>' in html and '<b class="pos">£1,047.00</b> <span class="pos">(+£47.00)</span>' in html
+    assert '<b class="neg">-3.30%</b>' in html and '<b class="neg">£967.00</b> <span class="neg">(-£33.00)</span>' in html
+    assert "£3.90 <span" in html and "$10.50 <span" in html                    # London priced in £ by the scorecard
+    assert '<span class="wait">Pending today&#39;s close</span>' in html and '<b class="flat">0.00%</b>' in html
+    assert "Total open portfolio · 3 trades" in html and '<b class="pos">£3,014.00</b>' in html
+    empty = _page(expr, {"files": {"data-files.json": {"files": ["site.json"]}}, "now": "2026-12-09T15:00:00Z"})
+    assert "No open trades" in empty
+
+
+def test_13g_needs_a_50pct_jump_to_at_least_7_5pct():
+    from scanner import filing_poller as fp
+    g = lambda form, pct: fp.parse_ownership(_13g(form, pct, "1-24-1" if "/A" in form else ""))
+    prev = g("SCHEDULE 13G", "6.0")
+    assert fp.classify_13g(g("SCHEDULE 13G/A", "10.0"), prev)["status"] == HIT          # +66.7% to 10%
+    assert fp.classify_13g(g("SCHEDULE 13G/A", "9.0"), prev)["status"] == HIT           # +50% exactly, 9%
+    r = fp.classify_13g(g("SCHEDULE 13G/A", "7.4"), prev)                                # +23%: routine rebalance
+    assert r["status"] == NO_SIGNAL and "< +50% (a routine rebalance)" in r["reason"]
+    small = fp.classify_13g(g("SCHEDULE 13G/A", "7.0"), g("SCHEDULE 13G", "4.0"))         # +75% but only 7%
+    assert small["status"] == NO_SIGNAL and "now 7% of the class (< 7.5%)" in small["reason"]
+    shares = fp.classify_13g({"form": "SCHEDULE 13G/A", "shares": 2000.0}, {"shares": 1000.0})
+    assert shares["status"] == NO_SIGNAL and "percent of class unknown" in shares["reason"]
+
+
+def test_rvol_needs_a_strong_close_above_the_50_day_average():
+    from scanner import rvol
+    sig = lambda rows: rvol.rvol_signal("X", rvol.rvol_stats(rows), 0)
+    strong = rvol.rvol_stats(_path(10.0, 10.4, 11.18, high=11.28, low=10.38))           # closed at 89% of the range
+    assert (strong["close_pos"], strong["sma50"] < 11.18) == (0.889, True)
+    hit = rvol.rvol_signal("GOOD", strong, 0)
+    assert hit["status"] == HIT and "closed at 89% of the day's range, above the 50-day average" in hit["reason"]
+    wick = sig(_path(10.0, 10.4, 11.18, high=12.40, low=10.40))                           # spiked to +19%, faded: 39%
+    assert wick["status"] == NO_SIGNAL and "closed at 39% of today's range: a fading wick" in wick["reason"]
+    half = sig(_path(10.0, 10.4, 11.18, high=11.60, low=10.80))                           # 47%: bottom half
+    assert half["status"] == NO_SIGNAL and "fading wick" in half["reason"]
+    edge = rvol.rvol_stats(_path(10.0, 10.4, 11.18, high=11.40, low=10.50))               # 75.6%: top quarter
+    assert edge["close_pos"] >= 0.75 and rvol.rvol_signal("E", edge, 0)["status"] == HIT
+    # +7% breakout after a slide: 30d only -12% (inside the band) but still below the 50-day average
+    down = [(date(2026, 9, 11) + timedelta(days=i), 14.0 if i < 20 else 11.4 if i <= 29 else 10.0, 1e6, 0, 0) for i in range(60)]
+    down.append((date(2026, 11, 10), 10.7, 3.5e6, 10.7, 10.3))
+    st = rvol.rvol_stats(down)
+    assert st["ret30_prior"] == -12.28 and st["sma50"] > 10.7
+    below = rvol.rvol_signal("DOWN", st, 0)
+    assert below["status"] == NO_SIGNAL and "at or below its 50-day average" in below["reason"]
+    short = rvol.rvol_signal("NEW", rvol.rvol_stats(_rows(n_prior=40)), 0)                # 41 sessions: no 50-day SMA
+    assert short["status"] == NO_SIGNAL and "no 50-day moving average" in short["reason"]
+    nohl = rvol.rvol_stats([r[:3] for r in _path(10.0, 10.4, 11.18)])
+    assert rvol.rvol_signal("NOHL", nohl, 0)["status"] == DATA_MISSING                   # no high / low: unconfirmed
+
+
+def test_widenet_8k_skips_sub_250m_biotech_but_keeps_real_contracts(tmp_path):
+    from scanner import filing_poller as fp
+    text = ("Item 1.01 Entry into a Material Definitive Agreement. On December 7, 2026 the Company entered into a "
+            "multi-year supply agreement with a national retailer to distribute its products in 2,000 stores. ") * 3
+    e = {"form": "8-K", "name": "Nuvo Therapeutics Inc.", "cik": 777, "accession": "0000777-26-000001", "link": LINK,
+         "items": ["1.01"], "filed": "2026-12-07"}
+    ev = lambda e_, cap, body=text: fp.evaluate("8-K", e_, "NUVO", _sec_fake({}, []), lambda t: LIQUID,
+                                                text_fn=lambda cik, acc: body, cap_fn=lambda t: cap)
+    r = ev(e, 120e6)
+    assert r["status"] == NO_SIGNAL and "biotech/pharma ('Therapeutic') micro-cap $120M < $250M" in r["reason"]
+    assert ev(e, None)["status"] == NO_SIGNAL                                            # unknown cap: skipped too
+    assert ev(e, 900e6)["status"] == HIT                                                  # a $900M biotech's deal stands
+    acme = {**e, "name": "Acme Brands, Inc."}
+    assert ev(acme, 120e6)["status"] == HIT                                               # a consumer micro-cap's contract
+    trial = text + " Topline data from the Phase 2 clinical trial are expected in 2027."
+    assert ev(acme, 120e6, trial)["status"] == NO_SIGNAL                                  # clinical language in the filing
+    routine = "Item 5.02 Departure of Directors. The Company announced the retirement of its CFO. " * 4
+    assert ev(acme, 5e9, routine)["status"] == NO_SIGNAL                                  # no contract / guidance named
+
+
+def test_widenet_daily_cap_keeps_the_5_strongest_unique_tickers_per_utc_day(tmp_path):
+    from scanner import filing_poller as fp
+    now = datetime(2026, 12, 8, 20, 15, tzinfo=timezone.utc)
+    lp = tmp_path / wide_net.LEDGER_FILE
+    store.append_ledger([{"date": "2026-12-08", "ticker": "OLD", "type": "WIDENET_SOCIAL", "alerted": False},
+                         {"date": "2026-12-07", "ticker": "YDAY", "type": "WIDENET_RVOL", "alerted": False}],
+                        lp, wide_net.LEDGER_FIELDS)                        # one row already today; yesterday's don't count
+    store.save({"alerted": {"WIDENET_RVOL:DUP": "2026-12-05"}}, tmp_path / wide_net.STATE_FILE)
+    h = lambda t, typ, src="x", **kw: {"ticker": t, "type": typ, "source": src, "status": HIT, "reason": f"{typ} {t}", **kw}
+    hits = [h("SOC", "WIDENET_SOCIAL", closeness=1.0), h("G13", "WIDENET_13G", "edgar_13g"),
+            h("RV2", "WIDENET_RVOL", rvol=3.5), h("ACT", "WIDENET_RVOL", rvol=9.0), h("RV1", "WIDENET_RVOL", rvol=6.0),
+            h("ACT", "WIDENET_13D", "edgar_13d"), h("GUID", "WIDENET_FILING", "edgar_8k"), h("DUP", "WIDENET_RVOL", rvol=4)]
+    assert sorted(wide_net.strength(x) for x in hits)[-3:] == [3.09, 4.0, 5.0]
+    out = wide_net.scan(now=now, cfg={**wide_net.DEFAULTS, "min_baseline_days": 3}, data_dir=tmp_path, companies=[],
+                        sec_rows=[], posts_fn=lambda subs, since, pages: ([], []), bsky=lambda q, d: (None, "off"),
+                        fetchers={k: (lambda c: []) for k in ("apple", "steam", "polymarket", "kalshi")},
+                        awards_fn=lambda c: [], filings_fn=lambda c: [], text_fn=lambda cik, acc: "",
+                        revenue_fn=lambda t: None, market_fn=lambda t: {}, send=tfw.never,
+                        squeeze_fn=lambda t: None, earnings_fn=lambda t, now: None,
+                        extra_modules={"rvol": lambda: ([dict(x) for x in hits], [])})
+    s = out["summary"]
+    rows = [r for r in csv.DictReader(open(lp, encoding="utf-8")) if r["date"] == "2026-12-08"]
+    assert [r["ticker"] for r in rows] == ["OLD", "RV2", "RV1", "ACT", "GUID"]         # 5 per UTC day, 1 per ticker
+    assert [r["type"] for r in rows if r["ticker"] == "ACT"] == ["WIDENET_13D"]          # the stronger of ACT's two
+    assert sorted(c.split(":")[1] for c in s["capped"]) == ["ACT", "G13", "SOC"]
+    assert any("daily cap reached (5 Wide-Net alerts today)" in c for c in s["capped"])
+    assert any("ACT already logged by Wide-Net today" in c for c in s["capped"])
+    assert s["duplicates_suppressed"] == ["WIDENET_RVOL:DUP"]                           # 14-day dupes cost no slot
+    assert "daily cap: not logged" in wide_net.report(out)
+    # the warm-loop poller shares the cap through the ledger: today's 5 are in, a new 13D is not logged
+    sent, conf = [], []
+    docs = {"type=SCHEDULE+13D": _R("13D"), "type=SCHEDULE+13G": _R("none"), "type=8-K": _R("none"),
+            "index.json": _R(data={"directory": {"item": [{"name": "primary_doc.xml"}]}}), "primary_doc.xml": _R(ACTIVIST_13D)}
+    p = fp.MarketPoller(store.load(tmp_path / wide_net.STATE_FILE), {12345: "ACME"}, set(), date(2026, 12, 8), False,
+                        lambda t, b: sent.append(t) or 1, state_path=tmp_path / wide_net.STATE_FILE, ledger_path=lp,
+                        get=_sec_fake(docs, []), liq_fn=lambda t: LIQUID,
+                        parse_feed=lambda text: [E13D] if text == "13D" else [], max_per_day=5,
+                        now_fn=lambda: now, confluence_fn=lambda: conf.append(1), enrich=lambda s_: s_.update(pre_earnings={}))
+    assert p.run() == [] and sent == [] and conf == []
+    assert p.capped == ["WIDENET_13D:ACME: daily cap reached (5 Wide-Net alerts today)"]
+    assert len([r for r in csv.DictReader(open(lp, encoding="utf-8")) if r["date"] == "2026-12-08"]) == 5
 
 
 if __name__ == "__main__":

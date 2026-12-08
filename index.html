@@ -109,6 +109,14 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .spot-r { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; align-content: center; }
 .spot-r b { font-family: var(--mono); font-weight: 500; font-size: .92rem; }
 .spot-r .span2 { grid-column: 1 / -1; }
+.ot { margin-bottom: 18px; }
+.ot-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 8px; }
+.ot-head h3 { margin: 0; font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.ot-head .dim { font-size: .74rem; }
+.ot-t b.pos, .ot-t span.pos { color: #3dff8f; } .ot-t b.neg, .ot-t span.neg { color: #ff5c5c; }
+.ot-t .flat { color: var(--muted); }
+.ot-t tr.ot-pos td:first-child { box-shadow: inset 2px 0 0 #3dff8f; } .ot-t tr.ot-neg td:first-child { box-shadow: inset 2px 0 0 #ff5c5c; }
+.ot-t tr.ot-total td { border-top: 1px solid var(--line-2); font-weight: 600; }
 .wait { color: var(--amber); font-family: var(--font); font-size: .82rem; white-space: normal; }
 .rt td.ret { white-space: normal; min-width: 150px; }
 .mtm { display: inline-block; margin-top: 6px; font-style: normal; font-family: var(--mono); font-size: .74rem; font-weight: 600; border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 9px; color: var(--muted); }
@@ -488,6 +496,33 @@ function scoreboardHTML() {
 
 // 02 · Live signals: every ledger row of every engine, newest first (assets/catalysts.js signalFeed)
 let FEED = "all";
+// 02a · Open Trades: every open alert, entry -> latest close, net % and the £1,000 stake's value now
+const gbpAbs = v => `£${(+v).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const signCls = v => v > 0 ? "pos" : v < 0 ? "neg" : "flat";
+const pctTxt = v => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toFixed(2)}%`;
+function openTradesHTML() {
+  const ot = Catalysts.openTrades(CAT.openTrades, NOW());
+  const head = `<div class="ot-head"><h3>Open trades</h3><span class="dim">£1,000 virtual stake each · net of 0.30% US / 0.80% UK friction · latest close ${ot.as_of ? esc(ot.as_of) : "—"} (22:45 UTC scorecard)</span></div>`;
+  if (!ot.trades.length) return `<div class="ot">${head}<div class="empty slim"><b>No open trades</b>An alert shows here from its first close until its +5d result is scored.</div></div>`;
+  const price = (v, t, d) => v == null ? dash : `${t.uk ? "£" : "$"}${(+v).toFixed(2)}${d ? ` <span class="dim">${esc(String(d).slice(5))}</span>` : ""}`;
+  const row = t => {
+    const p = t.status === "pending";
+    const net = p ? 0 : +t.current_ret_pct, pnl = p ? 0 : +t.pnl_gbp;
+    return `<tr class="${p ? "ot-pending" : `ot-${signCls(net)}`}">${td("Ticker", `<b class="mono">${esc(t.ticker)}</b> <span class="tag">${esc(t.engine)}</span>`, "lead")}
+      ${td("Entry", p ? `<span class="wait">${esc(t.note)}</span>` : price(t.entry_close, t, t.entry_date), "num")}
+      ${td("Latest", p ? dash : `${price(t.latest_close, t, t.latest_date)} <span class="dim">${esc(t.note || "")}</span>`, "num")}
+      ${td("Net %", `<b class="${signCls(net)}">${pctTxt(net)}</b>`, "num")}
+      ${td("Value now", `<b class="${signCls(pnl)}">${gbpAbs(p ? 1000 : t.current_value_gbp)}</b> <span class="${signCls(pnl)}">(${pnl ? gbpTxt(pnl) : "£0.00"})</span>`, "num")}</tr>`;
+  };
+  const T = ot.totals;
+  const total = `<tr class="ot-total">${td("Total", `Total open portfolio · ${T.count} trade${T.count === 1 ? "" : "s"} <span class="dim">(${T.open} open · ${T.pending} pending)</span>`, "lead")}
+    ${td("Entry", `<span class="dim">${gbpAbs(T.stake_gbp)} staked</span>`, "num")}${td("Latest", "", "num")}
+    ${td("Net %", `<b class="${signCls(T.ret_pct)}">${pctTxt(T.ret_pct)}</b>`, "num")}
+    ${td("Value now", `<b class="${signCls(T.pnl_gbp)}">${gbpAbs(T.value_gbp)}</b> <span class="${signCls(T.pnl_gbp)}">(${T.pnl_gbp ? gbpTxt(T.pnl_gbp) : "£0.00"})</span>`, "num")}</tr>`;
+  return `<div class="ot">${head}<table class="rt ot-t"><tr class="h"><th>Ticker · engine</th><th class="num">Entry</th><th class="num">Latest close</th><th class="num">Net %</th><th class="num">Value now (£1,000)</th></tr>
+    ${ot.trades.map(row).join("")}${total}</table></div>`;
+}
+
 function feedHTML() {
   const all = Catalysts.signalFeed(CAT.scanners, NOW(), 72, CAT.marks);
   const fresh = all.filter(f => f.is_new).length, top = all[0];
@@ -515,7 +550,7 @@ function feedHTML() {
     ${all.filter(keep).length > shown.length ? `<p class="hint">Newest ${shown.length}; every row is in the engines' CSV ledgers (Catalysts deep dive).</p>` : ""}`
     : `<div class="empty"><b>${all.length ? "Nothing in this filter" : "No alerts yet"}</b>${all.length ? "Pick another filter." : "Every engine's alerts land here the moment one fires."}</div>`;
   return panel("02", "Live signals", "Active and recent alerts across all engines, newest first", `${all.length} alert${all.length === 1 ? "" : "s"} · ${fresh} new in 72 h`,
-    spot + (all.length ? `<div class="filters" role="group" aria-label="Filter signals">${chips.map(([k, t]) => `<button data-feed="${esc(k)}" aria-pressed="${FEED === k}">${esc(t)}</button>`).join("")}</div>` : "") + table,
+    openTradesHTML() + spot + (all.length ? `<div class="filters" role="group" aria-label="Filter signals">${chips.map(([k, t]) => `<button data-feed="${esc(k)}" aria-pressed="${FEED === k}">${esc(t)}</button>`).join("")}</div>` : "") + table,
     "signals-feed");
 }
 

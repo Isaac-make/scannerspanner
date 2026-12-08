@@ -234,10 +234,35 @@ tried as before, and a missing one is still just empty. */
       const rows = newestFirst(parseCSV(csv), s.date);
       return { ...s, rows, last_run: lastRun(state), ledger_found: csv != null };
     }));
-    const [heartbeat, marks] = await Promise.all([get("heartbeat.json", "json"), get("scorecard_marks.json", "json")]);
+    const [heartbeat, marks, openTradesDoc] = await Promise.all([get("heartbeat.json", "json"),
+      get("scorecard_marks.json", "json"), get("open_trades.json", "json")]);
     return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)),
              verdicts: scanners.map(s => verdict(s.key, s.rows)), heartbeat, marks: (marks && marks.marks) || [],
-             data_files: present ? [...present].sort() : null };
+             openTrades: openTradesDoc || null, data_files: present ? [...present].sort() : null };
+  }
+
+  // ---- Open Trades table: data/open_trades.json (scorecard.open_trade, written at 22:45 UTC) ----
+  // Prices, net % and £ values come precomputed (no Yahoo call in the browser); only the wording of
+  // a pending entry is redone against the viewer's clock ("Pending today's close" on the day).
+  function pendingText(closeIso, now) {
+    const c = Date.parse(closeIso || ""), n = Date.parse(now);
+    if (!Number.isFinite(c)) return "Pending the next close";
+    const d = new Date(c);
+    if (c > n) return d.toISOString().slice(0, 10) === new Date(n).toISOString().slice(0, 10)
+      ? "Pending today's close" : `Pending the ${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]} close`;
+    return "Pending: entry priced at the 22:45 UTC scorecard";
+  }
+  function openTrades(doc, now) {
+    const trades = ((doc && doc.trades) || []).map(t => ({ ...t, uk: /\.L$/i.test(t.ticker || ""),
+      note: t.status === "pending" ? pendingText(t.entry_close_utc, now) : t.note }));
+    const stake = (doc && num(doc.stake_gbp)) || STAKE_GBP;
+    const value = round(fsum(trades.map(t => num(t.current_value_gbp) ?? stake)), 2);
+    const pnl = round(fsum(trades.map(t => num(t.pnl_gbp) ?? 0)), 2);
+    const staked = round(stake * trades.length, 2);
+    return { trades, as_of: (doc && doc.as_of) || null,
+             totals: { count: trades.length, open: trades.filter(t => t.status === "open").length,
+                       pending: trades.filter(t => t.status === "pending").length, stake_gbp: staked, value_gbp: value,
+                       pnl_gbp: pnl, ret_pct: staked ? round(pnl / staked * 100, 2) : 0 } };
   }
 
   // ---- Open trades: mark-to-market between the entry close and the +5d close ----
@@ -373,7 +398,7 @@ tried as before, and a missing one is still just empty. */
   const api = { SCANNERS, WINDOW_END, ENGINES, FRICTION_PCT, STAKE_GBP, parseCSV, num, summarize, verdict, verdictBadge,
                 windowDay, lastRun, newestFirst, engineStatus, heartbeatRows, nearMisses, dataFiles, load,
                 catalystSummary, signalFeed, healthSummary, newestUtc,
-                sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl };
+                sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl, pendingText, openTrades };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);

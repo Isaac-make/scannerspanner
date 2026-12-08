@@ -250,6 +250,8 @@ widenet:                         # python -m scanner watch-widenet (every 2 h at
   max_return_30d_pct: 20.0       # every hit: 30-day return still <= +20% (not yet priced in)
   min_price: 1.0
   timeout: 30
+  max_alerts_per_day: 5          # hard cap: <= 5 Wide-Net ledger rows per UTC day, one per ticker, strongest first
+                                 # (8-K guidance / contract > Form 4 / award > 13D > RVOL > odds / charts > 13G / social)
 
 options:                         # python -m scanner watch-options (19:45 UTC, US tickers)
   min_dte: 1                     # expiries 1-90 days out (0DTE excluded as noise)

@@ -30,6 +30,19 @@ row whose entry close is known but whose +5d close is not yet in, with the lates
    "entry_close", "last_date", "last_close", "sessions", "currency"}]}
 Prices as in the ledgers (London in GBP). Rewritten only when its content changes.
 
+data/open_trades.json (separate too; written every run, rewritten only when its content changes):
+every open alert across the engines, for the dashboard's Open Trades table (open_trade, below):
+  {"as_of", "stake_gbp", "friction_pct", "trades": [{"engine", "ticker", "date", "alert_utc", "status":
+   "open" | "pending", "currency", "friction_pct", "entry_close", "entry_date", "latest_close",
+   "latest_date", "sessions", "ret_pct", "current_ret_pct", "current_value_gbp", "pnl_gbp",
+   "entry_close_utc", "note"}], "totals": {"open", "pending", "stake_gbp", "value_gbp", "pnl_gbp"}}
+  open     the entry close is in, the +5d close is not: latest_close = the latest completed close,
+           current_ret_pct = its return net of the friction buffer (0.30% US / 0.80% London),
+           current_value_gbp = £1,000 x (1 + current_ret_pct / 100)
+  pending  alerted in the last 7 days, first closing session not printed yet: entry pending,
+           0.00% and £1,000.00 until it is
+`python -m scanner scorecard --open-trades-only` prices and writes data/open_trades.json alone.
+
 Prices: one batched yfinance daily OHLC download (auto_adjust off) for every ticker, wrapped in
 try/except (a ticker with no data stays blank). Session dates are the exchange's trading dates;
 today's bar counts only after that market's close (US 21:15 UTC, London 16:45 UTC), so a
@@ -80,6 +93,8 @@ WINDOW_END = date(2027, 1, 6)
 WINDOW_START = WINDOW_END - timedelta(days=30)
 SUMMARY = "scorecard_summary.md"
 MARKS = "scorecard_marks.json"
+OPEN_TRADES = "open_trades.json"
+PENDING_DAYS = 7  # an alert still without its first close after this long is a data gap, not a trade
 CLOSE_UTC = {"US": dtime(21, 15), "UK": dtime(16, 45)}  # after the close in either DST state
 FRICTION_PCT = {"US": 0.30, "UK": 0.80}  # round-trip spread + costs taken off every virtual trade
 STAKE_GBP = 1000.0
@@ -175,6 +190,68 @@ def mark_row(row: dict, date_col: str, bars: list[tuple]) -> Optional[dict]:
             "entry_date": bars[i0][0].isoformat(), "entry_close": round(entry, 4),
             "last_date": last[0].isoformat(), "last_close": round(last[4], 4), "sessions": len(bars) - 1 - i0,
             "currency": "GBP" if is_uk(t) else "USD"}
+
+
+def next_close_utc(at: datetime, ticker: str) -> Optional[datetime]:
+    """Pure: the first weekday session close after `at` (exchange holidays are not known here)."""
+    d = at.astimezone(timezone.utc).date()
+    for _ in range(10):
+        if d.weekday() < 5 and session_close_utc(d, ticker) > at:
+            return session_close_utc(d, ticker)
+        d += timedelta(days=1)
+    return None
+
+
+def pending_note(close: Optional[datetime], now: datetime) -> str:
+    """Pure: how an alert awaiting its first close is shown ("Pending today's close" on the day)."""
+    if close is None:
+        return "Pending the next close"
+    if close > now:
+        return "Pending today's close" if close.date() == now.date() else f"Pending the {close:%a} {close.day} {close:%b} close"
+    return "Pending: entry close not priced yet"
+
+
+def open_trade(row: dict, date_col: str, bars: list[tuple], now: datetime) -> Optional[dict]:
+    """Pure: one ledger row as an open trade (see the module docstring), or None when it is scored
+    (+5d in) or too old to be waiting for its first close."""
+    if _f_any(row.get("ret_5d_pct")) is not None:
+        return None
+    at = alert_time(row, date_col)
+    if not at:
+        return None
+    t = row.get("ticker") or ""
+    fr = friction(t)
+    base = {"ticker": t, "date": str(row.get(date_col) or ""), "alert_utc": at.isoformat(timespec="minutes"),
+            "currency": "GBP" if is_uk(t) else "USD", "friction_pct": fr}
+    m = mark_row(row, date_col, bars)
+    if m:
+        ret = (m["last_close"] / m["entry_close"] - 1) * 100
+        net = ret - fr
+        return {**base, "status": "open", "entry_close": m["entry_close"], "entry_date": m["entry_date"],
+                "latest_close": m["last_close"], "latest_date": m["last_date"], "sessions": m["sessions"],
+                "ret_pct": round(ret, 2), "current_ret_pct": round(net, 2),
+                "current_value_gbp": round(STAKE_GBP * (1 + net / 100), 2), "pnl_gbp": round(STAKE_GBP * net / 100, 2),
+                "entry_close_utc": session_close_utc(date.fromisoformat(m["entry_date"]), t).isoformat(timespec="minutes"),
+                "note": f"day {m['sessions']}" if m["sessions"] else "entry day"}
+    if entry_index(row, date_col, bars) is not None or (now - at).days > PENDING_DAYS:
+        return None  # entered but +5d not yet written (a gap), or never priced: not a live trade
+    close = next_close_utc(at, t)
+    return {**base, "status": "pending", "entry_close": None, "entry_date": None, "latest_close": None,
+            "latest_date": None, "sessions": 0, "ret_pct": 0.0, "current_ret_pct": 0.0,
+            "current_value_gbp": STAKE_GBP, "pnl_gbp": 0.0,
+            "entry_close_utc": close.isoformat(timespec="minutes") if close else None, "note": pending_note(close, now)}
+
+
+def open_trades_doc(trades: list[dict]) -> dict:
+    """Pure: the data/open_trades.json document, newest alert first, with portfolio totals."""
+    trades = sorted(trades, key=lambda x: (x["alert_utc"], x["ticker"]), reverse=True)
+    return {"as_of": max((x["latest_date"] for x in trades if x["latest_date"]), default=None),
+            "stake_gbp": STAKE_GBP, "friction_pct": FRICTION_PCT, "trades": trades,
+            "totals": {"open": sum(x["status"] == "open" for x in trades),
+                       "pending": sum(x["status"] == "pending" for x in trades),
+                       "stake_gbp": round(STAKE_GBP * len(trades), 2),
+                       "value_gbp": round(sum(x["current_value_gbp"] for x in trades), 2),
+                       "pnl_gbp": round(sum(x["pnl_gbp"] for x in trades), 2)}}
 
 
 def score_row(row: dict, date_col: str, bars: list[tuple]) -> dict:
@@ -371,8 +448,11 @@ def fetch_bars(tickers: list[str], start: date) -> dict[str, list[tuple]]:
 # ---------------------------------------------------------------- run
 
 def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
-        fetch: Callable = fetch_bars) -> dict:
+        fetch: Callable = fetch_bars, open_trades_only: bool = False) -> dict:
+    """Score every ledger and write the files above. open_trades_only: compute everything, write
+    data/open_trades.json alone (no ledger cell, summary or marks file is touched)."""
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    write = not dry_run and not open_trades_only
     d = Path(data_dir or DATA_DIR)
     ledgers = {}
     for name, fname, col in LEDGERS:
@@ -382,7 +462,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
     dates = [x for x in dates if x]
     tickers = sorted({r["ticker"] for _, _, _, rows in ledgers.values() for r in rows if r.get("ticker")})
     bars = fetch(tickers, min(dates) - timedelta(days=7)) if tickers and dates else {}
-    filled, changed_files, lines, vs, marks = 0, [], [], [], []
+    filled, changed_files, lines, vs, marks, opens = 0, [], [], [], [], []
     for name, (fname, col, header, rows) in ledgers.items():
         n = 0
         for r in rows:
@@ -393,25 +473,33 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
             m = mark_row(r, col, b)
             if m:
                 marks.append({"engine": ENGINE_NAME.get(name, name), **m})
+            o = open_trade(r, col, b, now)
+            if o:
+                opens.append({"engine": ENGINE_NAME.get(name, name), **o})
         filled += n
         lines.append(summarize(name, rows))
         vs.append(verdict(name, rows))
-        if n and not dry_run:
+        if n and write:
             atomic_write_text(d / fname, csvlog.render(csvlog.union(header, SCORE_COLS), rows))
             changed_files.append(fname)
     md = markdown(lines, now.date(), vs)
     sp = d / SUMMARY
-    if not dry_run and (not sp.exists() or sp.read_text(encoding="utf-8") != md):
+    if write and (not sp.exists() or sp.read_text(encoding="utf-8") != md):
         atomic_write_text(sp, md)
         changed_files.append(SUMMARY)
     marks_doc = {"as_of": max((m["last_date"] for m in marks), default=None), "marks": marks}
     mtext, mp = json.dumps(marks_doc, indent=1, ensure_ascii=False) + "\n", d / MARKS
-    if not dry_run and (not mp.exists() or mp.read_text(encoding="utf-8") != mtext):
+    if write and (not mp.exists() or mp.read_text(encoding="utf-8") != mtext):
         atomic_write_text(mp, mtext)
         changed_files.append(MARKS)
+    odoc = open_trades_doc(opens)
+    otext, op = json.dumps(odoc, indent=1, ensure_ascii=False) + "\n", d / OPEN_TRADES
+    if not dry_run and (not op.exists() or op.read_text(encoding="utf-8") != otext):
+        atomic_write_text(op, otext)
+        changed_files.append(OPEN_TRADES)
     return {"run_utc": now.isoformat(timespec="minutes"), "dry_run": dry_run, "tickers": len(tickers),
             "priced": len(bars), "cells_filled": filled, "written": changed_files, "summary": lines,
-            "verdicts": vs, "marks": marks, "markdown": md}
+            "verdicts": vs, "marks": marks, "open_trades": odoc, "markdown": md}
 
 
 def report(out: dict) -> str:
