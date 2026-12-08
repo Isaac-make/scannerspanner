@@ -1,7 +1,71 @@
 {
- "date": "2026-12-07",
+ "date": "2026-12-08",
  "earnings_lookup_failed": [],
- "generated_utc": "2026-12-07T12:10:07+00:00",
- "skipped": [],
- "tickers": []
+ "generated_utc": "2026-12-08T06:01:24+00:00",
+ "skipped": [
+  {
+   "ticker": "MOON.L",
+   "why": "non-US listing: no 8-K"
+  },
+  {
+   "ticker": "SSPG.L",
+   "why": "non-US listing: no 8-K"
+  }
+ ],
+ "tickers": [
+  {
+   "cik": 1326380,
+   "earnings_utc": "2026-12-08T10:00+00:00",
+   "name": "GameStop",
+   "ticker": "GME"
+  },
+  {
+   "cik": 821002,
+   "earnings_utc": "2026-12-08T13:00+00:00",
+   "name": "G-III Apparel Group",
+   "ticker": "GIII"
+  },
+  {
+   "cik": 1319947,
+   "earnings_utc": "2026-12-08T13:00+00:00",
+   "name": "Designer Brands",
+   "ticker": "DBI"
+  },
+  {
+   "cik": 1639300,
+   "earnings_utc": "2026-12-08T13:00+00:00",
+   "name": "Ollie's Bargain Outlet",
+   "ticker": "OLLI"
+  },
+  {
+   "cik": 1817358,
+   "earnings_utc": "2026-12-08T13:00+00:00",
+   "name": "Academy Sports and Outdoors",
+   "ticker": "ASO"
+  },
+  {
+   "cik": 730263,
+   "earnings_utc": "2026-12-08T13:00+00:00",
+   "name": "THOR Industries",
+   "ticker": "THO"
+  },
+  {
+   "cik": 1520358,
+   "earnings_utc": "2026-12-08T21:00+00:00",
+   "name": "Mama's Creations",
+   "ticker": "MAMA"
+  },
+  {
+   "cik": 1397187,
+   "earnings_utc": "2026-12-08T21:00+00:00",
+   "name": "Lululemon Athletica",
+   "ticker": "LULU"
+  },
+  {
+   "cik": 1826470,
+   "earnings_utc": "2026-12-08T21:00+00:00",
+   "name": "Petco Health and Wellness",
+   "ticker": "WOOF"
+  }
+ ]
 }
