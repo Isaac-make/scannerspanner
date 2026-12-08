@@ -8,16 +8,23 @@
  },
  "form4_seen": {},
  "last_run": {
-  "announcements_today": 3,
+  "announcements_today": 40,
   "data_missing": [],
   "dry_run": false,
-  "duplicates_suppressed": [],
-  "fallback": [],
-  "hits": [],
+  "duplicates_suppressed": [
+   "UK_PDMR_BUY:PFD.L"
+  ],
+  "fallback": [
+   "AO.L",
+   "JD.L"
+  ],
+  "hits": [
+   "UK_PDMR_BUY:PFD.L"
+  ],
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-07T12:33+00:00",
-  "tickers": 16
+  "run_utc": "2026-12-08T16:46+00:00",
+  "tickers": 48
  },
  "seen": {}
 }
