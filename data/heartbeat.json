@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-08T11:43+00:00",
+   "run_utc": "2026-12-08T12:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -199,12 +199,23 @@
    "data_missing": 24,
    "error": 0,
    "hits": 1,
-   "near_misses": [],
-   "note": "43s; social 23, catalyst 18, filing 0, rvol 0, ownership 1",
-   "run_utc": "2026-12-08T10:16+00:00",
-   "tickers": 24,
+   "near_misses": [
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (GRAHAM CORP): 'Expand international localization footpr' only (needs a 1.01 commercial agreement or raised gu",
+     "score": 0.47,
+     "ticker": "GHM"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (EPAM Systems, Inc.): 'partners with' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "EPAM"
+    }
+   ],
+   "note": "47s; social 23, catalyst 18, filing 26, rvol 2, ownership 4",
+   "run_utc": "2026-12-08T12:15+00:00",
+   "tickers": 52,
    "warn": 3
   }
  },
- "updated": "2026-12-08T11:43+00:00"
+ "updated": "2026-12-08T12:16+00:00"
 }
