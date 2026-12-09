@@ -346,14 +346,18 @@
   "capped": [],
   "data_missing": 18,
   "dry_run": false,
-  "duplicates_suppressed": [],
+  "duplicates_suppressed": [
+   "WIDENET_CATALYST:NXT.L"
+  ],
   "errors": [],
-  "hits": [],
+  "hits": [
+   "WIDENET_CATALYST:NXT.L"
+  ],
   "modules": {
    "catalyst": {
-    "candidates": 14,
+    "candidates": 15,
     "errors": [],
-    "hits": 0
+    "hits": 1
    },
    "filing": {
     "candidates": 0,
@@ -361,7 +365,7 @@
     "hits": 0
    },
    "rvol": {
-    "candidates": 7,
+    "candidates": 0,
     "errors": [],
     "hits": 0
    },
@@ -373,9 +377,9 @@
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-09T20:16+00:00",
-  "runtime_sec": 50,
-  "tickers": 25
+  "run_utc": "2026-12-09T22:16+00:00",
+  "runtime_sec": 51,
+  "tickers": 18
  },
  "mentions": {
   "ACI": {
@@ -489,7 +493,7 @@
    "2026-12-09": 1
   },
   "NET": {
-   "2026-12-09": 1
+   "2026-12-09": 2
   },
   "NFLX": {
    "2026-12-07": 1
@@ -502,7 +506,7 @@
   "NXT.L": {
    "2026-12-07": 14,
    "2026-12-08": 11,
-   "2026-12-09": 14
+   "2026-12-09": 15
   },
   "OKE": {
    "2026-12-07": 1
@@ -524,7 +528,7 @@
   "POST": {
    "2026-12-07": 11,
    "2026-12-08": 10,
-   "2026-12-09": 14
+   "2026-12-09": 17
   },
   "RL": {
    "2026-12-07": 1,
