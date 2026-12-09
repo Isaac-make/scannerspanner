@@ -9,11 +9,11 @@ Virtual £1,000 per alert, bought at the entry-session close; returns net of a r
 | Engine | Alerts | Scored / Open | Hit +5d | Hit +20d | Avg win | Avg loss | Expectancy | £1,000/alert P&L | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | COMMERCE | 3 | 0 / 3 | — | — | — | — | — | +£0.00 | **TESTING** |
-| INSIDER | 7 | 0 / 7 | — | — | — | — | — | +£0.00 | **TESTING** |
+| INSIDER | 8 | 0 / 8 | — | — | — | — | — | +£0.00 | **TESTING** |
 | PEAD | 1 | 0 / 1 | — | — | — | — | — | +£0.00 | **TESTING** |
 | UK_RNS | 1 | 0 / 1 | — | — | — | — | — | +£0.00 | **TESTING** |
-| OPTIONS_SWEEP | 4 | 0 / 4 | — | — | — | — | — | +£0.00 | **TESTING** |
-| MATERIAL_8K | 1 | 0 / 1 | — | — | — | — | — | +£0.00 | **TESTING** |
+| OPTIONS_SWEEP | 6 | 0 / 6 | — | — | — | — | — | +£0.00 | **TESTING** |
+| MATERIAL_8K | 2 | 0 / 2 | — | — | — | — | — | +£0.00 | **TESTING** |
 | WIDENET | 22 | 0 / 22 | — | — | — | — | — | +£0.00 | **TESTING** |
 | CONFLUENCE | 0 | 0 / 0 | — | — | — | — | — | +£0.00 | **TESTING** |
 
@@ -25,11 +25,11 @@ Return = close of the alert's entry session → close N trading sessions later (
 
 | Scanner | Alerts | Scored +5d | Win rate | Avg +5d | Avg +10d | Avg +20d | Best | Worst |
 |---|---:|---:|---:|---:|---:|---:|---|---|
-| COMMERCE | 3 | 0 | — | — | — | — | OXM +0.95% (1d) | OXM +0.95% (1d) |
-| INSIDER | 7 | 0 | — | — | — | — | — | — |
+| COMMERCE | 3 | 0 | — | — | — | — | OXM +0.95% (1d) | SAM -0.05% (1d) |
+| INSIDER | 8 | 0 | — | — | — | — | BOOT +2.31% (1d) | BLMN -4.92% (1d) |
 | PEAD | 1 | 0 | — | — | — | — | AOUT -3.53% (1d) | AOUT -3.53% (1d) |
-| UK_RNS | 1 | 0 | — | — | — | — | — | — |
-| OPTIONS | 4 | 0 | — | — | — | — | TXRH -0.17% (1d) | TXRH -0.17% (1d) |
-| MATERIAL_8K | 1 | 0 | — | — | — | — | — | — |
-| WIDENET | 22 | 0 | — | — | — | — | CLBT +3.71% (1d) | TRVI -2.53% (1d) |
+| UK_RNS | 1 | 0 | — | — | — | — | PFD.L +0.15% (1d) | PFD.L +0.15% (1d) |
+| OPTIONS | 6 | 0 | — | — | — | — | TPR +2.66% (1d) | GME -0.31% (1d) |
+| MATERIAL_8K | 2 | 0 | — | — | — | — | USNA +0.75% (1d) | USNA +0.75% (1d) |
+| WIDENET | 22 | 0 | — | — | — | — | RYAM +4.35% (1d) | ADBE -5.66% (1d) |
 | CONFLUENCE | 0 | 0 | — | — | — | — | — | — |
