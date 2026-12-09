@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-09T11:43+00:00",
+   "run_utc": "2026-12-09T12:17+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -207,15 +207,26 @@
    "warn": 0
   },
   "WIDENET": {
-   "data_missing": 23,
+   "data_missing": 22,
    "error": 0,
-   "hits": 0,
-   "near_misses": [],
-   "note": "56s; social 18, catalyst 14, filing 0, rvol 1, ownership 4",
-   "run_utc": "2026-12-09T10:16+00:00",
-   "tickers": 23,
-   "warn": 5
+   "hits": 1,
+   "near_misses": [
+    {
+     "detail": "WIDENET_FILING: 8-K Item 1.01 (Silexion Therapeutics Corp): strategic collaboration, but biotech/pharma ('Therapeutic') micro-cap $1M < $250",
+     "score": 0.47,
+     "ticker": "SLXN"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Adient plc): 'partnering with' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "ADNT"
+    }
+   ],
+   "note": "45s; social 18, catalyst 16, filing 20, rvol 0, ownership 6",
+   "run_utc": "2026-12-09T12:16+00:00",
+   "tickers": 44,
+   "warn": 3
   }
  },
- "updated": "2026-12-09T11:43+00:00"
+ "updated": "2026-12-09T12:17+00:00"
 }
