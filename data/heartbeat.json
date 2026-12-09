@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-08T22:29+00:00",
+   "run_utc": "2026-12-09T00:17+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -207,15 +207,31 @@
    "warn": 0
   },
   "WIDENET": {
-   "data_missing": 20,
-   "error": 0,
-   "hits": 0,
-   "near_misses": [],
-   "note": "46s; social 20, catalyst 11, filing 0, rvol 0",
-   "run_utc": "2026-12-08T22:16+00:00",
-   "tickers": 20,
-   "warn": 4
+   "data_missing": 21,
+   "error": 1,
+   "hits": 4,
+   "near_misses": [
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (TREELINE BIOSCIENCES, INC.): 'Collaboration and Supply Agreement' only (needs a 1.01 commercial agreement or ",
+     "score": 0.47,
+     "ticker": "LAB"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Trilogy Metals Inc.): 'Partnership with' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "TMQ"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (JOHN WILEY & SONS, INC.): 'Partnering with' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "WLY"
+    }
+   ],
+   "note": "62s; social 17, catalyst 11, filing 58, rvol 0, ownership 5",
+   "run_utc": "2026-12-09T00:16+00:00",
+   "tickers": 81,
+   "warn": 6
   }
  },
- "updated": "2026-12-08T22:46+00:00"
+ "updated": "2026-12-09T00:17+00:00"
 }
