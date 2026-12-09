@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-09T06:16+00:00",
+   "run_utc": "2026-12-09T08:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -211,11 +211,11 @@
    "error": 0,
    "hits": 0,
    "near_misses": [],
-   "note": "37s; social 18, catalyst 11, filing 1, rvol 0, ownership 4",
-   "run_utc": "2026-12-09T06:16+00:00",
-   "tickers": 23,
+   "note": "36s; social 18, catalyst 14, filing 0, rvol 0, ownership 4",
+   "run_utc": "2026-12-09T08:16+00:00",
+   "tickers": 22,
    "warn": 2
   }
  },
- "updated": "2026-12-09T06:16+00:00"
+ "updated": "2026-12-09T08:16+00:00"
 }
