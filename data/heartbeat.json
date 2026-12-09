@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-09T02:17+00:00",
+   "run_utc": "2026-12-09T04:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -209,19 +209,13 @@
   "WIDENET": {
    "data_missing": 20,
    "error": 0,
-   "hits": 2,
-   "near_misses": [
-    {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (IMMUNIC, INC.): 'license agreement' only (needs a 1.01 commercial agreement or raised guidance)",
-     "score": 0.47,
-     "ticker": "IMUX"
-    }
-   ],
-   "note": "87s; social 16, catalyst 11, filing 8, rvol 0, ownership 12",
-   "run_utc": "2026-12-09T02:16+00:00",
-   "tickers": 35,
-   "warn": 9
+   "hits": 0,
+   "near_misses": [],
+   "note": "41s; social 16, catalyst 11, filing 0, rvol 0, ownership 10",
+   "run_utc": "2026-12-09T04:16+00:00",
+   "tickers": 26,
+   "warn": 2
   }
  },
- "updated": "2026-12-09T02:17+00:00"
+ "updated": "2026-12-09T04:16+00:00"
 }
