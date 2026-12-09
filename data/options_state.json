@@ -1,29 +1,31 @@
 {
  "alerted": {
   "OPTIONS_SWEEP:GME": "2026-12-08",
+  "OPTIONS_SWEEP:LOVE": "2026-12-09",
   "OPTIONS_SWEEP:SIG": "2026-12-08",
   "OPTIONS_SWEEP:TPR": "2026-12-08",
-  "OPTIONS_SWEEP:TXRH": "2026-12-07"
+  "OPTIONS_SWEEP:TXRH": "2026-12-07",
+  "OPTIONS_SWEEP:URBN": "2026-12-09"
  },
  "last_run": {
   "data_missing": 16,
   "dry_run": false,
   "duplicates_suppressed": [
-   "OPTIONS_SWEEP:TXRH"
+   "OPTIONS_SWEEP:TXRH",
+   "OPTIONS_SWEEP:GME"
   ],
   "hits": [
+   "OPTIONS_SWEEP:LOVE",
+   "OPTIONS_SWEEP:URBN",
    "OPTIONS_SWEEP:TXRH",
-   "OPTIONS_SWEEP:SIG",
-   "OPTIONS_SWEEP:TPR",
    "OPTIONS_SWEEP:GME"
   ],
   "new": [
-   "OPTIONS_SWEEP:SIG",
-   "OPTIONS_SWEEP:TPR",
-   "OPTIONS_SWEEP:GME"
+   "OPTIONS_SWEEP:LOVE",
+   "OPTIONS_SWEEP:URBN"
   ],
   "pushes_sent": 0,
-  "run_utc": "2026-12-08T19:46+00:00",
+  "run_utc": "2026-12-09T19:46+00:00",
   "tickers": 212
  }
 }
