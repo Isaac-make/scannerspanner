@@ -1,6 +1,6 @@
 # 30-day paper ledger scorecard
 
-As of 2026-12-08 · test window 2026-12-07 → 2027-01-06 (day 1 of 30)
+As of 2026-12-09 · test window 2026-12-07 → 2027-01-06 (day 2 of 30)
 
 ## Scoreboard Verdict
 
@@ -14,7 +14,7 @@ Virtual £1,000 per alert, bought at the entry-session close; returns net of a r
 | UK_RNS | 1 | 0 / 1 | — | — | — | — | — | +£0.00 | **TESTING** |
 | OPTIONS_SWEEP | 4 | 0 / 4 | — | — | — | — | — | +£0.00 | **TESTING** |
 | MATERIAL_8K | 1 | 0 / 1 | — | — | — | — | — | +£0.00 | **TESTING** |
-| WIDENET | 25 | 0 / 25 | — | — | — | — | — | +£0.00 | **TESTING** |
+| WIDENET | 22 | 0 / 22 | — | — | — | — | — | +£0.00 | **TESTING** |
 | CONFLUENCE | 0 | 0 / 0 | — | — | — | — | — | +£0.00 | **TESTING** |
 
 All engines: 0/0 winning trades, simulated P&L +£0.00.
@@ -31,5 +31,5 @@ Return = close of the alert's entry session → close N trading sessions later (
 | UK_RNS | 1 | 0 | — | — | — | — | — | — |
 | OPTIONS | 4 | 0 | — | — | — | — | TXRH -0.17% (1d) | TXRH -0.17% (1d) |
 | MATERIAL_8K | 1 | 0 | — | — | — | — | — | — |
-| WIDENET | 25 | 0 | — | — | — | — | TWG +28.70% (1d) | WFF -83.62% (1d) |
+| WIDENET | 22 | 0 | — | — | — | — | CLBT +3.71% (1d) | TRVI -2.53% (1d) |
 | CONFLUENCE | 0 | 0 | — | — | — | — | — | — |
