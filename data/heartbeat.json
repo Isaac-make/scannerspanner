@@ -42,14 +42,14 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-09T20:17+00:00",
+   "run_utc": "2026-12-09T21:33+00:00",
    "tickers": null,
    "warn": 0
   },
   "INSIDER": {
    "data_missing": 48,
    "error": 0,
-   "hits": 5,
+   "hits": 6,
    "near_misses": [
     {
      "detail": "1 insider(s) bought $1,871,497 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
@@ -78,7 +78,7 @@
     }
    ],
    "note": "",
-   "run_utc": "2026-12-08T21:31+00:00",
+   "run_utc": "2026-12-09T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -88,23 +88,33 @@
    "hits": 1,
    "near_misses": [
     {
-     "detail": "8-K Item 8.01 +3.0% on 1.2x volume: move +3.0% < +5%",
-     "score": 0.57,
-     "ticker": "BKE"
-    },
-    {
-     "detail": "8-K Item 7.01 +2.1% on 1.2x volume: move +2.1% < +5%",
-     "score": 0.47,
+     "detail": "8-K Item 7.01 +7.7% on 2.0x volume: routine 8-K (Election of Directors)",
+     "score": 0.95,
      "ticker": "PLAY"
     },
     {
-     "detail": "8-K Item 7.01 -2.3% on 0.8x volume: move -2.3% < +5%",
-     "score": 0.18,
-     "ticker": "ETSY"
+     "detail": "8-K Item 8.01 +0.8% on 2.3x volume: move +0.8% < +5%",
+     "score": 0.53,
+     "ticker": "USNA"
+    },
+    {
+     "detail": "8-K Item 8.01 +1.6% on 1.4x volume: move +1.6% < +5%",
+     "score": 0.47,
+     "ticker": "BKE"
+    },
+    {
+     "detail": "8-K Item 7.01 -4.3% on 1.9x volume: move -4.3% < +5%",
+     "score": 0.42,
+     "ticker": "CPB"
+    },
+    {
+     "detail": "8-K Item 8.01 -3.5% on 1.6x volume: move -3.5% < +5%",
+     "score": 0.36,
+     "ticker": "LTH"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-08T21:31+00:00",
+   "run_utc": "2026-12-09T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -145,7 +155,7 @@
    "warn": 0
   },
   "PEAD": {
-   "data_missing": 12,
+   "data_missing": 10,
    "error": 0,
    "hits": 0,
    "near_misses": [
@@ -162,23 +172,23 @@
     {
      "detail": "2/4 PEAD gates pass; failed reaction, near_high",
      "score": 0.45,
+     "ticker": "LULU"
+    },
+    {
+     "detail": "2/4 PEAD gates pass; failed reaction, near_high",
+     "score": 0.45,
      "ticker": "FIVE"
     },
     {
      "detail": "2/4 PEAD gates pass; failed eps, volume",
      "score": 0.45,
      "ticker": "ULTA"
-    },
-    {
-     "detail": "2/4 PEAD gates pass; failed eps, volume",
-     "score": 0.45,
-     "ticker": "PVH"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-08T21:31+00:00",
+   "run_utc": "2026-12-09T21:31+00:00",
    "tickers": 260,
-   "warn": 11
+   "warn": 9
   },
   "SCORECARD": {
    "data_missing": 0,
@@ -211,5 +221,5 @@
    "warn": 3
   }
  },
- "updated": "2026-12-09T20:17+00:00"
+ "updated": "2026-12-09T21:33+00:00"
 }
