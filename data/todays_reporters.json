@@ -1,71 +1,38 @@
 {
- "date": "2026-12-08",
+ "date": "2026-12-09",
  "earnings_lookup_failed": [],
- "generated_utc": "2026-12-08T06:01:24+00:00",
- "skipped": [
-  {
-   "ticker": "MOON.L",
-   "why": "non-US listing: no 8-K"
-  },
-  {
-   "ticker": "SSPG.L",
-   "why": "non-US listing: no 8-K"
-  }
- ],
+ "generated_utc": "2026-12-09T06:01:27+00:00",
+ "skipped": [],
  "tickers": [
   {
-   "cik": 1326380,
-   "earnings_utc": "2026-12-08T10:00+00:00",
-   "name": "GameStop",
-   "ticker": "GME"
+   "cik": 1687932,
+   "earnings_utc": "2026-12-09T13:00+00:00",
+   "name": "J.Jill",
+   "ticker": "JILL"
   },
   {
-   "cik": 821002,
-   "earnings_utc": "2026-12-08T13:00+00:00",
-   "name": "G-III Apparel Group",
-   "ticker": "GIII"
+   "cik": 1766502,
+   "earnings_utc": "2026-12-09T13:00+00:00",
+   "name": "Chewy",
+   "ticker": "CHWY"
   },
   {
-   "cik": 1319947,
-   "earnings_utc": "2026-12-08T13:00+00:00",
-   "name": "Designer Brands",
-   "ticker": "DBI"
+   "cik": 16732,
+   "earnings_utc": "2026-12-09T13:00+00:00",
+   "name": "The Campbell's Company",
+   "ticker": "CPB"
   },
   {
-   "cik": 1639300,
-   "earnings_utc": "2026-12-08T13:00+00:00",
-   "name": "Ollie's Bargain Outlet",
-   "ticker": "OLLI"
+   "cik": 75288,
+   "earnings_utc": "2026-12-09T21:00+00:00",
+   "name": "Oxford Industries",
+   "ticker": "OXM"
   },
   {
-   "cik": 1817358,
-   "earnings_utc": "2026-12-08T13:00+00:00",
-   "name": "Academy Sports and Outdoors",
-   "ticker": "ASO"
-  },
-  {
-   "cik": 730263,
-   "earnings_utc": "2026-12-08T13:00+00:00",
-   "name": "THOR Industries",
-   "ticker": "THO"
-  },
-  {
-   "cik": 1520358,
-   "earnings_utc": "2026-12-08T21:00+00:00",
-   "name": "Mama's Creations",
-   "ticker": "MAMA"
-  },
-  {
-   "cik": 1397187,
-   "earnings_utc": "2026-12-08T21:00+00:00",
-   "name": "Lululemon Athletica",
-   "ticker": "LULU"
-  },
-  {
-   "cik": 1826470,
-   "earnings_utc": "2026-12-08T21:00+00:00",
-   "name": "Petco Health and Wellness",
-   "ticker": "WOOF"
+   "cik": 807882,
+   "earnings_utc": "2026-12-09T21:00+00:00",
+   "name": "Jack in the Box",
+   "ticker": "JACK"
   }
  ]
 }
