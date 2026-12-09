@@ -8,22 +8,18 @@
  },
  "form4_seen": {},
  "last_run": {
-  "announcements_today": 40,
+  "announcements_today": 26,
   "data_missing": [],
   "dry_run": false,
-  "duplicates_suppressed": [
-   "UK_PDMR_BUY:PFD.L"
-  ],
+  "duplicates_suppressed": [],
   "fallback": [
    "AO.L",
    "JD.L"
   ],
-  "hits": [
-   "UK_PDMR_BUY:PFD.L"
-  ],
+  "hits": [],
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-08T16:46+00:00",
+  "run_utc": "2026-12-09T16:46+00:00",
   "tickers": 48
  },
  "seen": {}

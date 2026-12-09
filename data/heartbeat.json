@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-09T16:34+00:00",
+   "run_utc": "2026-12-09T16:46+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -193,16 +193,10 @@
   "UK_RNS": {
    "data_missing": 0,
    "error": 0,
-   "hits": 1,
-   "near_misses": [
-    {
-     "detail": "no upgrade language; mixed: also says 'lower than expected'",
-     "score": 0.5,
-     "ticker": "SSPG.L"
-    }
-   ],
-   "note": "40 announcements today",
-   "run_utc": "2026-12-08T16:46+00:00",
+   "hits": 0,
+   "near_misses": [],
+   "note": "26 announcements today",
+   "run_utc": "2026-12-09T16:46+00:00",
    "tickers": 48,
    "warn": 0
   },
@@ -217,5 +211,5 @@
    "warn": 3
   }
  },
- "updated": "2026-12-09T16:34+00:00"
+ "updated": "2026-12-09T16:46+00:00"
 }
