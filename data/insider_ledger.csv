@@ -6,3 +6,4 @@ date,run_utc,ticker,type,eps_surprise_pct,reaction_gain_pct,volume_multiple,insi
 2026-12-08,2026-12-08T21:31+00:00,DDS,INSIDER_SINGLE_LARGE,,,,1,515000.0,,463.5,2027-02-05,79,,NO_TENSION,"CONNOR ROBERT C (Director) bought $515,000 in 30 days",False,,,,,,,,,,
 2026-12-08,2026-12-08T21:06+00:00,DDS,INSIDER_SINGLE_LARGE,,,,1,515000.0,,463.5,2027-02-05,79,,NO_TENSION,"CONNOR ROBERT C (Director) bought $515,000 in 30 days",False,,,,,,,,,,
 2026-12-08,2026-12-08T22:24+00:00,CTRN,INSIDER_CLUSTER,,,,2,112384.4,,33.7153,2027-02-02,98,,[SQUEEZE_TENSION: 24% short | 5.2d cover],"2 insiders bought $112,384 in 30 days",True,,,,,,,,,,
+2026-12-09,2026-12-09T21:52+00:00,ETD,INSIDER_CLUSTER,,,,2,122129.83,,12.9314,2027-02-05,49,,NO_TENSION,"2 insiders bought $122,130 in 30 days",True,,,,,,,,,,
