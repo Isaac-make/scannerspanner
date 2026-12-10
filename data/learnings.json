@@ -297,7 +297,7 @@
   },
   {
    "engine": "OPTIONS_SWEEP",
-   "alerts": 6,
+   "alerts": 8,
    "scored": 0,
    "dimensions": {
     "hold": {
@@ -443,7 +443,7 @@
   },
   {
    "engine": "WIDENET",
-   "alerts": 23,
+   "alerts": 24,
    "scored": 0,
    "dimensions": {
     "hold": {
