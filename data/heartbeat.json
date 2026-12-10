@@ -42,14 +42,14 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-10T20:17+00:00",
+   "run_utc": "2026-12-10T21:34+00:00",
    "tickers": null,
    "warn": 0
   },
   "INSIDER": {
    "data_missing": 48,
    "error": 0,
-   "hits": 6,
+   "hits": 7,
    "near_misses": [
     {
      "detail": "1 insider(s) bought $1,871,497 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
@@ -78,43 +78,43 @@
     }
    ],
    "note": "",
-   "run_utc": "2026-12-09T21:31+00:00",
+   "run_utc": "2026-12-10T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
   "MATERIAL_8K": {
    "data_missing": 48,
    "error": 0,
-   "hits": 1,
+   "hits": 0,
    "near_misses": [
     {
-     "detail": "8-K Item 7.01 +7.7% on 2.0x volume: routine 8-K (Election of Directors)",
-     "score": 0.95,
-     "ticker": "PLAY"
+     "detail": "8-K Item 1.01 +1.2% on 2.6x volume: move +1.2% < +5%",
+     "score": 0.57,
+     "ticker": "NUS"
     },
     {
-     "detail": "8-K Item 8.01 +0.8% on 2.3x volume: move +0.8% < +5%",
-     "score": 0.53,
+     "detail": "8-K Item 8.01 +0.3% on 1.6x volume: move +0.3% < +5%",
+     "score": 0.38,
      "ticker": "USNA"
     },
     {
-     "detail": "8-K Item 8.01 +1.6% on 1.4x volume: move +1.6% < +5%",
-     "score": 0.47,
-     "ticker": "BKE"
-    },
-    {
-     "detail": "8-K Item 7.01 -4.3% on 1.9x volume: move -4.3% < +5%",
-     "score": 0.42,
+     "detail": "8-K Item 7.01 +0.7% on 1.3x volume: move +0.7% < +5%",
+     "score": 0.36,
      "ticker": "CPB"
     },
     {
-     "detail": "8-K Item 8.01 -3.5% on 1.6x volume: move -3.5% < +5%",
-     "score": 0.36,
+     "detail": "8-K Item 8.01 -1.1% on 1.2x volume: move -1.1% < +5%",
+     "score": 0.26,
      "ticker": "LTH"
+    },
+    {
+     "detail": "8-K Item 7.01 -8.8% on 1.1x volume: move -8.8% < +5%",
+     "score": 0.26,
+     "ticker": "ETSY"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-09T21:31+00:00",
+   "run_utc": "2026-12-10T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -155,19 +155,19 @@
    "warn": 0
   },
   "PEAD": {
-   "data_missing": 10,
+   "data_missing": 12,
    "error": 0,
    "hits": 0,
    "near_misses": [
     {
      "detail": "3/4 PEAD gates pass; failed near_high",
      "score": 0.68,
-     "ticker": "AOUT"
+     "ticker": "DBI"
     },
     {
-     "detail": "3/4 PEAD gates pass; failed near_high",
-     "score": 0.68,
-     "ticker": "DBI"
+     "detail": "2/4 PEAD gates pass; failed eps, near_high",
+     "score": 0.45,
+     "ticker": "VRA"
     },
     {
      "detail": "2/4 PEAD gates pass; failed reaction, near_high",
@@ -175,20 +175,20 @@
      "ticker": "LULU"
     },
     {
-     "detail": "2/4 PEAD gates pass; failed reaction, near_high",
+     "detail": "2/4 PEAD gates pass; failed eps, near_high",
      "score": 0.45,
-     "ticker": "FIVE"
+     "ticker": "OXM"
     },
     {
-     "detail": "2/4 PEAD gates pass; failed eps, volume",
+     "detail": "2/4 PEAD gates pass; failed eps, near_high",
      "score": 0.45,
-     "ticker": "ULTA"
+     "ticker": "CHWY"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-09T21:31+00:00",
+   "run_utc": "2026-12-10T21:31+00:00",
    "tickers": 260,
-   "warn": 9
+   "warn": 11
   },
   "SCORECARD": {
    "data_missing": 0,
@@ -221,5 +221,5 @@
    "warn": 12
   }
  },
- "updated": "2026-12-10T20:17+00:00"
+ "updated": "2026-12-10T21:34+00:00"
 }
