@@ -8,7 +8,7 @@
  },
  "form4_seen": {},
  "last_run": {
-  "announcements_today": 26,
+  "announcements_today": 32,
   "data_missing": [],
   "dry_run": false,
   "duplicates_suppressed": [],
@@ -19,7 +19,7 @@
   "hits": [],
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-09T16:46+00:00",
+  "run_utc": "2026-12-10T16:46+00:00",
   "tickers": 48
  },
  "seen": {}
