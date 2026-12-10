@@ -113,6 +113,12 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .ot-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 8px; }
 .ot-head h3 { margin: 0; font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .ot-head .dim { font-size: .74rem; }
+.learn { margin-top: 18px; }
+.lcs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 6px; font-size: .8rem; }
+.lc b { min-width: 9.5em; } .lc small { display: block; font-size: .66rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.lc.adapt { box-shadow: inset 2px 0 0 #3dff8f; } .lc .adapt-note { font-style: normal; font-weight: 600; color: #3dff8f; margin-left: auto; }
+.learn-top { margin: 0 0 8px; font-size: .82rem; font-weight: 600; }
 .ot-t b.pos, .ot-t span.pos { color: #3dff8f; } .ot-t b.neg, .ot-t span.neg { color: #ff5c5c; }
 .ot-t .flat { color: var(--muted); }
 .ot-t tr.ot-pos td:first-child { box-shadow: inset 2px 0 0 #3dff8f; } .ot-t tr.ot-neg td:first-child { box-shadow: inset 2px 0 0 #ff5c5c; }
@@ -469,6 +475,21 @@ const panel = (idx, title, q, meta, body, id) => `<section class="panel" id="${i
   <div class="ttl"><h2>${title}</h2>${q ? `<p class="q">${q}</p>` : ""}</div>${meta ? `<div class="meta">${meta}</div>` : ""}</div>${body}</section>`;
 const VB = { "PROVEN EDGE": "up", "NO EDGE": "down", "TESTING": "flat" };
 
+// 01b · Engine Learnings & Recommended Adaptations (data/learnings.json via Catalysts.learningCards)
+function learningsHTML() {
+  const L = Catalysts.learningCards(CAT.learnings, CAT.verdicts);
+  if (!L.cards.length) return "";
+  const card = c => c.status === "collecting"
+    ? `<li class="lc collecting"><b>${esc(c.engine)}</b><span class="dim">${esc(c.message)}</span></li>`
+    : `<li class="lc adapt"><b>${esc(c.engine)}</b><span class="dim">${c.scored} scored</span>
+        ${c.subfilter ? `<span><small>#1 winning sub-filter</small>${esc(c.subfilter)}</span>` : ""}
+        ${c.adjustment ? `<span><small>#1 parameter adjustment</small>${esc(c.adjustment)}</span>` : ""}
+        ${c.message ? `<span class="dim">${esc(c.message)}</span>` : ""}<em class="adapt-note">${esc(c.note)}</em></li>`;
+  return `<div class="learn"><div class="ot-head"><h3>Engine Learnings &amp; Recommended Adaptations</h3>
+    <span class="dim">hold-time decay · 30d run-up · liquidity · squeeze · confluence${L.as_of ? ` · as of ${esc(L.as_of)}` : ""}</span></div>
+    ${L.top ? `<p class="learn-top">${esc(L.top)}</p>` : ""}<ul class="lcs">${L.cards.map(card).join("")}</ul></div>`;
+}
+
 // 01 · Scoreboard Verdict (CAT.verdicts = scorecard.verdict per engine, computed in assets/catalysts.js)
 function scoreboardHTML() {
   const V = CAT.verdicts || [], sum = k => V.reduce((a, v) => a + (v[k] || 0), 0);
@@ -490,6 +511,7 @@ function scoreboardHTML() {
   return panel("01", "Scoreboard Verdict", "Is it right or wrong? Every alert as a virtual trade, net of costs", `${wins}/${scored} winning virtual trades`,
     kpis + `<table class="rt"><tr class="h"><th>Engine</th><th>Verdict</th><th class="num">Scored / open</th><th class="num">Hit +5d</th><th class="num">Hit +20d</th>
       <th class="num">Expectancy</th><th class="num">Avg win / loss</th><th class="num">£1,000/alert P&amp;L</th></tr>${rows}</table>
+    ${learningsHTML()}
     <p class="hint" style="margin:12px 0 0">A virtual £${Catalysts.STAKE_GBP.toLocaleString("en-GB")} per alert, bought at the entry-session close. Returns are net of a round-trip friction buffer (${Catalysts.FRICTION_PCT.US.toFixed(2)}% US, ${Catalysts.FRICTION_PCT.UK.toFixed(2)}% UK .L); a trade's return is its net +20d once in, else net +5d. PROVEN EDGE = expectancy above +0.50% with at least 5 scored trades; NO EDGE = negative expectancy with at least 5; otherwise TESTING. No real trades are placed.</p>`,
     "scoreboard");
 }

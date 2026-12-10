@@ -1,6 +1,6 @@
 # 30-day paper ledger scorecard
 
-As of 2026-12-09 · test window 2026-12-07 → 2027-01-06 (day 2 of 30)
+As of 2026-12-10 · test window 2026-12-07 → 2027-01-06 (day 3 of 30)
 
 ## Scoreboard Verdict
 
@@ -14,10 +14,23 @@ Virtual £1,000 per alert, bought at the entry-session close; returns net of a r
 | UK_RNS | 1 | 0 / 1 | — | — | — | — | — | +£0.00 | **TESTING** |
 | OPTIONS_SWEEP | 6 | 0 / 6 | — | — | — | — | — | +£0.00 | **TESTING** |
 | MATERIAL_8K | 2 | 0 / 2 | — | — | — | — | — | +£0.00 | **TESTING** |
-| WIDENET | 22 | 0 / 22 | — | — | — | — | — | +£0.00 | **TESTING** |
+| WIDENET | 23 | 0 / 23 | — | — | — | — | — | +£0.00 | **TESTING** |
 | CONFLUENCE | 0 | 0 / 0 | — | — | — | — | — | +£0.00 | **TESTING** |
 
 All engines: 0/0 winning trades, simulated P&L +£0.00.
+
+## Engine Learnings & Recommended Adaptations
+
+Why each engine wins or loses, from its scored trades (net of friction): hold-time decay (+1d / +5d / +20d), 30-day run-up before the alert (< +5% vs > +8%), liquidity (< $500M / < £400M or London vs mid / large cap), squeeze-tension tag, and confluence (a second engine within 45 days). Engines are adapted, never discarded.
+
+- **COMMERCE**: Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
+- **INSIDER**: Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
+- **PEAD**: Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
+- **UK_RNS**: Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
+- **OPTIONS_SWEEP**: Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
+- **MATERIAL_8K**: Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
+- **WIDENET**: Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
+- **CONFLUENCE**: Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
 
 ## Forward returns
 
@@ -31,5 +44,5 @@ Return = close of the alert's entry session → close N trading sessions later (
 | UK_RNS | 1 | 0 | — | — | — | — | PFD.L +0.15% (1d) | PFD.L +0.15% (1d) |
 | OPTIONS | 6 | 0 | — | — | — | — | TPR +2.66% (1d) | GME -0.31% (1d) |
 | MATERIAL_8K | 2 | 0 | — | — | — | — | USNA +0.75% (1d) | USNA +0.75% (1d) |
-| WIDENET | 22 | 0 | — | — | — | — | RYAM +4.35% (1d) | ADBE -5.66% (1d) |
+| WIDENET | 23 | 0 | — | — | — | — | RYAM +4.35% (1d) | ADBE -5.66% (1d) |
 | CONFLUENCE | 0 | 0 | — | — | — | — | — | — |

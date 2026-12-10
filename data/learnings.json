@@ -1,0 +1,592 @@
+{
+ "as_of": "2026-12-10",
+ "min_scored": 5,
+ "min_bucket": 2,
+ "engines": [
+  {
+   "engine": "COMMERCE",
+   "alerts": 3,
+   "scored": 0,
+   "dimensions": {
+    "hold": {
+     "avg_1d": null,
+     "avg_5d": null,
+     "avg_20d": null,
+     "n_1d": 0,
+     "n_5d": 0,
+     "n_20d": 0,
+     "shape": null,
+     "strength": 0.0,
+     "finding": "+20d not in yet (0/2 trades)",
+     "adjustment": null
+    },
+    "run_up": {
+     "a_label": "30d prior run < +5%",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "> +8%",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "liquidity": {
+     "a_label": "mid/large cap",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "thin (< $500M / < £400M or London .L)",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "squeeze": {
+     "a_label": "squeeze-tension tag",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "no squeeze tag",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "confluence": {
+     "a_label": "a second engine within 45d",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "solo",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    }
+   },
+   "status": "collecting",
+   "message": "Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.",
+   "top_subfilter": null,
+   "top_adjustment": null,
+   "strength": 0.0,
+   "note": null
+  },
+  {
+   "engine": "INSIDER",
+   "alerts": 8,
+   "scored": 0,
+   "dimensions": {
+    "hold": {
+     "avg_1d": null,
+     "avg_5d": null,
+     "avg_20d": null,
+     "n_1d": 0,
+     "n_5d": 0,
+     "n_20d": 0,
+     "shape": null,
+     "strength": 0.0,
+     "finding": "+20d not in yet (0/2 trades)",
+     "adjustment": null
+    },
+    "run_up": {
+     "a_label": "30d prior run < +5%",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "> +8%",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "liquidity": {
+     "a_label": "mid/large cap",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "thin (< $500M / < £400M or London .L)",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "squeeze": {
+     "a_label": "squeeze-tension tag",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "no squeeze tag",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "confluence": {
+     "a_label": "a second engine within 45d",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "solo",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    }
+   },
+   "status": "collecting",
+   "message": "Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.",
+   "top_subfilter": null,
+   "top_adjustment": null,
+   "strength": 0.0,
+   "note": null
+  },
+  {
+   "engine": "PEAD",
+   "alerts": 1,
+   "scored": 0,
+   "dimensions": {
+    "hold": {
+     "avg_1d": null,
+     "avg_5d": null,
+     "avg_20d": null,
+     "n_1d": 0,
+     "n_5d": 0,
+     "n_20d": 0,
+     "shape": null,
+     "strength": 0.0,
+     "finding": "+20d not in yet (0/2 trades)",
+     "adjustment": null
+    },
+    "run_up": {
+     "a_label": "30d prior run < +5%",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "> +8%",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "liquidity": {
+     "a_label": "mid/large cap",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "thin (< $500M / < £400M or London .L)",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "squeeze": {
+     "a_label": "squeeze-tension tag",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "no squeeze tag",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "confluence": {
+     "a_label": "a second engine within 45d",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "solo",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    }
+   },
+   "status": "collecting",
+   "message": "Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.",
+   "top_subfilter": null,
+   "top_adjustment": null,
+   "strength": 0.0,
+   "note": null
+  },
+  {
+   "engine": "UK_RNS",
+   "alerts": 1,
+   "scored": 0,
+   "dimensions": {
+    "hold": {
+     "avg_1d": null,
+     "avg_5d": null,
+     "avg_20d": null,
+     "n_1d": 0,
+     "n_5d": 0,
+     "n_20d": 0,
+     "shape": null,
+     "strength": 0.0,
+     "finding": "+20d not in yet (0/2 trades)",
+     "adjustment": null
+    },
+    "run_up": {
+     "a_label": "30d prior run < +5%",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "> +8%",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "liquidity": {
+     "a_label": "mid/large cap",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "thin (< $500M / < £400M or London .L)",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "squeeze": {
+     "a_label": "squeeze-tension tag",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "no squeeze tag",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "confluence": {
+     "a_label": "a second engine within 45d",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "solo",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    }
+   },
+   "status": "collecting",
+   "message": "Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.",
+   "top_subfilter": null,
+   "top_adjustment": null,
+   "strength": 0.0,
+   "note": null
+  },
+  {
+   "engine": "OPTIONS_SWEEP",
+   "alerts": 6,
+   "scored": 0,
+   "dimensions": {
+    "hold": {
+     "avg_1d": null,
+     "avg_5d": null,
+     "avg_20d": null,
+     "n_1d": 0,
+     "n_5d": 0,
+     "n_20d": 0,
+     "shape": null,
+     "strength": 0.0,
+     "finding": "+20d not in yet (0/2 trades)",
+     "adjustment": null
+    },
+    "run_up": {
+     "a_label": "30d prior run < +5%",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "> +8%",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "liquidity": {
+     "a_label": "mid/large cap",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "thin (< $500M / < £400M or London .L)",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "squeeze": {
+     "a_label": "squeeze-tension tag",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "no squeeze tag",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "confluence": {
+     "a_label": "a second engine within 45d",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "solo",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    }
+   },
+   "status": "collecting",
+   "message": "Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.",
+   "top_subfilter": null,
+   "top_adjustment": null,
+   "strength": 0.0,
+   "note": null
+  },
+  {
+   "engine": "MATERIAL_8K",
+   "alerts": 2,
+   "scored": 0,
+   "dimensions": {
+    "hold": {
+     "avg_1d": null,
+     "avg_5d": null,
+     "avg_20d": null,
+     "n_1d": 0,
+     "n_5d": 0,
+     "n_20d": 0,
+     "shape": null,
+     "strength": 0.0,
+     "finding": "+20d not in yet (0/2 trades)",
+     "adjustment": null
+    },
+    "run_up": {
+     "a_label": "30d prior run < +5%",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "> +8%",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "liquidity": {
+     "a_label": "mid/large cap",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "thin (< $500M / < £400M or London .L)",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "squeeze": {
+     "a_label": "squeeze-tension tag",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "no squeeze tag",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "confluence": {
+     "a_label": "a second engine within 45d",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "solo",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    }
+   },
+   "status": "collecting",
+   "message": "Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.",
+   "top_subfilter": null,
+   "top_adjustment": null,
+   "strength": 0.0,
+   "note": null
+  },
+  {
+   "engine": "WIDENET",
+   "alerts": 23,
+   "scored": 0,
+   "dimensions": {
+    "hold": {
+     "avg_1d": null,
+     "avg_5d": null,
+     "avg_20d": null,
+     "n_1d": 0,
+     "n_5d": 0,
+     "n_20d": 0,
+     "shape": null,
+     "strength": 0.0,
+     "finding": "+20d not in yet (0/2 trades)",
+     "adjustment": null
+    },
+    "run_up": {
+     "a_label": "30d prior run < +5%",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "> +8%",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "liquidity": {
+     "a_label": "mid/large cap",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "thin (< $500M / < £400M or London .L)",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "squeeze": {
+     "a_label": "squeeze-tension tag",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "no squeeze tag",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "confluence": {
+     "a_label": "a second engine within 45d",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "solo",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    }
+   },
+   "status": "collecting",
+   "message": "Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.",
+   "top_subfilter": null,
+   "top_adjustment": null,
+   "strength": 0.0,
+   "note": null
+  },
+  {
+   "engine": "CONFLUENCE",
+   "alerts": 0,
+   "scored": 0,
+   "dimensions": {
+    "hold": {
+     "avg_1d": null,
+     "avg_5d": null,
+     "avg_20d": null,
+     "n_1d": 0,
+     "n_5d": 0,
+     "n_20d": 0,
+     "shape": null,
+     "strength": 0.0,
+     "finding": "+20d not in yet (0/2 trades)",
+     "adjustment": null
+    },
+    "run_up": {
+     "a_label": "30d prior run < +5%",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "> +8%",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "liquidity": {
+     "a_label": "mid/large cap",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "thin (< $500M / < £400M or London .L)",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "squeeze": {
+     "a_label": "squeeze-tension tag",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "no squeeze tag",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    },
+    "confluence": {
+     "a_label": "a second engine within 45d",
+     "a_avg": null,
+     "a_n": 0,
+     "b_label": "solo",
+     "b_avg": null,
+     "b_n": 0,
+     "winner": null,
+     "spread": 0.0,
+     "finding": "needs 2+ trades each side (0 / 0)",
+     "adjustment": null
+    }
+   },
+   "status": "collecting",
+   "message": "Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.",
+   "top_subfilter": null,
+   "top_adjustment": null,
+   "strength": 0.0,
+   "note": null
+  }
+ ],
+ "top_learning": null
+}

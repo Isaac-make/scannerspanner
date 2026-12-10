@@ -20,7 +20,8 @@ The 22:45 UTC scorecard run sends `digest()` as one ntfy / webhook push every we
 not. NTFY_TOPIC / WEBHOOK_URL are read from the environment only (scanner.notify) and never logged.
 Besides proof of life it carries what the day's routing kept off the phone (notify.route): the top 5
 of today's held signals by conviction (held_today), the open trades marked to market
-(data/scorecard_marks.json, written by the same scorecard run just before) and the Scoreboard Verdict.
+(data/scorecard_marks.json, written by the same scorecard run just before) and the Scoreboard Verdict,
+then, once any engine has >= 5 scored trades, one "Top Learning:" line (data/learnings.json).
 """
 from __future__ import annotations
 
@@ -403,6 +404,13 @@ def digest(now: Optional[datetime] = None, data_dir=None, hb: Optional[dict] = N
     else:  # Scoreboard Verdict + Standings: wins / scored trades and simulated £1,000-per-alert P&L
         lines.append(verdict_line(vs))
         lines += list(scorecard.standings(vs))
+    try:  # once an engine has >= 5 scored trades: its strongest learning (data/learnings.json)
+        from . import learnings
+        doc = learnings.load(data_dir) or learnings.from_ledgers(data_dir, now.date())
+        if doc.get("top_learning"):
+            lines.append(doc["top_learning"])
+    except Exception as exc:
+        log.warning("[WARN] learnings unavailable: %s", type(exc).__name__)
     return title, "\n".join(lines)
 
 

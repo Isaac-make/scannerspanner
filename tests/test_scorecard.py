@@ -150,8 +150,8 @@ def test_run_scores_all_six_ledgers_keeping_their_columns(tmp_path):
     seed(tmp_path)
     calls = []
     out = scorecard.run(now=NOW, data_dir=tmp_path, fetch=fake_fetch(calls))
-    assert calls == [(("AAA", "BBB", "CCC.L"), date(2026, 10, 26))]                 # once, all tickers
-    assert sorted(out["written"]) == sorted(list(LEDGER_ROWS) + ["scorecard_summary.md", "scorecard_marks.json", "open_trades.json"])
+    assert calls == [(("AAA", "BBB", "CCC.L"), date(2026, 9, 18))]                  # once, all tickers, from 45 days before the first alert
+    assert sorted(out["written"]) == sorted(list(LEDGER_ROWS) + ["learnings.json", "scorecard_summary.md", "scorecard_marks.json", "open_trades.json"])
     for name, lines in LEDGER_ROWS.items():
         header, rows = csvlog.read(tmp_path / name)
         assert header == lines[0].split(",") + csvlog.SCORE_COLS                 # old columns first, unchanged
@@ -173,7 +173,7 @@ def test_run_scores_all_six_ledgers_keeping_their_columns(tmp_path):
 def test_missing_prices_leave_rows_blank_and_never_crash(tmp_path):
     seed(tmp_path)
     out = scorecard.run(now=NOW, data_dir=tmp_path, fetch=lambda t, s: {})
-    assert out["cells_filled"] == 0 and out["written"] == ["scorecard_summary.md", "scorecard_marks.json", "open_trades.json"]
+    assert out["cells_filled"] == 0 and out["written"] == ["learnings.json", "scorecard_summary.md", "scorecard_marks.json", "open_trades.json"]
     assert csvlog.read(tmp_path / "pead_ledger.csv")[0] == LEDGER_ROWS["pead_ledger.csv"][0].split(",")
 
 

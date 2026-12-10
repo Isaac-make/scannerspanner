@@ -1021,9 +1021,9 @@ def test_dashboard_asks_only_for_files_the_pages_manifest_lists():
     for manifest in ("{% comment %}raw Liquid{% endcomment %}{\"files\": [{% for f in x %}]}",   # opened without Jekyll
                      {"files": ["pead_ledger.csv"]},                                            # no site.json: looks wrong
                      None):                                                                     # 404
-        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 8 ledgers, 6 states, heartbeat, marks, open trades
+        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 8 ledgers, 6 states, heartbeat, marks, open trades, learnings
         got = _js(expr, {"files": files})
-        assert len(got["asked"]) == 1 + 8 + 6 + 3 and got["files"] is None and got["rows"][2] == 1, manifest
+        assert len(got["asked"]) == 1 + 8 + 6 + 4 and got["files"] is None and got["rows"][2] == 1, manifest
     page = PAGE.read_text(encoding="utf-8")
     assert 'Catalysts.load("data/", fetch, "assets/data-files.json")' in page
 
@@ -1546,6 +1546,149 @@ def test_widenet_daily_cap_keeps_the_5_strongest_unique_tickers_per_utc_day(tmp_
     assert p.run() == [] and sent == [] and conf == []
     assert p.capped == ["WIDENET_13D:ACME: daily cap reached (5 Wide-Net alerts today)"]
     assert len([r for r in csv.DictReader(open(lp, encoding="utf-8")) if r["date"] == "2026-12-08"]) == 5
+
+
+# ---------------------------------------------------------------- Task K: trade learnings & adaptation diagnostics
+from scanner import learnings  # noqa: E402
+
+SAMPLE_0 = "Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits."
+
+
+def _wn_trade(t, run, cap, squeeze, r1, r5, r20, day=2):
+    """A scored Wide-Net row; returns are given NET of the 0.15% US friction (raw = net + 0.15)."""
+    raw = lambda v: f"{v + 0.15:.2f}"
+    return {"date": f"2026-11-{day:02d}", "run_utc": f"2026-11-{day:02d}T14:00+00:00", "ticker": t, "type": "WIDENET_FILING",
+            "move_30d_pct": str(run), "market_cap_usd": str(cap), "squeeze": squeeze,
+            "ret_1d_pct": raw(r1), "ret_5d_pct": raw(r5), "ret_20d_pct": raw(r20)}
+
+
+LEARN_ROWS = [  # net: +1d, +5d, +20d (trade = +20d)
+    _wn_trade("AAA", 2, 2e9, "SQUEEZE_TENSION", 2, 5, 4),        # low run, liquid, squeeze, confirmed
+    _wn_trade("BBB", 3, 3e9, "NO_TENSION", 1, 4, 3),             # low run, liquid, confirmed
+    _wn_trade("CCC", 4, 3e8, "", 0, 2, 1),                       # low run, thin ($300M)
+    _wn_trade("DDD", 10, 5e9, "", 1, 1, -2),                     # ran +10% first
+    _wn_trade("EEE", 12, 2e8, "SQUEEZE_TENSION", 0, 0, -3),      # ran +12%, thin
+    _wn_trade("FFF", 6, 4e9, "", 1, 2, 0),                       # +6%: neither run-up bucket
+]
+CONFIRMS = [{"date": "2026-11-20", "ticker": "AAA"}, {"date": "2026-10-01", "ticker": "BBB"}, {"date": "2026-08-01", "ticker": "CCC"}]
+
+
+def test_learnings_features_run_up_liquidity_and_confluence():
+    days = _sessions(date(2026, 11, 2), 30)
+    bars = [(d, 0, 0, 0, round(10 + 0.1 * i, 2)) for i, d in enumerate(days)]
+    row = {"date": days[25].isoformat(), "run_utc": f"{days[25].isoformat()}T14:00+00:00", "ticker": "AOUT"}
+    assert learnings.run_up(row, "date", bars) == pytest.approx((12.4 / 10.3 - 1) * 100, abs=0.01)   # close before entry vs 21 sessions earlier
+    assert learnings.run_up({**row, "run_30d_pct": "7.5"}, "date", bars) == 7.5                    # the scanner's own column wins
+    assert learnings.run_up({**row, "date": days[5].isoformat(), "run_utc": ""}, "date", bars) is None   # not 21 sessions of history
+    lt = learnings.liquidity_tier
+    assert (lt("ACME", 4e8), lt("ACME", 6e8), lt("ACME", None)) == ("b", "a", None)                # US: < $500M is thin
+    assert (lt("NXT.L", None), lt("NXT.L", 4.5e8), lt("NXT.L", 6e8)) == ("b", "b", "a")            # London: < £400M or unknown
+    doc = learnings.analyze([("WIDENET", "date", LEARN_ROWS), ("INSIDER", "date", CONFIRMS)], today=date(2026, 12, 20))
+    wn = next(c for c in doc["engines"] if c["engine"] == "WIDENET")
+    assert wn["dimensions"]["confluence"]["a_n"] == 2 and wn["dimensions"]["confluence"]["b_n"] == 4   # CCC: 93 days apart
+
+
+def test_learnings_collect_a_sample_below_5_scored_trades():
+    doc = learnings.analyze([("PEAD", "date", LEARN_ROWS[:4]), ("UK_RNS", "date", [])], today=date(2026, 12, 20))
+    pead, rns = doc["engines"]
+    assert (pead["status"], pead["scored"], pead["message"]) == ("collecting", 4,
+        "Collecting sample (4/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.")
+    assert pead["top_subfilter"] is None and pead["top_adjustment"] is None and pead["note"] is None
+    assert rns["message"] == SAMPLE_0 and doc["top_learning"] is None
+
+
+def test_learnings_surface_the_winning_sub_filter_and_parameter_adjustment():
+    doc = learnings.analyze([("WIDENET", "date", LEARN_ROWS), ("INSIDER", "date", CONFIRMS)], today=date(2026, 12, 20))
+    wn = doc["engines"][0]
+    d = wn["dimensions"]
+    assert (d["hold"]["avg_1d"], d["hold"]["avg_5d"], d["hold"]["avg_20d"], d["hold"]["shape"]) == (0.83, 2.33, 0.5, "pops_early")
+    assert d["hold"]["adjustment"] == "Shorten target hold from 20d to 5d"
+    assert (d["run_up"]["a_avg"], d["run_up"]["b_avg"], d["run_up"]["spread"]) == (2.67, -2.5, 5.17)
+    assert (d["liquidity"]["a_avg"], d["liquidity"]["b_avg"]) == (1.25, -1.0)      # mid/large vs thin
+    assert (d["squeeze"]["a_avg"], d["squeeze"]["b_avg"]) == (0.5, 0.5)
+    assert (d["confluence"]["a_avg"], d["confluence"]["b_avg"]) == (3.5, -1.0)
+    assert (wn["status"], wn["scored"], wn["note"]) == ("adapt", 6, "Adapt filter — do not discard engine.")
+    assert wn["top_subfilter"] == "Wins +2.7% avg when 30d prior run < +5% vs. -2.5% when > +8% (n=3/2)"
+    assert wn["top_adjustment"] == "Tighten the prior run-up cap: skip alerts after a > +8% 30-day run (prefer < +5%)"
+    assert doc["top_learning"] == ("Top Learning: WIDENET Wins +2.7% avg when 30d prior run < +5% vs. -2.5% when > +8% (n=3/2)"
+                                   " -> Tighten the prior run-up cap: skip alerts after a > +8% 30-day run (prefer < +5%)."
+                                   " Adapt filter — do not discard engine.")
+    # the hold-time shape wins when it is the strongest finding; late peakers are told to hold
+    late = [_wn_trade(f"L{i}", 6, 1e9, "", 0, 0.5, 3) for i in range(5)]
+    card = learnings.analyze([("PEAD", "date", late)])["engines"][0]
+    assert card["top_adjustment"] == "Hold to +20d: do not exit at +5d"
+    assert card["top_subfilter"] == "Starts slow (+0.5% at +5d) and peaks at +20d (+3.0%)"
+    # a lopsided split (fewer than 2 trades on a side) is never a finding
+    assert learnings.split([{"trade": 1.0, "squeeze": "a"}] * 5, "squeeze")["winner"] is None
+
+
+def test_learnings_render_in_the_summary_after_the_verdict(tmp_path):
+    doc = learnings.analyze([("WIDENET", "date", LEARN_ROWS), ("PEAD", "date", [])], today=date(2026, 12, 20))
+    vs = [scorecard.verdict("WIDENET", LEARN_ROWS), scorecard.verdict("PEAD", [])]
+    md = scorecard.markdown([scorecard.summarize("WIDENET", LEARN_ROWS)], date(2026, 12, 20), vs, doc)
+    assert md.index("## Scoreboard Verdict") < md.index("## Engine Learnings & Recommended Adaptations") < md.index("## Forward returns")
+    assert "- **PEAD**: " + SAMPLE_0 in md
+    assert ("- **WIDENET** (6 scored): #1 winning sub-filter: Wins +2.7% avg when 30d prior run < +5% vs. -2.5% when > +8% (n=3/2)"
+            " · #1 parameter adjustment: Tighten the prior run-up cap") in md
+    assert "**Adapt filter — do not discard engine.**" in md and "  - hold: Peaks at +5d (+2.3% avg) and gives back to +0.5% by +20d" in md
+    assert md.rstrip().endswith("|")                                                 # forward-return table still last
+
+
+def test_scorecard_run_writes_learnings_json_without_touching_ledger_rows(tmp_path):
+    days = _sessions(date(2026, 11, 2), 30)
+    bars = {"AOUT": [(d, 10.0, 10.0 * 1.02 ** i, 9.9, 10.0 * 1.01 ** i) for i, d in enumerate(days)]}
+    store.append_ledger([{"date": "2026-11-02", "run_utc": "2026-11-02T14:00+00:00", "ticker": "AOUT",
+                          "type": PEAD_BREAKOUT, "alerted": True}], store.ledger_path(store.PEAD, tmp_path))
+    out = scorecard.run(now=datetime(2026, 12, 21, 23, 0, tzinfo=timezone.utc), data_dir=tmp_path, fetch=lambda t, s: bars)
+    assert learnings.LEARNINGS in out["written"]
+    doc = json.loads((tmp_path / learnings.LEARNINGS).read_text(encoding="utf-8"))
+    assert [c["engine"] for c in doc["engines"]] == [v["engine"] for v in out["verdicts"]]   # every engine, Scoreboard order
+    pead = next(c for c in doc["engines"] if c["engine"] == "PEAD")
+    assert (pead["scored"], pead["status"], pead["dimensions"]["hold"]["n_20d"]) == (1, "collecting", 1)
+    assert pead["message"].startswith("Collecting sample (1/5 scored)") and doc["top_learning"] is None
+    assert "## Engine Learnings & Recommended Adaptations" in (tmp_path / scorecard.SUMMARY).read_text(encoding="utf-8")
+    hdr = (tmp_path / "pead_ledger.csv").read_text(encoding="utf-8").splitlines()[0]
+    assert "learn" not in hdr and "run_up" not in hdr                                # diagnostics never add ledger columns
+    again = scorecard.run(now=datetime(2026, 12, 21, 23, 0, tzinfo=timezone.utc), data_dir=tmp_path, fetch=lambda t, s: bars)
+    assert again["written"] == []                                                    # unchanged: nothing rewritten
+    dry = scorecard.run(dry_run=True, now=datetime(2026, 12, 22, 23, 0, tzinfo=timezone.utc), data_dir=tmp_path,
+                        fetch=lambda t, s: bars)
+    assert dry["written"] == [] and dry["learnings"]["as_of"] == "2026-12-22"
+
+
+def test_digest_appends_the_top_learning_once_an_engine_has_5_scored(tmp_path):
+    _seed_digest_day(tmp_path)
+    body = heartbeat.send_digest(dry_run=True, now=HB_NOW, data_dir=tmp_path)["body"]
+    assert "Top Learning" not in body and body.splitlines()[-1].startswith("Sim £1,000/alert P&L: ")   # < 5 scored: no line
+    doc = learnings.analyze([("WIDENET", "date", LEARN_ROWS)], today=HB_NOW.date())
+    (tmp_path / learnings.LEARNINGS).write_text(json.dumps(doc), encoding="utf-8")
+    lines = heartbeat.send_digest(dry_run=True, now=HB_NOW, data_dir=tmp_path)["body"].splitlines()
+    assert lines[-1] == doc["top_learning"] and lines[-1].startswith("Top Learning: WIDENET Wins +2.7% avg")
+    assert lines[-2].startswith("Sim £1,000/alert P&L: ")
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_dashboard_learnings_card_collecting_and_adapt():
+    doc = learnings.analyze([("WIDENET", "date", LEARN_ROWS), ("PEAD", "date", [])], today=date(2026, 12, 20))
+    vs = [scorecard.verdict("WIDENET", LEARN_ROWS), scorecard.verdict("PEAD", [])]
+    got = _js("C.learningCards(D.doc, D.vs)", {"doc": doc, "vs": vs})
+    wn, pead = got["cards"]
+    assert (wn["status"], wn["scored"], wn["note"]) == ("adapt", 6, "Adapt filter — do not discard engine.")
+    assert wn["subfilter"] == doc["engines"][0]["top_subfilter"] and wn["adjustment"] == doc["engines"][0]["top_adjustment"]
+    assert pead == {"engine": "PEAD", "status": "collecting", "scored": 0, "message": SAMPLE_0}
+    assert got["top"] == doc["top_learning"] and got["as_of"] == "2026-12-20"
+    none = _js("C.learningCards(null, D.vs)", {"vs": vs})                               # no file yet: counts still live
+    assert none["cards"][0]["message"] == "Diagnostics update at the 22:45 UTC scorecard." and none["top"] is None
+    files = {"data-files.json": {"files": ["site.json", "learnings.json"]}, "learnings.json": doc}
+    expr = f"""(async () => {{
+      NOW = () => DATA.now;
+      CAT = await C.load('data/', {_fake_fetch("DATA.files")}, 'assets/data-files.json');
+      return scoreboardHTML();
+    }})()"""
+    html = _page(expr, {"files": files, "now": "2026-12-20T12:00:00Z"})
+    assert "Engine Learnings &amp; Recommended Adaptations" in html and html.index("</table>") < html.index("Engine Learnings")
+    assert html.count('<li class="lc collecting">') == 8 and SAMPLE_0.replace("&", "&amp;") in html   # no ledgers: 0/5 everywhere
+    assert html.index("Engine Learnings") < html.index("A virtual £1,000 per alert")
 
 
 if __name__ == "__main__":

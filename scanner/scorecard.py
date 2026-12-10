@@ -43,6 +43,13 @@ every open alert across the engines, for the dashboard's Open Trades table (open
            0.00% and £1,000.00 until it is
 `python -m scanner scorecard --open-trades-only` prices and writes data/open_trades.json alone.
 
+data/learnings.json (separate too; scanner/learnings.py): the Trade Learning & Adaptation
+Diagnostics over the rows just scored (hold-time decay, prior run-up, liquidity tier, squeeze tag,
+confluence), with each engine's #1 winning sub-filter and #1 parameter adjustment once it has >= 5
+scored trades. Read-only over the ledgers; also rendered into data/scorecard_summary.md, the
+dashboard and the digest's "Top Learning:" line. Bars are downloaded from 45 days before the first
+alert so the 30-day run-up into it can be measured.
+
 Prices: one batched yfinance daily OHLC download (auto_adjust off) for every ticker, wrapped in
 try/except (a ticker with no data stays blank). Session dates are the exchange's trading dates;
 today's bar counts only after that market's close (US 21:15 UTC, London 16:45 UTC), so a
@@ -95,6 +102,7 @@ WINDOW_START = WINDOW_END - timedelta(days=30)
 SUMMARY = "scorecard_summary.md"
 MARKS = "scorecard_marks.json"
 OPEN_TRADES = "open_trades.json"
+HISTORY_DAYS = 45  # bars from this long before the first alert (learnings: the 30-day run-up into it)
 PENDING_DAYS = 7  # an alert still without its first close after this long is a data gap, not a trade
 CLOSE_UTC = {"US": dtime(21, 15), "UK": dtime(16, 45)}  # after the close in either DST state
 FRICTION_PCT = {"US": 0.15, "UK": 0.60}  # Trading 212 Invest: 0% commission; round-trip bid-ask spread (+ UK 0.5% stamp duty) only
@@ -387,7 +395,8 @@ def standings(vs: list[dict]) -> tuple[str, str]:
     return a, b
 
 
-def markdown(lines: list[dict], today: date, vs: Optional[list[dict]] = None) -> str:
+def markdown(lines: list[dict], today: date, vs: Optional[list[dict]] = None,
+             learn: Optional[dict] = None) -> str:
     pct = lambda v: "—" if v is None else f"{v:+.2f}%"
     who = lambda b: "—" if not b else f"{b[2]} {b[0]:+.2f}% ({b[1]}d)"
     day = min(max((today - WINDOW_START).days, 0), 30)
@@ -395,7 +404,11 @@ def markdown(lines: list[dict], today: date, vs: Optional[list[dict]] = None) ->
            f"As of {today.isoformat()} · test window {WINDOW_START.isoformat()} → {WINDOW_END.isoformat()} "
            f"(day {day} of 30)", ""]
     if vs:
-        out += verdict_markdown(vs) + ["## Forward returns", ""]
+        out += verdict_markdown(vs)
+        if learn:
+            from .learnings import markdown as learn_md
+            out += learn_md(learn)
+        out += ["## Forward returns", ""]
     out += [
            "Return = close of the alert's entry session → close N trading sessions later "
            "(UK in GBP). Win = +5d return > 0%. Best / worst use the longest horizon each row has.", "",
@@ -462,12 +475,13 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
     dates = [_date(r.get(col)) for _, col, _, rows in ledgers.values() for r in rows]
     dates = [x for x in dates if x]
     tickers = sorted({r["ticker"] for _, _, _, rows in ledgers.values() for r in rows if r.get("ticker")})
-    bars = fetch(tickers, min(dates) - timedelta(days=7)) if tickers and dates else {}
-    filled, changed_files, lines, vs, marks, opens = 0, [], [], [], [], []
+    bars = fetch(tickers, min(dates) - timedelta(days=HISTORY_DAYS)) if tickers and dates else {}
+    filled, changed_files, lines, vs, marks, opens, cbars = 0, [], [], [], [], [], {}
     for name, (fname, col, header, rows) in ledgers.items():
         n = 0
         for r in rows:
             b = completed(bars.get(r.get("ticker"), []), r.get("ticker") or "", now)
+            cbars[r.get("ticker") or ""] = b
             cells = score_row(r, col, b)
             r.update(cells)
             n += len(cells)
@@ -483,7 +497,19 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
         if n and write:
             atomic_write_text(d / fname, csvlog.render(csvlog.union(header, SCORE_COLS), rows))
             changed_files.append(fname)
-    md = markdown(lines, now.date(), vs)
+    try:  # diagnostics only: a failure here never stops the scoring above from being written
+        from . import learnings
+        learn = learnings.analyze([(name, col, rows) for name, (_, col, _, rows) in ledgers.items()], cbars,
+                                  learnings.universe_caps(d), now.date())
+    except Exception as exc:
+        log.warning("[WARN] learnings unavailable: %s: %s", type(exc).__name__, exc)
+        learn = None
+    if learn and write:
+        ltext, lp = json.dumps(learn, indent=1, ensure_ascii=False) + "\n", d / learnings.LEARNINGS
+        if not lp.exists() or lp.read_text(encoding="utf-8") != ltext:
+            atomic_write_text(lp, ltext)
+            changed_files.append(learnings.LEARNINGS)
+    md = markdown(lines, now.date(), vs, learn)
     sp = d / SUMMARY
     if write and (not sp.exists() or sp.read_text(encoding="utf-8") != md):
         atomic_write_text(sp, md)
@@ -500,7 +526,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
         changed_files.append(OPEN_TRADES)
     return {"run_utc": now.isoformat(timespec="minutes"), "dry_run": dry_run, "tickers": len(tickers),
             "priced": len(bars), "cells_filled": filled, "written": changed_files, "summary": lines,
-            "verdicts": vs, "marks": marks, "open_trades": odoc, "markdown": md}
+            "verdicts": vs, "marks": marks, "open_trades": odoc, "learnings": learn, "markdown": md}
 
 
 def report(out: dict) -> str:

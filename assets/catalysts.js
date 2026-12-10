@@ -234,11 +234,29 @@ tried as before, and a missing one is still just empty. */
       const rows = newestFirst(parseCSV(csv), s.date);
       return { ...s, rows, last_run: lastRun(state), ledger_found: csv != null };
     }));
-    const [heartbeat, marks, openTradesDoc] = await Promise.all([get("heartbeat.json", "json"),
-      get("scorecard_marks.json", "json"), get("open_trades.json", "json")]);
+    const [heartbeat, marks, openTradesDoc, learningsDoc] = await Promise.all([get("heartbeat.json", "json"),
+      get("scorecard_marks.json", "json"), get("open_trades.json", "json"), get("learnings.json", "json")]);
     return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)),
              verdicts: scanners.map(s => verdict(s.key, s.rows)), heartbeat, marks: (marks && marks.marks) || [],
-             openTrades: openTradesDoc || null, data_files: present ? [...present].sort() : null };
+             openTrades: openTradesDoc || null, learnings: learningsDoc || null,
+             data_files: present ? [...present].sort() : null };
+  }
+
+  // ---- Engine Learnings & Recommended Adaptations: data/learnings.json (scanner/learnings.py, 22:45 UTC) ----
+  // The sample count comes from the live verdicts (the ledgers as loaded), the diagnosis from the file.
+  const ADAPT_NOTE = "Adapt filter — do not discard engine.";
+  const sampleText = n => `Collecting sample (${n}/${MIN_SCORED} scored) — tracking hold-time decay, prior run-up & liquidity splits.`;
+  function learningCards(doc, verdicts) {
+    const by = Object.fromEntries(((doc && doc.engines) || []).map(c => [c.engine, c]));
+    const cards = (verdicts || []).map(v => {
+      const c = by[v.engine];
+      if (v.scored < MIN_SCORED) return { engine: v.engine, status: "collecting", scored: v.scored, message: sampleText(v.scored) };
+      if (c && c.status === "adapt") return { engine: v.engine, status: "adapt", scored: c.scored, subfilter: c.top_subfilter || null,
+        adjustment: c.top_adjustment || null, message: c.message || null, note: ADAPT_NOTE };
+      return { engine: v.engine, status: "adapt", scored: v.scored, subfilter: null, adjustment: null,
+               message: "Diagnostics update at the 22:45 UTC scorecard.", note: ADAPT_NOTE };
+    });
+    return { cards, top: (doc && doc.top_learning) || null, as_of: (doc && doc.as_of) || null };
   }
 
   // ---- Open Trades table: data/open_trades.json (scorecard.open_trade, written at 22:45 UTC) ----
@@ -398,7 +416,8 @@ tried as before, and a missing one is still just empty. */
   const api = { SCANNERS, WINDOW_END, ENGINES, FRICTION_PCT, STAKE_GBP, parseCSV, num, summarize, verdict, verdictBadge,
                 windowDay, lastRun, newestFirst, engineStatus, heartbeatRows, nearMisses, dataFiles, load,
                 catalystSummary, signalFeed, healthSummary, newestUtc,
-                sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl, pendingText, openTrades };
+                sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl, pendingText, openTrades,
+                learningCards };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);
