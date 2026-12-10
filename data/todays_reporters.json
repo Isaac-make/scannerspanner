@@ -1,38 +1,53 @@
 {
- "date": "2026-12-09",
+ "date": "2026-12-10",
  "earnings_lookup_failed": [],
- "generated_utc": "2026-12-09T06:01:27+00:00",
- "skipped": [],
+ "generated_utc": "2026-12-10T06:01:30+00:00",
+ "skipped": [
+  {
+   "ticker": "FRAS.L",
+   "why": "non-US listing: no 8-K"
+  },
+  {
+   "ticker": "WOSG.L",
+   "why": "non-US listing: no 8-K"
+  }
+ ],
  "tickers": [
   {
-   "cik": 1687932,
-   "earnings_utc": "2026-12-09T13:00+00:00",
-   "name": "J.Jill",
-   "ticker": "JILL"
+   "cik": 1701758,
+   "earnings_utc": "2026-12-10T13:00+00:00",
+   "name": "The Lovesac Company",
+   "ticker": "LOVE"
   },
   {
-   "cik": 1766502,
-   "earnings_utc": "2026-12-09T13:00+00:00",
-   "name": "Chewy",
-   "ticker": "CHWY"
+   "cik": 1495320,
+   "earnings_utc": "2026-12-10T13:00+00:00",
+   "name": "Vera Bradley",
+   "ticker": "VRA"
   },
   {
-   "cik": 16732,
-   "earnings_utc": "2026-12-09T13:00+00:00",
-   "name": "The Campbell's Company",
-   "ticker": "CPB"
+   "cik": 1977102,
+   "earnings_utc": "2026-12-10T13:00+00:00",
+   "name": "Birkenstock Holding",
+   "ticker": "BIRK"
   },
   {
-   "cik": 75288,
-   "earnings_utc": "2026-12-09T21:00+00:00",
-   "name": "Oxford Industries",
-   "ticker": "OXM"
+   "cik": 69891,
+   "earnings_utc": "2026-12-10T21:00+00:00",
+   "name": "National Beverage",
+   "ticker": "FIZZ"
   },
   {
-   "cik": 807882,
-   "earnings_utc": "2026-12-09T21:00+00:00",
-   "name": "Jack in the Box",
-   "ticker": "JACK"
+   "cik": 1528849,
+   "earnings_utc": "2026-12-10T21:00+00:00",
+   "name": "RH",
+   "ticker": "RH"
+  },
+  {
+   "cik": 1576942,
+   "earnings_utc": "2026-12-10T21:00+00:00",
+   "name": "Stitch Fix",
+   "ticker": "SFIX"
   }
  ]
 }
