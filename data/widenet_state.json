@@ -447,13 +447,12 @@
  "form4_seen": {},
  "last_run": {
   "capped": [],
-  "data_missing": 20,
+  "data_missing": 22,
   "dry_run": false,
   "duplicates_suppressed": [
    "WIDENET_CATALYST:NXT.L"
   ],
   "errors": [
-   "Arctic Shift r/gaming unavailable",
    "Arctic Shift r/SkincareAddiction unavailable"
   ],
   "hits": [
@@ -481,9 +480,8 @@
     "hits": 0
    },
    "social": {
-    "candidates": 16,
+    "candidates": 18,
     "errors": [
-     "Arctic Shift r/gaming unavailable",
      "Arctic Shift r/SkincareAddiction unavailable"
     ],
     "hits": 0
@@ -491,9 +489,9 @@
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-10T08:15+00:00",
-  "runtime_sec": 89,
-  "tickers": 20
+  "run_utc": "2026-12-10T10:15+00:00",
+  "runtime_sec": 65,
+  "tickers": 22
  },
  "mentions": {
   "ACHR": {
@@ -506,6 +504,9 @@
   },
   "ALGN": {
    "2026-12-07": 1
+  },
+  "AMC": {
+   "2026-12-10": 1
   },
   "AMD": {
    "2026-12-07": 1,
@@ -585,7 +586,7 @@
   },
   "GME": {
    "2026-12-09": 2,
-   "2026-12-10": 1
+   "2026-12-10": 2
   },
   "GOOG": {
    "2026-12-09": 1,
@@ -642,7 +643,7 @@
    "2026-12-07": 14,
    "2026-12-08": 11,
    "2026-12-09": 15,
-   "2026-12-10": 18
+   "2026-12-10": 16
   },
   "OKE": {
    "2026-12-07": 1
@@ -668,7 +669,7 @@
    "2026-12-07": 11,
    "2026-12-08": 10,
    "2026-12-09": 17,
-   "2026-12-10": 11
+   "2026-12-10": 10
   },
   "RL": {
    "2026-12-07": 1,
