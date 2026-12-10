@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-09",
+ "as_of": "2026-12-10",
  "rows": [
   {
    "entry_date": "2026-12-07",
@@ -64,8 +64,8 @@
    "squeeze": "DATA_MISSING",
    "alert_utc": "2026-12-07T18:01+00:00",
    "price_0d": "0.26",
-   "price_1d": "",
-   "ret_1d_pct": "",
+   "price_1d": "0.26",
+   "ret_1d_pct": "0.0",
    "price_5d": "",
    "ret_5d_pct": "",
    "price_10d": "",
@@ -103,8 +103,8 @@
    "squeeze": "[SQUEEZE_TENSION: 23% short | 6.8d cover]",
    "alert_utc": "2026-12-08T11:01+00:00",
    "price_0d": "217.14",
-   "price_1d": "",
-   "ret_1d_pct": "",
+   "price_1d": "217.03",
+   "ret_1d_pct": "-0.05",
    "price_5d": "",
    "ret_5d_pct": "",
    "price_10d": "",
