@@ -1,5 +1,7 @@
 {
  "alerted": {
+  "OPTIONS_SWEEP:ASO": "2026-12-10",
+  "OPTIONS_SWEEP:BBWI": "2026-12-10",
   "OPTIONS_SWEEP:GME": "2026-12-08",
   "OPTIONS_SWEEP:LOVE": "2026-12-09",
   "OPTIONS_SWEEP:SIG": "2026-12-08",
@@ -11,21 +13,19 @@
   "data_missing": 16,
   "dry_run": false,
   "duplicates_suppressed": [
-   "OPTIONS_SWEEP:TXRH",
-   "OPTIONS_SWEEP:GME"
+   "OPTIONS_SWEEP:TXRH"
   ],
   "hits": [
-   "OPTIONS_SWEEP:LOVE",
-   "OPTIONS_SWEEP:URBN",
+   "OPTIONS_SWEEP:BBWI",
    "OPTIONS_SWEEP:TXRH",
-   "OPTIONS_SWEEP:GME"
+   "OPTIONS_SWEEP:ASO"
   ],
   "new": [
-   "OPTIONS_SWEEP:LOVE",
-   "OPTIONS_SWEEP:URBN"
+   "OPTIONS_SWEEP:BBWI",
+   "OPTIONS_SWEEP:ASO"
   ],
   "pushes_sent": 0,
-  "run_utc": "2026-12-09T19:46+00:00",
+  "run_utc": "2026-12-10T19:46+00:00",
   "tickers": 212
  }
 }
