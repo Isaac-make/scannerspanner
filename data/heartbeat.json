@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-10T00:16+00:00",
+   "run_utc": "2026-12-10T02:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -213,39 +213,19 @@
   "WIDENET": {
    "data_missing": 24,
    "error": 0,
-   "hits": 3,
+   "hits": 2,
    "near_misses": [
     {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (SIMMONS FIRST NATIONAL CORP): 'expand retail' only (needs a 1.01 commercial agreement or raised guidance)",
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Sunstone Hotel Investors, Inc.): 'Partnering with' only (needs a 1.01 commercial agreement or raised guidance",
      "score": 0.47,
-     "ticker": "SFNC"
-    },
-    {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (READING INTERNATIONAL INC): 'License Agreement' only (needs a 1.01 commercial agreement or raised guidance)",
-     "score": 0.47,
-     "ticker": "RDI"
-    },
-    {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (CrossAmerica Partners LP): 'partnership agreement' only (needs a 1.01 commercial agreement or raised guidance",
-     "score": 0.47,
-     "ticker": "CAPL"
-    },
-    {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (ASSOCIATED BANC-CORP): 'Partnered with' only (needs a 1.01 commercial agreement or raised guidance)",
-     "score": 0.47,
-     "ticker": "ASB"
-    },
-    {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (EXOZYMES INC.): 'supply agreement' only (needs a 1.01 commercial agreement or raised guidance)",
-     "score": 0.47,
-     "ticker": "EXOZ"
+     "ticker": "SHO"
     }
    ],
-   "note": "41s; social 20, catalyst 13, filing 59, rvol 0, ownership 6",
-   "run_utc": "2026-12-10T00:16+00:00",
-   "tickers": 86,
-   "warn": 2
+   "note": "31s; social 20, catalyst 13, filing 2, rvol 0, ownership 10",
+   "run_utc": "2026-12-10T02:16+00:00",
+   "tickers": 32,
+   "warn": 1
   }
  },
- "updated": "2026-12-10T00:16+00:00"
+ "updated": "2026-12-10T02:16+00:00"
 }
