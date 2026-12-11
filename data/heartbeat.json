@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-11T00:17+00:00",
+   "run_utc": "2026-12-11T02:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -211,41 +211,36 @@
    "warn": 0
   },
   "WIDENET": {
-   "data_missing": 23,
+   "data_missing": 22,
    "error": 0,
-   "hits": 0,
+   "hits": 1,
    "near_misses": [
     {
-     "detail": "WIDENET_FILING: 8-K Item 1.01 (TREELINE BIOSCIENCES, INC.): License Agreement, but biotech/pharma ('BIOSCIENCES') micro-cap $245M < $250M",
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (MICROVISION, INC.): 'record shipments and revenue' only (needs a 1.01 commercial agreement or raised guidance",
      "score": 0.47,
-     "ticker": "LAB"
+     "ticker": "MVIS"
     },
     {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (Berto Acquisition Corp.): 'Partnering with' only (needs a 1.01 commercial agreement or raised guidance)",
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Cardio Diagnostics Holdings, Inc.): 'partnership with' only (needs a 1.01 commercial agreement or raised guid",
      "score": 0.47,
-     "ticker": "TACO"
+     "ticker": "CDIO"
     },
     {
-     "detail": "WIDENET_FILING: 8-K Item 1.01/7.01 (Burtech Acquisition Corp II): 'Partnering with' only (needs a 1.01 commercial agreement or raised guidan",
+     "detail": "WIDENET_FILING: 8-K Item 1.01/7.01 (Rainier Acquisition Corp): license agreement, but biotech/pharma ('clinical trials') micro-cap $110M < $",
      "score": 0.47,
-     "ticker": "BRKH"
+     "ticker": "RNAQ"
     },
     {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (Planet Labs PBC): 'expanding footprint' only (needs a 1.01 commercial agreement or raised guidance)",
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (PUMA BIOTECHNOLOGY, INC.): 'license agreement' only (needs a 1.01 commercial agreement or raised guidance)",
      "score": 0.47,
-     "ticker": "PL"
-    },
-    {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (Envoy Medical, Inc.): 'expanded from a concentrated launch' only (needs a 1.01 commercial agreement or raised",
-     "score": 0.47,
-     "ticker": "COCH"
+     "ticker": "PBYI"
     }
    ],
-   "note": "78s; social 19, catalyst 11, filing 60, rvol 0, ownership 6",
-   "run_utc": "2026-12-11T00:16+00:00",
-   "tickers": 82,
-   "warn": 7
+   "note": "46s; social 18, catalyst 11, filing 14, rvol 0, ownership 10",
+   "run_utc": "2026-12-11T02:16+00:00",
+   "tickers": 42,
+   "warn": 3
   }
  },
- "updated": "2026-12-11T00:17+00:00"
+ "updated": "2026-12-11T02:16+00:00"
 }
