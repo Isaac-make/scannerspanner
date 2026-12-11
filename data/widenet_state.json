@@ -449,10 +449,12 @@
  "form4_seen": {},
  "last_run": {
   "capped": [],
-  "data_missing": 24,
+  "data_missing": 15,
   "dry_run": false,
   "duplicates_suppressed": [],
-  "errors": [],
+  "errors": [
+   "Arctic Shift r/wallstreetbets unavailable"
+  ],
   "hits": [],
   "modules": {
    "catalyst": {
@@ -466,21 +468,23 @@
     "hits": 0
    },
    "rvol": {
-    "candidates": 0,
+    "candidates": 7,
     "errors": [],
     "hits": 0
    },
    "social": {
-    "candidates": 24,
-    "errors": [],
+    "candidates": 15,
+    "errors": [
+     "Arctic Shift r/wallstreetbets unavailable"
+    ],
     "hits": 0
    }
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-11T14:16+00:00",
-  "runtime_sec": 99,
-  "tickers": 24
+  "run_utc": "2026-12-11T16:15+00:00",
+  "runtime_sec": 52,
+  "tickers": 22
  },
  "mentions": {
   "ACHR": {
@@ -678,7 +682,7 @@
    "2026-12-08": 11,
    "2026-12-09": 15,
    "2026-12-10": 20,
-   "2026-12-11": 20
+   "2026-12-11": 15
   },
   "OKE": {
    "2026-12-07": 1
@@ -705,7 +709,7 @@
    "2026-12-08": 10,
    "2026-12-09": 17,
    "2026-12-10": 4,
-   "2026-12-11": 10
+   "2026-12-11": 8
   },
   "RL": {
    "2026-12-07": 1,
@@ -767,7 +771,7 @@
    "2026-12-08": 1,
    "2026-12-09": 1,
    "2026-12-10": 1,
-   "2026-12-11": 2
+   "2026-12-11": 1
   },
   "WWW": {
    "2026-12-08": 1,
