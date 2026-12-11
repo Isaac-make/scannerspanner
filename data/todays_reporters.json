@@ -1,53 +1,19 @@
 {
- "date": "2026-12-10",
+ "date": "2026-12-11",
  "earnings_lookup_failed": [],
- "generated_utc": "2026-12-10T06:01:30+00:00",
+ "generated_utc": "2026-12-11T06:01:34+00:00",
  "skipped": [
   {
-   "ticker": "FRAS.L",
-   "why": "non-US listing: no 8-K"
-  },
-  {
-   "ticker": "WOSG.L",
+   "ticker": "WINE.L",
    "why": "non-US listing: no 8-K"
   }
  ],
  "tickers": [
   {
-   "cik": 1701758,
-   "earnings_utc": "2026-12-10T13:00+00:00",
-   "name": "The Lovesac Company",
-   "ticker": "LOVE"
-  },
-  {
-   "cik": 1495320,
-   "earnings_utc": "2026-12-10T13:00+00:00",
-   "name": "Vera Bradley",
-   "ticker": "VRA"
-  },
-  {
-   "cik": 1977102,
-   "earnings_utc": "2026-12-10T13:00+00:00",
-   "name": "Birkenstock Holding",
-   "ticker": "BIRK"
-  },
-  {
-   "cik": 69891,
-   "earnings_utc": "2026-12-10T21:00+00:00",
-   "name": "National Beverage",
-   "ticker": "FIZZ"
-  },
-  {
-   "cik": 1528849,
-   "earnings_utc": "2026-12-10T21:00+00:00",
-   "name": "RH",
-   "ticker": "RH"
-  },
-  {
-   "cik": 1576942,
-   "earnings_utc": "2026-12-10T21:00+00:00",
-   "name": "Stitch Fix",
-   "ticker": "SFIX"
+   "cik": 788329,
+   "earnings_utc": "2026-12-11T13:00+00:00",
+   "name": "Johnson Outdoors",
+   "ticker": "JOUT"
   }
  ]
 }
