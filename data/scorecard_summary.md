@@ -1,6 +1,6 @@
 # 30-day paper ledger scorecard
 
-As of 2026-12-10 · test window 2026-12-07 → 2027-01-06 (day 3 of 30)
+As of 2026-12-11 · test window 2026-12-07 → 2027-01-06 (day 4 of 30)
 
 ## Scoreboard Verdict
 
@@ -12,9 +12,9 @@ Virtual £1,000 per alert, bought at the entry-session close; returns net of a r
 | INSIDER | 8 | 0 / 8 | — | — | — | — | — | +£0.00 | **TESTING** |
 | PEAD | 1 | 0 / 1 | — | — | — | — | — | +£0.00 | **TESTING** |
 | UK_RNS | 1 | 0 / 1 | — | — | — | — | — | +£0.00 | **TESTING** |
-| OPTIONS_SWEEP | 8 | 0 / 8 | — | — | — | — | — | +£0.00 | **TESTING** |
+| OPTIONS_SWEEP | 12 | 0 / 12 | — | — | — | — | — | +£0.00 | **TESTING** |
 | MATERIAL_8K | 2 | 0 / 2 | — | — | — | — | — | +£0.00 | **TESTING** |
-| WIDENET | 24 | 0 / 24 | — | — | — | — | — | +£0.00 | **TESTING** |
+| WIDENET | 29 | 0 / 29 | — | — | — | — | — | +£0.00 | **TESTING** |
 | CONFLUENCE | 0 | 0 / 0 | — | — | — | — | — | +£0.00 | **TESTING** |
 
 All engines: 0/0 winning trades, simulated P&L +£0.00.
@@ -42,7 +42,7 @@ Return = close of the alert's entry session → close N trading sessions later (
 | INSIDER | 8 | 0 | — | — | — | — | BOOT +2.31% (1d) | CTRN -5.68% (1d) |
 | PEAD | 1 | 0 | — | — | — | — | AOUT -3.53% (1d) | AOUT -3.53% (1d) |
 | UK_RNS | 1 | 0 | — | — | — | — | PFD.L +0.15% (1d) | PFD.L +0.15% (1d) |
-| OPTIONS | 8 | 0 | — | — | — | — | TPR +2.66% (1d) | LOVE -50.26% (1d) |
+| OPTIONS | 12 | 0 | — | — | — | — | TPR +2.66% (1d) | LOVE -50.26% (1d) |
 | MATERIAL_8K | 2 | 0 | — | — | — | — | NUS +1.16% (1d) | USNA +0.75% (1d) |
-| WIDENET | 24 | 0 | — | — | — | — | RYAM +4.35% (1d) | NAVN -6.94% (1d) |
+| WIDENET | 29 | 0 | — | — | — | — | RYAM +4.35% (1d) | NAVN -6.94% (1d) |
 | CONFLUENCE | 0 | 0 | — | — | — | — | — | — |
