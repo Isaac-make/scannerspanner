@@ -453,12 +453,10 @@
  "form4_seen": {},
  "last_run": {
   "capped": [],
-  "data_missing": 25,
+  "data_missing": 27,
   "dry_run": false,
   "duplicates_suppressed": [],
-  "errors": [
-   "Arctic Shift r/SkincareAddiction unavailable"
-  ],
+  "errors": [],
   "hits": [],
   "modules": {
    "catalyst": {
@@ -482,18 +480,16 @@
     "hits": 0
    },
    "social": {
-    "candidates": 23,
-    "errors": [
-     "Arctic Shift r/SkincareAddiction unavailable"
-    ],
+    "candidates": 25,
+    "errors": [],
     "hits": 0
    }
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-12T08:15+00:00",
-  "runtime_sec": 50,
-  "tickers": 24
+  "run_utc": "2026-12-12T10:15+00:00",
+  "runtime_sec": 75,
+  "tickers": 26
  },
  "mentions": {
   "ACHR": {
@@ -734,7 +730,7 @@
    "2026-12-09": 15,
    "2026-12-10": 20,
    "2026-12-11": 23,
-   "2026-12-12": 21
+   "2026-12-12": 23
   },
   "OKE": {
    "2026-12-07": 1
