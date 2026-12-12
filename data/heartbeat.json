@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-12T00:17+00:00",
+   "run_utc": "2026-12-12T02:17+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -222,21 +222,26 @@
    "warn": 0
   },
   "WIDENET": {
-   "data_missing": 25,
-   "error": 3,
+   "data_missing": 30,
+   "error": 1,
    "hits": 1,
    "near_misses": [
     {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (McEwen Inc.): 'collaboration agreement' only (needs a 1.01 commercial agreement or raised guidance)",
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Graham Holdings Co): 'license agreement' only (needs a 1.01 commercial agreement or raised guidance)",
      "score": 0.47,
-     "ticker": "MUX"
+     "ticker": "GHC"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (AGILYSYS INC): 'partnering with' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "AGYS"
     }
    ],
-   "note": "105s; social 22, catalyst 9, filing 46, rvol 0, ownership 6",
-   "run_utc": "2026-12-12T00:16+00:00",
-   "tickers": 71,
-   "warn": 12
+   "note": "89s; social 27, catalyst 10, filing 6, rvol 0, ownership 6",
+   "run_utc": "2026-12-12T02:16+00:00",
+   "tickers": 38,
+   "warn": 9
   }
  },
- "updated": "2026-12-12T00:17+00:00"
+ "updated": "2026-12-12T02:17+00:00"
 }
