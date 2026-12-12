@@ -453,14 +453,14 @@
  "form4_seen": {},
  "last_run": {
   "capped": [],
-  "data_missing": 28,
+  "data_missing": 27,
   "dry_run": false,
   "duplicates_suppressed": [
    "WIDENET_CATALYST:NXT.L"
   ],
   "errors": [
    "Arctic Shift r/investing unavailable",
-   "Arctic Shift r/BuyItForLife unavailable"
+   "Arctic Shift r/SkincareAddiction unavailable"
   ],
   "hits": [
    "WIDENET_CATALYST:NXT.L"
@@ -477,7 +477,7 @@
     "hits": 0
    },
    "ownership": {
-    "candidates": 3,
+    "candidates": 2,
     "errors": [],
     "hits": 0
    },
@@ -487,19 +487,19 @@
     "hits": 0
    },
    "social": {
-    "candidates": 26,
+    "candidates": 25,
     "errors": [
      "Arctic Shift r/investing unavailable",
-     "Arctic Shift r/BuyItForLife unavailable"
+     "Arctic Shift r/SkincareAddiction unavailable"
     ],
     "hits": 0
    }
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-12T04:16+00:00",
-  "runtime_sec": 90,
-  "tickers": 28
+  "run_utc": "2026-12-12T06:16+00:00",
+  "runtime_sec": 98,
+  "tickers": 26
  },
  "mentions": {
   "ACHR": {
@@ -586,7 +586,8 @@
   },
   "CRWV": {
    "2026-12-08": 1,
-   "2026-12-09": 1
+   "2026-12-09": 1,
+   "2026-12-12": 1
   },
   "DAL": {
    "2026-12-07": 1,
