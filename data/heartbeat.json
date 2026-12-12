@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-12T02:17+00:00",
+   "run_utc": "2026-12-12T04:17+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -222,26 +222,15 @@
    "warn": 0
   },
   "WIDENET": {
-   "data_missing": 30,
-   "error": 1,
+   "data_missing": 28,
+   "error": 2,
    "hits": 1,
-   "near_misses": [
-    {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (Graham Holdings Co): 'license agreement' only (needs a 1.01 commercial agreement or raised guidance)",
-     "score": 0.47,
-     "ticker": "GHC"
-    },
-    {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (AGILYSYS INC): 'partnering with' only (needs a 1.01 commercial agreement or raised guidance)",
-     "score": 0.47,
-     "ticker": "AGYS"
-    }
-   ],
-   "note": "89s; social 27, catalyst 10, filing 6, rvol 0, ownership 6",
-   "run_utc": "2026-12-12T02:16+00:00",
-   "tickers": 38,
-   "warn": 9
+   "near_misses": [],
+   "note": "90s; social 26, catalyst 12, filing 0, rvol 0, ownership 3",
+   "run_utc": "2026-12-12T04:16+00:00",
+   "tickers": 28,
+   "warn": 11
   }
  },
- "updated": "2026-12-12T02:17+00:00"
+ "updated": "2026-12-12T04:17+00:00"
 }
