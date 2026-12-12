@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-11T22:29+00:00",
+   "run_utc": "2026-12-12T00:17+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -223,14 +223,20 @@
   },
   "WIDENET": {
    "data_missing": 25,
-   "error": 1,
-   "hits": 0,
-   "near_misses": [],
-   "note": "87s; social 25, catalyst 13, filing 0, rvol 0",
-   "run_utc": "2026-12-11T22:16+00:00",
-   "tickers": 25,
-   "warn": 7
+   "error": 3,
+   "hits": 1,
+   "near_misses": [
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (McEwen Inc.): 'collaboration agreement' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "MUX"
+    }
+   ],
+   "note": "105s; social 22, catalyst 9, filing 46, rvol 0, ownership 6",
+   "run_utc": "2026-12-12T00:16+00:00",
+   "tickers": 71,
+   "warn": 12
   }
  },
- "updated": "2026-12-11T22:46+00:00"
+ "updated": "2026-12-12T00:17+00:00"
 }
