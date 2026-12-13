@@ -454,13 +454,12 @@
  "form4_seen": {},
  "last_run": {
   "capped": [],
-  "data_missing": 11,
+  "data_missing": 16,
   "dry_run": false,
-  "duplicates_suppressed": [],
-  "errors": [
-   "Arctic Shift r/investing unavailable",
-   "Arctic Shift r/SkincareAddiction unavailable"
+  "duplicates_suppressed": [
+   "WIDENET_CATALYST:ANGX"
   ],
+  "errors": [],
   "hits": [
    "WIDENET_CATALYST:ANGX"
   ],
@@ -486,21 +485,16 @@
     "hits": 0
    },
    "social": {
-    "candidates": 9,
-    "errors": [
-     "Arctic Shift r/investing unavailable",
-     "Arctic Shift r/SkincareAddiction unavailable"
-    ],
+    "candidates": 14,
+    "errors": [],
     "hits": 0
    }
   },
-  "new": [
-   "WIDENET_CATALYST:ANGX"
-  ],
+  "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-13T08:15+00:00",
-  "runtime_sec": 84,
-  "tickers": 11
+  "run_utc": "2026-12-13T10:16+00:00",
+  "runtime_sec": 64,
+  "tickers": 16
  },
  "mentions": {
   "ACHR": {
@@ -775,7 +769,7 @@
    "2026-12-10": 20,
    "2026-12-11": 23,
    "2026-12-12": 17,
-   "2026-12-13": 6
+   "2026-12-13": 11
   },
   "OKE": {
    "2026-12-07": 1
@@ -806,7 +800,7 @@
    "2026-12-10": 4,
    "2026-12-11": 11,
    "2026-12-12": 5,
-   "2026-12-13": 2
+   "2026-12-13": 7
   },
   "RH": {
    "2026-12-11": 1,
@@ -891,7 +885,7 @@
    "2026-12-10": 1,
    "2026-12-11": 1,
    "2026-12-12": 2,
-   "2026-12-13": 2
+   "2026-12-13": 1
   },
   "WWW": {
    "2026-12-08": 1,
