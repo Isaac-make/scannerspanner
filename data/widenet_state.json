@@ -454,13 +454,10 @@
  "form4_seen": {},
  "last_run": {
   "capped": [],
-  "data_missing": 15,
+  "data_missing": 12,
   "dry_run": false,
   "duplicates_suppressed": [],
-  "errors": [
-   "Arctic Shift r/stocks unavailable",
-   "Arctic Shift r/SkincareAddiction unavailable"
-  ],
+  "errors": [],
   "hits": [],
   "modules": {
    "catalyst": {
@@ -484,19 +481,16 @@
     "hits": 0
    },
    "social": {
-    "candidates": 13,
-    "errors": [
-     "Arctic Shift r/stocks unavailable",
-     "Arctic Shift r/SkincareAddiction unavailable"
-    ],
+    "candidates": 10,
+    "errors": [],
     "hits": 0
    }
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-13T20:16+00:00",
-  "runtime_sec": 78,
-  "tickers": 14
+  "run_utc": "2026-12-13T22:16+00:00",
+  "runtime_sec": 48,
+  "tickers": 11
  },
  "mentions": {
   "ACHR": {
@@ -787,7 +781,7 @@
   "ORCL": {
    "2026-12-08": 1,
    "2026-12-09": 1,
-   "2026-12-13": 1
+   "2026-12-13": 2
   },
   "OTLY": {
    "2026-12-10": 1
@@ -807,7 +801,7 @@
    "2026-12-10": 4,
    "2026-12-11": 11,
    "2026-12-12": 5,
-   "2026-12-13": 6
+   "2026-12-13": 11
   },
   "RH": {
    "2026-12-11": 1,
@@ -892,7 +886,7 @@
    "2026-12-10": 1,
    "2026-12-11": 1,
    "2026-12-12": 2,
-   "2026-12-13": 2
+   "2026-12-13": 1
   },
   "WWW": {
    "2026-12-08": 1,
