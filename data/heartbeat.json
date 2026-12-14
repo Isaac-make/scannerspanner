@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-14T18:17+00:00",
+   "run_utc": "2026-12-14T19:46+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -124,7 +124,7 @@
    "hits": 7,
    "near_misses": [
     {
-     "detail": "calls 2.29x open interest (needs 3x), call/put 1780.0",
+     "detail": "calls 2.28x open interest (needs 3x), call/put 1776.5",
      "score": 0.81,
      "ticker": "CLAR"
     },
@@ -134,23 +134,23 @@
      "ticker": "LWAY"
     },
     {
-     "detail": "calls 1.05x open interest (needs 3x), call/put 9.92",
+     "detail": "calls 1.06x open interest (needs 3x), call/put 8.48",
      "score": 0.56,
      "ticker": "GRMN"
     },
     {
-     "detail": "calls 0.98x open interest (needs 3x), call/put 7.13",
+     "detail": "calls 0.98x open interest (needs 3x), call/put 7.23",
      "score": 0.55,
      "ticker": "SPB"
     },
     {
-     "detail": "calls 0.60x open interest (needs 3x), call/put 4.06",
+     "detail": "calls 0.62x open interest (needs 3x), call/put 4.2",
      "score": 0.47,
-     "ticker": "AOUT"
+     "ticker": "DOO"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-11T19:46+00:00",
+   "run_utc": "2026-12-14T19:46+00:00",
    "tickers": 212,
    "warn": 0
   },
@@ -258,5 +258,5 @@
    "warn": 9
   }
  },
- "updated": "2026-12-14T18:17+00:00"
+ "updated": "2026-12-14T19:46+00:00"
 }
