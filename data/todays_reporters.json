@@ -1,19 +1,14 @@
 {
- "date": "2026-12-11",
+ "date": "2026-12-14",
  "earnings_lookup_failed": [],
- "generated_utc": "2026-12-11T06:01:34+00:00",
- "skipped": [
-  {
-   "ticker": "WINE.L",
-   "why": "non-US listing: no 8-K"
-  }
- ],
+ "generated_utc": "2026-12-14T06:01:27+00:00",
+ "skipped": [],
  "tickers": [
   {
-   "cik": 788329,
-   "earnings_utc": "2026-12-11T13:00+00:00",
-   "name": "Johnson Outdoors",
-   "ticker": "JOUT"
+   "cik": 1525769,
+   "earnings_utc": "2026-12-14T21:00+00:00",
+   "name": "Dave & Buster's Entertainment",
+   "ticker": "PLAY"
   }
  ]
 }
