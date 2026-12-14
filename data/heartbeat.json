@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-14T08:16+00:00",
+   "run_utc": "2026-12-14T10:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -223,14 +223,9 @@
   },
   "WIDENET": {
    "data_missing": 2,
-   "error": 0,
+   "error": 1,
    "hits": 1,
    "near_misses": [
-    {
-     "detail": "WIDENET_SOCIAL: 11 authors vs 9.9/day (+12%; needs +300% and 8+)",
-     "score": 0.27,
-     "ticker": "POST"
-    },
     {
      "detail": "WIDENET_SOCIAL: 2 authors vs 0.3/day (+100%; needs +300% and 8+)",
      "score": 0.24,
@@ -247,16 +242,21 @@
      "ticker": "ORCL"
     },
     {
-     "detail": "WIDENET_SOCIAL: 10 authors vs 15.1/day (-34%; needs +300% and 8+)",
-     "score": 0.16,
+     "detail": "WIDENET_SOCIAL: 9 authors vs 15.1/day (-41%; needs +300% and 8+)",
+     "score": 0.14,
      "ticker": "NXT.L"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.0/day (+0%; needs +300% and 8+)",
+     "score": 0.12,
+     "ticker": "CBRL"
     }
    ],
-   "note": "37s; social 12, catalyst 17, filing 0, rvol 0, ownership 2",
-   "run_utc": "2026-12-14T08:16+00:00",
-   "tickers": 14,
-   "warn": 2
+   "note": "54s; social 11, catalyst 17, filing 0, rvol 0, ownership 2",
+   "run_utc": "2026-12-14T10:16+00:00",
+   "tickers": 13,
+   "warn": 5
   }
  },
- "updated": "2026-12-14T08:16+00:00"
+ "updated": "2026-12-14T10:16+00:00"
 }
