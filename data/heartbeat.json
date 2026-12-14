@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-14T16:34+00:00",
+   "run_utc": "2026-12-14T16:46+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -206,18 +206,18 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "\u00a329,260 bought (< \u00a350,000)",
-     "score": 0.53,
-     "ticker": "MCB.L"
+     "detail": "\u00a344,011 bought (< \u00a350,000)",
+     "score": 0.79,
+     "ticker": "HFD.L"
     },
     {
-     "detail": "\u00a311,477 bought (< \u00a350,000)",
-     "score": 0.21,
-     "ticker": "PFD.L"
+     "detail": "\u00a38,906 bought (< \u00a350,000)",
+     "score": 0.16,
+     "ticker": "FSTA.L"
     }
    ],
-   "note": "35 announcements today",
-   "run_utc": "2026-12-11T16:46+00:00",
+   "note": "32 announcements today",
+   "run_utc": "2026-12-14T16:45+00:00",
    "tickers": 48,
    "warn": 0
   },
@@ -258,5 +258,5 @@
    "warn": 8
   }
  },
- "updated": "2026-12-14T16:34+00:00"
+ "updated": "2026-12-14T16:46+00:00"
 }
