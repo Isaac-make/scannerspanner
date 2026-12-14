@@ -42,79 +42,79 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-14T21:11+00:00",
+   "run_utc": "2026-12-14T21:33+00:00",
    "tickers": null,
    "warn": 0
   },
   "INSIDER": {
-   "data_missing": 48,
+   "data_missing": 49,
    "error": 0,
-   "hits": 7,
+   "hits": 4,
    "near_misses": [
-    {
-     "detail": "1 insider(s) bought $1,871,497 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
-     "score": 0.99,
-     "ticker": "SONO"
-    },
     {
      "detail": "1 insider(s) bought $515,000 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
      "score": 0.99,
      "ticker": "DDS"
     },
     {
-     "detail": "1 insider(s) bought $502,000 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
-     "score": 0.99,
-     "ticker": "BLMN"
-    },
-    {
-     "detail": "1 insider(s) bought $270,740 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
-     "score": 0.99,
-     "ticker": "BOOT"
-    },
-    {
      "detail": "1 insider(s) bought $249,714 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
      "score": 0.99,
      "ticker": "BGS"
+    },
+    {
+     "detail": "1 insider(s) bought $243,368 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
+     "score": 0.99,
+     "ticker": "BBW"
+    },
+    {
+     "detail": "1 insider(s) bought $175,764 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
+     "score": 0.83,
+     "ticker": "CAL"
+    },
+    {
+     "detail": "1 insider(s) bought $24,868 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
+     "score": 0.12,
+     "ticker": "IMKTA"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-11T21:31+00:00",
+   "run_utc": "2026-12-14T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
   "MATERIAL_8K": {
-   "data_missing": 48,
+   "data_missing": 49,
    "error": 0,
    "hits": 0,
    "near_misses": [
     {
-     "detail": "8-K Item 1.01,7.01 +3.6% on 2.6x volume: move +3.6% < +5%",
-     "score": 0.81,
+     "detail": "8-K Item 1.01,7.01 +3.1% on 1.9x volume: move +3.1% < +5%",
+     "score": 0.73,
      "ticker": "CHWY"
     },
     {
-     "detail": "8-K Item 1.01 +1.1% on 2.4x volume: move +1.1% < +5%",
-     "score": 0.56,
-     "ticker": "NUS"
+     "detail": "8-K Item 7.01 -3.4% on 1.5x volume: move -3.4% < +5%",
+     "score": 0.35,
+     "ticker": "BBY"
     },
     {
-     "detail": "8-K Item 8.01 +0.2% on 7.2x volume: move +0.2% < +5%",
-     "score": 0.47,
-     "ticker": "LTH"
-    },
-    {
-     "detail": "8-K Item 7.01 -1.1% on 2.2x volume: move -1.1% < +5%",
-     "score": 0.45,
+     "detail": "8-K Item 7.01 -4.0% on 1.2x volume: move -4.0% < +5%",
+     "score": 0.26,
      "ticker": "JACK"
     },
     {
-     "detail": "8-K Item 8.01 -17.6% on 5.2x volume: move -17.6% < +5%",
-     "score": 0.45,
-     "ticker": "GME"
+     "detail": "8-K Item 7.01 -6.0% on 1.0x volume: move -6.0% < +5%",
+     "score": 0.23,
+     "ticker": "ARHS"
+    },
+    {
+     "detail": "8-K Item 1.01 -2.3% on 1.0x volume: move -2.3% < +5%",
+     "score": 0.23,
+     "ticker": "BJ"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-11T21:31+00:00",
+   "run_utc": "2026-12-14T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -155,7 +155,7 @@
    "warn": 0
   },
   "PEAD": {
-   "data_missing": 11,
+   "data_missing": 9,
    "error": 0,
    "hits": 0,
    "near_misses": [
@@ -186,9 +186,9 @@
     }
    ],
    "note": "",
-   "run_utc": "2026-12-11T21:31+00:00",
+   "run_utc": "2026-12-14T21:31+00:00",
    "tickers": 260,
-   "warn": 10
+   "warn": 9
   },
   "SCORECARD": {
    "data_missing": 0,
@@ -258,5 +258,5 @@
    "warn": 2
   }
  },
- "updated": "2026-12-14T21:11+00:00"
+ "updated": "2026-12-14T21:33+00:00"
 }

@@ -97,18 +97,6 @@
   "0002129772-26-000008": "2026-12-08"
  },
  "insider_buys": {
-  "ARLO": [
-   {
-    "date": "2026-11-09",
-    "director": true,
-    "owner": "Faison Ralph E",
-    "owner_cik": "0001189819",
-    "price": 12.1699,
-    "role": "Director",
-    "shares": 8250.0,
-    "usd": 100401.68
-   }
-  ],
   "BBW": [
    {
     "date": "2026-12-08",
@@ -131,39 +119,6 @@
     "role": "President & CEO",
     "shares": 69444.0,
     "usd": 249713.68
-   },
-   {
-    "date": "2026-11-18",
-    "owner": "Mills Robert D",
-    "owner_cik": "0001601974",
-    "price": 3.5959,
-    "role": "President & CEO",
-    "shares": 69444.0,
-    "usd": 249713.68
-   }
-  ],
-  "BLMN": [
-   {
-    "date": "2026-11-11",
-    "director": true,
-    "owner": "Spanos Mike",
-    "owner_cik": "0001719998",
-    "price": 10.04,
-    "role": "CEO",
-    "shares": 50000.0,
-    "usd": 502000.0
-   }
-  ],
-  "BOOT": [
-   {
-    "date": "2026-11-12",
-    "director": false,
-    "owner": "Watkins James M",
-    "owner_cik": "0001562356",
-    "price": 135.37,
-    "role": "CFO & SECRETARY",
-    "shares": 2000.0,
-    "usd": 270740.0
    }
   ],
   "CAL": [
@@ -306,27 +261,6 @@
     "usd": 24867.5
    }
   ],
-  "NOMD": [
-   {
-    "date": "2026-11-09",
-    "director": true,
-    "owner": "BALDEW RUBEN",
-    "owner_cik": "0002111999",
-    "price": 11.9538,
-    "role": "Chief Financial Officer",
-    "shares": 8379.0,
-    "usd": 100160.89
-   },
-   {
-    "date": "2026-11-09",
-    "owner": "BALDEW RUBEN",
-    "owner_cik": "0002111999",
-    "price": 11.9538,
-    "role": "Chief Financial Officer",
-    "shares": 8379.0,
-    "usd": 100160.89
-   }
-  ],
   "OFRM": [
    {
     "date": "2026-11-16",
@@ -399,59 +333,10 @@
     "usd": 24427.2
    }
   ],
-  "SONO": [
-   {
-    "date": "2026-11-12",
-    "director": true,
-    "owner": "Kennedy Joseph Jude",
-    "owner_cik": "0001806159",
-    "price": 18.77,
-    "role": "Director",
-    "shares": 89810.0,
-    "usd": 1685733.7
-   },
-   {
-    "date": "2026-11-12",
-    "owner": "Kennedy Joseph Jude",
-    "owner_cik": "0001806159",
-    "price": 18.77,
-    "role": "Director",
-    "shares": 89810.0,
-    "usd": 1685733.7
-   },
-   {
-    "date": "2026-11-13",
-    "director": true,
-    "owner": "Kennedy Joseph Jude",
-    "owner_cik": "0001806159",
-    "price": 18.23,
-    "role": "Director",
-    "shares": 10190.0,
-    "usd": 185763.7
-   },
-   {
-    "date": "2026-11-13",
-    "owner": "Kennedy Joseph Jude",
-    "owner_cik": "0001806159",
-    "price": 18.23,
-    "role": "Director",
-    "shares": 10190.0,
-    "usd": 185763.7
-   }
-  ],
   "WEST": [
    {
     "date": "2026-11-19",
     "director": false,
-    "owner": "Pledger Thomas Christopher",
-    "owner_cik": "0001933995",
-    "price": 7.43,
-    "role": "CHIEF FINANCIAL OFFICER",
-    "shares": 3300.0,
-    "usd": 24519.0
-   },
-   {
-    "date": "2026-11-19",
     "owner": "Pledger Thomas Christopher",
     "owner_cik": "0001933995",
     "price": 7.43,
@@ -473,10 +358,10 @@
   ]
  },
  "last_run": {
-  "data_missing": 48,
+  "data_missing": 49,
   "hits": 3,
   "new_signals": [],
-  "run_utc": "2026-12-11T21:31+00:00",
+  "run_utc": "2026-12-14T21:31+00:00",
   "tickers": 260
  },
  "seen": {}

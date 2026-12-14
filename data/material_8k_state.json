@@ -5,10 +5,10 @@
  },
  "form4_seen": {},
  "last_run": {
-  "data_missing": 48,
+  "data_missing": 49,
   "hits": 0,
   "new_signals": [],
-  "run_utc": "2026-12-11T21:31+00:00",
+  "run_utc": "2026-12-14T21:31+00:00",
   "tickers": 260
  },
  "seen": {}
