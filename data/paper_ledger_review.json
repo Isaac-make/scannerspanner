@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-14",
+ "as_of": "2026-12-15",
  "rows": [
   {
    "entry_date": "2026-12-07",
@@ -27,8 +27,8 @@
    "price_0d": "22.01",
    "price_1d": "22.22",
    "ret_1d_pct": "0.95",
-   "price_5d": "",
-   "ret_5d_pct": "",
+   "price_5d": "24.1",
+   "ret_5d_pct": "9.5",
    "price_10d": "",
    "ret_10d_pct": "",
    "price_20d": "",
