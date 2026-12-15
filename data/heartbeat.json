@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-15T19:46+00:00",
+   "run_utc": "2026-12-15T20:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -213,11 +213,11 @@
   "WIDENET": {
    "data_missing": 0,
    "error": 0,
-   "hits": 0,
+   "hits": 1,
    "near_misses": [
     {
-     "detail": "WIDENET_SOCIAL: 28 authors vs 16.4/day (+71%; needs +300% and 8+)",
-     "score": 0.41,
+     "detail": "WIDENET_SOCIAL: 25 authors vs 16.4/day (+53%; needs +300% and 8+)",
+     "score": 0.36,
      "ticker": "NXT.L"
     },
     {
@@ -236,16 +236,16 @@
      "ticker": "WHR"
     },
     {
-     "detail": "WIDENET_SOCIAL: 1 authors vs 1.5/day (-33%; needs +300% and 8+)",
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.0/day (+0%; needs +300% and 8+)",
      "score": 0.12,
-     "ticker": "WEN"
+     "ticker": "SWBI"
     }
    ],
-   "note": "47s; social 15, catalyst 12, filing 0, rvol 13",
-   "run_utc": "2026-12-15T18:16+00:00",
-   "tickers": 28,
+   "note": "52s; social 17, catalyst 13, filing 0, rvol 20",
+   "run_utc": "2026-12-15T20:15+00:00",
+   "tickers": 36,
    "warn": 2
   }
  },
- "updated": "2026-12-15T19:46+00:00"
+ "updated": "2026-12-15T20:16+00:00"
 }
