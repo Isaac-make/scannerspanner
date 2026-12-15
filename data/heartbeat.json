@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-15T20:16+00:00",
+   "run_utc": "2026-12-15T21:33+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -78,7 +78,7 @@
     }
    ],
    "note": "",
-   "run_utc": "2026-12-14T21:31+00:00",
+   "run_utc": "2026-12-15T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -88,33 +88,33 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "8-K Item 1.01,7.01 +3.1% on 1.9x volume: move +3.1% < +5%",
-     "score": 0.73,
-     "ticker": "CHWY"
+     "detail": "8-K Item 8.01 +2.3% on 1.1x volume: move +2.3% < +5%",
+     "score": 0.48,
+     "ticker": "GME"
     },
     {
-     "detail": "8-K Item 7.01 -3.4% on 1.5x volume: move -3.4% < +5%",
-     "score": 0.35,
-     "ticker": "BBY"
+     "detail": "8-K Item 8.01 +0.6% on 1.1x volume: move +0.6% < +5%",
+     "score": 0.3,
+     "ticker": "VLGEA"
     },
     {
-     "detail": "8-K Item 7.01 -4.0% on 1.2x volume: move -4.0% < +5%",
-     "score": 0.26,
-     "ticker": "JACK"
+     "detail": "8-K Item 8.01 -3.9% on 1.2x volume: move -3.9% < +5%",
+     "score": 0.27,
+     "ticker": "THO"
     },
     {
-     "detail": "8-K Item 7.01 -6.0% on 1.0x volume: move -6.0% < +5%",
-     "score": 0.23,
-     "ticker": "ARHS"
+     "detail": "8-K Item 8.01 -2.3% on 1.1x volume: move -2.3% < +5%",
+     "score": 0.24,
+     "ticker": "WDFC"
     },
     {
-     "detail": "8-K Item 1.01 -2.3% on 1.0x volume: move -2.3% < +5%",
-     "score": 0.23,
-     "ticker": "BJ"
+     "detail": "8-K Item 7.01 -2.5% on 0.9x volume: move -2.5% < +5%",
+     "score": 0.21,
+     "ticker": "SGI"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-14T21:31+00:00",
+   "run_utc": "2026-12-15T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -160,11 +160,6 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "3/4 PEAD gates pass; failed near_high",
-     "score": 0.68,
-     "ticker": "DBI"
-    },
-    {
      "detail": "2/4 PEAD gates pass; failed eps, near_high",
      "score": 0.45,
      "ticker": "VRA"
@@ -183,10 +178,15 @@
      "detail": "2/4 PEAD gates pass; failed eps, near_high",
      "score": 0.45,
      "ticker": "CHWY"
+    },
+    {
+     "detail": "2/4 PEAD gates pass; failed eps, near_high",
+     "score": 0.45,
+     "ticker": "SFIX"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-14T21:31+00:00",
+   "run_utc": "2026-12-15T21:31+00:00",
    "tickers": 260,
    "warn": 9
   },
@@ -247,5 +247,5 @@
    "warn": 2
   }
  },
- "updated": "2026-12-15T20:16+00:00"
+ "updated": "2026-12-15T21:33+00:00"
 }
