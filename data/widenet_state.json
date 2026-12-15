@@ -18,7 +18,9 @@
   "WIDENET_13G:ZVRA": "2026-12-07",
   "WIDENET_CATALYST:ADBE": "2026-12-08",
   "WIDENET_CATALYST:ANGX": "2026-12-13",
+  "WIDENET_CATALYST:BABA": "2026-12-15",
   "WIDENET_CATALYST:NFLX": "2026-12-08",
+  "WIDENET_CATALYST:NVDA": "2026-12-15",
   "WIDENET_CATALYST:NXT.L": "2026-12-08",
   "WIDENET_CATALYST:TSLA": "2026-12-07",
   "WIDENET_FILING:ASND": "2026-12-07",
@@ -462,18 +464,19 @@
   "capped": [],
   "data_missing": 0,
   "dry_run": false,
-  "duplicates_suppressed": [
-   "WIDENET_CATALYST:NXT.L"
+  "duplicates_suppressed": [],
+  "errors": [
+   "Arctic Shift r/investing unavailable"
   ],
-  "errors": [],
   "hits": [
-   "WIDENET_CATALYST:NXT.L"
+   "WIDENET_CATALYST:BABA",
+   "WIDENET_CATALYST:NVDA"
   ],
   "modules": {
    "catalyst": {
-    "candidates": 13,
+    "candidates": 14,
     "errors": [],
-    "hits": 1
+    "hits": 2
    },
    "filing": {
     "candidates": 0,
@@ -481,21 +484,26 @@
     "hits": 0
    },
    "rvol": {
-    "candidates": 20,
+    "candidates": 0,
     "errors": [],
     "hits": 0
    },
    "social": {
-    "candidates": 17,
-    "errors": [],
+    "candidates": 19,
+    "errors": [
+     "Arctic Shift r/investing unavailable"
+    ],
     "hits": 0
    }
   },
-  "new": [],
+  "new": [
+   "WIDENET_CATALYST:BABA",
+   "WIDENET_CATALYST:NVDA"
+  ],
   "pushes_sent": 0,
-  "run_utc": "2026-12-15T20:15+00:00",
-  "runtime_sec": 52,
-  "tickers": 36
+  "run_utc": "2026-12-15T22:16+00:00",
+  "runtime_sec": 56,
+  "tickers": 20
  },
  "mentions": {
   "ACHR": {
@@ -561,6 +569,9 @@
   "BBWI": {
    "2026-12-12": 1,
    "2026-12-13": 1
+  },
+  "BBY": {
+   "2026-12-15": 1
   },
   "BE": {
    "2026-12-15": 1
@@ -747,7 +758,8 @@
    "2026-12-11": 2,
    "2026-12-12": 1,
    "2026-12-13": 1,
-   "2026-12-14": 1
+   "2026-12-14": 1,
+   "2026-12-15": 1
   },
   "KVYO": {
    "2026-12-12": 1,
@@ -814,7 +826,7 @@
    "2026-12-12": 3,
    "2026-12-13": 1,
    "2026-12-14": 1,
-   "2026-12-15": 2
+   "2026-12-15": 4
   },
   "NXT.L": {
    "2026-12-07": 14,
@@ -825,7 +837,7 @@
    "2026-12-12": 17,
    "2026-12-13": 6,
    "2026-12-14": 25,
-   "2026-12-15": 25
+   "2026-12-15": 16
   },
   "OKE": {
    "2026-12-07": 1
@@ -965,7 +977,7 @@
    "2026-12-12": 2,
    "2026-12-13": 1,
    "2026-12-14": 1,
-   "2026-12-15": 2
+   "2026-12-15": 1
   },
   "WWW": {
    "2026-12-08": 1,
