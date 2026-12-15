@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-15T12:16+00:00",
+   "run_utc": "2026-12-15T14:17+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -222,41 +222,41 @@
    "warn": 0
   },
   "WIDENET": {
-   "data_missing": 2,
+   "data_missing": 0,
    "error": 0,
-   "hits": 1,
+   "hits": 0,
    "near_misses": [
     {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (Ivanhoe Electric Inc.): 'expand the mineralized footprint' only (needs a 1.01 commercial agreement or raised ",
-     "score": 0.47,
-     "ticker": "IE"
-    },
-    {
-     "detail": "WIDENET_FILING: 8-K Item 1.01 (RHYTHM PHARMACEUTICALS, INC.): 'partnered with' only (needs a 1.01 commercial agreement or raised guidance)",
-     "score": 0.47,
-     "ticker": "RYTM"
-    },
-    {
-     "detail": "WIDENET_SOCIAL: 17 authors vs 10.5/day (+62%; needs +300% and 8+)",
-     "score": 0.38,
+     "detail": "WIDENET_SOCIAL: 15 authors vs 10.5/day (+43%; needs +300% and 8+)",
+     "score": 0.34,
      "ticker": "POST"
     },
     {
-     "detail": "WIDENET_SOCIAL: 26 authors vs 16.4/day (+59%; needs +300% and 8+)",
-     "score": 0.38,
+     "detail": "WIDENET_SOCIAL: 21 authors vs 16.4/day (+28%; needs +300% and 8+)",
+     "score": 0.3,
      "ticker": "NXT.L"
     },
     {
      "detail": "WIDENET_SOCIAL: 2 authors vs 1.5/day (+33%; needs +300% and 8+)",
      "score": 0.24,
      "ticker": "NVDA"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 2 authors vs 1.0/day (+100%; needs +300% and 8+)",
+     "score": 0.24,
+     "ticker": "WHR"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.0/day (+0%; needs +300% and 8+)",
+     "score": 0.12,
+     "ticker": "ASTS"
     }
    ],
-   "note": "53s; social 16, catalyst 18, filing 13, rvol 1, ownership 3",
-   "run_utc": "2026-12-15T12:16+00:00",
-   "tickers": 32,
-   "warn": 3
+   "note": "62s; social 15, catalyst 14, filing 0, rvol 0",
+   "run_utc": "2026-12-15T14:16+00:00",
+   "tickers": 15,
+   "warn": 4
   }
  },
- "updated": "2026-12-15T12:16+00:00"
+ "updated": "2026-12-15T14:17+00:00"
 }
