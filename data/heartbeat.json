@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-15T02:16+00:00",
+   "run_utc": "2026-12-15T04:17+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -223,40 +223,40 @@
   },
   "WIDENET": {
    "data_missing": 2,
-   "error": 0,
-   "hits": 2,
+   "error": 1,
+   "hits": 0,
    "near_misses": [
     {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (Curaleaf Holdings, Inc.): 'expanding distribution' only (needs a 1.01 commercial agreement or raised guidance",
-     "score": 0.47,
-     "ticker": "CURLF"
-    },
-    {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (ChronoScale Holdings Corp): 'partnership with' only (needs a 1.01 commercial agreement or raised guidance)",
-     "score": 0.47,
-     "ticker": "CHRN"
-    },
-    {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (CAPRICOR THERAPEUTICS, INC.): 'distribution agreement' only (needs a 1.01 commercial agreement or raised guid",
-     "score": 0.47,
-     "ticker": "CAPR"
-    },
-    {
-     "detail": "WIDENET_SOCIAL: 17 authors vs 10.5/day (+62%; needs +300% and 8+)",
-     "score": 0.38,
+     "detail": "WIDENET_SOCIAL: 19 authors vs 10.5/day (+81%; needs +300% and 8+)",
+     "score": 0.43,
      "ticker": "POST"
     },
     {
-     "detail": "WIDENET_SOCIAL: 26 authors vs 16.4/day (+59%; needs +300% and 8+)",
-     "score": 0.38,
+     "detail": "WIDENET_SOCIAL: 27 authors vs 16.4/day (+65%; needs +300% and 8+)",
+     "score": 0.39,
      "ticker": "NXT.L"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.0/day (+0%; needs +300% and 8+)",
+     "score": 0.12,
+     "ticker": "RDDT"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.0/day (+0%; needs +300% and 8+)",
+     "score": 0.12,
+     "ticker": "BBW"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.2/day (+0%; needs +300% and 8+)",
+     "score": 0.12,
+     "ticker": "RH"
     }
    ],
-   "note": "53s; social 15, catalyst 9, filing 31, rvol 0, ownership 3",
-   "run_utc": "2026-12-15T02:16+00:00",
-   "tickers": 46,
-   "warn": 3
+   "note": "83s; social 12, catalyst 9, filing 0, rvol 0, ownership 3",
+   "run_utc": "2026-12-15T04:16+00:00",
+   "tickers": 14,
+   "warn": 8
   }
  },
- "updated": "2026-12-15T02:16+00:00"
+ "updated": "2026-12-15T04:17+00:00"
 }

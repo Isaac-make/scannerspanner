@@ -461,14 +461,11 @@
   "capped": [],
   "data_missing": 2,
   "dry_run": false,
-  "duplicates_suppressed": [
-   "WIDENET_FILING:USAR"
+  "duplicates_suppressed": [],
+  "errors": [
+   "Arctic Shift r/SkincareAddiction unavailable"
   ],
-  "errors": [],
-  "hits": [
-   "WIDENET_FILING:ERAS",
-   "WIDENET_FILING:USAR"
-  ],
+  "hits": [],
   "modules": {
    "catalyst": {
     "candidates": 9,
@@ -476,9 +473,9 @@
     "hits": 0
    },
    "filing": {
-    "candidates": 31,
+    "candidates": 0,
     "errors": [],
-    "hits": 2
+    "hits": 0
    },
    "ownership": {
     "candidates": 3,
@@ -491,18 +488,18 @@
     "hits": 0
    },
    "social": {
-    "candidates": 15,
-    "errors": [],
+    "candidates": 12,
+    "errors": [
+     "Arctic Shift r/SkincareAddiction unavailable"
+    ],
     "hits": 0
    }
   },
-  "new": [
-   "WIDENET_FILING:ERAS"
-  ],
+  "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-15T02:16+00:00",
-  "runtime_sec": 53,
-  "tickers": 46
+  "run_utc": "2026-12-15T04:16+00:00",
+  "runtime_sec": 83,
+  "tickers": 14
  },
  "mentions": {
   "ACHR": {
@@ -817,7 +814,7 @@
    "2026-12-12": 17,
    "2026-12-13": 6,
    "2026-12-14": 25,
-   "2026-12-15": 26
+   "2026-12-15": 27
   },
   "OKE": {
    "2026-12-07": 1
@@ -852,7 +849,7 @@
    "2026-12-12": 5,
    "2026-12-13": 11,
    "2026-12-14": 15,
-   "2026-12-15": 17
+   "2026-12-15": 19
   },
   "RDDT": {
    "2026-12-15": 1
@@ -1093,6 +1090,7 @@
   "13d:0001628280-26-077997": "2026-12-09",
   "13d:0001628280-26-078003": "2026-12-09",
   "13d:0001628280-26-078006": "2026-12-09",
+  "13d:0001628280-26-079064": "2026-12-15",
   "13d:0001662991-26-000196": "2026-12-08",
   "13d:0001663577-26-000398": "2026-12-11",
   "13d:0001699737-26-000028": "2026-12-15",
