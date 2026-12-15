@@ -21,20 +21,20 @@
      "ticker": "CRSR"
     },
     {
-     "detail": "demand confirmed; Wall Street lag: 3 mainstream finance stories in 30d",
+     "detail": "demand confirmed; Wall Street lag: 2 mainstream finance stories in 30d",
      "score": 0.9,
      "ticker": "ODD"
     },
     {
-     "detail": "demand confirmed; Wall Street lag: volume 1.81x its prior 60-day average",
+     "detail": "demand confirmed; Wall Street lag: volume 1.89x its prior 60-day average",
      "score": 0.9,
      "ticker": "DOCS.L"
     }
    ],
-   "note": "466s; 762 commerce sources answered",
-   "run_utc": "2026-12-15T11:09+00:00",
+   "note": "422s; 762 commerce sources answered",
+   "run_utc": "2026-12-15T18:08+00:00",
    "tickers": 260,
-   "warn": 17
+   "warn": 12
   },
   "CONFLUENCE": {
    "data_missing": 0,
@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-15T16:46+00:00",
+   "run_utc": "2026-12-15T18:08+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -247,5 +247,5 @@
    "warn": 5
   }
  },
- "updated": "2026-12-15T16:46+00:00"
+ "updated": "2026-12-15T18:08+00:00"
 }
