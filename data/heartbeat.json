@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-15T06:17+00:00",
+   "run_utc": "2026-12-15T08:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -227,13 +227,13 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "WIDENET_SOCIAL: 19 authors vs 10.5/day (+81%; needs +300% and 8+)",
-     "score": 0.43,
+     "detail": "WIDENET_SOCIAL: 18 authors vs 10.5/day (+71%; needs +300% and 8+)",
+     "score": 0.41,
      "ticker": "POST"
     },
     {
-     "detail": "WIDENET_SOCIAL: 24 authors vs 16.4/day (+47%; needs +300% and 8+)",
-     "score": 0.35,
+     "detail": "WIDENET_SOCIAL: 25 authors vs 16.4/day (+53%; needs +300% and 8+)",
+     "score": 0.36,
      "ticker": "NXT.L"
     },
     {
@@ -252,11 +252,11 @@
      "ticker": "RDDT"
     }
    ],
-   "note": "59s; social 14, catalyst 11, filing 0, rvol 0, ownership 2",
-   "run_utc": "2026-12-15T06:16+00:00",
+   "note": "46s; social 14, catalyst 17, filing 0, rvol 0, ownership 2",
+   "run_utc": "2026-12-15T08:16+00:00",
    "tickers": 15,
-   "warn": 3
+   "warn": 2
   }
  },
- "updated": "2026-12-15T06:17+00:00"
+ "updated": "2026-12-15T08:16+00:00"
 }
