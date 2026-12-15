@@ -23,26 +23,17 @@
   "dry_run": false,
   "duplicates_suppressed": [
    "OPTIONS_SWEEP:TXRH",
+   "OPTIONS_SWEEP:OLLI",
    "OPTIONS_SWEEP:GME"
   ],
   "hits": [
-   "OPTIONS_SWEEP:PTON",
-   "OPTIONS_SWEEP:CELH",
-   "OPTIONS_SWEEP:VFC",
    "OPTIONS_SWEEP:TXRH",
    "OPTIONS_SWEEP:OLLI",
-   "OPTIONS_SWEEP:M",
    "OPTIONS_SWEEP:GME"
   ],
-  "new": [
-   "OPTIONS_SWEEP:PTON",
-   "OPTIONS_SWEEP:CELH",
-   "OPTIONS_SWEEP:VFC",
-   "OPTIONS_SWEEP:OLLI",
-   "OPTIONS_SWEEP:M"
-  ],
+  "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-14T19:46+00:00",
+  "run_utc": "2026-12-15T19:45+00:00",
   "tickers": 212
  }
 }
