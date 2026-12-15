@@ -1,14 +1,7 @@
 {
- "date": "2026-12-14",
+ "date": "2026-12-15",
  "earnings_lookup_failed": [],
- "generated_utc": "2026-12-14T06:01:27+00:00",
+ "generated_utc": "2026-12-15T06:01:22+00:00",
  "skipped": [],
- "tickers": [
-  {
-   "cik": 1525769,
-   "earnings_utc": "2026-12-14T21:00+00:00",
-   "name": "Dave & Buster's Entertainment",
-   "ticker": "PLAY"
-  }
- ]
+ "tickers": []
 }
