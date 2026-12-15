@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-15T14:17+00:00",
+   "run_utc": "2026-12-15T16:17+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -227,14 +227,14 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "WIDENET_SOCIAL: 15 authors vs 10.5/day (+43%; needs +300% and 8+)",
-     "score": 0.34,
-     "ticker": "POST"
+     "detail": "WIDENET_SOCIAL: 25 authors vs 16.4/day (+53%; needs +300% and 8+)",
+     "score": 0.36,
+     "ticker": "NXT.L"
     },
     {
-     "detail": "WIDENET_SOCIAL: 21 authors vs 16.4/day (+28%; needs +300% and 8+)",
-     "score": 0.3,
-     "ticker": "NXT.L"
+     "detail": "WIDENET_SOCIAL: 16 authors vs 10.5/day (+52%; needs +300% and 8+)",
+     "score": 0.36,
+     "ticker": "POST"
     },
     {
      "detail": "WIDENET_SOCIAL: 2 authors vs 1.5/day (+33%; needs +300% and 8+)",
@@ -252,11 +252,11 @@
      "ticker": "ASTS"
     }
    ],
-   "note": "62s; social 15, catalyst 14, filing 0, rvol 0",
-   "run_utc": "2026-12-15T14:16+00:00",
-   "tickers": 15,
-   "warn": 4
+   "note": "70s; social 13, catalyst 12, filing 0, rvol 7",
+   "run_utc": "2026-12-15T16:16+00:00",
+   "tickers": 20,
+   "warn": 5
   }
  },
- "updated": "2026-12-15T14:17+00:00"
+ "updated": "2026-12-15T16:17+00:00"
 }
