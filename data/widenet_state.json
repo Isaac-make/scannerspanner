@@ -472,7 +472,9 @@
    "WIDENET_CATALYST:BABA",
    "WIDENET_CATALYST:NVDA"
   ],
-  "errors": [],
+  "errors": [
+   "Arctic Shift r/stocks unavailable"
+  ],
   "hits": [
    "WIDENET_CATALYST:BABA",
    "WIDENET_CATALYST:NVDA"
@@ -489,21 +491,23 @@
     "hits": 0
    },
    "rvol": {
-    "candidates": 1,
+    "candidates": 6,
     "errors": [],
     "hits": 0
    },
    "social": {
-    "candidates": 26,
-    "errors": [],
+    "candidates": 25,
+    "errors": [
+     "Arctic Shift r/stocks unavailable"
+    ],
     "hits": 0
    }
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-16T14:16+00:00",
-  "runtime_sec": 67,
-  "tickers": 28
+  "run_utc": "2026-12-16T16:15+00:00",
+  "runtime_sec": 78,
+  "tickers": 32
  },
  "mentions": {
   "ACHR": {
@@ -739,6 +743,9 @@
    "2026-12-09": 1,
    "2026-12-10": 1
   },
+  "GRAL": {
+   "2026-12-16": 1
+  },
   "GRND": {
    "2026-12-10": 1,
    "2026-12-11": 1,
@@ -808,7 +815,7 @@
   },
   "MARA": {
    "2026-12-15": 1,
-   "2026-12-16": 1
+   "2026-12-16": 2
   },
   "MAT": {
    "2026-12-14": 1,
@@ -865,7 +872,7 @@
    "2026-12-13": 6,
    "2026-12-14": 25,
    "2026-12-15": 16,
-   "2026-12-16": 18
+   "2026-12-16": 15
   },
   "OKE": {
    "2026-12-07": 1
@@ -889,7 +896,7 @@
   },
   "PLAY": {
    "2026-12-15": 1,
-   "2026-12-16": 1
+   "2026-12-16": 2
   },
   "PLTR": {
    "2026-12-07": 1,
@@ -906,7 +913,7 @@
    "2026-12-13": 11,
    "2026-12-14": 15,
    "2026-12-15": 14,
-   "2026-12-16": 15
+   "2026-12-16": 13
   },
   "RCKY": {
    "2026-12-16": 1
