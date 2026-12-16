@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-16T02:17+00:00",
+   "run_utc": "2026-12-16T04:17+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -211,8 +211,8 @@
    "warn": 0
   },
   "WIDENET": {
-   "data_missing": 2,
-   "error": 1,
+   "data_missing": 0,
+   "error": 0,
    "hits": 3,
    "near_misses": [
     {
@@ -221,8 +221,8 @@
      "ticker": "NVDA"
     },
     {
-     "detail": "WIDENET_SOCIAL: 24 authors vs 16.3/day (+47%; needs +300% and 8+)",
-     "score": 0.35,
+     "detail": "WIDENET_SOCIAL: 22 authors vs 16.3/day (+35%; needs +300% and 8+)",
+     "score": 0.32,
      "ticker": "NXT.L"
     },
     {
@@ -236,16 +236,16 @@
      "ticker": "HNST"
     },
     {
-     "detail": "WIDENET_SOCIAL: 1 authors vs 0.2/day (+0%; needs +300% and 8+)",
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.4/day (+0%; needs +300% and 8+)",
      "score": 0.12,
-     "ticker": "MSTR"
+     "ticker": "HAS"
     }
    ],
-   "note": "81s; social 23, catalyst 11, filing 4, rvol 0, ownership 10",
-   "run_utc": "2026-12-16T02:15+00:00",
-   "tickers": 38,
-   "warn": 7
+   "note": "75s; social 28, catalyst 15, filing 0, rvol 0, ownership 1",
+   "run_utc": "2026-12-16T04:16+00:00",
+   "tickers": 30,
+   "warn": 5
   }
  },
- "updated": "2026-12-16T02:17+00:00"
+ "updated": "2026-12-16T04:17+00:00"
 }
