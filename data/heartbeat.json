@@ -162,11 +162,11 @@
   "SCORECARD": {
    "data_missing": 0,
    "error": 0,
-   "hits": 66,
+   "hits": 36,
    "near_misses": [],
-   "note": "71 tickers priced",
-   "run_utc": "2026-12-15T22:46+00:00",
-   "tickers": 71,
+   "note": "74 tickers priced",
+   "run_utc": "2026-12-16T22:46+00:00",
+   "tickers": 74,
    "warn": 0
   },
   "UK_RNS": {
@@ -216,5 +216,5 @@
    "warn": 2
   }
  },
- "updated": "2026-12-16T22:29+00:00"
+ "updated": "2026-12-16T22:46+00:00"
 }

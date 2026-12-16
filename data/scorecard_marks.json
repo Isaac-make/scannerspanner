@@ -1,42 +1,6 @@
 {
- "as_of": "2026-12-15",
+ "as_of": "2026-12-16",
  "marks": [
-  {
-   "engine": "INSIDER",
-   "ticker": "DDS",
-   "date": "2026-12-08",
-   "alert_utc": "2026-12-08T21:31+00:00",
-   "entry_date": "2026-12-09",
-   "entry_close": 526.61,
-   "last_date": "2026-12-15",
-   "last_close": 447.05,
-   "sessions": 4,
-   "currency": "USD"
-  },
-  {
-   "engine": "INSIDER",
-   "ticker": "DDS",
-   "date": "2026-12-08",
-   "alert_utc": "2026-12-08T21:06+00:00",
-   "entry_date": "2026-12-09",
-   "entry_close": 526.61,
-   "last_date": "2026-12-15",
-   "last_close": 447.05,
-   "sessions": 4,
-   "currency": "USD"
-  },
-  {
-   "engine": "INSIDER",
-   "ticker": "CTRN",
-   "date": "2026-12-08",
-   "alert_utc": "2026-12-08T22:24+00:00",
-   "entry_date": "2026-12-09",
-   "entry_close": 37.66,
-   "last_date": "2026-12-15",
-   "last_close": 33.54,
-   "sessions": 4,
-   "currency": "USD"
-  },
   {
    "engine": "INSIDER",
    "ticker": "ETD",
@@ -44,32 +8,8 @@
    "alert_utc": "2026-12-09T21:52+00:00",
    "entry_date": "2026-12-10",
    "entry_close": 14.09,
-   "last_date": "2026-12-15",
-   "last_close": 13.86,
-   "sessions": 3,
-   "currency": "USD"
-  },
-  {
-   "engine": "OPTIONS_SWEEP",
-   "ticker": "LOVE",
-   "date": "2026-12-09",
-   "alert_utc": "2026-12-09T19:46+00:00",
-   "entry_date": "2026-12-09",
-   "entry_close": 11.72,
-   "last_date": "2026-12-15",
-   "last_close": 5.61,
-   "sessions": 4,
-   "currency": "USD"
-  },
-  {
-   "engine": "OPTIONS_SWEEP",
-   "ticker": "URBN",
-   "date": "2026-12-09",
-   "alert_utc": "2026-12-09T19:46+00:00",
-   "entry_date": "2026-12-09",
-   "entry_close": 71.86,
-   "last_date": "2026-12-15",
-   "last_close": 70.95,
+   "last_date": "2026-12-16",
+   "last_close": 14.06,
    "sessions": 4,
    "currency": "USD"
   },
@@ -80,9 +20,9 @@
    "alert_utc": "2026-12-10T19:46+00:00",
    "entry_date": "2026-12-10",
    "entry_close": 15.92,
-   "last_date": "2026-12-15",
-   "last_close": 14.95,
-   "sessions": 3,
+   "last_date": "2026-12-16",
+   "last_close": 14.77,
+   "sessions": 4,
    "currency": "USD"
   },
   {
@@ -92,9 +32,9 @@
    "alert_utc": "2026-12-10T19:46+00:00",
    "entry_date": "2026-12-10",
    "entry_close": 59.4,
-   "last_date": "2026-12-15",
-   "last_close": 56.98,
-   "sessions": 3,
+   "last_date": "2026-12-16",
+   "last_close": 57.85,
+   "sessions": 4,
    "currency": "USD"
   },
   {
@@ -104,9 +44,9 @@
    "alert_utc": "2026-12-11T19:46+00:00",
    "entry_date": "2026-12-11",
    "entry_close": 69.94,
-   "last_date": "2026-12-15",
-   "last_close": 65.89,
-   "sessions": 2,
+   "last_date": "2026-12-16",
+   "last_close": 67.25,
+   "sessions": 3,
    "currency": "USD"
   },
   {
@@ -116,9 +56,9 @@
    "alert_utc": "2026-12-11T19:46+00:00",
    "entry_date": "2026-12-11",
    "entry_close": 20.48,
-   "last_date": "2026-12-15",
-   "last_close": 20.05,
-   "sessions": 2,
+   "last_date": "2026-12-16",
+   "last_close": 21.0,
+   "sessions": 3,
    "currency": "USD"
   },
   {
@@ -128,9 +68,9 @@
    "alert_utc": "2026-12-11T19:46+00:00",
    "entry_date": "2026-12-11",
    "entry_close": 13.68,
-   "last_date": "2026-12-15",
-   "last_close": 13.13,
-   "sessions": 2,
+   "last_date": "2026-12-16",
+   "last_close": 13.0,
+   "sessions": 3,
    "currency": "USD"
   },
   {
@@ -140,9 +80,9 @@
    "alert_utc": "2026-12-11T19:46+00:00",
    "entry_date": "2026-12-11",
    "entry_close": 59.45,
-   "last_date": "2026-12-15",
-   "last_close": 56.88,
-   "sessions": 2,
+   "last_date": "2026-12-16",
+   "last_close": 57.54,
+   "sessions": 3,
    "currency": "USD"
   },
   {
@@ -152,9 +92,9 @@
    "alert_utc": "2026-12-14T19:46+00:00",
    "entry_date": "2026-12-14",
    "entry_close": 5.2,
-   "last_date": "2026-12-15",
-   "last_close": 5.15,
-   "sessions": 1,
+   "last_date": "2026-12-16",
+   "last_close": 5.33,
+   "sessions": 2,
    "currency": "USD"
   },
   {
@@ -164,9 +104,9 @@
    "alert_utc": "2026-12-14T19:46+00:00",
    "entry_date": "2026-12-14",
    "entry_close": 34.53,
-   "last_date": "2026-12-15",
-   "last_close": 34.66,
-   "sessions": 1,
+   "last_date": "2026-12-16",
+   "last_close": 34.13,
+   "sessions": 2,
    "currency": "USD"
   },
   {
@@ -176,9 +116,9 @@
    "alert_utc": "2026-12-14T19:46+00:00",
    "entry_date": "2026-12-14",
    "entry_close": 17.7,
-   "last_date": "2026-12-15",
+   "last_date": "2026-12-16",
    "last_close": 17.47,
-   "sessions": 1,
+   "sessions": 2,
    "currency": "USD"
   },
   {
@@ -188,9 +128,9 @@
    "alert_utc": "2026-12-14T19:46+00:00",
    "entry_date": "2026-12-14",
    "entry_close": 98.58,
-   "last_date": "2026-12-15",
-   "last_close": 96.6,
-   "sessions": 1,
+   "last_date": "2026-12-16",
+   "last_close": 93.88,
+   "sessions": 2,
    "currency": "USD"
   },
   {
@@ -200,81 +140,9 @@
    "alert_utc": "2026-12-14T19:46+00:00",
    "entry_date": "2026-12-14",
    "entry_close": 18.49,
-   "last_date": "2026-12-15",
-   "last_close": 17.51,
-   "sessions": 1,
-   "currency": "USD"
-  },
-  {
-   "engine": "MATERIAL_8K",
-   "ticker": "NUS",
-   "date": "2026-12-09",
-   "alert_utc": "2026-12-09T15:23+00:00",
-   "entry_date": "2026-12-09",
-   "entry_close": 5.16,
-   "last_date": "2026-12-15",
-   "last_close": 5.2,
-   "sessions": 4,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "NAVN",
-   "date": "2026-12-09",
-   "alert_utc": "2026-12-09T00:16+00:00",
-   "entry_date": "2026-12-09",
-   "entry_close": 33.84,
-   "last_date": "2026-12-15",
-   "last_close": 31.75,
-   "sessions": 4,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "GLOO",
-   "date": "2026-12-09",
-   "alert_utc": "2026-12-09T00:16+00:00",
-   "entry_date": "2026-12-09",
-   "entry_close": 2.13,
-   "last_date": "2026-12-15",
-   "last_close": 2.02,
-   "sessions": 4,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "AVAV",
-   "date": "2026-12-09",
-   "alert_utc": "2026-12-09T00:16+00:00",
-   "entry_date": "2026-12-09",
-   "entry_close": 140.05,
-   "last_date": "2026-12-15",
-   "last_close": 127.53,
-   "sessions": 4,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "ACHR",
-   "date": "2026-12-09",
-   "alert_utc": "2026-12-09T02:16+00:00",
-   "entry_date": "2026-12-09",
-   "entry_close": 3.21,
-   "last_date": "2026-12-15",
-   "last_close": 2.73,
-   "sessions": 4,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "ELRY",
-   "date": "2026-12-09",
-   "alert_utc": "2026-12-09T12:16+00:00",
-   "entry_date": "2026-12-09",
-   "entry_close": 3.94,
-   "last_date": "2026-12-15",
-   "last_close": 3.4,
-   "sessions": 4,
+   "last_date": "2026-12-16",
+   "last_close": 17.75,
+   "sessions": 2,
    "currency": "USD"
   },
   {
@@ -284,93 +152,9 @@
    "alert_utc": "2026-12-10T00:16+00:00",
    "entry_date": "2026-12-10",
    "entry_close": 125.32,
-   "last_date": "2026-12-15",
-   "last_close": 120.53,
-   "sessions": 3,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "CHG.L",
-   "date": "2026-12-10",
-   "alert_utc": "2026-12-10T16:16+00:00",
-   "entry_date": "2026-12-10",
-   "entry_close": 6.28,
-   "last_date": "2026-12-15",
-   "last_close": 6.305,
-   "sessions": 3,
-   "currency": "GBP"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "ACP",
-   "date": "2026-12-11",
-   "alert_utc": "2026-12-11T02:16+00:00",
-   "entry_date": "2026-12-11",
-   "entry_close": 16.43,
-   "last_date": "2026-12-15",
-   "last_close": 16.59,
-   "sessions": 2,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "GLNG",
-   "date": "2026-12-11",
-   "alert_utc": "2026-12-11T17:22+00:00",
-   "entry_date": "2026-12-11",
-   "entry_close": 42.9,
-   "last_date": "2026-12-15",
-   "last_close": 42.03,
-   "sessions": 2,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "QXL",
-   "date": "2026-12-11",
-   "alert_utc": "2026-12-11T21:08+00:00",
-   "entry_date": "2026-12-14",
-   "entry_close": 2.74,
-   "last_date": "2026-12-15",
-   "last_close": 2.6,
-   "sessions": 1,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "VYLR",
-   "date": "2026-12-11",
-   "alert_utc": "2026-12-11T21:14+00:00",
-   "entry_date": "2026-12-14",
-   "entry_close": 68.08,
-   "last_date": "2026-12-15",
-   "last_close": 67.64,
-   "sessions": 1,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "SKYD",
-   "date": "2026-12-11",
-   "alert_utc": "2026-12-11T22:13+00:00",
-   "entry_date": "2026-12-14",
-   "entry_close": 7.74,
-   "last_date": "2026-12-15",
-   "last_close": 7.76,
-   "sessions": 1,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "ANGX",
-   "date": "2026-12-13",
-   "alert_utc": "2026-12-13T08:15+00:00",
-   "entry_date": "2026-12-14",
-   "entry_close": 4.65,
-   "last_date": "2026-12-15",
-   "last_close": 4.63,
-   "sessions": 1,
+   "last_date": "2026-12-16",
+   "last_close": 117.81,
+   "sessions": 4,
    "currency": "USD"
   },
   {
@@ -380,45 +164,9 @@
    "alert_utc": "2026-12-14T14:33+00:00",
    "entry_date": "2026-12-14",
    "entry_close": 5.41,
-   "last_date": "2026-12-15",
-   "last_close": 4.69,
-   "sessions": 1,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "PERI",
-   "date": "2026-12-14",
-   "alert_utc": "2026-12-14T18:15+00:00",
-   "entry_date": "2026-12-14",
-   "entry_close": 11.68,
-   "last_date": "2026-12-15",
-   "last_close": 11.67,
-   "sessions": 1,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "BSM",
-   "date": "2026-12-14",
-   "alert_utc": "2026-12-14T22:03+00:00",
-   "entry_date": "2026-12-15",
-   "entry_close": 12.95,
-   "last_date": "2026-12-15",
-   "last_close": 12.95,
-   "sessions": 0,
-   "currency": "USD"
-  },
-  {
-   "engine": "WIDENET",
-   "ticker": "TLWR",
-   "date": "2026-12-15",
-   "alert_utc": "2026-12-15T00:16+00:00",
-   "entry_date": "2026-12-15",
-   "entry_close": 9.43,
-   "last_date": "2026-12-15",
-   "last_close": 9.43,
-   "sessions": 0,
+   "last_date": "2026-12-16",
+   "last_close": 4.46,
+   "sessions": 2,
    "currency": "USD"
   },
   {
@@ -428,9 +176,9 @@
    "alert_utc": "2026-12-15T02:16+00:00",
    "entry_date": "2026-12-15",
    "entry_close": 18.44,
-   "last_date": "2026-12-15",
-   "last_close": 18.44,
-   "sessions": 0,
+   "last_date": "2026-12-16",
+   "last_close": 18.5,
+   "sessions": 1,
    "currency": "USD"
   },
   {
@@ -440,9 +188,9 @@
    "alert_utc": "2026-12-15T12:16+00:00",
    "entry_date": "2026-12-15",
    "entry_close": 6.68,
-   "last_date": "2026-12-15",
-   "last_close": 6.68,
-   "sessions": 0,
+   "last_date": "2026-12-16",
+   "last_close": 6.92,
+   "sessions": 1,
    "currency": "USD"
   }
  ]
