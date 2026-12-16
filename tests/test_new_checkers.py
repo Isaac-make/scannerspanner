@@ -473,11 +473,16 @@ def test_options_check_never_raises():
 
 def opt_scan(tmp_path, now=NOW, dry_run=False, sent=None):
     sent = [] if sent is None else sent
-    closes = [(now.date() - timedelta(days=d), 50.0) for d in range(40, -1, -1)]
+    closes = uptrend_closes(now.date())
     return opt.scan(dry_run=dry_run, now=now, data_dir=tmp_path, cfg={},
                     companies=[{"ticker": "ELF", "geo": "US"}, {"ticker": "CROX", "geo": "US"}, {"ticker": "W7L.L", "geo": "GB"}],
                     fetch=lambda s, t, lo, hi: ([chain()] if s == "ELF" else [chain(cv=50)], closes),
-                    send=lambda t, b: sent.append((t, b)) or 1), sent
+                    send=lambda t, b: sent.append((t, b)) or 1, earnings_fn=lambda t, now_: None), sent
+
+
+def uptrend_closes(today):
+    """70 daily closes: $48 then $50 for the last 10: spot above its 50-day average (48.40), 30d +4.2%."""
+    return [(today - timedelta(days=d), 48.0 if d >= 10 else 50.0) for d in range(69, -1, -1)]
 
 
 @pytest.mark.proven_edge
@@ -486,7 +491,8 @@ def test_options_scan_pushes_records_and_dedupes_for_14_days(tmp_path):
     assert [t for t, _ in sent] == ["[PRE-JUMP | OPTIONS_SWEEP] ELF"] and out["summary"]["tickers"] == 2
     assert "Calls 1,200 today = 4.0x open interest (300)" in sent[0][1] and "Call/put volume 6.0" in sent[0][1]
     rows = list(csv.DictReader(open(tmp_path / "options_ledger.csv", encoding="utf-8")))
-    assert [(r["ticker"], r["call_volume"], r["volume_oi_ratio"], r["return_30d_pct"]) for r in rows] == [("ELF", "1200", "4.0", "0.0")]
+    assert [(r["ticker"], r["call_volume"], r["volume_oi_ratio"], r["return_30d_pct"]) for r in rows] == [("ELF", "1200", "4.0", "4.17")]
+    assert rows[0]["reason"].endswith(", above 50d avg 48.40, earnings date unknown")   # Task L gate, in the existing column
     assert opt_scan(tmp_path, now=NOW + timedelta(days=13))[1] == []
     assert len(opt_scan(tmp_path, now=NOW + timedelta(days=14))[1]) == 1
 

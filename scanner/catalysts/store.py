@@ -97,14 +97,39 @@ def read_ledger(path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def append_ledger(rows: list[dict], path, fields: Optional[list[str]] = None) -> None:
+INSIDER_UNIQUE = ("ticker", "date")  # one INSIDER trade per ticker per alert date (CLUSTER or SINGLE_LARGE)
+
+
+def unique_key(row: dict, cols) -> Optional[tuple]:
+    """Pure: the row's identity for `unique` (None when a column is blank: never deduplicated)."""
+    vals = tuple(str(row.get(c) or "").strip().upper()[:10] if c == "date" else str(row.get(c) or "").strip().upper()
+                 for c in cols)
+    return vals if all(vals) else None
+
+
+def append_ledger(rows: list[dict], path, fields: Optional[list[str]] = None, unique=None) -> None:
     """Rewrites the whole CSV through a temp file, so a crash never leaves half a row. Columns
-    the file already has (e.g. the scorecard's forward returns) are kept, see scanner/csvlog."""
+    the file already has (e.g. the scorecard's forward returns) are kept, see scanner/csvlog.
+    unique = columns (e.g. INSIDER_UNIQUE): a row whose key the file (or an earlier row of this
+    batch) already has is not appended. Existing rows are never changed or removed."""
     fields = fields or LEDGER_FIELDS
     if not rows:
         return
     p = Path(path)
     old = p.read_text(encoding="utf-8") if p.exists() else ""
+    if unique:
+        have = {unique_key(r, unique) for r in csvlog.parse(old)[1]}
+        keep = []
+        for r in rows:
+            k = unique_key(r, unique)
+            if k is not None and k in have:
+                log.info("ledger %s: %s already logged, not appended again", p.name, "/".join(k))
+                continue
+            have.add(k)
+            keep.append(r)
+        rows = keep
+        if not rows:
+            return
     atomic_write_text(p, csvlog.append_text(old, rows, fields))
 
 

@@ -1,6 +1,6 @@
 # 30-day paper ledger scorecard
 
-As of 2026-12-15 · test window 2026-12-07 → 2027-01-06 (day 8 of 30)
+As of 2026-12-16 · test window 2026-12-07 → 2027-01-06 (day 9 of 30)
 
 ## Scoreboard Verdict
 
@@ -9,12 +9,12 @@ Virtual £1,000 per alert, bought at the entry-session close; returns net of a r
 | Engine | Alerts | Scored / Open | Hit +5d | Hit +20d | Avg win | Avg loss | Expectancy | £1,000/alert P&L | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | COMMERCE | 3 | 3 / 0 | 66.7% | — | +4.85% | -1.00% | +2.90% | +£87.10 | **TESTING** |
-| INSIDER | 8 | 4 / 4 | 50.0% | — | +5.67% | -9.93% | -2.13% | -£85.00 | **TESTING** |
+| INSIDER | 7 | 4 / 3 | 50.0% | — | +5.67% | -9.93% | -2.13% | -£85.00 | **TESTING** |
 | PEAD | 1 | 1 / 0 | 0.0% | — | — | -12.68% | -12.68% | -£126.80 | **TESTING** |
 | UK_RNS | 1 | 1 / 0 | 0.0% | — | — | -0.24% | -0.24% | -£2.40 | **TESTING** |
 | OPTIONS_SWEEP | 17 | 4 / 13 | 0.0% | — | — | -6.91% | -6.91% | -£276.50 | **TESTING** |
 | MATERIAL_8K | 2 | 1 / 1 | 100.0% | — | +6.00% | — | +6.00% | +£60.00 | **TESTING** |
-| WIDENET | 40 | 17 / 23 | 0.0% | — | — | -4.83% | -4.83% | -£820.50 | **NO EDGE** |
+| WIDENET | 24 | 17 / 7 | 0.0% | — | — | -4.83% | -4.83% | -£820.50 | **NO EDGE** |
 | CONFLUENCE | 0 | 0 / 0 | — | — | — | — | — | +£0.00 | **TESTING** |
 
 All engines: 5/31 winning trades, simulated P&L -£1,164.10.
@@ -51,5 +51,5 @@ Return = close of the alert's entry session → close N trading sessions later (
 | UK_RNS | 1 | 1 | 100.0% | +0.36% | — | — | PFD.L +0.36% (5d) | PFD.L +0.36% (5d) |
 | OPTIONS | 17 | 4 | 0.0% | -6.76% | — | — | CELH +0.38% (1d) | LOVE -50.26% (1d) |
 | MATERIAL_8K | 2 | 1 | 100.0% | +6.15% | — | — | USNA +6.15% (5d) | NUS +1.16% (1d) |
-| WIDENET | 40 | 17 | 0.0% | -4.65% | — | — | VAC +1.63% (1d) | USAR -13.31% (1d) |
+| WIDENET | 42 | 17 | 0.0% | -4.65% | — | — | VAC +1.63% (1d) | USAR -13.31% (1d) |
 | CONFLUENCE | 0 | 0 | — | — | — | — | — | — |

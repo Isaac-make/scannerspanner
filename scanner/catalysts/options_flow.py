@@ -14,7 +14,15 @@ muted, <= +10% (positioning before the move, not a rally being chased), and then
                     last contract price is known must be >= $0.10 (an unknown price is not held
                     against it); far-OTM and penny contracts are noise, not positioning.
 
-gives [PRE-JUMP | OPTIONS_SWEEP] (the ledger's `trigger` column says which).
+gives [PRE-JUMP | OPTIONS_SWEEP] (the ledger's `trigger` column says which), but only when, at that
+point (trend_earnings_gate), the stock also
+  - trades ABOVE its 50-day simple moving average (sweeps that follow an uptrend, not falling knives
+    such as VFC, M, BBWI); fewer than 50 closes = DATA_MISSING, and
+  - does NOT report earnings within the next 7 trading days (weekdays after today; holidays not
+    known): a pre-earnings implied-volatility trap (LOVE's -52% post-earnings collapse). An unknown
+    earnings date does not block; the alert reason says "earnings date unknown".
+Both apply to new alerts only; the gate's numbers go in the existing `reason` column (the ledger's
+columns are unchanged).
 No expiries in the window, no chains, zero open interest or no price history = DATA_MISSING;
 a strike with zero open interest never counts as a 4x sweep (OI 0 is usually missing data).
 Every yfinance call is wrapped (per-ticker timeout); nothing here can crash the run.
@@ -42,7 +50,8 @@ DEFAULTS = {"min_dte": 1, "max_dte": 90, "min_call_volume": 500, "min_volume_oi_
             "min_call_put_ratio": 3.0, "max_return_30d_pct": 10.0,
             "strike_min_volume": 300, "strike_min_volume_oi_ratio": 4.0, "strike_min_call_put_ratio": 2.5,
             "max_otm_pct": 25.0, "min_spot": 2.00, "min_premium": 0.10,
-            "atm_band_pct": 2.0, "workers": 4, "timeout": 60}
+            "atm_band_pct": 2.0, "workers": 4, "timeout": 60,
+            "sma_days": 50, "earnings_block_trading_days": 7}
 AGGREGATE, SINGLE_STRIKE = "AGGREGATE", "SINGLE_STRIKE"
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "type", "call_volume", "call_oi", "volume_oi_ratio", "put_volume",
                  "call_put_ratio", "return_30d_pct", "expiries", "squeeze", "reason", "alerted",
@@ -91,6 +100,39 @@ def return_30d(closes: list[tuple[date, float]], today: date) -> Optional[float]
     if not base:
         return None
     return round((closes[-1][1] / base[-1] - 1) * 100, 2)
+
+
+def sma(closes: list[tuple[date, float]], n: int = 50) -> Optional[float]:
+    """Pure: the simple average of the last n closes (None with fewer than n)."""
+    xs = [c for _, c in sorted((d, c) for d, c in closes if c and c > 0)]
+    return round(sum(xs[-n:]) / n, 4) if len(xs) >= n else None
+
+
+def trading_days_until(days: Optional[int], today: date) -> Optional[int]:
+    """Pure: weekdays in (today, today + days] (exchange holidays are not known here)."""
+    if days is None or days < 0:
+        return None
+    return sum(1 for i in range(1, days + 1) if (today + timedelta(days=i)).weekday() < 5)
+
+
+def trend_earnings_gate(r: dict, spot: Optional[float], sma50: Optional[float], td_earnings: Optional[int],
+                        cfg: Optional[dict] = None) -> dict:
+    """Pure: a HIT from evaluate() kept only above its 50-day average and with no earnings in the
+    next 7 trading days (see the module docstring); anything else passes through unchanged."""
+    if r.get("status") != HIT:
+        return r
+    c = {**DEFAULTS, **(cfg or {})}
+    n, block = int(c["sma_days"]), int(c["earnings_block_trading_days"])
+    if sma50 is None or not spot:
+        return {**r, "status": DATA_MISSING, "reason": f"{r['reason']}; no {n}-day average (fewer than {n} closes)"}
+    if spot <= sma50:
+        return {**r, "status": NO_SIGNAL, "reason": f"{r['reason']}; spot {spot:,.2f} at or below its {n}-day average "
+                                                     f"{sma50:,.2f}: a falling knife, not an uptrend"}
+    if td_earnings is not None and td_earnings <= block:
+        return {**r, "status": NO_SIGNAL, "reason": f"{r['reason']}; earnings in {td_earnings} trading day"
+                                                     f"{'s' if td_earnings != 1 else ''} (<= {block}): pre-earnings IV trap"}
+    when = f"earnings in {td_earnings} trading days" if td_earnings is not None else "earnings date unknown"
+    return {**r, "reason": f"{r['reason']}, above {n}d avg {sma50:,.2f}, {when}"}
 
 
 def _known(x: Any) -> Optional[float]:
@@ -194,8 +236,13 @@ def _fetch(sym: str, today: date, lo: int, hi: int) -> tuple[list[dict], list[tu
     return chains, closes
 
 
-def check(company: dict, today: date, cfg: Optional[dict] = None, fetch: Callable = _fetch) -> dict:
-    """One ticker, never raises."""
+def _earnings_days(ticker: str, now: datetime) -> Optional[int]:
+    return timing.next_earnings_days(ticker, now)
+
+
+def check(company: dict, today: date, cfg: Optional[dict] = None, fetch: Callable = _fetch,
+          earnings_fn: Callable = _earnings_days, now: Optional[datetime] = None) -> dict:
+    """One ticker, never raises. The earnings date is looked up only for a sweep that would fire."""
     c = {**DEFAULTS, **(cfg or {})}
     t = company["ticker"]
     try:
@@ -206,7 +253,15 @@ def check(company: dict, today: date, cfg: Optional[dict] = None, fetch: Callabl
         return {"ticker": t, "type": SWEEP, "status": DATA_MISSING, "reason": f"yfinance error: {type(exc).__name__}"}
     try:
         good = sorted((d, x) for d, x in closes if x and x > 0)
-        return evaluate(t, chains, return_30d(closes, today), c, spot=good[-1][1] if good else None)
+        spot = good[-1][1] if good else None
+        r = evaluate(t, chains, return_30d(closes, today), c, spot=spot)
+        if r["status"] != HIT:
+            return r
+        try:
+            days = earnings_fn(t, now or datetime.combine(today, dtime(19, 45), timezone.utc))
+        except Exception:
+            days = None
+        return trend_earnings_gate(r, spot, sma(good, int(c["sma_days"])), trading_days_until(days, today), c)
     except Exception as exc:
         return {"ticker": t, "type": SWEEP, "status": DATA_MISSING, "reason": f"error: {type(exc).__name__}"}
 
@@ -228,7 +283,8 @@ def alert_text(s: dict) -> tuple[str, str]:
 
 
 def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optional[list[dict]] = None,
-         cfg: Optional[dict] = None, fetch: Callable = _fetch, send: Callable = _default_send, data_dir=None) -> dict:
+         cfg: Optional[dict] = None, fetch: Callable = _fetch, send: Callable = _default_send, data_dir=None,
+         earnings_fn: Callable = _earnings_days) -> dict:
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     today = now.date()
     c = {**DEFAULTS, **(cfg if cfg is not None else (config.settings().get("options") or {}))}
@@ -237,7 +293,7 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
     st = store.load(sp)
     store.prune(st, today, DEDUP_DAYS)
     with cf.ThreadPoolExecutor(max_workers=int(c["workers"])) as ex:
-        results = list(ex.map(lambda x: check(x, today, c, fetch), companies))
+        results = list(ex.map(lambda x: check(x, today, c, fetch, earnings_fn, now), companies))
     hits = [r for r in results if r["status"] == HIT]
     for s in hits:
         s["squeeze"] = squeeze.check(s["ticker"])

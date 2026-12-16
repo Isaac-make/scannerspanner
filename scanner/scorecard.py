@@ -74,6 +74,11 @@ commission: the buffer is the round-trip bid-ask spread, plus 0.5% UK stamp duty
   £1,000 P&L      sum over scored trades of £1,000 x trade return
   verdict         TESTING while < 5 trades are scored; then PROVEN EDGE if expectancy > +0.50%,
                   NO EDGE if expectancy < 0, and TESTING in between (positive but not yet +0.5%).
+Virtual trades (trade_rows): one per engine, ticker and alert date (two Form 4s for one company on
+one day are one £1,000 trade; the earliest-logged row stands), and never a row whose trade_mode is
+WATCH (Wide-Net's confluence-only mode: logged and scored for the record, not traded). The
+Scoreboard Verdict, open trades, marks and learnings all use them; the forward-return table counts
+every row. The ledgers themselves are never changed by this.
 --dry-run downloads and computes everything, prints the summary, and writes nothing.
 """
 from __future__ import annotations
@@ -110,6 +115,24 @@ STAKE_GBP = 1000.0
 MIN_SCORED, EDGE_PCT = 5, 0.5
 PROVEN, TESTING, NO_EDGE = "PROVEN EDGE", "TESTING", "NO EDGE"
 ENGINE_NAME = {"OPTIONS": "OPTIONS_SWEEP"}  # scoreboard label of a LEDGERS name (others unchanged)
+DATE_COL = {name: col for name, _, col in LEDGERS}
+WATCH = "WATCH"  # trade_mode of a row that is logged and scored but is not a virtual trade
+
+
+def trade_rows(rows: list[dict], date_col: str = "date") -> list[dict]:
+    """Pure: the rows that are virtual trades, in their own order: no trade_mode WATCH row, and one
+    per (ticker, alert date): the earliest run_utc of a duplicate group stands. A row without a
+    ticker or date is never merged with another."""
+    live = [(i, r) for i, r in enumerate(rows) if str(r.get("trade_mode") or "").strip().upper() != WATCH]
+    first: dict = {}
+    for i, r in live:
+        t, d = str(r.get("ticker") or "").strip().upper(), str(r.get(date_col) or "").strip()[:10]
+        k = (t, d) if t and d else ("#", i)
+        cur = first.get(k)
+        if cur is None or (str(r.get("run_utc") or ""), i) < (str(cur[1].get("run_utc") or ""), cur[0]):
+            first[k] = (i, r)
+    keep = {i for i, _ in first.values()}
+    return [r for i, r in live if i in keep]
 
 
 def _f(x) -> Optional[float]:
@@ -337,7 +360,8 @@ def verdict_badge(scored: int, expectancy: Optional[float]) -> str:
 
 
 def verdict(name: str, rows: list[dict]) -> dict:
-    """Pure: one engine's Scoreboard Verdict line (see the module docstring)."""
+    """Pure: one engine's Scoreboard Verdict line (see the module docstring), over its trade_rows."""
+    rows = trade_rows(rows, DATE_COL.get(name, "date"))
     rate = lambda xs: round(100 * sum(v > 0 for v in xs) / len(xs), 1) if xs else None
     mean = lambda xs: round(sum(xs) / len(xs), 2) if xs else None
     n5 = [v for v in (net_ret(r, 5) for r in rows) if v is not None]
@@ -478,13 +502,15 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
     bars = fetch(tickers, min(dates) - timedelta(days=HISTORY_DAYS)) if tickers and dates else {}
     filled, changed_files, lines, vs, marks, opens, cbars = 0, [], [], [], [], [], {}
     for name, (fname, col, header, rows) in ledgers.items():
-        n = 0
+        n, trades = 0, {id(r) for r in trade_rows(rows, col)}
         for r in rows:
             b = completed(bars.get(r.get("ticker"), []), r.get("ticker") or "", now)
             cbars[r.get("ticker") or ""] = b
-            cells = score_row(r, col, b)
+            cells = score_row(r, col, b)  # every row is scored (watch-only and duplicates too) ...
             r.update(cells)
             n += len(cells)
+            if id(r) not in trades:  # ... but only a virtual trade is marked or shown as an open trade
+                continue
             m = mark_row(r, col, b)
             if m:
                 marks.append({"engine": ENGINE_NAME.get(name, name), **m})

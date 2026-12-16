@@ -118,9 +118,10 @@ def test_uk_rns_replay_contract_win_and_pdmr_pence():
 
 def test_options_sweep_replay_dry_run(tmp_path):
     chains = [tnc.chain(cv=1200, coi=300, pv=200)]
-    closes = [(tnc.TODAY - timedelta(days=40 - i), 50.0) for i in range(40)]
+    closes = tnc.uptrend_closes(tnc.TODAY)
     out = opt.scan(dry_run=True, now=tnc.NOW, companies=[{"ticker": "ELF", "geo": "US"}], cfg={},
-                   fetch=lambda sym, today, lo, hi: (chains, closes), send=tfw.never, data_dir=tmp_path)
+                   fetch=lambda sym, today, lo, hi: (chains, closes), send=tfw.never, data_dir=tmp_path,
+                   earnings_fn=lambda t, now: None)
     assert out["summary"]["hits"] == ["OPTIONS_SWEEP:ELF"] and list(tmp_path.iterdir()) == []
 
 
@@ -591,7 +592,7 @@ def test_13d_liquidity_gate_runs_before_any_document_request():
     calls = []
     get = _sec_fake({"index.json": _R(data={"directory": {"item": [{"name": "primary_doc.xml"}]}}),
                      "primary_doc.xml": _R(ACTIVIST_13D)}, calls)
-    r = fp.evaluate("13D", E13D, "ACME", get, lambda t: LIQUID)
+    r = fp.evaluate("13D", E13D, "ACME", get, lambda t: LIQUID, cap_fn=lambda t: 2e9)
     assert r["status"] == HIT and r["type"] == timing.WIDENET_13D and "Lever Capital LP" in r["reason"]
     assert [c.rsplit("/", 1)[-1] for c in calls] == ["index.json", "primary_doc.xml"]
     for liq, why in (({**LIQUID, "close": 1.5}, "price $1.50 < $2.00"),
@@ -767,7 +768,7 @@ def test_market_poller_pushes_a_13d_mid_loop_once_and_runs_confluence(tmp_path):
     sp, lp = tmp_path / wn.STATE_FILE, tmp_path / wn.LEDGER_FILE
     p = fp.MarketPoller(store.load(sp), {12345: "ACME"}, set(), date(2026, 12, 7), False,
                         lambda t, b: sent.append((t, b)) or 1, state_path=sp, ledger_path=lp,
-                        get=_sec_fake(docs, calls), liq_fn=lambda t: LIQUID, parse_feed=feed,
+                        get=_sec_fake(docs, calls), liq_fn=lambda t: LIQUID, parse_feed=feed, cap_fn=lambda t: 2e9,
                         now_fn=lambda: datetime(2026, 12, 7, 20, 3, tzinfo=timezone.utc),
                         confluence_fn=lambda: conf.append(1), enrich=lambda s: s.update(pre_earnings={}))
     assert p.run() == ["WIDENET_13D:ACME"] and p.run() == []                   # second pass: same filing, no push
@@ -1494,11 +1495,12 @@ def test_widenet_8k_skips_sub_250m_biotech_but_keeps_real_contracts(tmp_path):
     ev = lambda e_, cap, body=text: fp.evaluate("8-K", e_, "NUVO", _sec_fake({}, []), lambda t: LIQUID,
                                                 text_fn=lambda cik, acc: body, cap_fn=lambda t: cap)
     r = ev(e, 120e6)
-    assert r["status"] == NO_SIGNAL and "biotech/pharma ('Therapeutic') micro-cap $120M < $250M" in r["reason"]
+    assert r["status"] == NO_SIGNAL and "market cap $120M < $300M (size floor)" in r["reason"]   # Task L floor first
     assert ev(e, None)["status"] == NO_SIGNAL                                            # unknown cap: skipped too
     assert ev(e, 900e6)["status"] == HIT                                                  # a $900M biotech's deal stands
     acme = {**e, "name": "Acme Brands, Inc."}
-    assert ev(acme, 120e6)["status"] == HIT                                               # a consumer micro-cap's contract
+    assert ev(acme, 400e6)["status"] == HIT                                               # a $400M consumer company's contract
+    assert "size floor" in ev(acme, 120e6)["reason"]                                      # Task L: a $120M micro-cap is below it
     trial = text + " Topline data from the Phase 2 clinical trial are expected in 2027."
     assert ev(acme, 120e6, trial)["status"] == NO_SIGNAL                                  # clinical language in the filing
     routine = "Item 5.02 Departure of Directors. The Company announced the retirement of its CFO. " * 4
@@ -1522,8 +1524,8 @@ def test_widenet_daily_cap_keeps_the_5_strongest_unique_tickers_per_utc_day(tmp_
                         sec_rows=[], posts_fn=lambda subs, since, pages: ([], []), bsky=lambda q, d: (None, "off"),
                         fetchers={k: (lambda c: []) for k in ("apple", "steam", "polymarket", "kalshi")},
                         awards_fn=lambda c: [], filings_fn=lambda c: [], text_fn=lambda cik, acc: "",
-                        revenue_fn=lambda t: None, market_fn=lambda t: {}, send=tfw.never,
-                        squeeze_fn=lambda t: None, earnings_fn=lambda t, now: None,
+                        revenue_fn=lambda t: None, market_fn=lambda t: {"close": 24.0, "ret30": 3.0, "market_cap": 2e9},
+                        send=tfw.never, squeeze_fn=lambda t: None, earnings_fn=lambda t, now: None,
                         extra_modules={"rvol": lambda: ([dict(x) for x in hits], [])})
     s = out["summary"]
     rows = [r for r in csv.DictReader(open(lp, encoding="utf-8")) if r["date"] == "2026-12-08"]
@@ -1540,7 +1542,7 @@ def test_widenet_daily_cap_keeps_the_5_strongest_unique_tickers_per_utc_day(tmp_
             "index.json": _R(data={"directory": {"item": [{"name": "primary_doc.xml"}]}}), "primary_doc.xml": _R(ACTIVIST_13D)}
     p = fp.MarketPoller(store.load(tmp_path / wide_net.STATE_FILE), {12345: "ACME"}, set(), date(2026, 12, 8), False,
                         lambda t, b: sent.append(t) or 1, state_path=tmp_path / wide_net.STATE_FILE, ledger_path=lp,
-                        get=_sec_fake(docs, []), liq_fn=lambda t: LIQUID,
+                        get=_sec_fake(docs, []), liq_fn=lambda t: LIQUID, cap_fn=lambda t: 2e9,
                         parse_feed=lambda text: [E13D] if text == "13D" else [], max_per_day=5,
                         now_fn=lambda: now, confluence_fn=lambda: conf.append(1), enrich=lambda s_: s_.update(pre_earnings={}))
     assert p.run() == [] and sent == [] and conf == []
@@ -1689,6 +1691,134 @@ def test_dashboard_learnings_card_collecting_and_adapt():
     assert "Engine Learnings &amp; Recommended Adaptations" in html and html.index("</table>") < html.index("Engine Learnings")
     assert html.count('<li class="lc collecting">') == 8 and SAMPLE_0.replace("&", "&amp;") in html   # no ledgers: 0/5 everywhere
     assert html.index("Engine Learnings") < html.index("A virtual £1,000 per alert")
+
+
+# ---------------------------------------------------------------- Task L: dedupe, Wide-Net floor + confluence-only, options gates
+from scanner.catalysts import options_flow as optf  # noqa: E402
+
+DDS = lambda run, **kw: {"date": "2026-12-08", "run_utc": f"2026-12-08T{run}+00:00", "ticker": "DDS",
+                         "type": "INSIDER_SINGLE_LARGE", "total_usd": 515000.0, "alerted": False, **kw}
+
+
+def test_insider_ledger_never_appends_a_second_row_for_the_same_ticker_and_day(tmp_path):
+    lp = store.ledger_path(store.INSIDER, tmp_path)
+    store.append_ledger([DDS("21:06")], lp, unique=store.INSIDER_UNIQUE)
+    before = lp.read_text(encoding="utf-8")
+    store.append_ledger([DDS("21:31"), {**DDS("21:31"), "type": INSIDER_CLUSTER}], lp, unique=store.INSIDER_UNIQUE)
+    assert lp.read_text(encoding="utf-8") == before                                     # same ticker + day: nothing appended
+    store.append_ledger([DDS("14:00", date="2026-12-09"), DDS("15:00", date="2026-12-09"), DDS("14:00", ticker="ACME")],
+                        lp, unique=store.INSIDER_UNIQUE)
+    rows = list(csv.DictReader(open(lp, encoding="utf-8")))
+    assert [(r["ticker"], r["date"], r["run_utc"][11:16]) for r in rows] == [
+        ("DDS", "2026-12-08", "21:06"), ("DDS", "2026-12-09", "14:00"), ("ACME", "2026-12-08", "14:00")]
+    store.append_ledger([DDS("21:31")], lp)                                              # no `unique`: unchanged behaviour
+    assert len(list(csv.DictReader(open(lp, encoding="utf-8")))) == 4
+
+
+def test_one_virtual_trade_per_ticker_engine_and_day_and_never_a_watch_row():
+    rows = [DDS("21:31", ret_5d_pct="-9.0"), DDS("21:06", ret_5d_pct="-9.0"),
+            {"date": "2026-12-08", "run_utc": "2026-12-08T20:00+00:00", "ticker": "ACME", "ret_5d_pct": "4.15"},
+            {"date": "2026-12-08", "ticker": "", "ret_5d_pct": "1.15"}, {"date": "", "ticker": "", "ret_5d_pct": "1.15"}]
+    kept = scorecard.trade_rows(rows)
+    assert [(r["ticker"], r.get("run_utc", "")[11:16]) for r in kept] == [("DDS", "21:06"), ("ACME", "20:00"), ("", ""), ("", "")]
+    v = scorecard.verdict("INSIDER", rows)
+    assert (v["alerts"], v["scored"]) == (4, 4) and v["pnl_gbp"] == pytest.approx(10 * (-9.15 + 4.0 + 1.0 + 1.0))
+    wn = [{"date": "2026-12-10", "ticker": "QXL", "trade_mode": "WATCH", "ret_5d_pct": "-20"},
+          {"date": "2026-12-10", "ticker": "NAVN", "trade_mode": "TRADE", "ret_5d_pct": "3.15"},
+          {"date": "2026-12-10", "ticker": "OLD", "ret_5d_pct": "-1.85"}]                 # pre-Task-L row: no column
+    v = scorecard.verdict("WIDENET", wn)
+    assert (v["alerts"], v["scored"], v["wins"], v["pnl_gbp"]) == (2, 2, 1, 10.0)
+    if NODE:  # the dashboard computes the same trades and verdicts
+        js = _js("({ t: C.tradeRows(D.rows).map(r => r.ticker + (r.run_utc || '')), ins: C.verdict('INSIDER', D.rows),"
+                 " wn: C.verdict('WIDENET', D.wn) })", {"rows": rows, "wn": wn})
+        assert js["t"] == ["DDS2026-12-08T21:06+00:00", "ACME2026-12-08T20:00+00:00", "", ""]
+        assert js["ins"] == scorecard.verdict("INSIDER", rows) and js["wn"] == v
+
+
+def test_open_trades_and_learnings_count_the_dds_duplicate_once_and_skip_watch_rows(tmp_path):
+    store.append_ledger([DDS("21:06"), DDS("21:31")], store.ledger_path(store.INSIDER, tmp_path))   # as merged on main
+    store.append_ledger([{"date": "2026-12-08", "run_utc": "2026-12-08T00:15+00:00", "ticker": "GLOO",
+                          "type": "WIDENET_FILING", "trade_mode": "WATCH"},
+                         {"date": "2026-12-08", "run_utc": "2026-12-08T00:15+00:00", "ticker": "NAVN",
+                          "type": "WIDENET_FILING", "trade_mode": "TRADE"}], tmp_path / wide_net.LEDGER_FILE, wide_net.LEDGER_FIELDS)
+    bars = {t: [(date(2026, 12, 8), 1.0, 1.0, 1.0, 100.0), (date(2026, 12, 9), 1.0, 1.0, 1.0, 102.0)]
+            for t in ("DDS", "GLOO", "NAVN")}
+    out = scorecard.run(dry_run=True, now=datetime(2026, 12, 9, 23, 0, tzinfo=timezone.utc), data_dir=tmp_path,
+                        fetch=lambda t, s: bars)
+    assert sorted((t["engine"], t["ticker"]) for t in out["open_trades"]["trades"]) == [("INSIDER", "DDS"), ("WIDENET", "NAVN")]
+    assert out["open_trades"]["totals"]["stake_gbp"] == 2000.0 and len(out["marks"]) == 2
+    lc = {c["engine"]: c["alerts"] for c in out["learnings"]["engines"]}
+    assert (lc["INSIDER"], lc["WIDENET"]) == (1, 1)
+    assert [r["ticker"] for r in heartbeat.held_today(tmp_path, date(2026, 12, 8))
+            if r["ticker"] in ("GLOO", "NAVN")] == ["NAVN"]                                  # the digest skips WATCH rows too
+
+
+def test_widenet_size_floor_rejects_the_sub_5_dollar_and_sub_300m_leaks():
+    g = wide_net.size_gate
+    assert g("QXL", 2.51, 1e9) == "price $2.51 < $5.00 (size floor)"
+    assert g("GLOO", 2.46, 225166368) == "price $2.46 < $5.00 (size floor)"
+    assert g("ELRY", 5.13, 541013632) is None and g("TLWR", 9.10, 333826976) is None
+    assert g("ANGX", 5.20, 290e6) == "market cap $290M < $300M (size floor)"
+    assert g("CLBT", 11.60, None) == "market cap unknown (size floor $300M)" and g("X", None, 1e9).startswith("no price")
+    assert g("CHG.L", 625.79, 400e6) is None and g("CHG.L", 380.0, 400e6).startswith("price 380.00p < 400p")
+    assert g("SMLL.L", 625.0, 200e6) == "market cap £200M < £236M (size floor)"
+
+
+def test_poller_drops_a_sub_floor_filing_before_reading_any_sec_document():
+    from scanner import filing_poller as fp
+    calls = []
+    get = _sec_fake({"index.json": _R(data={"directory": {"item": [{"name": "primary_doc.xml"}]}}),
+                     "primary_doc.xml": _R(ACTIVIST_13D)}, calls)
+    r = fp.evaluate("13D", E13D, "ACME", get, lambda t: {**LIQUID, "close": 2.74}, cap_fn=lambda t: 2e9)
+    assert r["status"] == NO_SIGNAL and "price $2.74 < $5.00 (size floor)" in r["reason"] and calls == []
+    r = fp.evaluate("13D", E13D, "ACME", get, lambda t: LIQUID, cap_fn=lambda t: 120e6)
+    assert "market cap $120M < $300M (size floor)" in r["reason"] and calls == []
+    r = fp.evaluate("13D", E13D, "ACME", get, lambda t: LIQUID, cap_fn=lambda t: 2e9)
+    assert r["status"] == HIT and r["market"]["market_cap"] == 2e9                     # the cap rides on into the ledger row
+
+
+def test_widenet_confluence_only_trade_mode(tmp_path):
+    tm = wide_net.trade_mode
+    assert tm("LEU", "WIDENET_FILING", "edgar_8k", 73.7, 1.2e9, "[SQUEEZE_TENSION 1.4x]", ["INSIDER"]) == \
+        ("WATCH", "squeeze-tension tag: crowded short, watch only")                          # crowded shorts never trade
+    assert tm("NAVN", "WIDENET_FILING", "edgar_8k", 28.75, 7.5e9, "NO_TENSION", [])[0] == "TRADE"   # verified 8-K, >= $500M
+    assert tm("TLWR", "WIDENET_FILING", "edgar_8k", 9.10, 333826976, "", [])[0] == "WATCH"           # 8-K under $500M: solo
+    assert tm("HOOD", "WIDENET_FILING", "edgar_form4", 63.9, 5e10, "", []) == \
+        ("WATCH", "solo Wide-Net (confluence-only mode): no second engine within 45d")             # a Form 4 is not an 8-K
+    assert tm("CLBT", "WIDENET_13D", "edgar_13d", 11.6, 6e8, "", ["INSIDER", "OPTIONS_SWEEP"]) == \
+        ("TRADE", "confluence: INSIDER, OPTIONS_SWEEP within 45d")
+    store.append_ledger([{"date": "2026-11-01", "ticker": "ACME", "type": INSIDER_CLUSTER}], store.ledger_path(store.INSIDER, tmp_path))
+    store.append_ledger([{"date": "2026-12-10", "ticker": "ACME", "type": "OPTIONS_SWEEP"}], tmp_path / "options_ledger.csv",
+                        optf.LEDGER_FIELDS)
+    assert wide_net.confirmations("ACME", date(2026, 12, 15), tmp_path) == ["INSIDER", "OPTIONS_SWEEP"]   # 44 and 5 days before
+    assert wide_net.confirmations("ACME", date(2026, 12, 17), tmp_path) == ["OPTIONS_SWEEP"]               # insider 46 days old
+    assert wide_net.confirmations("ACME", date(2026, 12, 9), tmp_path) == ["INSIDER"]                      # never a later alert
+    s = {"ticker": "ACME", "type": "WIDENET_13D", "source": "edgar_13d", "reason": "13D", "market": {"close": 24.0, "market_cap": 2e9}}
+    row = wide_net._row(s, False, date(2026, 12, 15), "2026-12-15T20:00+00:00", tmp_path)
+    assert (row["trade_mode"], row["mode_reason"]) == ("TRADE", "confluence: INSIDER, OPTIONS_SWEEP within 45d")
+    assert wide_net._row({**s, "ticker": "SOLO"}, False, date(2026, 12, 15), "x", tmp_path)["trade_mode"] == "WATCH"
+
+
+def test_options_sweep_needs_an_uptrend_and_no_earnings_in_7_trading_days():
+    hit = {"ticker": "LOVE", "status": HIT, "reason": "1,200 calls = 4.0x OI"}
+    gate = optf.trend_earnings_gate
+    assert gate(hit, 50.0, 48.4, 12)["status"] == HIT and gate(hit, 50.0, 48.4, 12)["reason"].endswith(
+        ", above 50d avg 48.40, earnings in 12 trading days")
+    r = gate(hit, 47.0, 48.4, 12)
+    assert r["status"] == NO_SIGNAL and "at or below its 50-day average 48.40: a falling knife" in r["reason"]   # VFC, M, BBWI
+    r = gate(hit, 50.0, 48.4, 5)
+    assert r["status"] == NO_SIGNAL and r["reason"].endswith("earnings in 5 trading days (<= 7): pre-earnings IV trap")  # LOVE
+    assert gate(hit, 50.0, 48.4, 7)["status"] == NO_SIGNAL and gate(hit, 50.0, 48.4, 8)["status"] == HIT
+    assert gate(hit, 50.0, None, 12)["status"] == DATA_MISSING and gate({**hit, "status": NO_SIGNAL}, 1, None, 0)["status"] == NO_SIGNAL
+    assert gate(hit, 50.0, 48.4, None)["reason"].endswith("earnings date unknown")          # unknown never blocks
+    fri = date(2026, 12, 11)
+    assert (optf.trading_days_until(3, fri), optf.trading_days_until(9, fri), optf.trading_days_until(None, fri)) == (1, 5, None)   # Sat-Sun skipped
+    closes = tnc.uptrend_closes(fri)
+    assert optf.sma(closes, 50) == 48.4 and optf.sma(closes[:49], 50) is None
+    fetch = lambda s, t, lo, hi: ([tnc.chain(cv=1200, coi=300, pv=200)], closes)
+    near = optf.check({"ticker": "LOVE"}, fri, {}, fetch, earnings_fn=lambda t, now: 7)    # Fri + 7 days = 5 trading days
+    far = optf.check({"ticker": "LOVE"}, fri, {}, fetch, earnings_fn=lambda t, now: 30)
+    assert (near["status"], far["status"]) == (NO_SIGNAL, HIT) and "IV trap" in near["reason"]
 
 
 if __name__ == "__main__":

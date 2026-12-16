@@ -118,7 +118,22 @@ tried as before, and a missing one is still just empty. */
     if (exp > EDGE_PCT) return "PROVEN EDGE";
     return exp < 0 ? "NO EDGE" : "TESTING";
   }
+  // = scorecard.trade_rows: no trade_mode WATCH row (Wide-Net confluence-only), one per ticker + alert
+  // date (the earliest run_utc of a duplicate group stands); returned in the rows' own order
+  const DATE_COL = { COMMERCE: "entry_date" };
+  function tradeRows(rows, dateCol = "date") {
+    const live = (rows || []).map((r, i) => [i, r]).filter(([, r]) => String(r.trade_mode || "").trim().toUpperCase() !== "WATCH");
+    const first = new Map();
+    for (const [i, r] of live) {
+      const t = String(r.ticker || "").trim().toUpperCase(), d = String(r[dateCol] || "").trim().slice(0, 10);
+      const k = t && d ? `${t}|${d}` : `#${i}`, cur = first.get(k), ru = String(r.run_utc || "");
+      if (!cur || ru < String(cur[1].run_utc || "") || (ru === String(cur[1].run_utc || "") && i < cur[0])) first.set(k, [i, r]);
+    }
+    const keep = new Set([...first.values()].map(([i]) => i));
+    return live.filter(([i]) => keep.has(i)).map(([, r]) => r);
+  }
   function verdict(name, rows) {
+    rows = tradeRows(rows, DATE_COL[name] || "date");
     const rate = xs => xs.length ? round(100 * xs.filter(v => v > 0).length / xs.length, 1) : null;
     const mean = xs => xs.length ? round(fsum(xs) / xs.length, 2) : null;
     const keep = xs => xs.filter(v => v != null);
@@ -382,8 +397,10 @@ tried as before, and a missing one is still just empty. */
     const t0 = Date.parse(now), out = [];
     const byKey = new Map((marks || []).map(m => [`${m.engine}|${m.ticker}|${m.date}`, m]));
     for (const s of scanners || []) {
+      const trades = new Set(tradeRows(s.rows || [], s.date || "date"));
       for (const r of s.rows || []) {
         const date = r[s.date] || r.date || "";
+        const watch = String(r.trade_mode || "").trim().toUpperCase() === "WATCH", trade = trades.has(r);
         const at = r.run_utc || r.accepted_utc || (date ? `${date.slice(0, 10)}T00:00:00+00:00` : "");
         const ms = Date.parse(at), best = bestRet(r), tag = ENGINE_NAME[s.key] || s.key;
         const mark = byKey.get(`${tag}|${r.ticker || ""}|${date}`) || null;
@@ -393,7 +410,8 @@ tried as before, and a missing one is still just empty. */
                    entry: scored ?? num(r.close) ?? num(r.entry_price) ?? num(r.spot), entry_ref: scored == null,
                    stop: num(r.stop_loss), last_close: best ? num(r[`price_${best[1]}d`]) : null,
                    ret_pct: best ? best[0] : null, ret_horizon: best ? best[1] : null, net_pct: tradeRet(r),
-                   mtm: markToMarket(r, ms, mark, now), alerted: String(r.alerted || "").toLowerCase() === "true",
+                   mtm: trade ? markToMarket(r, ms, mark, now) : null, watch, duplicate: !watch && !trade,
+                   alerted: String(r.alerted || "").toLowerCase() === "true",
                    is_new: Number.isFinite(ms) && Number.isFinite(t0) && t0 - ms <= newHours * 3600e3 && ms - t0 <= 3600e3 });
       }
     }
@@ -417,7 +435,7 @@ tried as before, and a missing one is still just empty. */
                 windowDay, lastRun, newestFirst, engineStatus, heartbeatRows, nearMisses, dataFiles, load,
                 catalystSummary, signalFeed, healthSummary, newestUtc,
                 sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl, pendingText, openTrades,
-                learningCards };
+                learningCards, tradeRows };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);

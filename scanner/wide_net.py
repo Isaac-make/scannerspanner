@@ -25,8 +25,20 @@ only SEC_USER_AGENT and the optional BLUESKY_* secrets). Three modules, each ale
                                  to MATERIAL_8K so one filing never votes twice in confluence.
 
 Every hit must still be un-run: 30-day return <= +20% (DATA_MISSING without price history), price
->= $1. The Short-Squeeze Tension Multiplier tags hits (never gates them). New TYPE:ticker alerts
-are deduplicated for 14 days.
+>= $1. New TYPE:ticker alerts are deduplicated for 14 days.
+
+Size floor (size_gate, every module: SOCIAL, CATALYST, FILING, 13D, 13G, RVOL, and the poller's
+8-K / Form 4 / 13D / 13G): last close >= $5.00 and market cap >= $300M (London: >= 400p and
+>= £236M, Yahoo's London caps being in GBP); an unknown cap fails. Below it nothing is logged.
+
+Confluence-only mode (trade_mode, ledger columns trade_mode / mode_reason): every row is still
+logged and scored, but only a TRADE row is a virtual £1,000 trade (Scoreboard, Open Trades,
+learnings; scorecard.trade_rows):
+  WATCH  squeeze-tension tag (crowded shorts: the Short-Squeeze Tension Multiplier now penalises)
+  TRADE  another engine alerted the ticker in the 45 days up to the alert (confluence), or a
+         verified 8-K guidance raise / commercial contract (edgar_8k WIDENET_FILING) on a company
+         with market cap >= $500M and price >= $5.00
+  WATCH  anything else (a solo Wide-Net signal: NO EDGE on its own)
 
 Files: data/widenet_state.json (dedupe stamps, mention history, chart snapshots, seen filings /
 awards, last run) and data/widenet_ledger.csv (scorecard-ready: date, alert_utc, ticker, entry_price),
@@ -58,7 +70,14 @@ DEDUP_DAYS = 14
 STATE_FILE, LEDGER_FILE = "widenet_state.json", "widenet_ledger.csv"
 LEDGER_FIELDS = ["date", "run_utc", "alert_utc", "ticker", "type", "engine", "signal_detail", "source", "url",
                  "entry_price", "move_30d_pct", "market_cap_usd", "short_float", "days_to_cover", "squeeze",
-                 "days_to_earnings", "timing", "alerted"]
+                 "days_to_earnings", "timing", "alerted", "trade_mode", "mode_reason"]
+MIN_PRICE_USD, MIN_CAP_USD = 5.0, 300e6       # size floor, every Wide-Net module
+GBPUSD = 1.27                                 # approximate: London floors in GBP / pence
+MIN_PRICE_UK_PENCE = 400.0                    # ~$5 (Yahoo quotes London in pence)
+TRADE_8K_CAP_USD = 500e6                      # a verified 8-K trades solo only at >= $500M ...
+TRADE_8K_PRICE_USD = 5.0                      # ... and >= $5.00
+CONFIRM_DAYS = 45                             # confluence window (as scanner/confluence)
+TRADE, WATCH = "TRADE", "WATCH"
 DEFAULTS = {
     "subreddits": ["wallstreetbets", "stocks", "investing", "BuyItForLife", "gaming", "SkincareAddiction"],
     "reddit_pages": 3, "spike_pct": 300.0, "min_mentions": 8, "baseline_days": 14, "min_baseline_days": 7,
@@ -266,6 +285,62 @@ def lag_gate(m: dict, c: dict, max_cap: Optional[float] = None) -> Optional[str]
         if m["market_cap"] > max_cap:
             return f"market cap ${m['market_cap'] / 1e9:,.1f}B > ${max_cap / 1e9:,.0f}B"
     return None
+
+
+def size_gate(ticker: str, close: Optional[float], cap: Optional[float]) -> Optional[str]:
+    """Pure: why this stock is below Wide-Net's size floor (None = it is not)."""
+    uk = (ticker or "").upper().endswith(".L")
+    pmin = MIN_PRICE_UK_PENCE if uk else MIN_PRICE_USD
+    cmin = MIN_CAP_USD / GBPUSD if uk else MIN_CAP_USD
+    floor = f"{pmin:g}p" if uk else f"${pmin:,.2f}"
+    cfloor = f"£{cmin / 1e6:,.0f}M" if uk else f"${cmin / 1e6:,.0f}M"
+    if not close:
+        return f"no price (size floor {floor})"
+    if close < pmin:
+        return f"price {f'{close:,.2f}p' if uk else f'${close:,.2f}'} < {floor} (size floor)"
+    if cap is None:
+        return f"market cap unknown (size floor {cfloor})"
+    if cap < cmin:
+        return f"market cap {'£' if uk else '$'}{cap / 1e6:,.0f}M < {cfloor} (size floor)"
+    return None
+
+
+def trade_mode(ticker: str, typ: str, source: Optional[str], close: Optional[float], cap: Optional[float],
+               squeeze_text: Optional[str], confirmed: list[str]) -> tuple[str, str]:
+    """Pure: (TRADE | WATCH, why) for one logged Wide-Net row (see the module docstring)."""
+    if "SQUEEZE_TENSION" in str(squeeze_text or "").upper():
+        return WATCH, "squeeze-tension tag: crowded short, watch only"
+    if confirmed:
+        return TRADE, f"confluence: {', '.join(confirmed)} within {CONFIRM_DAYS}d"
+    if (typ == FILING and source == "edgar_8k" and not (ticker or "").upper().endswith(".L")
+            and close and close >= TRADE_8K_PRICE_USD and cap and cap >= TRADE_8K_CAP_USD):
+        return TRADE, "verified 8-K guidance raise / commercial contract, market cap >= $500M, price >= $5.00"
+    return WATCH, f"solo Wide-Net (confluence-only mode): no second engine within {CONFIRM_DAYS}d"
+
+
+def confirmations(ticker: str, day: date, data_dir=None, days: int = CONFIRM_DAYS) -> list[str]:
+    """The other engines (not Wide-Net, not CONFLUENCE) that alerted `ticker` in the `days` days up
+    to and including `day`, from their ledgers as on disk."""
+    from . import csvlog, scorecard
+    base, out = store._dir(data_dir), []
+    for name, fname, col in scorecard.LEDGERS:
+        if name in ("WIDENET", "CONFLUENCE"):
+            continue
+        try:
+            rows = csvlog.read(base / fname)[1]
+        except OSError:
+            continue
+        for r in rows:
+            if str(r.get("ticker") or "").upper() != (ticker or "").upper():
+                continue
+            try:
+                d2 = date.fromisoformat(str(r.get(col) or "")[:10])
+            except ValueError:
+                continue
+            if 0 <= (day - d2).days <= days:
+                out.append(scorecard.ENGINE_NAME.get(name, name))
+                break
+    return out
 
 
 # ---------------------------------------------------------------- 1. social velocity
@@ -850,16 +925,23 @@ def alert_text(s: dict) -> tuple[str, str]:
     return f"{timing.prefix(s['type'])} {s['ticker']}{squeeze.suffix(s.get('squeeze'))}", "\n".join(l for l in lines if l)
 
 
-def _row(s: dict, ok: bool, today: date, run_utc: str) -> dict:
+def _row(s: dict, ok: bool, today: date, run_utc: str, data_dir=None) -> dict:
     m, sq = s.get("market") or {}, s.get("squeeze") or {}
     pe = s.get("pre_earnings") or {}
+    try:
+        confirmed = confirmations(s["ticker"], today, data_dir)
+    except Exception as exc:  # unreadable ledgers: no confirmation (fails to WATCH, never to TRADE)
+        log.warning("[WARN] Wide-Net confluence lookup failed for %s: %s", s["ticker"], type(exc).__name__)
+        confirmed = []
+    mode, why = trade_mode(s["ticker"], s["type"], s.get("source"), m.get("close"), m.get("market_cap"),
+                           squeeze.ledger_value(s.get("squeeze")), confirmed)
     return {"date": today.isoformat(), "run_utc": run_utc, "alert_utc": run_utc, "ticker": s["ticker"],
             "type": s["type"], "engine": WIDENET, "signal_detail": s["reason"][:300], "source": s.get("source"),
             "url": s.get("url"), "entry_price": m.get("close"), "move_30d_pct": m.get("ret30"),
             "market_cap_usd": round(m["market_cap"]) if m.get("market_cap") else None,
             "short_float": sq.get("short_pct"), "days_to_cover": sq.get("short_ratio"),
             "squeeze": squeeze.ledger_value(s.get("squeeze")), "days_to_earnings": pe.get("days_to_earnings"),
-            "timing": pe.get("timing"), "alerted": ok}
+            "timing": pe.get("timing"), "alerted": ok, "trade_mode": mode, "mode_reason": why}
 
 
 def _bsky(query: str, days: int):
@@ -938,8 +1020,7 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, cfg: Optional[di
             r["module"] = name
         modules[name]["results"] = res
     results = [r for m in modules.values() for r in m.pop("results")]
-    prefetch(ctx, sorted({r["ticker"] for r in results if r["status"] == HIT and r.get("ticker")
-                          and r.get("module") not in ("ownership", "rvol")}))
+    prefetch(ctx, sorted({r["ticker"] for r in results if r["status"] == HIT and r.get("ticker")}))
     # every HIT must still be un-run (social and catalyst; filing checked its own cap + lag already)
     for r in results:
         if r["status"] != HIT or not r.get("ticker") or r.get("module") in ("ownership", "rvol"):
@@ -947,6 +1028,14 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, cfg: Optional[di
         m = ctx(r["ticker"])
         r["market"] = m
         why = lag_gate(m, c)
+        if why:
+            r.update(status=NO_SIGNAL, reason=f"{r['reason']}; {why}", closeness=min(r.get("closeness") or 0, 0.7))
+    for r in results:  # the size floor, every module: >= $5.00 and >= $300M (the module's own price first)
+        if r["status"] != HIT or not r.get("ticker"):
+            continue
+        own, cx = r.get("market") or {}, ctx(r["ticker"])
+        r["market"] = {**{k: v for k, v in cx.items() if k != "error"}, **{k: v for k, v in own.items() if v is not None}}
+        why = size_gate(r["ticker"], r["market"].get("close"), r["market"].get("market_cap"))
         if why:
             r.update(status=NO_SIGNAL, reason=f"{r['reason']}; {why}", closeness=min(r.get("closeness") or 0, 0.7))
     hits, seen_keys = [], set()
@@ -977,7 +1066,7 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, cfg: Optional[di
     prefetch(enrich, [s for s in hits if not store.recently_alerted(st, store.key(s), today, DEDUP_DAYS)])
     run_utc = now.isoformat(timespec="minutes")
     out = store.alert_new(hits, st, today, DEDUP_DAYS, dry_run, send, alert_text,
-                          lambda s, ok: _row(s, ok, today, run_utc), log)
+                          lambda s, ok: _row(s, ok, today, run_utc, data_dir), log)
     summary = {"run_utc": run_utc, "dry_run": dry_run, "tickers": len({r["ticker"] for r in results if r.get("ticker")}),
                "data_missing": sum(1 for r in results if r["status"] == DATA_MISSING),
                "hits": [store.key(s) for s in hits], "capped": capped, "errors": errors,

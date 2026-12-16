@@ -566,7 +566,7 @@ function feedHTML() {
   const chips = [["all", `All ${all.length}`], ["new", `New ${fresh}`], ...tags.map(([k, t]) => [k, `${t} ${all.filter(f => f.engine === k).length}`])];
   const table = shown.length ? `<table class="rt feed"><tr class="h"><th>Ticker</th><th>Engine</th><th>Catalyst</th><th>Alert (UTC)</th><th class="num">Entry</th><th class="num">Latest close</th><th class="num">Stop</th><th class="num">Return / now</th></tr>
     ${shown.map(f => `<tr class="${[f.is_new && "new", f === top && "top"].filter(Boolean).join(" ")}">${td("Ticker", `<b class="mono">${esc(f.ticker)}</b>${newB(f)}`, "lead")}
-      ${td("Engine", `<span class="tag">${esc(f.tag)}</span>`)}${td("Catalyst", `<span class="sum">${esc(f.summary || "—")}</span>`, "wide")}
+      ${td("Engine", `<span class="tag">${esc(f.tag)}</span>${f.watch ? ` <span class="tag dim" title="Logged and scored, not a virtual trade (Wide-Net confluence-only mode)">watch only</span>` : f.duplicate ? ` <span class="tag dim" title="Same ticker, engine and alert date as another row: one virtual trade">duplicate</span>` : ""}`)}${td("Catalyst", `<span class="sum">${esc(f.summary || "—")}</span>`, "wide")}
       ${td("Alert (UTC)", utcShort(f.alert_utc), "mono")}${td("Entry", entryPx(f), "num")}${td("Latest close", lastPx(f), "num")}
       ${td("Stop", px(f.stop, f.uk), "num")}${td("Return / now", ret(f), "num ret")}</tr>`).join("")}</table>
     ${all.filter(keep).length > shown.length ? `<p class="hint">Newest ${shown.length}; every row is in the engines' CSV ledgers (Catalysts deep dive).</p>` : ""}`

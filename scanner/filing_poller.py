@@ -18,7 +18,8 @@ pass reads EDGAR's live "getcurrent" Atom feeds:
                 (routine 10-25% passive rebalances, or a jump that still leaves < 7.5%, never fire)
 
 Every candidate must be a liquid, un-run US stock (marketdata.liquidity, cached 6 h): last close
->= $2.00, 20-session average daily dollar volume >= $2,000,000 and <= +15% over 30 days. The
+>= $2.00, 20-session average daily dollar volume >= $2,000,000 and <= +15% over 30 days, and clear
+Wide-Net's size floor (wide_net.size_gate: >= $5.00 and market cap >= $300M, cap via cap_fn). The
 universe's own 8-Ks / Form 4s stay with MATERIAL_8K / INSIDER_CLUSTER (one filing, one vote).
 
 All signals go to Wide-Net's isolated files (data/widenet_state.json + data/widenet_ledger.csv,
@@ -262,13 +263,14 @@ def previous_doc(doc: dict, cik_hints: list, get: Callable) -> Optional[dict]:
 
 # ---------------------------------------------------------------- one pass
 
-def _signal(kind: str, e: dict, ticker: str, status: str, text: str, liq: Optional[dict] = None, **extra) -> dict:
+def _signal(kind: str, e: dict, ticker: str, status: str, text: str, liq: Optional[dict] = None,
+            cap: Optional[float] = None, **extra) -> dict:
     source = {"13D": "edgar_13d", "13G": "edgar_13g", "8-K": "edgar_8k", "4": "edgar_form4"}[kind]
     typ = {"13D": OWN_13D, "13G": OWN_13G}.get(kind, FILING)
     liq = liq or {}
     return {"ticker": ticker, "type": typ, "source": source, "status": status, "reason": text,
             "url": e.get("link"), "accession": e.get("accession"), "accepted_utc": e.get("updated"),
-            "market": {"close": liq.get("close"), "ret30": liq.get("ret30"), "market_cap": None,
+            "market": {"close": liq.get("close"), "ret30": liq.get("ret30"), "market_cap": cap,
                        "adv": liq.get("adv")}, **extra}
 
 
@@ -285,6 +287,14 @@ def evaluate(kind: str, e: dict, ticker: str, get: Callable = _sec_get, liq_fn: 
     who = e.get("name") or ticker
     if why:
         return _signal(kind, e, ticker, NO_SIGNAL, f"{kind} {who}: {why}", liq, final=True, gated=True)
+    from .wide_net import size_gate
+    try:
+        cap = cap_fn(ticker)
+    except Exception:
+        cap = None
+    why = size_gate(ticker, liq.get("close"), cap)
+    if why:  # below the size floor: no SEC document is read
+        return _signal(kind, e, ticker, NO_SIGNAL, f"{kind} {who}: {why}", liq, cap, final=True, gated=True)
     try:
         if kind == "13D":
             doc = ownership_doc(e["link"], e["accession"], get)
@@ -306,10 +316,6 @@ def evaluate(kind: str, e: dict, ticker: str, get: Callable = _sec_get, liq_fn: 
             body = (text_fn or _text)(e["cik"], e["accession"])
             v = classify_filing(body, items)
             if v["status"] == HIT:  # clinical-trial roulette: a micro-cap biotech's "collaboration" 8-K
-                try:
-                    cap = cap_fn(ticker)
-                except Exception:
-                    cap = None
                 bio = biotech_microcap(body, who, cap)
                 if bio:
                     v = {"status": NO_SIGNAL, "reason": f"{v['catalyst']}, but {bio}"}
@@ -322,8 +328,8 @@ def evaluate(kind: str, e: dict, ticker: str, get: Callable = _sec_get, liq_fn: 
             v = form4_signal(ticker, insider.purchases(form))
             text = (f"Form 4: {v['evidence']}" if v["status"] == HIT else f"Form 4 ({who}): {v['reason']}")
     except Exception as exc:
-        return _signal(kind, e, ticker, DATA_MISSING, f"{kind} {who}: document unreadable ({type(exc).__name__})", liq)
-    return _signal(kind, e, ticker, v["status"], text, liq, final=v["status"] != DATA_MISSING,
+        return _signal(kind, e, ticker, DATA_MISSING, f"{kind} {who}: document unreadable ({type(exc).__name__})", liq, cap)
+    return _signal(kind, e, ticker, v["status"], text, liq, cap, final=v["status"] != DATA_MISSING,
                    **({"evidence": v.get("evidence")} if v.get("evidence") else {}))
 
 
@@ -392,7 +398,9 @@ class MarketPoller:
         self.enrich = enrich or self._enrich
         run_utc = lambda: self.now_fn().isoformat(timespec="minutes")
         self.alerter = store.InstantAlerter(st, today, DEDUP_DAYS, dry_run, send, alert_text,
-                                            lambda s, ok: {**_row(s, ok, today, run_utc()), "alert_utc": run_utc()},
+                                            lambda s, ok: {**_row(s, ok, today, run_utc(),
+                                                                  ledger_path.parent if ledger_path else None),
+                                                           "alert_utc": run_utc()},
                                             path=None if dry_run else state_path, log=log_ or log)
         self._form4: list[dict] = []
         self._feed_seen: dict[str, set] = {k: set() for k in FEEDS}

@@ -209,6 +209,7 @@ def analyze(ledgers: list[tuple[str, str, list[dict]]], bars: Optional[dict] = N
     bars = {ticker: completed (date, open, high, low, close) bars} (optional: run-up then comes from
     the ledgers' own columns only), caps = {ticker: market cap in USD}."""
     bars, caps = bars or {}, caps or {}
+    ledgers = [(name, col, scorecard.trade_rows(rows, col)) for name, col, rows in ledgers]  # virtual trades only
     seen: dict[str, list[tuple[str, date]]] = {}
     for name, col, rows in ledgers:
         if name == "CONFLUENCE":   # its rows are themselves two-engine agreements, not a second engine

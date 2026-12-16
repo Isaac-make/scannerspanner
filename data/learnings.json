@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-15",
+ "as_of": "2026-12-16",
  "min_scored": 5,
  "min_bucket": 2,
  "engines": [
@@ -78,7 +78,7 @@
   },
   {
    "engine": "INSIDER",
-   "alerts": 8,
+   "alerts": 7,
    "scored": 4,
    "dimensions": {
     "hold": {
@@ -443,7 +443,7 @@
   },
   {
    "engine": "WIDENET",
-   "alerts": 40,
+   "alerts": 24,
    "scored": 17,
    "dimensions": {
     "hold": {

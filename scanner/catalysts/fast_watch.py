@@ -716,7 +716,7 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
                 st["alerted"][k] = today.isoformat()  # ... state + ledger second
                 store.save(st, state_path)
                 store.append_ledger([ledger_row(res, today.isoformat(), now_fn().isoformat(timespec="minutes"),
-                                                bool(n))], ledger_path)
+                                                bool(n))], ledger_path, unique=store.INSIDER_UNIQUE)
             alerts.append(k)
         if poller is not None:
             try:  # never lets the market-wide pass take the universe watcher down

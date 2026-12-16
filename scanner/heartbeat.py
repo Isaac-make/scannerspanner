@@ -293,6 +293,8 @@ def held_today(data_dir=None, today: Optional[date] = None, vs: Optional[list[di
         for r in _ledger_rows(data_dir, fname):
             if str(r.get(col) or "")[:10] != today.isoformat():
                 continue
+            if str(r.get("trade_mode") or "").strip().upper() == "WATCH":
+                continue  # Wide-Net confluence-only: logged for the record, not a signal to act on
             typ = r.get("type") or DEFAULT_TYPE.get(eng, eng)
             if route({**r, "type": typ}, proven)[0] and str(r.get("alerted", "")).lower() in _TRUE:
                 continue  # already pinged the phone

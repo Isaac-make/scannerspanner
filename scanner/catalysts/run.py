@@ -175,7 +175,8 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
             states[kind]["last_run"] = {"run_utc": run_utc, "tickers": len(companies),
                                         "hits": by(typ, HIT), "data_missing": by(typ, DATA_MISSING),
                                         "new_signals": [store.key(s) for s in new if store.KIND[s["type"]] == kind]}
-            store.append_ledger(rows[kind], store.ledger_path(kind, data_dir), store.FIELDS[kind])
+            store.append_ledger(rows[kind], store.ledger_path(kind, data_dir), store.FIELDS[kind],
+                                unique=store.INSIDER_UNIQUE if kind == store.INSIDER else None)
             store.save(states[kind], store.state_path(kind, data_dir))
     return {"summary": summary, "results": results}
 
