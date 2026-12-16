@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-16T21:34+00:00",
+   "run_utc": "2026-12-16T22:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -181,8 +181,8 @@
   },
   "WIDENET": {
    "data_missing": 0,
-   "error": 1,
-   "hits": 2,
+   "error": 0,
+   "hits": 0,
    "near_misses": [
     {
      "detail": "WIDENET_SOCIAL: 15 authors vs 10.9/day (+38%; needs +300% and 8+)",
@@ -190,19 +190,19 @@
      "ticker": "POST"
     },
     {
-     "detail": "WIDENET_SOCIAL: 2 authors vs 1.8/day (+12%; needs +300% and 8+)",
+     "detail": "WIDENET_SOCIAL: 2 authors vs 0.8/day (+100%; needs +300% and 8+)",
      "score": 0.24,
-     "ticker": "NVDA"
+     "ticker": "ANT"
     },
     {
-     "detail": "WIDENET_SOCIAL: 15 authors vs 16.3/day (-8%; needs +300% and 8+)",
-     "score": 0.22,
+     "detail": "WIDENET_SOCIAL: 2 authors vs 0.4/day (+100%; needs +300% and 8+)",
+     "score": 0.24,
+     "ticker": "HAS"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 14 authors vs 16.3/day (-14%; needs +300% and 8+)",
+     "score": 0.2,
      "ticker": "NXT.L"
-    },
-    {
-     "detail": "WIDENET_SOCIAL: 2 authors vs 2.2/day (-10%; needs +300% and 8+)",
-     "score": 0.21,
-     "ticker": "HNST"
     },
     {
      "detail": "WIDENET_SOCIAL: 1 authors vs 0.9/day (+0%; needs +300% and 8+)",
@@ -210,11 +210,11 @@
      "ticker": "GME"
     }
    ],
-   "note": "78s; social 25, catalyst 15, filing 0, rvol 10",
-   "run_utc": "2026-12-16T20:16+00:00",
-   "tickers": 36,
-   "warn": 7
+   "note": "51s; social 24, catalyst 13, filing 0, rvol 0",
+   "run_utc": "2026-12-16T22:15+00:00",
+   "tickers": 24,
+   "warn": 2
   }
  },
- "updated": "2026-12-16T21:34+00:00"
+ "updated": "2026-12-16T22:16+00:00"
 }
