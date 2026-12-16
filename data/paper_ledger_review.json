@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-15",
+ "as_of": "2026-12-16",
  "rows": [
   {
    "entry_date": "2026-12-07",
@@ -66,8 +66,8 @@
    "price_0d": "0.26",
    "price_1d": "0.26",
    "ret_1d_pct": "0.0",
-   "price_5d": "",
-   "ret_5d_pct": "",
+   "price_5d": "0.2625",
+   "ret_5d_pct": "0.96",
    "price_10d": "",
    "ret_10d_pct": "",
    "price_20d": "",
@@ -105,8 +105,8 @@
    "price_0d": "217.14",
    "price_1d": "217.03",
    "ret_1d_pct": "-0.05",
-   "price_5d": "",
-   "ret_5d_pct": "",
+   "price_5d": "215.29",
+   "ret_5d_pct": "-0.85",
    "price_10d": "",
    "ret_10d_pct": "",
    "price_20d": "",
