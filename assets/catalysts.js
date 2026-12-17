@@ -257,6 +257,33 @@ tried as before, and a missing one is still just empty. */
              data_files: present ? [...present].sort() : null };
   }
 
+  // ---- Post-Adaptation Cohort (scorecard.cohort / cohort_line): alerts dated after ADAPTED_ON, all engines but
+  // CONFLUENCE (its trades repeat its sources'), scored exactly as the Scoreboard Verdict scores them ----
+  const ADAPTED_ON = "2026-12-16";
+  function cohort(scanners, since) {
+    since = since || ADAPTED_ON;
+    const vs = (scanners || []).filter(s => s.key !== "CONFLUENCE").map(s => {
+      const col = DATE_COL[s.key] || "date";
+      return verdict(s.key, (s.rows || []).filter(r => String(r[col] || "").slice(0, 10) > since));
+    });
+    const sum = k => vs.reduce((a, v) => a + v[k], 0);
+    const alerts = sum("alerts"), scored = sum("scored"), wins = sum("wins");
+    const engines = {};
+    vs.forEach(v => { if (v.alerts) engines[v.engine] = v.alerts; });
+    return { since, alerts, scored, open: alerts - scored, wins,
+             win_rate_pct: scored ? round(100 * wins / scored, 1) : null,
+             pnl_gbp: round(fsum(vs.map(v => v.pnl_gbp)), 2), engines };
+  }
+  function cohortLine(c) {
+    if (!c) return "";
+    const head = `Post-Adaptation Cohort (Alerts After ${c.since}): `;
+    if (!c.alerts) return head + "no alerts yet under the adapted rules.";
+    const money = v => `${v < 0 ? "-" : "+"}£${Math.abs(v).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const rate = c.win_rate_pct == null ? "—" : `${c.win_rate_pct.toFixed(1)}%`;
+    return head + `${c.wins}/${c.scored} scored trades won (${rate}) · simulated £${STAKE_GBP.toLocaleString("en-GB")}/alert P&L ` +
+      `${money(c.pnl_gbp)} · ${c.open} open of ${c.alerts} alerts`;
+  }
+
   // ---- Engine Learnings & Recommended Adaptations: data/learnings.json (scanner/learnings.py, 22:45 UTC) ----
   // The sample count comes from the live verdicts (the ledgers as loaded), the diagnosis from the file.
   const ADAPT_NOTE = "Adapt filter — do not discard engine.";
@@ -435,7 +462,7 @@ tried as before, and a missing one is still just empty. */
                 windowDay, lastRun, newestFirst, engineStatus, heartbeatRows, nearMisses, dataFiles, load,
                 catalystSummary, signalFeed, healthSummary, newestUtc,
                 sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl, pendingText, openTrades,
-                learningCards, tradeRows };
+                learningCards, tradeRows, cohort, cohortLine, ADAPTED_ON };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);

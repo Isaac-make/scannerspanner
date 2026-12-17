@@ -50,6 +50,11 @@ scored trades. Read-only over the ledgers; also rendered into data/scorecard_sum
 dashboard and the digest's "Top Learning:" line. Bars are downloaded from 45 days before the first
 alert so the 30-day run-up into it can be measured.
 
+Post-Adaptation Cohort (cohort; summary line under the learnings, and on the dashboard below the
+Engine Learnings card): the same virtual trades and £1,000 P&L as the Scoreboard Verdict, but only
+alerts dated after ADAPTED_ON (2026-12-16, once Tasks J / L / M tightened the rules), all engines
+but CONFLUENCE (whose trades repeat its source engines'). The Verdict table itself is unchanged.
+
 Prices: one batched yfinance daily OHLC download (auto_adjust off) for every ticker, wrapped in
 try/except (a ticker with no data stays blank). Session dates are the exchange's trading dates;
 today's bar counts only after that market's close (US 21:15 UTC, London 16:45 UTC), so a
@@ -112,6 +117,7 @@ PENDING_DAYS = 7  # an alert still without its first close after this long is a 
 CLOSE_UTC = {"US": dtime(21, 15), "UK": dtime(16, 45)}  # after the close in either DST state
 FRICTION_PCT = {"US": 0.15, "UK": 0.60}  # Trading 212 Invest: 0% commission; round-trip bid-ask spread (+ UK 0.5% stamp duty) only
 STAKE_GBP = 1000.0
+ADAPTED_ON = date(2026, 12, 16)  # Post-Adaptation Cohort: alerts dated after this day
 MIN_SCORED, EDGE_PCT = 5, 0.5
 PROVEN, TESTING, NO_EDGE = "PROVEN EDGE", "TESTING", "NO EDGE"
 ENGINE_NAME = {"OPTIONS": "OPTIONS_SWEEP"}  # scoreboard label of a LEDGERS name (others unchanged)
@@ -376,6 +382,34 @@ def verdict(name: str, rows: list[dict]) -> dict:
             "verdict": verdict_badge(len(trades), exp)}
 
 
+def cohort(ledgers: list[tuple[str, list[dict]]], since: date = ADAPTED_ON) -> dict:
+    """Pure: the Post-Adaptation Cohort: virtual trades alerted after `since`, every engine but
+    CONFLUENCE, scored exactly as verdict() scores them."""
+    vs = []
+    for name, rows in ledgers:
+        if name == "CONFLUENCE":
+            continue
+        col = DATE_COL.get(name, "date")
+        vs.append(verdict(name, [r for r in rows if str(r.get(col) or "")[:10] > since.isoformat()]))
+    alerts, scored, wins = (sum(v[k] for v in vs) for k in ("alerts", "scored", "wins"))
+    return {"since": since.isoformat(), "alerts": alerts, "scored": scored, "open": alerts - scored, "wins": wins,
+            "win_rate_pct": round(100 * wins / scored, 1) if scored else None,
+            "pnl_gbp": round(sum(v["pnl_gbp"] for v in vs), 2),
+            "engines": {v["engine"]: v["alerts"] for v in vs if v["alerts"]}}
+
+
+def cohort_line(c: Optional[dict]) -> str:
+    """Pure: 'Post-Adaptation Cohort (Alerts After 2026-12-16): ...' (also the dashboard's wording)."""
+    if not c:
+        return ""
+    head = f"Post-Adaptation Cohort (Alerts After {c['since']}): "
+    if not c["alerts"]:
+        return head + "no alerts yet under the adapted rules."
+    rate = "—" if c["win_rate_pct"] is None else f"{c['win_rate_pct']:.1f}%"
+    return (head + f"{c['wins']}/{c['scored']} scored trades won ({rate}) · simulated £{STAKE_GBP:,.0f}/alert P&L "
+            f"{gbp(c['pnl_gbp'])} · {c['open']} open of {c['alerts']} alerts")
+
+
 def verdicts(data_dir=None) -> list[dict]:
     """The Scoreboard Verdict for every engine, from the ledgers as committed (no network)."""
     d = Path(data_dir or DATA_DIR)
@@ -420,7 +454,7 @@ def standings(vs: list[dict]) -> tuple[str, str]:
 
 
 def markdown(lines: list[dict], today: date, vs: Optional[list[dict]] = None,
-             learn: Optional[dict] = None) -> str:
+             learn: Optional[dict] = None, coh: Optional[dict] = None) -> str:
     pct = lambda v: "—" if v is None else f"{v:+.2f}%"
     who = lambda b: "—" if not b else f"{b[2]} {b[0]:+.2f}% ({b[1]}d)"
     day = min(max((today - WINDOW_START).days, 0), 30)
@@ -432,6 +466,8 @@ def markdown(lines: list[dict], today: date, vs: Optional[list[dict]] = None,
         if learn:
             from .learnings import markdown as learn_md
             out += learn_md(learn)
+        if coh:
+            out += [cohort_line(coh), ""]
         out += ["## Forward returns", ""]
     out += [
            "Return = close of the alert's entry session → close N trading sessions later "
@@ -535,7 +571,8 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
         if not lp.exists() or lp.read_text(encoding="utf-8") != ltext:
             atomic_write_text(lp, ltext)
             changed_files.append(learnings.LEARNINGS)
-    md = markdown(lines, now.date(), vs, learn)
+    coh = cohort([(name, rows) for name, (_, _, _, rows) in ledgers.items()])
+    md = markdown(lines, now.date(), vs, learn, coh)
     sp = d / SUMMARY
     if write and (not sp.exists() or sp.read_text(encoding="utf-8") != md):
         atomic_write_text(sp, md)
@@ -552,7 +589,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
         changed_files.append(OPEN_TRADES)
     return {"run_utc": now.isoformat(timespec="minutes"), "dry_run": dry_run, "tickers": len(tickers),
             "priced": len(bars), "cells_filled": filled, "written": changed_files, "summary": lines,
-            "verdicts": vs, "marks": marks, "open_trades": odoc, "learnings": learn, "markdown": md}
+            "verdicts": vs, "marks": marks, "open_trades": odoc, "learnings": learn, "cohort": coh, "markdown": md}
 
 
 def report(out: dict) -> str:

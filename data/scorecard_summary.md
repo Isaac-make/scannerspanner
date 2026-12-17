@@ -1,6 +1,6 @@
 # 30-day paper ledger scorecard
 
-As of 2026-12-16 · test window 2026-12-07 → 2027-01-06 (day 9 of 30)
+As of 2026-12-17 · test window 2026-12-07 → 2027-01-06 (day 10 of 30)
 
 ## Scoreboard Verdict
 
@@ -48,6 +48,8 @@ Why each engine wins or loses, from its scored trades (net of friction): hold-ti
 - **CONFLUENCE**: Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
 
 Top Learning: OPTIONS_SWEEP Wins -5.8% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=4/2) -> Down-weight squeeze-tension alerts (crowded shorts underperform here). Adapt filter — do not discard engine.
+
+Post-Adaptation Cohort (Alerts After 2026-12-16): no alerts yet under the adapted rules.
 
 ## Forward returns
 

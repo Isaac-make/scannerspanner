@@ -700,6 +700,10 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
             k = store.key(res)
             if res["status"] != HIT or store.recently_alerted(st, k, today, 30):
                 continue
+            res = insider.trend_check(res, today, cfg)  # Task M: never an insider buying into a downtrend
+            if res["status"] != HIT:
+                log.info("insider %s held by the trend gate: %s", k, res["reason"])
+                continue
             tag_pre_earnings(res, now_fn(), earnings_fn)
             from . import squeeze
             res["squeeze"] = squeeze.check(t, timeout=5.0)  # bounded: the push must stay fast

@@ -136,6 +136,8 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
                     ins.setdefault("insider_buys", {}).pop(r["ticker"], None)
         singles = [r["single_large"] for r in res if r.get("single_large")]  # only set when no cluster
         for s in res + singles:
+            if s["status"] == HIT and s["type"] in (INSIDER_CLUSTER, INSIDER_SINGLE_LARGE):
+                s.update(insider.trend_check(s, today, cfg.get("insider")))  # Task M trend confirmation
             if s["status"] == HIT:
                 try:
                     alerters[store.KIND[s["type"]]](s, prepare)

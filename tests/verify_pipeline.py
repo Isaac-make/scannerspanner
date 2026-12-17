@@ -121,7 +121,7 @@ def test_options_sweep_replay_dry_run(tmp_path):
     closes = tnc.uptrend_closes(tnc.TODAY)
     out = opt.scan(dry_run=True, now=tnc.NOW, companies=[{"ticker": "ELF", "geo": "US"}], cfg={},
                    fetch=lambda sym, today, lo, hi: (chains, closes), send=tfw.never, data_dir=tmp_path,
-                   earnings_fn=lambda t, now: None)
+                   earnings_fn=lambda t, now: None, catalyst_fn=lambda t: ["INSIDER 2026-12-07"])
     assert out["summary"]["hits"] == ["OPTIONS_SWEEP:ELF"] and list(tmp_path.iterdir()) == []
 
 
@@ -1819,6 +1819,115 @@ def test_options_sweep_needs_an_uptrend_and_no_earnings_in_7_trading_days():
     near = optf.check({"ticker": "LOVE"}, fri, {}, fetch, earnings_fn=lambda t, now: 7)    # Fri + 7 days = 5 trading days
     far = optf.check({"ticker": "LOVE"}, fri, {}, fetch, earnings_fn=lambda t, now: 30)
     assert (near["status"], far["status"]) == (NO_SIGNAL, HIT) and "IV trap" in near["reason"]
+
+
+# ---------------------------------------------------------------- Task M: learning-based gates + post-adaptation cohort
+def _buy(owner, role, director=False, usd=60_000.0, day=date(2026, 12, 3)):
+    return {"owner_cik": owner, "owner": owner, "role": role, "director": director, "date": day,
+            "shares": usd / 20.0, "price": 20.0, "usd": usd}
+
+
+def _closes(today, older, day30, recent=50.0):
+    """70 daily closes: `older` 69..31 days back, `day30` exactly 30 days back, `recent` since."""
+    return [(today - timedelta(days=d), older if d > 30 else day30 if d == 30 else recent) for d in range(69, -1, -1)]
+
+
+def test_insider_cluster_needs_an_executive_officer_or_director_among_the_buyers():
+    today = date(2026, 12, 7)
+    vps = [_buy("A", "VP Sales"), _buy("B", "SVP Operations")]
+    r = insider.cluster("ACME", vps, today)
+    assert r["status"] == NO_SIGNAL and r["reason"] == "2 insiders bought $120,000, but none a CEO / CFO / COO / President or Director"
+    assert insider.cluster("ACME", vps + [_buy("C", "Director", director=True, usd=10_000)], today)["status"] == HIT
+    assert insider.cluster("ACME", [_buy("A", "VP Sales"), _buy("D", "Chief Operating Officer")], today)["status"] == HIT
+    assert insider.senior({"role": "COO"}) and not insider.senior({"role": "Vice President, Operations"})
+    assert insider.single_large("ACME", [_buy("D", "COO", usd=300_000)], today)["status"] == HIT       # COO now senior
+
+
+def test_insider_trend_confirmation_gate_blocks_buys_into_a_downtrend():
+    today, hit = date(2026, 12, 10), {"ticker": "DDS", "status": HIT, "reason": "2 insiders bought $515,000 in 30 days"}
+    g = lambda closes: insider.trend_gate(hit, closes, today)
+    falling = [(today - timedelta(days=d), 40.0 + d * 0.2) for d in range(69, -1, -1)]          # 30d -13%, below its 50d avg
+    r = g(falling)
+    assert r["status"] == NO_SIGNAL and r["reason"].endswith(
+        "trend gate: close 40.00 vs 50d avg 44.90, 30d -13.0%: buying into a downtrend (need above the 50d avg or 30d +2% to +15%)")
+    rising = [(today - timedelta(days=d), 50.0 - d * 0.1) for d in range(69, -1, -1)]
+    assert g(rising)["status"] == HIT and "trend ok: above 50d avg" in g(rising)["reason"]
+    band = g(_closes(today, 60.0, 47.6))                                                      # below avg, but 30d +5.0%
+    assert band["status"] == HIT and "trend ok: 30d in +2% to +15% (close 50.00 vs 50d avg 53.75, 30d +5.0%)" in band["reason"]
+    assert g(_closes(today, 60.0, 42.0))["status"] == NO_SIGNAL                                # +19% over the +15% cap
+    assert g(_closes(today, 60.0, 49.5))["status"] == NO_SIGNAL                                # +1% under the +2% floor
+    assert g([])["status"] == DATA_MISSING and g([(today, 50.0)])["status"] == DATA_MISSING
+    assert insider.trend_gate({**hit, "status": NO_SIGNAL}, [], today)["status"] == NO_SIGNAL   # only HITs are gated
+
+
+def test_evening_scan_logs_no_insider_alert_in_a_downtrend(tmp_path, monkeypatch):
+    from scanner.catalysts import run as catalysts
+    now = tnc.NOW
+    buys = [_buy("A", "CEO", usd=80_000, day=now.date() - timedelta(days=2)),
+            _buy("B", "Director", director=True, usd=80_000, day=now.date() - timedelta(days=1))]
+    scan = lambda d: catalysts.scan(now=now, companies=[{"ticker": "DDS", "geo": "US"}], cfg={}, data_dir=d,
+                                    pead_fn=lambda c, n, cfg: {"ticker": "DDS", "type": PEAD_BREAKOUT, "status": NO_SIGNAL},
+                                    insider_fn=lambda c, d_, cfg: insider.cluster("DDS", buys, d_),
+                                    send=tfw.never, earnings_fn=lambda t, n: None)
+    monkeypatch.setattr(insider, "closes_fn", lambda t: [(now.date() - timedelta(days=d), 40.0 + d * 0.2) for d in range(70)])
+    (tmp_path / "down").mkdir()
+    scan(tmp_path / "down")
+    assert not store.ledger_path(store.INSIDER, tmp_path / "down").exists()                  # held: no alert, no trade
+    monkeypatch.setattr(insider, "closes_fn", lambda t: [(now.date() - timedelta(days=d), 50.0 - d * 0.1) for d in range(70)])
+    (tmp_path / "up").mkdir()
+    scan(tmp_path / "up")
+    rows = list(csv.DictReader(open(store.ledger_path(store.INSIDER, tmp_path / "up"), encoding="utf-8")))
+    assert [r["ticker"] for r in rows] == ["DDS"] and "trend ok: above 50d avg" in rows[0]["reason"]
+
+
+def test_options_sweep_learning_gates_squeeze_and_catalyst(tmp_path):
+    hit = {"ticker": "LOVE", "status": HIT, "reason": "1,200 calls = 4.0x OI", "squeeze": {"status": "NO_TENSION"}}
+    r = opt.adapt_gate({**hit, "squeeze": {"status": squeeze.SQUEEZE_TENSION}}, ["INSIDER 2026-12-15"])
+    assert r["status"] == NO_SIGNAL and "squeeze-tension tag: watch only" in r["reason"]
+    r = opt.adapt_gate(hit, [])
+    assert r["status"] == NO_SIGNAL and r["reason"].endswith("no catalyst in the last 5 trading days (naked sweep)")
+    assert opt.adapt_gate(hit, ["MATERIAL_8K 2026-12-15"])["reason"].endswith("; catalyst: MATERIAL_8K 2026-12-15")
+    thu = date(2026, 12, 17)
+    assert [opt.trading_days_since(thu - timedelta(days=k), thu) for k in (0, 1, 7, 8)] == [0, 1, 5, 6]
+    store.append_ledger([{"date": "2026-12-10", "ticker": "LOVE", "type": "MATERIAL_8K"}],
+                        tmp_path / "material_8k_ledger.csv")                                     # exactly 5 trading days back
+    store.append_ledger([{"date": "2026-12-16", "ticker": "LOVE", "type": "WIDENET_RVOL"},      # RVOL: not a catalyst
+                         {"date": "2026-12-15", "ticker": "LOVE", "type": "WIDENET_FILING"}],
+                        tmp_path / wide_net.LEDGER_FILE, wide_net.LEDGER_FIELDS)
+    store.append_ledger([{"date": "2026-12-09", "ticker": "LOVE", "type": INSIDER_CLUSTER}],
+                        store.ledger_path(store.INSIDER, tmp_path))                              # 6 trading days: too old
+    assert opt.recent_catalysts("LOVE", thu, tmp_path) == ["MATERIAL_8K 2026-12-10", "WIDENET 2026-12-15"]
+    assert opt.recent_catalysts("LOVE", date(2026, 12, 9), tmp_path) == ["INSIDER 2026-12-09"]  # never a later row
+    assert opt.recent_catalysts("ELF", thu, tmp_path) == []
+    out, _ = tnc.opt_scan(tmp_path)  # the fixture's sweep passes with its injected catalyst ...
+    assert out["summary"]["new"] == ["OPTIONS_SWEEP:ELF"] and out["summary"]["adapt_blocked"] == []
+    out = opt.scan(dry_run=True, now=tnc.NOW, companies=[{"ticker": "ELF", "geo": "US"}], cfg={}, data_dir=tmp_path,
+                   fetch=lambda s, t, lo, hi: ([tnc.chain()], tnc.uptrend_closes(tnc.NOW.date())), send=tfw.never,
+                   earnings_fn=lambda t, n: None)  # ... and without one (ELF has no catalyst row) it is held
+    assert out["summary"]["hits"] == [] and out["summary"]["adapt_blocked"] == [
+        "ELF: no catalyst in the last 5 trading days (naked sweep)"]
+
+
+def test_post_adaptation_cohort_counts_only_alerts_after_2026_12_16():
+    ledgers = [("INSIDER", [{"date": "2026-12-16", "ticker": "DDS", "ret_5d_pct": "-9.15"},      # before: excluded
+                            {"date": "2026-12-17", "ticker": "AAA", "ret_5d_pct": "3.15"}]),
+               ("OPTIONS", [{"date": "2026-12-18", "ticker": "BBB", "ret_5d_pct": "-2.85"}]),
+               ("WIDENET", [{"date": "2026-12-17", "ticker": "QXL", "trade_mode": "WATCH", "ret_5d_pct": "-20"}]),
+               ("PEAD", [{"date": "2026-12-19", "ticker": "CCC"}]),
+               ("CONFLUENCE", [{"date": "2026-12-18", "ticker": "AAA", "ret_5d_pct": "3.15"}])]
+    c = scorecard.cohort(ledgers)
+    assert {k: c[k] for k in ("alerts", "scored", "open", "wins", "win_rate_pct", "pnl_gbp")} == \
+        {"alerts": 3, "scored": 2, "open": 1, "wins": 1, "win_rate_pct": 50.0, "pnl_gbp": 0.0}
+    line = ("Post-Adaptation Cohort (Alerts After 2026-12-16): 1/2 scored trades won (50.0%) · "
+            "simulated £1,000/alert P&L +£0.00 · 1 open of 3 alerts")
+    assert scorecard.cohort_line(c) == line
+    assert scorecard.cohort_line(scorecard.cohort(ledgers[:1][:0])).endswith("no alerts yet under the adapted rules.")
+    md = scorecard.markdown([], date(2026, 12, 20), [scorecard.verdict(n, r) for n, r in ledgers], None, c)
+    assert line in md and md.index("## Scoreboard Verdict") < md.index(line) < md.index("## Forward returns")
+    if NODE:  # the dashboard's line, from the same rows
+        js = _js("({ c: C.cohort(D.s), line: C.cohortLine(C.cohort(D.s)) })",
+                 {"s": [{"key": n, "rows": r} for n, r in ledgers]})
+        assert js["line"] == line and js["c"]["engines"] == c["engines"] == {"INSIDER": 1, "OPTIONS_SWEEP": 1, "PEAD": 1}
 
 
 if __name__ == "__main__":

@@ -12,6 +12,15 @@ def no_short_interest_network(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def insider_trend_offline(monkeypatch):
+    """Task M trend gate: no price download in tests; a steady uptrend (above the 50-day average)."""
+    from datetime import date, timedelta
+    from scanner.catalysts import insider
+    monkeypatch.setattr(insider, "closes_fn", lambda t: [(date(2026, 9, 1) + timedelta(days=i), 40.0 + i * 0.1)
+                                                         for i in range(200)])
+
+
+@pytest.fixture(autouse=True)
 def no_widenet_extra_network(monkeypatch):
     """Wide-Net's 13D/13G and RVOL modules read EDGAR and Yahoo's screener: off unless a test injects them."""
     from scanner import wide_net

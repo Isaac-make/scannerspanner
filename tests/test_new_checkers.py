@@ -477,7 +477,8 @@ def opt_scan(tmp_path, now=NOW, dry_run=False, sent=None):
     return opt.scan(dry_run=dry_run, now=now, data_dir=tmp_path, cfg={},
                     companies=[{"ticker": "ELF", "geo": "US"}, {"ticker": "CROX", "geo": "US"}, {"ticker": "W7L.L", "geo": "GB"}],
                     fetch=lambda s, t, lo, hi: ([chain()] if s == "ELF" else [chain(cv=50)], closes),
-                    send=lambda t, b: sent.append((t, b)) or 1, earnings_fn=lambda t, now_: None), sent
+                    send=lambda t, b: sent.append((t, b)) or 1, earnings_fn=lambda t, now_: None,
+                    catalyst_fn=lambda t: [f"MATERIAL_8K {now.date().isoformat()}"]), sent   # Task M: a catalyst
 
 
 def uptrend_closes(today):
@@ -492,7 +493,7 @@ def test_options_scan_pushes_records_and_dedupes_for_14_days(tmp_path):
     assert "Calls 1,200 today = 4.0x open interest (300)" in sent[0][1] and "Call/put volume 6.0" in sent[0][1]
     rows = list(csv.DictReader(open(tmp_path / "options_ledger.csv", encoding="utf-8")))
     assert [(r["ticker"], r["call_volume"], r["volume_oi_ratio"], r["return_30d_pct"]) for r in rows] == [("ELF", "1200", "4.0", "4.17")]
-    assert rows[0]["reason"].endswith(", above 50d avg 48.40, earnings date unknown")   # Task L gate, in the existing column
+    assert rows[0]["reason"].endswith(", above 50d avg 48.40, earnings date unknown; catalyst: MATERIAL_8K 2026-12-07")   # Task L gate, in the existing column
     assert opt_scan(tmp_path, now=NOW + timedelta(days=13))[1] == []
     assert len(opt_scan(tmp_path, now=NOW + timedelta(days=14))[1]) == 1
 
@@ -527,11 +528,12 @@ TAG = "[SQUEEZE_TENSION: 31% short | 7.4d cover]"
 @pytest.mark.proven_edge
 def test_squeeze_tag_rides_on_every_scanners_alert_and_ledger(tmp_path, squeezed):
     # OPTIONS_SWEEP + UK_RNS
-    _, sent = opt_scan(tmp_path)
-    assert sent[0][0] == f"[PRE-JUMP | OPTIONS_SWEEP] ELF {TAG}"
+    out, sent = opt_scan(tmp_path)                       # Task M: a squeeze-tagged sweep is held, never traded
+    assert sent == [] and not (tmp_path / "options_ledger.csv").exists()
+    assert out["summary"]["adapt_blocked"][0].startswith("ELF: squeeze-tension tag: watch only")
     _, sent = rns_scan(tmp_path)
     assert all(t.endswith(TAG) for t, _ in sent)
-    for f in ("options_ledger.csv", "uk_rns_ledger.csv"):
+    for f in ("uk_rns_ledger.csv",):
         assert all(r["squeeze"] == TAG for r in csv.DictReader(open(tmp_path / f, encoding="utf-8")))
     # INSIDER_CLUSTER + PEAD (evening catalyst scan)
     sent = []

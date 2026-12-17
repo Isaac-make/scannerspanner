@@ -8,10 +8,19 @@
 * only open-market purchases: transactionCode "P" acquired ("A"). Grants (A), option
   exercises (M), tax withholding (F), sales (S) and everything else are ignored
 * only officers and directors count (a 10% owner who is neither is not an insider here)
-* INSIDER_CLUSTER = >= 2 distinct reporting insiders AND >= $100,000 bought in total
-* INSIDER_SINGLE_LARGE = one insider who is the CEO, CFO, President (not Vice President) or a
+* INSIDER_CLUSTER = >= 2 distinct reporting insiders AND >= $100,000 bought in total AND at least
+  one of them an executive officer (CEO, CFO, COO, President; not Vice President) or a board
+  Director (Task M: never only junior officers or passive holders)
+* INSIDER_SINGLE_LARGE = one insider who is the CEO, CFO, COO, President (not Vice President) or a
   board Director bought >= $250,000 on the open market in the 30 days (that insider's purchases
   summed). Raised only when the same ticker is not already an INSIDER_CLUSTER hit.
+* Trend Confirmation Gate (Task M, trend_check; applied before any alert by the evening scan and
+  the intraday Form 4 watcher): the stock must close ABOVE its 50-day simple average, OR be up
+  +2.0% to +15.0% over 30 days (+15% is the cap of that band: a stock already up more must be
+  above its average instead). Learnings to 2026-12-16: insiders buying falling knives (30d < +5%:
+  DDS, CTRN) averaged -6.6% vs -0.3% for buys into a positive trend (> +8%). Neither number
+  available (fewer than 50 closes and no 30-day base) = DATA_MISSING. The gate's numbers go in the
+  ledger's existing `reason` column (columns unchanged).
 London `.L` (and any non-US) tickers have no Form 4s: DATA_MISSING, never an error.
 
 Stop-loss / exit (this scanner's own rule; the spec gives none for insiders): stop = 10% below the
@@ -35,8 +44,9 @@ log = logging.getLogger(__name__)
 SUBMISSIONS = "https://data.sec.gov/submissions/CIK{cik}.json"
 ARCHIVE = "https://www.sec.gov/Archives/edgar/data/{cik}/{acc}/{doc}"
 DEFAULTS = {"window_days": 30, "min_insiders": 2, "min_total_usd": 100_000, "max_filings": 40,
-            "stop_below_avg_pct": 10.0, "exit_days": 60, "min_single_usd": 250_000}
-SENIOR_RE = re.compile(r"\b(CEO|CFO|Chief Executive|Chief Financial|President)\b", re.I)
+            "stop_below_avg_pct": 10.0, "exit_days": 60, "min_single_usd": 250_000,
+            "trend_sma_days": 50, "trend_min_ret30": 2.0, "trend_max_ret30": 15.0}
+SENIOR_RE = re.compile(r"\b(CEO|CFO|COO|Chief Executive|Chief Financial|Chief Operating|President)\b", re.I)
 VICE_RE = re.compile(r"\bvice\b|\b[SE]?VP\b", re.I)
 
 
@@ -145,11 +155,14 @@ def cluster(ticker: str, buys: list[dict], today: date, cfg: Optional[dict] = No
     if len(insiders) < c["min_insiders"] or total < c["min_total_usd"]:
         return {**out, "reason": f"{len(insiders)} insider(s), ${total:,.0f} "
                                  f"(need >= {c['min_insiders']} and >= ${c['min_total_usd']:,.0f})"}
+    if not any(senior(b) for b in recent):
+        return {**out, "reason": f"{len(insiders)} insiders bought ${total:,.0f}, but none a CEO / CFO / COO / "
+                                 f"President or Director"}
     return {**out, "status": HIT, "reason": f"{len(insiders)} insiders bought ${total:,.0f} in {c['window_days']} days"}
 
 
 def senior(b: dict) -> bool:
-    """Pure: CEO, CFO, President (not Vice / SVP / EVP) or a board director."""
+    """Pure: CEO, CFO, COO, President (not Vice / SVP / EVP) or a board director."""
     role = b.get("role") or ""
     if b.get("director") or role == "Director":
         return True
@@ -171,13 +184,55 @@ def single_large(ticker: str, buys: list[dict], today: date, cfg: Optional[dict]
             best = v
     if best is None or not best["purchases"]:
         return {"ticker": ticker, "type": INSIDER_SINGLE_LARGE, "status": NO_SIGNAL, "insider_count": 0, "total_usd": 0.0,
-                "reason": f"no CEO / CFO / President / Director open-market purchase in {c['window_days']} days"}
+                "reason": f"no CEO / CFO / COO / President / Director open-market purchase in {c['window_days']} days"}
     who = best["insiders"][0] if best["insiders"] else "insider"
     if best["status"] == HIT:
         reason = f"{who} bought ${best['total_usd']:,.0f} in {c['window_days']} days"
     else:
         reason = f"{who} bought ${best['total_usd']:,.0f} (< ${c['min_single_usd']:,.0f})"
     return {**best, "type": INSIDER_SINGLE_LARGE, "reason": reason}
+
+
+def trend_gate(r: dict, closes: list[tuple[date, float]], today: date, cfg: Optional[dict] = None) -> dict:
+    """Pure: an insider HIT kept only in an uptrend (see the module docstring); others unchanged."""
+    if r.get("status") != HIT:
+        return r
+    from .options_flow import return_30d, sma
+    c = {**DEFAULTS, **(cfg or {})}
+    n, lo, hi = int(c["trend_sma_days"]), float(c["trend_min_ret30"]), float(c["trend_max_ret30"])
+    good = sorted((d, x) for d, x in closes if x and x > 0 and d <= today)
+    spot = good[-1][1] if good else None
+    avg, ret = sma(good, n), return_30d(good, today)
+    if spot is None or (avg is None and ret is None):
+        return {**r, "status": DATA_MISSING, "reason": f"{r.get('reason') or ''}; trend gate: no price history".lstrip("; ")}
+    nums = (f"close {spot:,.2f} vs {n}d avg {'n/a' if avg is None else f'{avg:,.2f}'}, "
+            f"30d {'n/a' if ret is None else f'{ret:+.1f}%'}")
+    if avg is not None and spot > avg:
+        return {**r, "reason": f"{r['reason']}; trend ok: above {n}d avg ({nums})"}
+    if ret is not None and lo <= ret <= hi:
+        return {**r, "reason": f"{r['reason']}; trend ok: 30d in +{lo:g}% to +{hi:g}% ({nums})"}
+    return {**r, "status": NO_SIGNAL, "reason": f"{r['reason']}; trend gate: {nums}: buying into a downtrend "
+                                                f"(need above the {n}d avg or 30d +{lo:g}% to +{hi:g}%)"}
+
+
+def _closes(ticker: str) -> list[tuple[date, float]]:
+    from .. import marketdata  # shared, cached daily history
+    return [(d, c) for d, c, _ in marketdata.daily(ticker, marketdata.SESSIONS_3MO)]
+
+
+closes_fn: Callable = _closes  # tests replace it (tests/conftest.py)
+
+
+def trend_check(r: dict, today: date, cfg: Optional[dict] = None) -> dict:
+    """trend_gate over the stock's recent closes (closes_fn). Never raises."""
+    if r.get("status") != HIT:
+        return r
+    try:
+        closes = closes_fn(r["ticker"])
+    except Exception as exc:
+        log.info("trend gate: closes for %s failed: %s", r["ticker"], type(exc).__name__)
+        closes = []
+    return trend_gate(r, closes, today, cfg)
 
 
 def recent_form4s(submissions: dict, today: date, days: int = 30, cap: int = 40) -> list[dict]:
