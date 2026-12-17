@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-17T18:14+00:00",
+   "run_utc": "2026-12-17T18:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -181,40 +181,40 @@
   },
   "WIDENET": {
    "data_missing": 0,
-   "error": 0,
+   "error": 1,
    "hits": 0,
    "near_misses": [
     {
-     "detail": "WIDENET_SOCIAL: 18 authors vs 16.1/day (+12%; needs +300% and 8+)",
-     "score": 0.27,
+     "detail": "WIDENET_SOCIAL: 2 authors vs 0.1/day (+100%; needs +300% and 8+)",
+     "score": 0.24,
+     "ticker": "MRNA"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 15 authors vs 16.1/day (-7%; needs +300% and 8+)",
+     "score": 0.22,
      "ticker": "NXT.L"
     },
     {
-     "detail": "WIDENET_SOCIAL: 11 authors vs 11.3/day (-3%; needs +300% and 8+)",
-     "score": 0.23,
+     "detail": "WIDENET_SOCIAL: 9 authors vs 11.3/day (-20%; needs +300% and 8+)",
+     "score": 0.19,
      "ticker": "POST"
     },
     {
      "detail": "WIDENET_SOCIAL: 1 authors vs 0.0/day (+0%; needs +300% and 8+)",
      "score": 0.12,
-     "ticker": "GOOGL"
-    },
-    {
-     "detail": "WIDENET_SOCIAL: 1 authors vs 0.2/day (+0%; needs +300% and 8+)",
-     "score": 0.12,
-     "ticker": "GEV"
+     "ticker": "OPEN"
     },
     {
      "detail": "WIDENET_SOCIAL: 1 authors vs 0.0/day (+0%; needs +300% and 8+)",
      "score": 0.12,
-     "ticker": "SCD"
+     "ticker": "OPTU"
     }
    ],
-   "note": "55s; social 20, catalyst 13, filing 0, rvol 3",
-   "run_utc": "2026-12-17T16:16+00:00",
+   "note": "50s; social 21, catalyst 11, filing 0, rvol 3",
+   "run_utc": "2026-12-17T18:16+00:00",
    "tickers": 23,
    "warn": 4
   }
  },
- "updated": "2026-12-17T18:14+00:00"
+ "updated": "2026-12-17T18:16+00:00"
 }
