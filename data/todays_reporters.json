@@ -1,7 +1,12 @@
 {
- "date": "2026-12-16",
+ "date": "2026-12-17",
  "earnings_lookup_failed": [],
- "generated_utc": "2026-12-16T06:01:40+00:00",
- "skipped": [],
+ "generated_utc": "2026-12-17T06:01:20+00:00",
+ "skipped": [
+  {
+   "ticker": "CURY.L",
+   "why": "non-US listing: no 8-K"
+  }
+ ],
  "tickers": []
 }
