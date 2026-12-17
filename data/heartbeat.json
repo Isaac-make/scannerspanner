@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-16T22:29+00:00",
+   "run_utc": "2026-12-17T00:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -182,39 +182,39 @@
   "WIDENET": {
    "data_missing": 0,
    "error": 0,
-   "hits": 0,
+   "hits": 1,
    "near_misses": [
     {
-     "detail": "WIDENET_SOCIAL: 15 authors vs 10.9/day (+38%; needs +300% and 8+)",
-     "score": 0.33,
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (BKV Corp): 'partnership with' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "BKV"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 12 authors vs 11.3/day (+6%; needs +300% and 8+)",
+     "score": 0.25,
      "ticker": "POST"
     },
     {
-     "detail": "WIDENET_SOCIAL: 2 authors vs 0.8/day (+100%; needs +300% and 8+)",
+     "detail": "WIDENET_SOCIAL: 2 authors vs 0.9/day (+100%; needs +300% and 8+)",
      "score": 0.24,
      "ticker": "ANT"
     },
     {
-     "detail": "WIDENET_SOCIAL: 2 authors vs 0.4/day (+100%; needs +300% and 8+)",
+     "detail": "WIDENET_SOCIAL: 2 authors vs 0.6/day (+100%; needs +300% and 8+)",
      "score": 0.24,
      "ticker": "HAS"
     },
     {
-     "detail": "WIDENET_SOCIAL: 14 authors vs 16.3/day (-14%; needs +300% and 8+)",
-     "score": 0.2,
+     "detail": "WIDENET_SOCIAL: 14 authors vs 16.1/day (-13%; needs +300% and 8+)",
+     "score": 0.21,
      "ticker": "NXT.L"
-    },
-    {
-     "detail": "WIDENET_SOCIAL: 1 authors vs 0.9/day (+0%; needs +300% and 8+)",
-     "score": 0.12,
-     "ticker": "GME"
     }
    ],
-   "note": "51s; social 24, catalyst 13, filing 0, rvol 0",
-   "run_utc": "2026-12-16T22:15+00:00",
-   "tickers": 24,
+   "note": "49s; social 16, catalyst 9, filing 57, rvol 0, ownership 6",
+   "run_utc": "2026-12-17T00:15+00:00",
+   "tickers": 80,
    "warn": 2
   }
  },
- "updated": "2026-12-16T22:46+00:00"
+ "updated": "2026-12-17T00:16+00:00"
 }
