@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-17T04:17+00:00",
+   "run_utc": "2026-12-17T06:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -182,39 +182,39 @@
   "WIDENET": {
    "data_missing": 0,
    "error": 1,
-   "hits": 1,
+   "hits": 0,
    "near_misses": [
-    {
-     "detail": "WIDENET_SOCIAL: 2 authors vs 0.9/day (+100%; needs +300% and 8+)",
-     "score": 0.24,
-     "ticker": "ANT"
-    },
-    {
-     "detail": "WIDENET_SOCIAL: 14 authors vs 16.1/day (-13%; needs +300% and 8+)",
-     "score": 0.21,
-     "ticker": "NXT.L"
-    },
     {
      "detail": "WIDENET_SOCIAL: 8 authors vs 11.3/day (-29%; needs +300% and 8+)",
      "score": 0.17,
      "ticker": "POST"
     },
     {
-     "detail": "WIDENET_SOCIAL: 1 authors vs 0.6/day (+0%; needs +300% and 8+)",
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.1/day (+0%; needs +300% and 8+)",
      "score": 0.12,
-     "ticker": "HAS"
+     "ticker": "PUMP"
     },
     {
-     "detail": "WIDENET_SOCIAL: 1 authors vs 0.9/day (+0%; needs +300% and 8+)",
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.5/day (+0%; needs +300% and 8+)",
      "score": 0.12,
-     "ticker": "GME"
+     "ticker": "VFC"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.1/day (+0%; needs +300% and 8+)",
+     "score": 0.12,
+     "ticker": "RCKY"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 1 authors vs 1.0/day (+0%; needs +300% and 8+)",
+     "score": 0.12,
+     "ticker": "WHR"
     }
    ],
-   "note": "78s; social 13, catalyst 9, filing 0, rvol 0, ownership 6",
-   "run_utc": "2026-12-17T04:16+00:00",
-   "tickers": 18,
-   "warn": 8
+   "note": "57s; social 6, catalyst 10, filing 0, rvol 0, ownership 0",
+   "run_utc": "2026-12-17T06:16+00:00",
+   "tickers": 6,
+   "warn": 5
   }
  },
- "updated": "2026-12-17T04:17+00:00"
+ "updated": "2026-12-17T06:16+00:00"
 }
