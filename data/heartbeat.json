@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-17T21:33+00:00",
+   "run_utc": "2026-12-17T22:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -211,8 +211,8 @@
      "ticker": "NXT.L"
     },
     {
-     "detail": "WIDENET_SOCIAL: 8 authors vs 11.3/day (-29%; needs +300% and 8+)",
-     "score": 0.17,
+     "detail": "WIDENET_SOCIAL: 7 authors vs 11.3/day (-38%; needs +300% and 8+)",
+     "score": 0.15,
      "ticker": "POST"
     },
     {
@@ -226,11 +226,11 @@
      "ticker": "OPTU"
     }
    ],
-   "note": "31s; social 20, catalyst 10, filing 0, rvol 18",
-   "run_utc": "2026-12-17T20:16+00:00",
-   "tickers": 36,
-   "warn": 0
+   "note": "41s; social 18, catalyst 10, filing 0, rvol 0",
+   "run_utc": "2026-12-17T22:16+00:00",
+   "tickers": 18,
+   "warn": 2
   }
  },
- "updated": "2026-12-17T21:33+00:00"
+ "updated": "2026-12-17T22:16+00:00"
 }
