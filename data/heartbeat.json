@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-17T11:43+00:00",
+   "run_utc": "2026-12-17T12:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -181,40 +181,40 @@
   },
   "WIDENET": {
    "data_missing": 0,
-   "error": 0,
+   "error": 1,
    "hits": 0,
    "near_misses": [
     {
-     "detail": "WIDENET_SOCIAL: 12 authors vs 11.3/day (+6%; needs +300% and 8+)",
-     "score": 0.25,
+     "detail": "WIDENET_FILING: 8-K Item 1.01/7.01 (METHODE ELECTRONICS INC): 'expanded its global footprint' only (needs a 1.01 commercial agreement or rai",
+     "score": 0.47,
+     "ticker": "MEI"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 8 authors vs 11.3/day (-29%; needs +300% and 8+)",
+     "score": 0.17,
      "ticker": "POST"
     },
     {
-     "detail": "WIDENET_SOCIAL: 14 authors vs 16.1/day (-13%; needs +300% and 8+)",
-     "score": 0.21,
+     "detail": "WIDENET_SOCIAL: 9 authors vs 16.1/day (-44%; needs +300% and 8+)",
+     "score": 0.13,
      "ticker": "NXT.L"
     },
     {
-     "detail": "WIDENET_SOCIAL: 1 authors vs 1.8/day (-44%; needs +300% and 8+)",
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.1/day (+0%; needs +300% and 8+)",
      "score": 0.12,
-     "ticker": "NVDA"
+     "ticker": "MRNA"
     },
     {
-     "detail": "WIDENET_SOCIAL: 1 authors vs 0.9/day (+0%; needs +300% and 8+)",
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.0/day (+0%; needs +300% and 8+)",
      "score": 0.12,
-     "ticker": "ANT"
-    },
-    {
-     "detail": "WIDENET_SOCIAL: 1 authors vs 0.6/day (+0%; needs +300% and 8+)",
-     "score": 0.12,
-     "ticker": "HAS"
+     "ticker": "DFS.L"
     }
    ],
-   "note": "51s; social 13, catalyst 17, filing 0, rvol 0, ownership 0",
-   "run_utc": "2026-12-17T10:16+00:00",
-   "tickers": 13,
-   "warn": 4
+   "note": "42s; social 7, catalyst 17, filing 16, rvol 0, ownership 1",
+   "run_utc": "2026-12-17T12:16+00:00",
+   "tickers": 23,
+   "warn": 3
   }
  },
- "updated": "2026-12-17T11:43+00:00"
+ "updated": "2026-12-17T12:16+00:00"
 }
