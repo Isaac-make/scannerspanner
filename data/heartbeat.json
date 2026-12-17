@@ -42,43 +42,43 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-17T20:16+00:00",
+   "run_utc": "2026-12-17T21:33+00:00",
    "tickers": null,
    "warn": 0
   },
   "INSIDER": {
    "data_missing": 49,
    "error": 0,
-   "hits": 4,
+   "hits": 1,
    "near_misses": [
+    {
+     "detail": "5 insider(s) bought $371,524 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
+     "score": 0.99,
+     "ticker": "CTRN"
+    },
+    {
+     "detail": "2 insider(s) bought $327,896 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
+     "score": 0.99,
+     "ticker": "OXM"
+    },
     {
      "detail": "1 insider(s) bought $515,000 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
      "score": 0.99,
      "ticker": "DDS"
     },
     {
+     "detail": "3 insider(s) bought $192,910 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
+     "score": 0.99,
+     "ticker": "ETD"
+    },
+    {
      "detail": "1 insider(s) bought $249,714 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
      "score": 0.99,
      "ticker": "BGS"
-    },
-    {
-     "detail": "1 insider(s) bought $243,368 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
-     "score": 0.99,
-     "ticker": "BBW"
-    },
-    {
-     "detail": "1 insider(s) bought $175,764 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
-     "score": 0.83,
-     "ticker": "CAL"
-    },
-    {
-     "detail": "3 insider(s) bought $61,503 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
-     "score": 0.58,
-     "ticker": "LOVE"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-16T21:31+00:00",
+   "run_utc": "2026-12-17T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -88,33 +88,33 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "8-K Item 8.01 +9.8% on 2.0x volume: routine 8-K (share repurchase)",
+     "detail": "8-K Item 1.01 +15.9% on 3.0x volume: routine 8-K (Share Repurchase)",
      "score": 0.95,
+     "ticker": "JILL"
+    },
+    {
+     "detail": "8-K Item 8.01 +8.4% on 1.7x volume: volume 1.7x < 2x 30-session average",
+     "score": 0.89,
      "ticker": "SHOE"
     },
     {
-     "detail": "8-K Item 7.01 +12.3% on 1.5x volume: volume 1.5x < 2x 30-session average",
-     "score": 0.84,
-     "ticker": "TPB"
+     "detail": "8-K Item 7.01 +9.8% on 1.2x volume: volume 1.2x < 2x 30-session average",
+     "score": 0.77,
+     "ticker": "WHR"
     },
     {
-     "detail": "8-K Item 7.01 +7.7% on 0.8x volume: volume 0.8x < 2x 30-session average",
-     "score": 0.67,
-     "ticker": "ARHS"
-    },
-    {
-     "detail": "8-K Item 7.01 -3.2% on 1.6x volume: move -3.2% < +5%",
-     "score": 0.36,
+     "detail": "8-K Item 7.01 +2.9% on 1.1x volume: move +2.9% < +5%",
+     "score": 0.54,
      "ticker": "DMC"
     },
     {
-     "detail": "8-K Item 8.01 +1.0% on 1.1x volume: move +1.0% < +5%",
-     "score": 0.35,
-     "ticker": "GME"
+     "detail": "8-K Item 7.01 +3.3% on 0.9x volume: move +3.3% < +5%",
+     "score": 0.53,
+     "ticker": "ARHS"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-16T21:31+00:00",
+   "run_utc": "2026-12-17T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -162,16 +162,6 @@
     {
      "detail": "2/4 PEAD gates pass; failed eps, near_high",
      "score": 0.45,
-     "ticker": "VRA"
-    },
-    {
-     "detail": "2/4 PEAD gates pass; failed eps, near_high",
-     "score": 0.45,
-     "ticker": "OXM"
-    },
-    {
-     "detail": "2/4 PEAD gates pass; failed eps, near_high",
-     "score": 0.45,
      "ticker": "SFIX"
     },
     {
@@ -181,7 +171,7 @@
     }
    ],
    "note": "",
-   "run_utc": "2026-12-16T21:31+00:00",
+   "run_utc": "2026-12-17T21:31+00:00",
    "tickers": 260,
    "warn": 9
   },
@@ -242,5 +232,5 @@
    "warn": 0
   }
  },
- "updated": "2026-12-17T20:16+00:00"
+ "updated": "2026-12-17T21:33+00:00"
 }
