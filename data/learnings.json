@@ -79,14 +79,14 @@
   {
    "engine": "INSIDER",
    "alerts": 7,
-   "scored": 6,
+   "scored": 7,
    "dimensions": {
     "hold": {
-     "avg_1d": -2.03,
-     "avg_5d": -5.22,
+     "avg_1d": -1.83,
+     "avg_5d": -4.61,
      "avg_20d": null,
-     "n_1d": 6,
-     "n_5d": 6,
+     "n_1d": 7,
+     "n_5d": 7,
      "n_20d": 0,
      "shape": null,
      "strength": 0.0,
@@ -95,14 +95,14 @@
     },
     "run_up": {
      "a_label": "30d prior run < +5%",
-     "a_avg": -6.64,
-     "a_n": 3,
+     "a_avg": -5.21,
+     "a_n": 4,
      "b_label": "> +8%",
      "b_avg": -0.31,
      "b_n": 2,
      "winner": "b",
-     "spread": 6.33,
-     "finding": "Wins -0.3% avg when 30d prior run > +8% vs. -6.6% when < +5% (n=2/3)",
+     "spread": 4.9,
+     "finding": "Wins -0.3% avg when 30d prior run > +8% vs. -5.2% when < +5% (n=2/4)",
      "adjustment": "Loosen the prior run-up cap: momentum pays here (allow +8% to +15% 30-day runs)"
     },
     "liquidity": {
@@ -110,23 +110,23 @@
      "a_avg": -2.13,
      "a_n": 4,
      "b_label": "thin (< $500M / < £400M or London .L)",
-     "b_avg": -8.67,
-     "b_n": 1,
-     "winner": null,
-     "spread": 0.0,
-     "finding": "needs 2+ trades each side (4 / 1)",
-     "adjustment": null
+     "b_avg": -4.8,
+     "b_n": 2,
+     "winner": "a",
+     "spread": 2.67,
+     "finding": "Wins -2.1% avg when mid/large cap vs. -4.8% when thin (< $500M / < £400M or London .L) (n=4/2)",
+     "adjustment": "Raise the minimum market cap to $500M / £400M (thin names lose to spread drag)"
     },
     "squeeze": {
      "a_label": "squeeze-tension tag",
      "a_avg": -8.87,
      "a_n": 2,
      "b_label": "no squeeze tag",
-     "b_avg": -3.4,
-     "b_n": 4,
+     "b_avg": -2.9,
+     "b_n": 5,
      "winner": "b",
-     "spread": 5.47,
-     "finding": "Wins -3.4% avg when no squeeze tag vs. -8.9% when squeeze-tension tag (n=4/2)",
+     "spread": 5.97,
+     "finding": "Wins -2.9% avg when no squeeze tag vs. -8.9% when squeeze-tension tag (n=5/2)",
      "adjustment": "Down-weight squeeze-tension alerts (crowded shorts underperform here)"
     },
     "confluence": {
@@ -134,19 +134,19 @@
      "a_avg": null,
      "a_n": 0,
      "b_label": "solo",
-     "b_avg": -5.22,
-     "b_n": 6,
+     "b_avg": -4.61,
+     "b_n": 7,
      "winner": null,
      "spread": 0.0,
-     "finding": "needs 2+ trades each side (0 / 6)",
+     "finding": "needs 2+ trades each side (0 / 7)",
      "adjustment": null
     }
    },
    "status": "adapt",
    "message": null,
-   "top_subfilter": "Wins -0.3% avg when 30d prior run > +8% vs. -6.6% when < +5% (n=2/3)",
-   "top_adjustment": "Loosen the prior run-up cap: momentum pays here (allow +8% to +15% 30-day runs)",
-   "strength": 6.33,
+   "top_subfilter": "Wins -2.9% avg when no squeeze tag vs. -8.9% when squeeze-tension tag (n=5/2)",
+   "top_adjustment": "Down-weight squeeze-tension alerts (crowded shorts underperform here)",
+   "strength": 5.97,
    "note": "Adapt filter — do not discard engine."
   },
   {
@@ -298,14 +298,14 @@
   {
    "engine": "OPTIONS_SWEEP",
    "alerts": 17,
-   "scored": 6,
+   "scored": 8,
    "dimensions": {
     "hold": {
-     "avg_1d": -8.36,
-     "avg_5d": -12.74,
+     "avg_1d": -6.43,
+     "avg_5d": -10.73,
      "avg_20d": null,
-     "n_1d": 6,
-     "n_5d": 6,
+     "n_1d": 8,
+     "n_5d": 8,
      "n_20d": 0,
      "shape": null,
      "strength": 0.0,
@@ -314,26 +314,26 @@
     },
     "run_up": {
      "a_label": "30d prior run < +5%",
-     "a_avg": -12.74,
-     "a_n": 6,
+     "a_avg": -10.73,
+     "a_n": 8,
      "b_label": "> +8%",
      "b_avg": null,
      "b_n": 0,
      "winner": null,
      "spread": 0.0,
-     "finding": "needs 2+ trades each side (6 / 0)",
+     "finding": "needs 2+ trades each side (8 / 0)",
      "adjustment": null
     },
     "liquidity": {
      "a_label": "mid/large cap",
-     "a_avg": -0.97,
-     "a_n": 2,
+     "a_avg": -2.83,
+     "a_n": 4,
      "b_label": "thin (< $500M / < £400M or London .L)",
      "b_avg": -49.98,
      "b_n": 1,
      "winner": null,
      "spread": 0.0,
-     "finding": "needs 2+ trades each side (2 / 1)",
+     "finding": "needs 2+ trades each side (4 / 1)",
      "adjustment": null
     },
     "squeeze": {
@@ -341,11 +341,11 @@
      "a_avg": -26.56,
      "a_n": 2,
      "b_label": "no squeeze tag",
-     "b_avg": -5.83,
-     "b_n": 4,
+     "b_avg": -5.45,
+     "b_n": 6,
      "winner": "b",
-     "spread": 20.73,
-     "finding": "Wins -5.8% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=4/2)",
+     "spread": 21.11,
+     "finding": "Wins -5.5% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=6/2)",
      "adjustment": "Down-weight squeeze-tension alerts (crowded shorts underperform here)"
     },
     "confluence": {
@@ -353,19 +353,19 @@
      "a_avg": null,
      "a_n": 0,
      "b_label": "solo",
-     "b_avg": -12.74,
-     "b_n": 6,
+     "b_avg": -10.73,
+     "b_n": 8,
      "winner": null,
      "spread": 0.0,
-     "finding": "needs 2+ trades each side (0 / 6)",
+     "finding": "needs 2+ trades each side (0 / 8)",
      "adjustment": null
     }
    },
    "status": "adapt",
    "message": null,
-   "top_subfilter": "Wins -5.8% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=4/2)",
+   "top_subfilter": "Wins -5.5% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=6/2)",
    "top_adjustment": "Down-weight squeeze-tension alerts (crowded shorts underperform here)",
-   "strength": 20.73,
+   "strength": 21.11,
    "note": "Adapt filter — do not discard engine."
   },
   {
@@ -443,15 +443,15 @@
   },
   {
    "engine": "WIDENET",
-   "alerts": 24,
-   "scored": 20,
+   "alerts": 26,
+   "scored": 21,
    "dimensions": {
     "hold": {
-     "avg_1d": -0.46,
-     "avg_5d": -6.05,
+     "avg_1d": -0.36,
+     "avg_5d": -5.82,
      "avg_20d": null,
-     "n_1d": 20,
-     "n_5d": 20,
+     "n_1d": 21,
+     "n_5d": 21,
      "n_20d": 0,
      "shape": null,
      "strength": 0.0,
@@ -460,26 +460,26 @@
     },
     "run_up": {
      "a_label": "30d prior run < +5%",
-     "a_avg": -6.25,
-     "a_n": 18,
+     "a_avg": -5.99,
+     "a_n": 19,
      "b_label": "> +8%",
      "b_avg": -4.24,
      "b_n": 2,
      "winner": "b",
-     "spread": 2.01,
-     "finding": "Wins -4.2% avg when 30d prior run > +8% vs. -6.2% when < +5% (n=2/18)",
+     "spread": 1.75,
+     "finding": "Wins -4.2% avg when 30d prior run > +8% vs. -6.0% when < +5% (n=2/19)",
      "adjustment": "Loosen the prior run-up cap: momentum pays here (allow +8% to +15% 30-day runs)"
     },
     "liquidity": {
      "a_label": "mid/large cap",
-     "a_avg": -8.95,
-     "a_n": 7,
+     "a_avg": -7.98,
+     "a_n": 8,
      "b_label": "thin (< $500M / < £400M or London .L)",
      "b_avg": null,
      "b_n": 0,
      "winner": null,
      "spread": 0.0,
-     "finding": "needs 2+ trades each side (7 / 0)",
+     "finding": "needs 2+ trades each side (8 / 0)",
      "adjustment": null
     },
     "squeeze": {
@@ -487,11 +487,11 @@
      "a_avg": -6.11,
      "a_n": 2,
      "b_label": "no squeeze tag",
-     "b_avg": -6.05,
-     "b_n": 18,
+     "b_avg": -5.79,
+     "b_n": 19,
      "winner": "b",
-     "spread": 0.06,
-     "finding": "Wins -6.0% avg when no squeeze tag vs. -6.1% when squeeze-tension tag (n=18/2)",
+     "spread": 0.32,
+     "finding": "Wins -5.8% avg when no squeeze tag vs. -6.1% when squeeze-tension tag (n=19/2)",
      "adjustment": "Down-weight squeeze-tension alerts (crowded shorts underperform here)"
     },
     "confluence": {
@@ -499,19 +499,19 @@
      "a_avg": null,
      "a_n": 0,
      "b_label": "solo",
-     "b_avg": -6.05,
-     "b_n": 20,
+     "b_avg": -5.82,
+     "b_n": 21,
      "winner": null,
      "spread": 0.0,
-     "finding": "needs 2+ trades each side (0 / 20)",
+     "finding": "needs 2+ trades each side (0 / 21)",
      "adjustment": null
     }
    },
    "status": "adapt",
    "message": null,
-   "top_subfilter": "Wins -4.2% avg when 30d prior run > +8% vs. -6.2% when < +5% (n=2/18)",
+   "top_subfilter": "Wins -4.2% avg when 30d prior run > +8% vs. -6.0% when < +5% (n=2/19)",
    "top_adjustment": "Loosen the prior run-up cap: momentum pays here (allow +8% to +15% 30-day runs)",
-   "strength": 2.01,
+   "strength": 1.75,
    "note": "Adapt filter — do not discard engine."
   },
   {
@@ -588,5 +588,5 @@
    "note": null
   }
  ],
- "top_learning": "Top Learning: OPTIONS_SWEEP Wins -5.8% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=4/2) -> Down-weight squeeze-tension alerts (crowded shorts underperform here). Adapt filter — do not discard engine."
+ "top_learning": "Top Learning: OPTIONS_SWEEP Wins -5.5% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=6/2) -> Down-weight squeeze-tension alerts (crowded shorts underperform here). Adapt filter — do not discard engine."
 }
