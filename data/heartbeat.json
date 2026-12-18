@@ -173,10 +173,10 @@
   "SCORECARD": {
    "data_missing": 0,
    "error": 0,
-   "hits": 24,
+   "hits": 18,
    "near_misses": [],
    "note": "76 tickers priced",
-   "run_utc": "2026-12-17T22:46+00:00",
+   "run_utc": "2026-12-18T22:46+00:00",
    "tickers": 77,
    "warn": 0
   },
@@ -213,5 +213,5 @@
    "warn": 0
   }
  },
- "updated": "2026-12-18T22:29+00:00"
+ "updated": "2026-12-18T22:46+00:00"
 }

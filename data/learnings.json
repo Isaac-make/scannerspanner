@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-17",
+ "as_of": "2026-12-18",
  "min_scored": 5,
  "min_bucket": 2,
  "engines": [
@@ -22,14 +22,14 @@
     },
     "run_up": {
      "a_label": "30d prior run < +5%",
-     "a_avg": 2.9,
-     "a_n": 3,
+     "a_avg": 4.17,
+     "a_n": 2,
      "b_label": "> +8%",
      "b_avg": null,
      "b_n": 0,
      "winner": null,
      "spread": 0.0,
-     "finding": "needs 2+ trades each side (3 / 0)",
+     "finding": "needs 2+ trades each side (2 / 0)",
      "adjustment": null
     },
     "liquidity": {
@@ -298,14 +298,14 @@
   {
    "engine": "OPTIONS_SWEEP",
    "alerts": 17,
-   "scored": 8,
+   "scored": 12,
    "dimensions": {
     "hold": {
-     "avg_1d": -6.43,
-     "avg_5d": -10.73,
+     "avg_1d": -5.29,
+     "avg_5d": -8.22,
      "avg_20d": null,
-     "n_1d": 8,
-     "n_5d": 8,
+     "n_1d": 12,
+     "n_5d": 12,
      "n_20d": 0,
      "shape": null,
      "strength": 0.0,
@@ -314,26 +314,26 @@
     },
     "run_up": {
      "a_label": "30d prior run < +5%",
-     "a_avg": -10.73,
-     "a_n": 8,
+     "a_avg": -8.22,
+     "a_n": 12,
      "b_label": "> +8%",
      "b_avg": null,
      "b_n": 0,
      "winner": null,
      "spread": 0.0,
-     "finding": "needs 2+ trades each side (8 / 0)",
+     "finding": "needs 2+ trades each side (12 / 0)",
      "adjustment": null
     },
     "liquidity": {
      "a_label": "mid/large cap",
-     "a_avg": -2.83,
-     "a_n": 4,
+     "a_avg": -3.02,
+     "a_n": 8,
      "b_label": "thin (< $500M / < £400M or London .L)",
      "b_avg": -49.98,
      "b_n": 1,
      "winner": null,
      "spread": 0.0,
-     "finding": "needs 2+ trades each side (4 / 1)",
+     "finding": "needs 2+ trades each side (8 / 1)",
      "adjustment": null
     },
     "squeeze": {
@@ -341,11 +341,11 @@
      "a_avg": -26.56,
      "a_n": 2,
      "b_label": "no squeeze tag",
-     "b_avg": -5.45,
-     "b_n": 6,
+     "b_avg": -4.55,
+     "b_n": 10,
      "winner": "b",
-     "spread": 21.11,
-     "finding": "Wins -5.5% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=6/2)",
+     "spread": 22.01,
+     "finding": "Wins -4.5% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=10/2)",
      "adjustment": "Down-weight squeeze-tension alerts (crowded shorts underperform here)"
     },
     "confluence": {
@@ -353,19 +353,19 @@
      "a_avg": null,
      "a_n": 0,
      "b_label": "solo",
-     "b_avg": -10.73,
-     "b_n": 8,
+     "b_avg": -8.22,
+     "b_n": 12,
      "winner": null,
      "spread": 0.0,
-     "finding": "needs 2+ trades each side (0 / 8)",
+     "finding": "needs 2+ trades each side (0 / 12)",
      "adjustment": null
     }
    },
    "status": "adapt",
    "message": null,
-   "top_subfilter": "Wins -5.5% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=6/2)",
+   "top_subfilter": "Wins -4.5% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=10/2)",
    "top_adjustment": "Down-weight squeeze-tension alerts (crowded shorts underperform here)",
-   "strength": 21.11,
+   "strength": 22.01,
    "note": "Adapt filter — do not discard engine."
   },
   {
@@ -588,5 +588,5 @@
    "note": null
   }
  ],
- "top_learning": "Top Learning: OPTIONS_SWEEP Wins -5.5% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=6/2) -> Down-weight squeeze-tension alerts (crowded shorts underperform here). Adapt filter — do not discard engine."
+ "top_learning": "Top Learning: OPTIONS_SWEEP Wins -4.5% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=10/2) -> Down-weight squeeze-tension alerts (crowded shorts underperform here). Adapt filter — do not discard engine."
 }
