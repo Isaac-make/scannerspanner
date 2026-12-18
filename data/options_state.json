@@ -20,15 +20,16 @@
  },
  "last_run": {
   "adapt_blocked": [
-   "PRMB: no catalyst in the last 5 trading days (naked sweep)"
+   "OLLI: squeeze-tension tag: watch only (tagged sweeps -26.6% vs -5.8%, learnings 2026-12-16)",
+   "DIN: no catalyst in the last 5 trading days (naked sweep)"
   ],
-  "data_missing": 16,
+  "data_missing": 19,
   "dry_run": false,
   "duplicates_suppressed": [],
   "hits": [],
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-17T19:46+00:00",
+  "run_utc": "2026-12-18T19:46+00:00",
   "tickers": 212
  }
 }

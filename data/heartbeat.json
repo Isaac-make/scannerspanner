@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-18T18:16+00:00",
+   "run_utc": "2026-12-18T19:46+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -119,38 +119,38 @@
    "warn": 0
   },
   "OPTIONS_SWEEP": {
-   "data_missing": 16,
+   "data_missing": 19,
    "error": 0,
    "hits": 0,
    "near_misses": [
     {
-     "detail": "calls 3.63x open interest (needs 3x), call/put 21.32",
+     "detail": "calls 25.75x open interest (needs 3x), call/put 5.15",
      "score": 0.95,
-     "ticker": "TXRH"
+     "ticker": "HBB"
     },
     {
-     "detail": "calls 1.62x open interest (needs 3x), call/put 31.56",
-     "score": 0.67,
-     "ticker": "LWAY"
+     "detail": "calls 8.25x open interest (needs 3x), call/put 5.5",
+     "score": 0.95,
+     "ticker": "SBH"
     },
     {
-     "detail": "calls 0.90x open interest (needs 3x), call/put 9.19",
-     "score": 0.53,
-     "ticker": "BBY"
+     "detail": "calls 44.27x open interest (needs 3x), call/put inf",
+     "score": 0.95,
+     "ticker": "DIN"
     },
     {
-     "detail": "calls 0.88x open interest (needs 3x), call/put 7.7",
-     "score": 0.53,
-     "ticker": "ZGN"
+     "detail": "calls 2.19x open interest (needs 3x), call/put 16.67",
+     "score": 0.79,
+     "ticker": "LOGI"
     },
     {
-     "detail": "calls 0.63x open interest (needs 3x), call/put 6.09",
-     "score": 0.48,
-     "ticker": "FRPT"
+     "detail": "calls 2.00x open interest (needs 3x), call/put 10.0",
+     "score": 0.75,
+     "ticker": "CASK"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-17T19:46+00:00",
+   "run_utc": "2026-12-18T19:46+00:00",
    "tickers": 212,
    "warn": 0
   },
@@ -218,5 +218,5 @@
    "warn": 0
   }
  },
- "updated": "2026-12-18T18:16+00:00"
+ "updated": "2026-12-18T19:46+00:00"
 }
