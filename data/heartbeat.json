@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-18T08:16+00:00",
+   "run_utc": "2026-12-18T10:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -226,11 +226,11 @@
      "ticker": "SKYH"
     }
    ],
-   "note": "25s; social 18, catalyst 17, filing 1, rvol 0, ownership 1",
-   "run_utc": "2026-12-18T08:16+00:00",
-   "tickers": 20,
+   "note": "26s; social 17, catalyst 18, filing 0, rvol 0, ownership 1",
+   "run_utc": "2026-12-18T10:16+00:00",
+   "tickers": 18,
    "warn": 1
   }
  },
- "updated": "2026-12-18T08:16+00:00"
+ "updated": "2026-12-18T10:16+00:00"
 }
