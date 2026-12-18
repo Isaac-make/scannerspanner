@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-17T22:30+00:00",
+   "run_utc": "2026-12-18T00:17+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -196,41 +196,41 @@
    "warn": 0
   },
   "WIDENET": {
-   "data_missing": 0,
+   "data_missing": 1,
    "error": 0,
-   "hits": 0,
+   "hits": 1,
    "near_misses": [
     {
-     "detail": "WIDENET_SOCIAL: 2 authors vs 0.1/day (+100%; needs +300% and 8+)",
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Forward Industries, Inc.): 'Strategic Partnership' only (needs a 1.01 commercial agreement or raised guidance",
+     "score": 0.47,
+     "ticker": "FWDI"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (LiveOne, Inc.): 'distribution agreement' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "LVO"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 1.01/7.01 (NextDecade Corp): 'partnership with' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "NEXT"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Mission Produce, Inc.): 'Expanded sourcing and distribution' only (needs a 1.01 commercial agreement or raise",
+     "score": 0.47,
+     "ticker": "AVO"
+    },
+    {
+     "detail": "WIDENET_SOCIAL: 2 authors vs 0.3/day (+100%; needs +300% and 8+)",
      "score": 0.24,
      "ticker": "MRNA"
-    },
-    {
-     "detail": "WIDENET_SOCIAL: 16 authors vs 16.1/day (-1%; needs +300% and 8+)",
-     "score": 0.24,
-     "ticker": "NXT.L"
-    },
-    {
-     "detail": "WIDENET_SOCIAL: 7 authors vs 11.3/day (-38%; needs +300% and 8+)",
-     "score": 0.15,
-     "ticker": "POST"
-    },
-    {
-     "detail": "WIDENET_SOCIAL: 1 authors vs 0.0/day (+0%; needs +300% and 8+)",
-     "score": 0.12,
-     "ticker": "OPEN"
-    },
-    {
-     "detail": "WIDENET_SOCIAL: 1 authors vs 0.0/day (+0%; needs +300% and 8+)",
-     "score": 0.12,
-     "ticker": "OPTU"
     }
    ],
-   "note": "41s; social 18, catalyst 10, filing 0, rvol 0",
-   "run_utc": "2026-12-17T22:16+00:00",
-   "tickers": 18,
-   "warn": 2
+   "note": "47s; social 18, catalyst 9, filing 61, rvol 0, ownership 6",
+   "run_utc": "2026-12-18T00:16+00:00",
+   "tickers": 83,
+   "warn": 3
   }
  },
- "updated": "2026-12-17T22:46+00:00"
+ "updated": "2026-12-18T00:17+00:00"
 }
