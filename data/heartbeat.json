@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-18T11:43+00:00",
+   "run_utc": "2026-12-18T12:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -201,14 +201,14 @@
    "hits": 1,
    "near_misses": [
     {
-     "detail": "WIDENET_SOCIAL: 2 authors vs 0.3/day (+100%; needs +300% and 8+)",
-     "score": 0.24,
-     "ticker": "MRNA"
+     "detail": "WIDENET_CATALYST: Polymarket: \"Cloudflare warning revealed as an elliptic-curve weakness by March 31?\" moved +24 pts in 24h (now 68%); alrea",
+     "score": 0.66,
+     "ticker": "NET"
     },
     {
-     "detail": "WIDENET_SOCIAL: 9 authors vs 16.1/day (-44%; needs +300% and 8+)",
-     "score": 0.13,
-     "ticker": "NXT.L"
+     "detail": "WIDENET_SOCIAL: 1 authors vs 0.3/day (+0%; needs +300% and 8+)",
+     "score": 0.12,
+     "ticker": "MRNA"
     },
     {
      "detail": "WIDENET_SOCIAL: 1 authors vs 0.1/day (+0%; needs +300% and 8+)",
@@ -226,11 +226,11 @@
      "ticker": "SKYH"
     }
    ],
-   "note": "26s; social 17, catalyst 18, filing 0, rvol 0, ownership 1",
-   "run_utc": "2026-12-18T10:16+00:00",
-   "tickers": 18,
-   "warn": 1
+   "note": "21s; social 16, catalyst 19, filing 10, rvol 1, ownership 4",
+   "run_utc": "2026-12-18T12:16+00:00",
+   "tickers": 30,
+   "warn": 0
   }
  },
- "updated": "2026-12-18T11:43+00:00"
+ "updated": "2026-12-18T12:16+00:00"
 }
