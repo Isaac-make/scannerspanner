@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-18T06:16+00:00",
+   "run_utc": "2026-12-18T08:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -206,8 +206,8 @@
      "ticker": "MRNA"
     },
     {
-     "detail": "WIDENET_SOCIAL: 12 authors vs 16.1/day (-25%; needs +300% and 8+)",
-     "score": 0.18,
+     "detail": "WIDENET_SOCIAL: 9 authors vs 16.1/day (-44%; needs +300% and 8+)",
+     "score": 0.13,
      "ticker": "NXT.L"
     },
     {
@@ -226,11 +226,11 @@
      "ticker": "SKYH"
     }
    ],
-   "note": "26s; social 18, catalyst 12, filing 0, rvol 0, ownership 1",
-   "run_utc": "2026-12-18T06:16+00:00",
-   "tickers": 19,
+   "note": "25s; social 18, catalyst 17, filing 1, rvol 0, ownership 1",
+   "run_utc": "2026-12-18T08:16+00:00",
+   "tickers": 20,
    "warn": 1
   }
  },
- "updated": "2026-12-18T06:16+00:00"
+ "updated": "2026-12-18T08:16+00:00"
 }
