@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-18T19:46+00:00",
+   "run_utc": "2026-12-18T20:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -212,11 +212,11 @@
      "ticker": "NET"
     }
    ],
-   "note": "22s; social 0, catalyst 16, filing 0, rvol 8",
-   "run_utc": "2026-12-18T18:16+00:00",
-   "tickers": 10,
+   "note": "22s; social 0, catalyst 16, filing 0, rvol 12",
+   "run_utc": "2026-12-18T20:16+00:00",
+   "tickers": 14,
    "warn": 0
   }
  },
- "updated": "2026-12-18T19:46+00:00"
+ "updated": "2026-12-18T20:16+00:00"
 }
