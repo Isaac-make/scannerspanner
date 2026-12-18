@@ -491,21 +491,21 @@
     "hits": 0
    },
    "rvol": {
-    "candidates": 1,
+    "candidates": 3,
     "errors": [],
     "hits": 0
    },
    "social": {
-    "candidates": 14,
+    "candidates": 8,
     "errors": [],
     "hits": 0
    }
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-18T14:16+00:00",
-  "runtime_sec": 25,
-  "tickers": 16
+  "run_utc": "2026-12-18T16:16+00:00",
+  "runtime_sec": 21,
+  "tickers": 12
  },
  "mentions": {
   "ACHR": {
@@ -915,7 +915,7 @@
    "2026-12-15": 16,
    "2026-12-16": 14,
    "2026-12-17": 16,
-   "2026-12-18": 5
+   "2026-12-18": 1
   },
   "OKE": {
    "2026-12-07": 1

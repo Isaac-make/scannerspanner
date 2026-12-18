@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-18T14:16+00:00",
+   "run_utc": "2026-12-18T16:17+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -201,7 +201,7 @@
    "hits": 1,
    "near_misses": [
     {
-     "detail": "WIDENET_CATALYST: Polymarket: \"Cloudflare warning revealed as an elliptic-curve weakness by March 31?\" moved +20 pts in 24h (now 66%); alrea",
+     "detail": "WIDENET_CATALYST: Polymarket: \"Cloudflare warning revealed as an elliptic-curve weakness by March 31?\" moved +20 pts in 24h (now 64%); alrea",
      "score": 0.66,
      "ticker": "NET"
     },
@@ -226,11 +226,11 @@
      "ticker": "SKYH"
     }
    ],
-   "note": "25s; social 14, catalyst 16, filing 0, rvol 1",
-   "run_utc": "2026-12-18T14:16+00:00",
-   "tickers": 16,
+   "note": "21s; social 8, catalyst 16, filing 0, rvol 3",
+   "run_utc": "2026-12-18T16:16+00:00",
+   "tickers": 12,
    "warn": 0
   }
  },
- "updated": "2026-12-18T14:16+00:00"
+ "updated": "2026-12-18T16:17+00:00"
 }
