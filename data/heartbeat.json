@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-18T22:29+00:00",
+   "run_utc": "2026-12-19T00:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -197,21 +197,31 @@
    "warn": 0
   },
   "WIDENET": {
-   "data_missing": 0,
+   "data_missing": 1,
    "error": 0,
-   "hits": 1,
+   "hits": 3,
    "near_misses": [
     {
-     "detail": "WIDENET_CATALYST: Polymarket: \"Cloudflare warning revealed as an elliptic-curve weakness by March 31?\" moved +20 pts in 24h (now 65%); alrea",
+     "detail": "WIDENET_CATALYST: Polymarket: \"Cloudflare warning revealed as an elliptic-curve weakness by March 31?\" moved +20 pts in 24h (now 67%); alrea",
      "score": 0.66,
      "ticker": "NET"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Opportunity Bancorp, Inc.): 'partnership with' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "OBMT"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Victory Capital Holdings, Inc.): 'partnership with' only (needs a 1.01 commercial agreement or raised guidanc",
+     "score": 0.47,
+     "ticker": "VCTR"
     }
    ],
-   "note": "20s; social 0, catalyst 16, filing 0, rvol 0",
-   "run_utc": "2026-12-18T22:16+00:00",
-   "tickers": 2,
+   "note": "32s; social 0, catalyst 10, filing 62, rvol 0, ownership 3",
+   "run_utc": "2026-12-19T00:16+00:00",
+   "tickers": 67,
    "warn": 0
   }
  },
- "updated": "2026-12-18T22:46+00:00"
+ "updated": "2026-12-19T00:16+00:00"
 }
