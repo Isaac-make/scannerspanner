@@ -1930,6 +1930,54 @@ def test_post_adaptation_cohort_counts_only_alerts_after_2026_12_16():
         assert js["line"] == line and js["c"]["engines"] == c["engines"] == {"INSIDER": 1, "OPTIONS_SWEEP": 1, "PEAD": 1}
 
 
+# ---------------------------------------------------------------- Task N: squeeze-tension exclusion for INSIDER
+SQUEEZED = {"status": squeeze.SQUEEZE_TENSION, "short_pct": 0.31, "short_ratio": 7.4,   # >= 15% short, >= 5.0d cover
+            "tag": "[SQUEEZE_TENSION: 31% short | 7.4d cover]", "reason": None}
+CALM = {"status": squeeze.NO_TENSION, "short_pct": 0.04, "short_ratio": 1.2, "tag": None, "reason": None}
+
+
+def test_insider_rejects_squeeze_tension_but_passes_trend_confirmed_c_suite_and_director_buys(tmp_path, monkeypatch):
+    hit = {"ticker": "DDS", "status": HIT, "reason": "2 insiders bought $515,000 in 30 days"}
+    assert [squeeze.evaluate(p, d)["status"] for p, d in ((0.15, 5.0), (0.31, 7.4), (0.31, 4.9), (0.14, 9.0))] == [
+        squeeze.SQUEEZE_TENSION, squeeze.SQUEEZE_TENSION, squeeze.NO_TENSION, squeeze.NO_TENSION]   # the tag's thresholds
+    r = insider.squeeze_gate({**hit, "squeeze": SQUEEZED})
+    assert r["status"] == NO_SIGNAL and r["reason"].endswith(
+        "; squeeze-tension tag: blocked (tagged insider buys -8.9% vs -2.9%, learnings 2026-12-18)")
+    for sq in (CALM, {"status": squeeze.DATA_MISSING}, None):                                  # no tension / no data
+        assert insider.squeeze_gate({**hit, "squeeze": sq})["status"] == HIT
+    assert insider.squeeze_gate({**hit, "status": NO_SIGNAL, "squeeze": {"status": squeeze.SQUEEZE_TENSION}})["status"] == NO_SIGNAL
+    # the evening scan: a CEO + Director cluster in an uptrend (conftest closes) ...
+    from scanner.catalysts import run as catalysts
+    now = tnc.NOW
+    buys = [_buy("A", "CEO", usd=80_000, day=now.date() - timedelta(days=2)),
+            _buy("B", "Director", director=True, usd=80_000, day=now.date() - timedelta(days=1))]
+    scan = lambda d: catalysts.scan(now=now, companies=[{"ticker": "DDS", "geo": "US"}], cfg={}, data_dir=d,
+                                    pead_fn=lambda c, n, cfg: {"ticker": "DDS", "type": PEAD_BREAKOUT, "status": NO_SIGNAL},
+                                    insider_fn=lambda c, d_, cfg: insider.cluster("DDS", buys, d_),
+                                    send=tfw.never, earnings_fn=lambda t, n: None)
+    for sub in ("squeezed", "clean"):
+        (tmp_path / sub).mkdir()
+    monkeypatch.setattr(squeeze, "check", lambda t, timeout=None: SQUEEZED)
+    out = scan(tmp_path / "squeezed")                                       # ... is held when squeeze-tagged
+    assert out["summary"]["insider"]["adapt_blocked"] == ["INSIDER_CLUSTER:DDS: squeeze-tension tag"]
+    assert out["summary"]["new_signals"] == [] and not store.ledger_path(store.INSIDER, tmp_path / "squeezed").exists()
+    monkeypatch.setattr(squeeze, "check", lambda t, timeout=None: CALM)
+    out = scan(tmp_path / "clean")                                          # ... and alerts and logs when it is not
+    assert out["summary"]["insider"]["adapt_blocked"] == [] and out["summary"]["new_signals"] == ["INSIDER_CLUSTER:DDS"]
+    rows = list(csv.DictReader(open(store.ledger_path(store.INSIDER, tmp_path / "clean"), encoding="utf-8")))
+    assert [(r["ticker"], r["squeeze"]) for r in rows] == [("DDS", "NO_TENSION")] and "trend ok" in rows[0]["reason"]
+    # the intraday Form 4 watcher: the same director's $300k buy, squeeze-tagged, is held
+    monkeypatch.setattr(squeeze, "check", lambda t, timeout=None: SQUEEZED)
+    sp = tmp_path / "fw" / "insider_state.json"
+    sp.parent.mkdir()
+    events, get, send = tfw.insider_env([tfw.atom(tfw.entry("4", "e.l.f.", tfw.ELF, "Issuer", tfw.A1))],
+                                        {tfw.A1: tfw.form4_xml("0001", "Jane Doe", "2026-12-07", "P", 5000, 60.0)})
+    out = fw.watch_insiders(now_fn=lambda: tfw.NOW, companies=tfw.CS, cik_lookup=lambda: {"ELF": tfw.ELF}, state_path=sp,
+                            get=get, send=send, clock=tfw.Clock(), sleep=lambda s: None, max_iterations=1)
+    assert out["alerts"] == [] and out["adapt_blocked"] == ["INSIDER_SINGLE_LARGE:ELF: squeeze-tension tag"]
+    assert not [e for e in events if e[0] == "send"] and not (sp.parent / "insider_ledger.csv").exists()
+
+
 if __name__ == "__main__":
     import io
     import contextlib

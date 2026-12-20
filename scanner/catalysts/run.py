@@ -125,7 +125,10 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
     def prepare(s: dict) -> None:
         if s["type"] in PRE_JUMP_TYPES:
             tag_pre_earnings(s, now, earnings_fn)
-        s["squeeze"] = squeeze.check(s["ticker"])  # multiplier tag, never a gate
+        if "squeeze" not in s:  # insider HITs were looked up already (their squeeze gate)
+            s["squeeze"] = squeeze.check(s["ticker"])  # multiplier tag (a gate for INSIDER only)
+
+    blocked: list[str] = []  # INSIDER HITs held by the Task N squeeze gate (summary adapt_blocked)
 
     def finish(res: list[dict]) -> tuple[list[dict], list[dict]]:
         for r in res:  # seed the intraday Form 4 watcher's rolling 30-day tracker (fast_watch.watch_insiders)
@@ -138,6 +141,11 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
         for s in res + singles:
             if s["status"] == HIT and s["type"] in (INSIDER_CLUSTER, INSIDER_SINGLE_LARGE):
                 s.update(insider.trend_check(s, today, cfg.get("insider")))  # Task M trend confirmation
+                if s["status"] == HIT:  # Task N: never a squeeze-tension insider buy
+                    s["squeeze"] = squeeze.check(s["ticker"])
+                    s.update(insider.squeeze_gate(s))
+                    if s["status"] != HIT:
+                        blocked.append(f"{store.key(s)}: squeeze-tension tag")
             if s["status"] == HIT:
                 try:
                     alerters[store.KIND[s["type"]]](s, prepare)
@@ -164,7 +172,7 @@ def scan(dry_run: bool = False, now: Optional[datetime] = None, companies: Optio
     summary = {"run_utc": run_utc, "tickers": len(companies), "dry_run": dry_run,
                "pead": {"hits": by(PEAD_BREAKOUT, HIT), "data_missing": by(PEAD_BREAKOUT, DATA_MISSING)},
                "insider": {"hits": by(INSIDER_CLUSTER, HIT), "data_missing": by(INSIDER_CLUSTER, DATA_MISSING),
-                           "single_large_hits": by(INSIDER_SINGLE_LARGE, HIT),
+                           "single_large_hits": by(INSIDER_SINGLE_LARGE, HIT), "adapt_blocked": sorted(blocked),
                            "form4_unreadable": sum(int(r.get("form4_failed") or 0) for r in results
                                                    if r["type"] == INSIDER_CLUSTER)},
                "new_signals": [store.key(s) for s in new], "duplicates_suppressed": dupes, "pushes_sent": sent}
@@ -189,7 +197,8 @@ def report(out: dict) -> str:
              f"  tickers {s['tickers']} | PEAD hits {s['pead']['hits']} (data missing {s['pead']['data_missing']}) | "
              f"insider hits {s['insider']['hits']} (data missing {s['insider']['data_missing']}) | "
              f"single large {s['insider'].get('single_large_hits', 0)} | "
-             f"Form 4s unreadable {s['insider'].get('form4_unreadable', 0)}"
+             f"Form 4s unreadable {s['insider'].get('form4_unreadable', 0)} | "
+             f"insider held by the squeeze gate {s['insider'].get('adapt_blocked') or 'none'}"
              + (f" | material 8-K hits {s['material_8k']['hits']} (data missing {s['material_8k']['data_missing']})"
                 if s.get("material_8k") else ""),
              f"  new signals {s['new_signals'] or 'none'} | suppressed (30d dedupe) {s['duplicates_suppressed'] or 'none'}"

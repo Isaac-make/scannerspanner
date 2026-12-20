@@ -594,7 +594,8 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
     m_done: set[str] = set()
     feed_seen: set[str] = set()
     alerts: list[str] = []
-    stats = {"feed_entries": 0, "universe_filings": 0, "purchases": 0, "material_8k_filings": 0, "feed_errors": 0}
+    stats = {"feed_entries": 0, "universe_filings": 0, "purchases": 0, "material_8k_filings": 0, "feed_errors": 0,
+             "adapt_blocked": []}
     poller = market_poller
     if market and poller is None:  # market-wide 8-K / Form 4 / 13D / 13G pass every 120 s (filing_poller)
         poller = _market_poller(state_path.parent, ciks, {c["ticker"].upper() for c in companies}, today, dry_run,
@@ -704,9 +705,14 @@ def watch_insiders(*, duration_minutes: float = 510, interval_seconds: float = 3
             if res["status"] != HIT:
                 log.info("insider %s held by the trend gate: %s", k, res["reason"])
                 continue
-            tag_pre_earnings(res, now_fn(), earnings_fn)
             from . import squeeze
             res["squeeze"] = squeeze.check(t, timeout=5.0)  # bounded: the push must stay fast
+            res = insider.squeeze_gate(res)  # Task N: never a squeeze-tension insider buy
+            if res["status"] != HIT:
+                log.info("insider %s held by the squeeze gate: %s", k, res["reason"])
+                stats["adapt_blocked"].append(f"{k}: squeeze-tension tag")
+                continue
+            tag_pre_earnings(res, now_fn(), earnings_fn)
             title, body = alert_text(res)
             from ..notify import dry_run_line, push_signal
             if dry_run:

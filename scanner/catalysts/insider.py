@@ -21,6 +21,11 @@
   DDS, CTRN) averaged -6.6% vs -0.3% for buys into a positive trend (> +8%). Neither number
   available (fewer than 50 closes and no 30-day base) = DATA_MISSING. The gate's numbers go in the
   ledger's existing `reason` column (columns unchanged).
+* Squeeze-tension exclusion (Task N, squeeze_gate; after the trend gate, in the evening scan and
+  the intraday Form 4 watcher): a buy whose stock carries the squeeze-tension tag (short >= 15% of
+  float AND >= 5.0 days to cover) is not alerted, logged or traded, only listed as `adapt_blocked`
+  in the run summary. Learnings to 2026-12-18: tagged INSIDER alerts -8.9% (n=2) vs -2.9% (n=5)
+  untagged, the pattern already blocked for OPTIONS_SWEEP and Wide-Net.
 London `.L` (and any non-US) tickers have no Form 4s: DATA_MISSING, never an error.
 
 Stop-loss / exit (this scanner's own rule; the spec gives none for insiders): stop = 10% below the
@@ -233,6 +238,16 @@ def trend_check(r: dict, today: date, cfg: Optional[dict] = None) -> dict:
         log.info("trend gate: closes for %s failed: %s", r["ticker"], type(exc).__name__)
         closes = []
     return trend_gate(r, closes, today, cfg)
+
+
+def squeeze_gate(r: dict) -> dict:
+    """Pure: an insider HIT whose `squeeze` lookup says SQUEEZE_TENSION is held (see the module
+    docstring); anything else passes through unchanged."""
+    from . import squeeze
+    if r.get("status") != HIT or (r.get("squeeze") or {}).get("status") != squeeze.SQUEEZE_TENSION:
+        return r
+    return {**r, "status": NO_SIGNAL, "reason": f"{r.get('reason') or ''}; squeeze-tension tag: blocked "
+                                                f"(tagged insider buys -8.9% vs -2.9%, learnings 2026-12-18)".lstrip("; ")}
 
 
 def recent_form4s(submissions: dict, today: date, days: int = 30, cap: int = 40) -> list[dict]:
