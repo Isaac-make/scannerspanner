@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-20T06:16+00:00",
+   "run_utc": "2026-12-20T08:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -207,11 +207,11 @@
      "ticker": "ANGX"
     }
    ],
-   "note": "18s; social 0, catalyst 7, filing 0, rvol 0, ownership 1",
-   "run_utc": "2026-12-20T06:16+00:00",
+   "note": "31s; social 0, catalyst 12, filing 0, rvol 0, ownership 1",
+   "run_utc": "2026-12-20T08:16+00:00",
    "tickers": 2,
-   "warn": 0
+   "warn": 2
   }
  },
- "updated": "2026-12-20T06:16+00:00"
+ "updated": "2026-12-20T08:16+00:00"
 }
