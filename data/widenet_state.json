@@ -474,18 +474,14 @@
   "capped": [],
   "data_missing": 1,
   "dry_run": false,
-  "duplicates_suppressed": [
-   "WIDENET_CATALYST:NXT.L"
-  ],
+  "duplicates_suppressed": [],
   "errors": [],
-  "hits": [
-   "WIDENET_CATALYST:NXT.L"
-  ],
+  "hits": [],
   "modules": {
    "catalyst": {
-    "candidates": 10,
+    "candidates": 7,
     "errors": [],
-    "hits": 2
+    "hits": 0
    },
    "filing": {
     "candidates": 0,
@@ -510,9 +506,9 @@
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-20T02:16+00:00",
-  "runtime_sec": 20,
-  "tickers": 2
+  "run_utc": "2026-12-20T04:16+00:00",
+  "runtime_sec": 23,
+  "tickers": 1
  },
  "mentions": {
   "ACHR": {
