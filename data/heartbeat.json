@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-20T18:16+00:00",
+   "run_utc": "2026-12-20T20:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -200,12 +200,18 @@
    "data_missing": 1,
    "error": 0,
    "hits": 1,
-   "near_misses": [],
-   "note": "19s; social 0, catalyst 9, filing 0, rvol 0, ownership 1",
-   "run_utc": "2026-12-20T18:16+00:00",
-   "tickers": 2,
+   "near_misses": [
+    {
+     "detail": "WIDENET_CATALYST: App Store top grossing: Angel: Stream TV & Movies outside the chart -> #99 (+102), by Angel Studios, Inc.; price $4.69 < $",
+     "score": 0.66,
+     "ticker": "ANGX"
+    }
+   ],
+   "note": "19s; social 0, catalyst 11, filing 0, rvol 0, ownership 1",
+   "run_utc": "2026-12-20T20:16+00:00",
+   "tickers": 3,
    "warn": 0
   }
  },
- "updated": "2026-12-20T18:16+00:00"
+ "updated": "2026-12-20T20:16+00:00"
 }
