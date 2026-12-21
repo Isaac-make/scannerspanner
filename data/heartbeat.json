@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-21T16:34+00:00",
+   "run_utc": "2026-12-21T16:46+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -183,16 +183,16 @@
   "UK_RNS": {
    "data_missing": 0,
    "error": 0,
-   "hits": 0,
+   "hits": 1,
    "near_misses": [
     {
-     "detail": "\u00a3285 bought (< \u00a350,000)",
-     "score": 0.01,
-     "ticker": "FSTA.L"
+     "detail": "\u00a329,998 bought (< \u00a350,000)",
+     "score": 0.54,
+     "ticker": "PFD.L"
     }
    ],
-   "note": "27 announcements today",
-   "run_utc": "2026-12-18T16:46+00:00",
+   "note": "25 announcements today",
+   "run_utc": "2026-12-21T16:46+00:00",
    "tickers": 48,
    "warn": 0
   },
@@ -207,5 +207,5 @@
    "warn": 1
   }
  },
- "updated": "2026-12-21T16:34+00:00"
+ "updated": "2026-12-21T16:46+00:00"
 }
