@@ -6,17 +6,17 @@
    "hits": 3,
    "near_misses": [
     {
-     "detail": "demand confirmed; Wall Street lag: 11 mainstream finance stories in 30d",
+     "detail": "demand confirmed; Wall Street lag: 10 mainstream finance stories in 30d",
      "score": 0.9,
      "ticker": "COCO"
     },
     {
-     "detail": "demand confirmed; Wall Street lag: 5 mainstream finance stories in 30d",
+     "detail": "demand confirmed; Wall Street lag: 4 mainstream finance stories in 30d",
      "score": 0.9,
      "ticker": "HELE"
     },
     {
-     "detail": "demand confirmed; Wall Street lag: 15 mainstream finance stories in 30d",
+     "detail": "demand confirmed; Wall Street lag: 14 mainstream finance stories in 30d",
      "score": 0.9,
      "ticker": "CRSR"
     },
@@ -26,15 +26,15 @@
      "ticker": "ODD"
     },
     {
-     "detail": "demand confirmed; Wall Street lag: 6 mainstream finance stories in 30d",
+     "detail": "demand confirmed; Wall Street lag: 7 mainstream finance stories in 30d",
      "score": 0.9,
      "ticker": "DOCS.L"
     }
    ],
-   "note": "300s; 762 commerce sources answered",
-   "run_utc": "2026-12-21T11:06+00:00",
+   "note": "225s; 760 commerce sources answered",
+   "run_utc": "2026-12-21T18:05+00:00",
    "tickers": 260,
-   "warn": 1
+   "warn": 22
   },
   "CONFLUENCE": {
    "data_missing": 0,
@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-21T16:46+00:00",
+   "run_utc": "2026-12-21T18:05+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -207,5 +207,5 @@
    "warn": 1
   }
  },
- "updated": "2026-12-21T16:46+00:00"
+ "updated": "2026-12-21T18:05+00:00"
 }
