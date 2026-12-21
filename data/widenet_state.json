@@ -458,7 +458,14 @@
   "duplicates_suppressed": [
    "WIDENET_CATALYST:ADBE"
   ],
-  "errors": [],
+  "errors": [
+   "Arctic Shift r/wallstreetbets unavailable",
+   "Arctic Shift r/stocks unavailable",
+   "Arctic Shift r/investing unavailable",
+   "Arctic Shift r/BuyItForLife unavailable",
+   "Arctic Shift r/gaming unavailable",
+   "Arctic Shift r/SkincareAddiction unavailable"
+  ],
   "hits": [
    "WIDENET_CATALYST:ADBE"
   ],
@@ -474,21 +481,28 @@
     "hits": 0
    },
    "rvol": {
-    "candidates": 5,
+    "candidates": 8,
     "errors": [],
     "hits": 0
    },
    "social": {
     "candidates": 0,
-    "errors": [],
+    "errors": [
+     "Arctic Shift r/wallstreetbets unavailable",
+     "Arctic Shift r/stocks unavailable",
+     "Arctic Shift r/investing unavailable",
+     "Arctic Shift r/BuyItForLife unavailable",
+     "Arctic Shift r/gaming unavailable",
+     "Arctic Shift r/SkincareAddiction unavailable"
+    ],
     "hits": 0
    }
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-21T16:16+00:00",
-  "runtime_sec": 25,
-  "tickers": 6
+  "run_utc": "2026-12-21T18:16+00:00",
+  "runtime_sec": 10,
+  "tickers": 9
  },
  "mentions": {
   "ACHR": {
