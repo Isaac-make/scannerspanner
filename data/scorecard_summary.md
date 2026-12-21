@@ -1,6 +1,6 @@
 # 30-day paper ledger scorecard
 
-As of 2026-12-18 · test window 2026-12-07 → 2027-01-06 (day 11 of 30)
+As of 2026-12-21 · test window 2026-12-07 → 2027-01-06 (day 14 of 30)
 
 ## Scoreboard Verdict
 
@@ -11,13 +11,13 @@ Virtual £1,000 per alert, bought at the entry-session close; returns net of a r
 | COMMERCE | 3 | 3 / 0 | 66.7% | — | +4.85% | -1.00% | +2.90% | +£87.10 | **TESTING** |
 | INSIDER | 7 | 7 / 0 | 28.6% | — | +5.67% | -8.72% | -4.61% | -£322.50 | **NO EDGE** |
 | PEAD | 1 | 1 / 0 | 0.0% | — | — | -12.68% | -12.68% | -£126.80 | **TESTING** |
-| UK_RNS | 1 | 1 / 0 | 0.0% | — | — | -0.24% | -0.24% | -£2.40 | **TESTING** |
-| OPTIONS_SWEEP | 17 | 12 / 5 | 16.7% | — | +0.86% | -10.03% | -8.22% | -£986.30 | **NO EDGE** |
+| UK_RNS | 2 | 1 / 1 | 0.0% | — | — | -0.24% | -0.24% | -£2.40 | **TESTING** |
+| OPTIONS_SWEEP | 17 | 17 / 0 | 17.6% | — | +5.20% | -7.58% | -5.33% | -£905.90 | **NO EDGE** |
 | MATERIAL_8K | 2 | 2 / 0 | 100.0% | — | +3.02% | — | +3.02% | +£60.40 | **TESTING** |
-| WIDENET | 26 | 21 / 5 | 0.0% | — | — | -5.82% | -5.82% | -£1,222.20 | **NO EDGE** |
+| WIDENET | 27 | 22 / 5 | 0.0% | — | — | -5.74% | -5.74% | -£1,262.50 | **NO EDGE** |
 | CONFLUENCE | 0 | 0 / 0 | — | — | — | — | — | +£0.00 | **TESTING** |
 
-All engines: 8/47 winning trades, simulated P&L -£2,512.70.
+All engines: 9/53 winning trades, simulated P&L -£2,472.60.
 
 ## Engine Learnings & Recommended Adaptations
 
@@ -32,24 +32,24 @@ Why each engine wins or loses, from its scored trades (net of friction): hold-ti
   - confluence: needs 2+ trades each side (0 / 7)
 - **PEAD**: Collecting sample (1/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
 - **UK_RNS**: Collecting sample (1/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
-- **OPTIONS_SWEEP** (12 scored): #1 winning sub-filter: Wins -4.5% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=10/2) · #1 parameter adjustment: Down-weight squeeze-tension alerts (crowded shorts underperform here) **Adapt filter — do not discard engine.**
+- **OPTIONS_SWEEP** (17 scored): #1 winning sub-filter: Wins -2.6% avg when no squeeze tag vs. -17.9% when squeeze-tension tag (n=14/3) · #1 parameter adjustment: Down-weight squeeze-tension alerts (crowded shorts underperform here) **Adapt filter — do not discard engine.**
   - hold: +20d not in yet (0/2 trades)
-  - run up: needs 2+ trades each side (12 / 0)
-  - liquidity: needs 2+ trades each side (8 / 1)
-  - squeeze: Wins -4.5% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=10/2)
-  - confluence: needs 2+ trades each side (0 / 12)
+  - run up: needs 2+ trades each side (16 / 0)
+  - liquidity: needs 2+ trades each side (11 / 1)
+  - squeeze: Wins -2.6% avg when no squeeze tag vs. -17.9% when squeeze-tension tag (n=14/3)
+  - confluence: needs 2+ trades each side (0 / 17)
 - **MATERIAL_8K**: Collecting sample (2/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
-- **WIDENET** (21 scored): #1 winning sub-filter: Wins -4.2% avg when 30d prior run > +8% vs. -6.0% when < +5% (n=2/19) · #1 parameter adjustment: Loosen the prior run-up cap: momentum pays here (allow +8% to +15% 30-day runs) **Adapt filter — do not discard engine.**
+- **WIDENET** (22 scored): #1 winning sub-filter: Wins -4.2% avg when 30d prior run > +8% vs. -5.9% when < +5% (n=2/20) · #1 parameter adjustment: Loosen the prior run-up cap: momentum pays here (allow +8% to +15% 30-day runs) **Adapt filter — do not discard engine.**
   - hold: +20d not in yet (0/2 trades)
-  - run up: Wins -4.2% avg when 30d prior run > +8% vs. -6.0% when < +5% (n=2/19)
+  - run up: Wins -4.2% avg when 30d prior run > +8% vs. -5.9% when < +5% (n=2/20)
   - liquidity: needs 2+ trades each side (8 / 0)
-  - squeeze: Wins -5.8% avg when no squeeze tag vs. -6.1% when squeeze-tension tag (n=19/2)
-  - confluence: needs 2+ trades each side (0 / 21)
+  - squeeze: Wins -5.7% avg when no squeeze tag vs. -6.1% when squeeze-tension tag (n=20/2)
+  - confluence: needs 2+ trades each side (0 / 22)
 - **CONFLUENCE**: Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
 
-Top Learning: OPTIONS_SWEEP Wins -4.5% avg when no squeeze tag vs. -26.6% when squeeze-tension tag (n=10/2) -> Down-weight squeeze-tension alerts (crowded shorts underperform here). Adapt filter — do not discard engine.
+Top Learning: OPTIONS_SWEEP Wins -2.6% avg when no squeeze tag vs. -17.9% when squeeze-tension tag (n=14/3) -> Down-weight squeeze-tension alerts (crowded shorts underperform here). Adapt filter — do not discard engine.
 
-Post-Adaptation Cohort (Alerts After 2026-12-16): 0/0 scored trades won (—) · simulated £1,000/alert P&L +£0.00 · 2 open of 2 alerts
+Post-Adaptation Cohort (Alerts After 2026-12-16): 0/0 scored trades won (—) · simulated £1,000/alert P&L +£0.00 · 4 open of 4 alerts
 
 ## Forward returns
 
@@ -57,11 +57,11 @@ Return = close of the alert's entry session → close N trading sessions later (
 
 | Scanner | Alerts | Scored +5d | Win rate | Avg +5d | Avg +10d | Avg +20d | Best | Worst |
 |---|---:|---:|---:|---:|---:|---:|---|---|
-| COMMERCE | 3 | 3 | 66.7% | +3.20% | — | — | OXM +9.50% (5d) | SAM -0.85% (5d) |
+| COMMERCE | 3 | 3 | 66.7% | +3.20% | +7.04% | — | OXM +7.04% (10d) | SAM -0.85% (5d) |
 | INSIDER | 8 | 8 | 25.0% | -5.65% | — | — | OFRM +8.61% (5d) | DDS -14.00% (5d) |
-| PEAD | 1 | 1 | 0.0% | -12.53% | — | — | AOUT -12.53% (5d) | AOUT -12.53% (5d) |
-| UK_RNS | 1 | 1 | 100.0% | +0.36% | — | — | PFD.L +0.36% (5d) | PFD.L +0.36% (5d) |
-| OPTIONS | 17 | 12 | 16.7% | -8.07% | — | — | URBN +1.34% (5d) | LOVE -49.83% (5d) |
+| PEAD | 1 | 1 | 0.0% | -12.53% | -11.64% | — | AOUT -11.64% (10d) | AOUT -11.64% (10d) |
+| UK_RNS | 2 | 1 | 100.0% | +0.36% | — | — | PFD.L +0.36% (5d) | PFD.L +0.36% (5d) |
+| OPTIONS | 17 | 17 | 17.6% | -5.18% | -5.89% | — | PTON +14.04% (5d) | LOVE -49.83% (5d) |
 | MATERIAL_8K | 2 | 2 | 100.0% | +3.17% | — | — | USNA +6.15% (5d) | NUS +0.19% (5d) |
-| WIDENET | 46 | 26 | 7.7% | -5.28% | — | — | XPON +62.00% (1d) | ELRY -22.34% (5d) |
+| WIDENET | 49 | 32 | 18.8% | -3.25% | +0.54% | — | XPON +62.00% (1d) | ELRY -22.34% (5d) |
 | CONFLUENCE | 0 | 0 | — | — | — | — | — | — |
