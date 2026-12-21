@@ -14,22 +14,18 @@
   "OPTIONS_SWEEP:RVLV": "2026-12-11",
   "OPTIONS_SWEEP:SIG": "2026-12-08",
   "OPTIONS_SWEEP:TPR": "2026-12-08",
-  "OPTIONS_SWEEP:TXRH": "2026-12-07",
   "OPTIONS_SWEEP:URBN": "2026-12-09",
   "OPTIONS_SWEEP:VFC": "2026-12-14"
  },
  "last_run": {
-  "adapt_blocked": [
-   "OLLI: squeeze-tension tag: watch only (tagged sweeps -26.6% vs -5.8%, learnings 2026-12-16)",
-   "DIN: no catalyst in the last 5 trading days (naked sweep)"
-  ],
-  "data_missing": 19,
+  "adapt_blocked": [],
+  "data_missing": 16,
   "dry_run": false,
   "duplicates_suppressed": [],
   "hits": [],
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-18T19:46+00:00",
+  "run_utc": "2026-12-21T19:46+00:00",
   "tickers": 212
  }
 }
