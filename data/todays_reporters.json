@@ -1,14 +1,7 @@
 {
- "date": "2026-12-18",
+ "date": "2026-12-21",
  "earnings_lookup_failed": [],
- "generated_utc": "2026-12-18T06:01:23+00:00",
+ "generated_utc": "2026-12-21T06:01:40+00:00",
  "skipped": [],
- "tickers": [
-  {
-   "cik": 107687,
-   "earnings_utc": "2026-12-18T13:00+00:00",
-   "name": "Winnebago Industries",
-   "ticker": "WGO"
-  }
- ]
+ "tickers": []
 }
