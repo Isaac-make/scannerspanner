@@ -477,7 +477,7 @@
     "hits": 0
    },
    "rvol": {
-    "candidates": 8,
+    "candidates": 0,
     "errors": [],
     "hits": 0
    },
@@ -496,9 +496,9 @@
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-22T20:16+00:00",
-  "runtime_sec": 26,
-  "tickers": 9
+  "run_utc": "2026-12-22T22:16+00:00",
+  "runtime_sec": 27,
+  "tickers": 1
  },
  "mentions": {
   "ACHR": {
