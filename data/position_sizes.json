@@ -1,0 +1,283 @@
+{
+ "run_utc": "2026-12-22T22:46+00:00",
+ "bankroll_gbp": 50000.0,
+ "risk_gbp": 250.0,
+ "max_gbp": 2500.0,
+ "test_band_gbp": [
+  250.0,
+  500.0
+ ],
+ "kelly_fraction": 0.25,
+ "breaker": {
+  "equity_gbp": 47591.78,
+  "peak_gbp": 50000.0,
+  "drawdown_pct": -4.82,
+  "drawdown_gbp": -2408.22,
+  "active": true,
+  "multiplier": 0.5,
+  "trigger_pct": -5.0,
+  "release_pct": -2.5
+ },
+ "engines": {
+  "COMMERCE": {
+   "verdict": "TESTING",
+   "kelly": 0.5979
+  },
+  "INSIDER": {
+   "verdict": "NO EDGE",
+   "kelly": -0.8128
+  },
+  "PEAD": {
+   "verdict": "TESTING",
+   "kelly": null
+  },
+  "UK_RNS": {
+   "verdict": "TESTING",
+   "kelly": null
+  },
+  "OPTIONS_SWEEP": {
+   "verdict": "NO EDGE",
+   "kelly": -1.024
+  },
+  "MATERIAL_8K": {
+   "verdict": "TESTING",
+   "kelly": 1.0
+  },
+  "WIDENET": {
+   "verdict": "NO EDGE",
+   "kelly": -0.7303
+  },
+  "CONFLUENCE": {
+   "verdict": "TESTING",
+   "kelly": null
+  }
+ },
+ "signals": [
+  {
+   "engine": "INSIDER",
+   "ticker": "VRA",
+   "date": "2026-12-22",
+   "source": "open_trades.json",
+   "verdict": "NO EDGE",
+   "atr_pct": 9.92,
+   "vol_gbp": 1260.33,
+   "kelly": -0.8128,
+   "quarter_kelly_gbp": 0.0,
+   "breaker_mult": 0.5,
+   "gbp": 0.0,
+   "basis": "NO EDGE: no position"
+  },
+  {
+   "engine": "COMMERCE",
+   "ticker": "DEBS.L",
+   "date": "2026-12-22",
+   "source": "open_trades.json",
+   "verdict": "TESTING",
+   "atr_pct": 2.43,
+   "vol_gbp": 2500.0,
+   "kelly": 0.5979,
+   "quarter_kelly_gbp": 7473.75,
+   "breaker_mult": 0.5,
+   "gbp": 250.0,
+   "basis": "TESTING: volatility size in the £250-£500 test band x 0.5 (drawdown breaker)"
+  },
+  {
+   "engine": "UK_RNS",
+   "ticker": "MARS.L",
+   "date": "2026-12-21",
+   "source": "open_trades.json",
+   "verdict": "TESTING",
+   "atr_pct": 4.96,
+   "vol_gbp": 2500.0,
+   "kelly": null,
+   "quarter_kelly_gbp": null,
+   "breaker_mult": 0.5,
+   "gbp": 250.0,
+   "basis": "TESTING: volatility size in the £250-£500 test band x 0.5 (drawdown breaker)"
+  },
+  {
+   "engine": "WIDENET",
+   "ticker": "AMGN",
+   "date": "2026-12-21",
+   "source": "open_trades.json",
+   "verdict": "NO EDGE",
+   "atr_pct": 2.52,
+   "vol_gbp": 2500.0,
+   "kelly": -0.7303,
+   "quarter_kelly_gbp": 0.0,
+   "breaker_mult": 0.5,
+   "gbp": 0.0,
+   "basis": "NO EDGE: no position"
+  },
+  {
+   "engine": "WIDENET",
+   "ticker": "HIPO",
+   "date": "2026-12-17",
+   "source": "open_trades.json",
+   "verdict": "NO EDGE",
+   "atr_pct": 3.23,
+   "vol_gbp": 2500.0,
+   "kelly": -0.7303,
+   "quarter_kelly_gbp": 0.0,
+   "breaker_mult": 0.5,
+   "gbp": 0.0,
+   "basis": "NO EDGE: no position"
+  },
+  {
+   "engine": "WIDENET",
+   "ticker": "BLCO",
+   "date": "2026-12-17",
+   "source": "open_trades.json",
+   "verdict": "NO EDGE",
+   "atr_pct": 3.25,
+   "vol_gbp": 2500.0,
+   "kelly": -0.7303,
+   "quarter_kelly_gbp": 0.0,
+   "breaker_mult": 0.5,
+   "gbp": 0.0,
+   "basis": "NO EDGE: no position"
+  },
+  {
+   "engine": "WIDENET",
+   "ticker": "ERAS",
+   "date": "2026-12-15",
+   "source": "widenet_ledger.csv",
+   "verdict": "NO EDGE",
+   "atr_pct": 6.4,
+   "vol_gbp": 1954.04,
+   "kelly": -0.7303,
+   "quarter_kelly_gbp": 0.0,
+   "breaker_mult": 0.5,
+   "gbp": 0.0,
+   "basis": "NO EDGE: no position"
+  },
+  {
+   "engine": "WIDENET",
+   "ticker": "NVTS",
+   "date": "2026-12-15",
+   "source": "widenet_ledger.csv",
+   "verdict": "NO EDGE",
+   "atr_pct": 9.1,
+   "vol_gbp": 1374.08,
+   "kelly": -0.7303,
+   "quarter_kelly_gbp": 0.0,
+   "breaker_mult": 0.5,
+   "gbp": 0.0,
+   "basis": "NO EDGE: no position"
+  }
+ ],
+ "by_ticker": {
+  "VRA": {
+   "engine": "INSIDER",
+   "ticker": "VRA",
+   "date": "2026-12-22",
+   "source": "open_trades.json",
+   "verdict": "NO EDGE",
+   "atr_pct": 9.92,
+   "vol_gbp": 1260.33,
+   "kelly": -0.8128,
+   "quarter_kelly_gbp": 0.0,
+   "breaker_mult": 0.5,
+   "gbp": 0.0,
+   "basis": "NO EDGE: no position"
+  },
+  "DEBS.L": {
+   "engine": "COMMERCE",
+   "ticker": "DEBS.L",
+   "date": "2026-12-22",
+   "source": "open_trades.json",
+   "verdict": "TESTING",
+   "atr_pct": 2.43,
+   "vol_gbp": 2500.0,
+   "kelly": 0.5979,
+   "quarter_kelly_gbp": 7473.75,
+   "breaker_mult": 0.5,
+   "gbp": 250.0,
+   "basis": "TESTING: volatility size in the £250-£500 test band x 0.5 (drawdown breaker)"
+  },
+  "MARS.L": {
+   "engine": "UK_RNS",
+   "ticker": "MARS.L",
+   "date": "2026-12-21",
+   "source": "open_trades.json",
+   "verdict": "TESTING",
+   "atr_pct": 4.96,
+   "vol_gbp": 2500.0,
+   "kelly": null,
+   "quarter_kelly_gbp": null,
+   "breaker_mult": 0.5,
+   "gbp": 250.0,
+   "basis": "TESTING: volatility size in the £250-£500 test band x 0.5 (drawdown breaker)"
+  },
+  "AMGN": {
+   "engine": "WIDENET",
+   "ticker": "AMGN",
+   "date": "2026-12-21",
+   "source": "open_trades.json",
+   "verdict": "NO EDGE",
+   "atr_pct": 2.52,
+   "vol_gbp": 2500.0,
+   "kelly": -0.7303,
+   "quarter_kelly_gbp": 0.0,
+   "breaker_mult": 0.5,
+   "gbp": 0.0,
+   "basis": "NO EDGE: no position"
+  },
+  "HIPO": {
+   "engine": "WIDENET",
+   "ticker": "HIPO",
+   "date": "2026-12-17",
+   "source": "open_trades.json",
+   "verdict": "NO EDGE",
+   "atr_pct": 3.23,
+   "vol_gbp": 2500.0,
+   "kelly": -0.7303,
+   "quarter_kelly_gbp": 0.0,
+   "breaker_mult": 0.5,
+   "gbp": 0.0,
+   "basis": "NO EDGE: no position"
+  },
+  "BLCO": {
+   "engine": "WIDENET",
+   "ticker": "BLCO",
+   "date": "2026-12-17",
+   "source": "open_trades.json",
+   "verdict": "NO EDGE",
+   "atr_pct": 3.25,
+   "vol_gbp": 2500.0,
+   "kelly": -0.7303,
+   "quarter_kelly_gbp": 0.0,
+   "breaker_mult": 0.5,
+   "gbp": 0.0,
+   "basis": "NO EDGE: no position"
+  },
+  "ERAS": {
+   "engine": "WIDENET",
+   "ticker": "ERAS",
+   "date": "2026-12-15",
+   "source": "widenet_ledger.csv",
+   "verdict": "NO EDGE",
+   "atr_pct": 6.4,
+   "vol_gbp": 1954.04,
+   "kelly": -0.7303,
+   "quarter_kelly_gbp": 0.0,
+   "breaker_mult": 0.5,
+   "gbp": 0.0,
+   "basis": "NO EDGE: no position"
+  },
+  "NVTS": {
+   "engine": "WIDENET",
+   "ticker": "NVTS",
+   "date": "2026-12-15",
+   "source": "widenet_ledger.csv",
+   "verdict": "NO EDGE",
+   "atr_pct": 9.1,
+   "vol_gbp": 1374.08,
+   "kelly": -0.7303,
+   "quarter_kelly_gbp": 0.0,
+   "breaker_mult": 0.5,
+   "gbp": 0.0,
+   "basis": "NO EDGE: no position"
+  }
+ }
+}
