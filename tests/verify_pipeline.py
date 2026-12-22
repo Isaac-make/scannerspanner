@@ -30,6 +30,7 @@ import csv
 import hashlib
 import importlib.util
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -710,7 +711,7 @@ def test_widenet_rvol_wants_a_controlled_breakout_not_a_chased_spike():
 
 ALERTING = {"daily-scan.yml", "uk-rns-watch.yml", "options-watch.yml", "catalyst-scan.yml", "fast-catalyst-watch.yml",
             "rns-fast-watch.yml", "scorecard.yml", "widenet.yml", "manual-lookup.yml", "notify-test.yml"}
-SILENT = {"backtest.yml", "track-position.yml"}       # run the scanner but never push (no notify call on their path)
+SILENT = {"backtest.yml", "track-position.yml", "qvm.yml"}   # run the scanner but never push (no notify call on their path)
 
 
 def test_every_alerting_workflow_gets_ntfy_topic_from_secrets():
@@ -1022,9 +1023,9 @@ def test_dashboard_asks_only_for_files_the_pages_manifest_lists():
     for manifest in ("{% comment %}raw Liquid{% endcomment %}{\"files\": [{% for f in x %}]}",   # opened without Jekyll
                      {"files": ["pead_ledger.csv"]},                                            # no site.json: looks wrong
                      None):                                                                     # 404
-        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 8 ledgers, 6 states, heartbeat, marks, open trades, learnings
+        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 8 ledgers, 6 states, heartbeat, marks, open trades, learnings, QVM + backtest, revisions, pairs, sizes
         got = _js(expr, {"files": files})
-        assert len(got["asked"]) == 1 + 8 + 6 + 4 and got["files"] is None and got["rows"][2] == 1, manifest
+        assert len(got["asked"]) == 1 + 8 + 6 + 9 and got["files"] is None and got["rows"][2] == 1, manifest
     page = PAGE.read_text(encoding="utf-8")
     assert 'Catalysts.load("data/", fetch, "assets/data-files.json")' in page
 
@@ -1094,7 +1095,7 @@ def test_health_pill_and_heartbeat_drawer_open_only_on_warn_or_error():
 
 
 @pytest.mark.skipif(not NODE, reason="node not installed")
-def test_dashboard_renders_four_sections_in_order_with_the_signal_spotlight():
+def test_dashboard_renders_five_sections_in_order_with_the_signal_spotlight():
     fresh = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(timespec="minutes")   # NEW = within 72 h of now
     pead = csvlog.render(store.LEDGER_FIELDS + csvlog.SCORE_COLS, [AOUT_ROW | {"run_utc": fresh}])
     near = [{"ticker": f"N{i}", "score": round(0.95 - i / 20, 2), "detail": f"gate {i}"} for i in range(7)]
@@ -1108,9 +1109,10 @@ def test_dashboard_renders_four_sections_in_order_with_the_signal_spotlight():
       return {{ main: ELS.main.innerHTML, foot: ELS.foot.innerHTML, pill: ELS.pill.innerHTML, upd: ELS.updated.innerHTML }};
     }})()""", files)
     main = got["main"]
-    ids = ['id="scoreboard"', 'id="signals-feed"', 'id="near-misses"', 'id="heartbeat"']
-    assert [main.index(i) for i in ids] == sorted(main.index(i) for i in ids)          # 01 -> 04, in this order
-    assert main.count('<section class="panel"') == 4
+    ids = ['id="scoreboard"', 'id="signals-feed"', 'id="quant"', 'id="near-misses"', 'id="heartbeat"']
+    assert [main.index(i) for i in ids] == sorted(main.index(i) for i in ids)          # 01 -> 05, in this order
+    assert main.count('<section class="panel"') == 5
+    assert "<h2>Institutional Quant Suite (QVM Core · Revisions · Pairs · Kelly Sizing)</h2>" in main and "<b>No portfolio yet</b>" in main
     assert "<h2>Scoreboard Verdict</h2>" in main and "Is it right or wrong?" in main and "PROVEN EDGE = expectancy above +0.50%" in main
     assert "<h2>Live signals</h2>" in main and '<div class="spot is-new">' in main and "<b>AOUT</b>" in main
     assert "EPS surprise +54.5% · reaction +13.4% · 3.53× volume" in main and "$19.25" in main and "$18.78" in main
@@ -1128,7 +1130,7 @@ def test_page_is_dark_and_responsive_with_no_sidebar():
     assert '<header class="bar">' in page and 'id="pill"' in page and 'id="updated"' in page and "ScannerSpanner</a>" in page
     assert 'class="side"' not in page and 'id="tabs"' not in page
     assert "@media (max-width: 760px)" in page and "table.rt, .rt tbody, .rt tr, .rt td { display: block;" in page
-    assert "scoreboardHTML() + feedHTML() + nearHTML() + heartbeatHTML()" in page
+    assert "scoreboardHTML() + feedHTML() + quantPanel() + nearHTML() + heartbeatHTML()" in page
 
 
 # ---------------------------------------------------------------- Task H: open trades marked to market
@@ -1976,6 +1978,263 @@ def test_insider_rejects_squeeze_tension_but_passes_trend_confirmed_c_suite_and_
                             get=get, send=send, clock=tfw.Clock(), sleep=lambda s: None, max_iterations=1)
     assert out["alerts"] == [] and out["adapt_blocked"] == ["INSIDER_SINGLE_LARGE:ELF: squeeze-tension tag"]
     assert not [e for e in events if e[0] == "send"] and not (sp.parent / "insider_ledger.csv").exists()
+
+
+# ---------------------------------------------------------------- Task O: QVM core portfolio
+from scanner.quant import qvm_portfolio as qvm  # noqa: E402
+
+
+def _series(n, start=100.0, drift=0.001, day=date(2026, 12, 18), wobble=None):
+    """n daily closes ending on `day` (calendar days; fine for the pure maths)."""
+    out, p = [], start
+    for i in range(n):
+        p *= 1 + drift + (wobble(i) if wobble else 0.0)
+        out.append((day - timedelta(days=n - 1 - i), round(p, 6)))
+    return out
+
+
+def test_qvm_score_weights_and_hard_gates():
+    assert qvm.WEIGHTS == {"croci": 0.20, "valuation": 0.20, "growth": 0.15, "sortino": 0.15, "momentum": 0.30}
+    assert qvm.qvm_score({"croci": 80, "valuation": 60, "growth": 100, "sortino": 40, "momentum": 90}) == \
+        round(0.20 * 80 + 0.20 * 60 + 0.15 * 100 + 0.15 * 40 + 0.30 * 90, 2) == 76.0
+    assert qvm.qvm_score({"croci": 100, "valuation": None, "growth": 0, "sortino": None, "momentum": 50}) == 35.0  # missing = 0
+    assert qvm.percentiles({"a": 1, "b": 2, "c": 2, "d": 3, "e": None}) == {"a": 0.0, "b": 50.0, "c": 50.0, "d": 100.0, "e": None}
+    assert qvm.percentiles({"a": 10, "b": 20}, higher_better=False) == {"a": 100.0, "b": 0.0}
+    up, down = _series(800, drift=0.001), _series(800, drift=-0.0005)
+    good = {"freeCashflow": 2e9, "totalDebt": 1e9, "totalCash": 0.5e9, "bookValue": 10.0, "sharesOutstanding": 1e9,
+            "forwardPE": 15.0, "trailingPE": 18.0}
+    data = {"GOOD": {"closes": up, "info": good, "surprise": True}}
+    for i in range(9):  # weaker cash returns: GOOD, PRICEY and KNIFE are the top 25% (3 of 12 with CROCI data)
+        data[f"F{i}"] = {"closes": up, "info": {**good, "freeCashflow": 1e8 * (i + 1)}, "surprise": False}
+    data["PRICEY"] = {"closes": up, "info": {**good, "freeCashflow": 3e9, "forwardPE": 31.0}, "surprise": True}
+    data["KNIFE"] = {"closes": down, "info": {**good, "freeCashflow": 2.5e9}, "surprise": True}
+    data["NOCASH"] = {"closes": up, "info": {"forwardPE": 12.0}, "surprise": True}
+    rows = {r["ticker"]: r for r in qvm.score_universe(data)}
+    assert rows["GOOD"]["qualified"] and rows["GOOD"]["croci"] == round(2e9 / (1e9 + 10e9 - 0.5e9), 4)
+    assert rows["GOOD"]["croci_method"] == "FCF / invested capital" and rows["GOOD"]["growth"] == 100   # surprise + 15 < 18
+    assert rows["F0"]["gates_failed"] == ["CROCI below the top 25%"]
+    assert rows["PRICEY"]["gates_failed"] == ["forward P/E not in (0, 28]"]                  # no cheapest passenger on the Titanic
+    assert rows["KNIFE"]["gates_failed"] == ["not above its 200-day average"]               # never a falling knife
+    assert rows["NOCASH"]["gates_failed"][0] == "no CROCI data"
+    assert qvm.croci({"operatingCashflow": 5e8, "enterpriseValue": 1e10}) == (0.05, "OCF / EV")       # partial balance sheet
+    r = rows["GOOD"]
+    assert r["qvm_score"] == qvm.qvm_score({k: r[f"{k}_pct"] for k in qvm.WEIGHTS})
+    assert qvm.momentum_12_1(up) == round((up[-22][1] / up[-253][1] - 1) * 100, 2) and qvm.momentum_12_1(up[:200]) is None
+    assert qvm.sortino(up) is None                                                           # no down days: no downside risk
+    wavy = _series(800, wobble=lambda i: 0.02 if i % 2 else -0.018)
+    assert qvm.sortino(wavy) > 0 and qvm.sortino(wavy[:400]) is None                         # needs >= 2 years of returns
+
+
+def test_qvm_greedy_correlation_filter_prefers_the_uncorrelated_candidate():
+    cands = [{"ticker": "AAA", "qvm_score": 90.0}, {"ticker": "BBB", "qvm_score": 85.0}, {"ticker": "CCC", "qvm_score": 70.0}]
+    rho = {("AAA", "BBB"): 0.85, ("AAA", "CCC"): 0.30, ("BBB", "CCC"): 0.40}
+    corr = lambda a, b: rho[tuple(sorted((a, b)))]
+    picked, rejected, used = qvm.build_portfolio(cands, corr, n=2)
+    assert [p["ticker"] for p in picked] == ["AAA", "CCC"] and used == 0.55                  # BBB scores higher but is 0.85
+    assert rejected == [{"ticker": "BBB", "qvm_score": 85.0, "with": "AAA", "corr": 0.85,
+                         "reason": "correlation 0.85 with AAA (limit 0.55)"}]
+    assert [p["max_corr"] for p in picked] == [0.30, 0.30]
+    rho[("AAA", "CCC")] = 0.60  # nothing under 0.55: the 0.65 pass admits CCC, never the 0.85 BBB
+    picked, rejected, used = qvm.build_portfolio(cands, corr, n=3)
+    assert [p["ticker"] for p in picked] == ["AAA", "CCC"] and used == 0.65 and rejected[0]["ticker"] == "BBB"
+    a = qvm.daily_returns(_series(300, wobble=lambda i: 0.01 * ((i * 7) % 5 - 2)))
+    assert qvm.correlation(a, a) == 1.0 and qvm.correlation(a, a[:40]) is None               # < 60 common sessions
+
+
+def test_qvm_run_builds_25_equal_weights_flags_drift_and_writes_its_own_files(tmp_path):
+    import random
+    rnd = random.Random(7)
+    tickers = [f"T{i:02d}" for i in range(40)]
+    closes = {t: _series(800, start=50 + i, drift=0.0006, wobble=lambda k, s=rnd.random(): 0.012 * math.sin(k * (1 + s * 3) + s * 9))
+              for i, t in enumerate(tickers)}
+    bars = lambda ts, start: {t: [(d, c, c, c, c) for d, c in closes[t]] for t in ts if t in closes}
+    info = lambda t: {"freeCashflow": 1e9 * (1 + int(t[1:])), "totalDebt": 1e9, "totalCash": 0.0, "bookValue": 5.0,
+                      "sharesOutstanding": 1e9, "forwardPE": 12.0 + int(t[1:]) % 10, "trailingPE": 20.0}
+    now = datetime(2026, 12, 20, 18, 5, tzinfo=timezone.utc)
+    out = qvm.run(now=now, data_dir=tmp_path, universe=tickers, bars_fn=bars, info_fn=info, surprise_fn=lambda t: True)
+    doc = out["doc"]
+    assert out["written"] == [qvm.PORTFOLIO, qvm.LEDGER] and doc["rebalanced_this_run"] and doc["qualified"] == 10  # top 25% CROCI
+    assert {h["target_weight_pct"] for h in doc["holdings"]} == {4.0} and doc["holdings"][0]["target_gbp"] == 2000.0
+    assert all(h["max_corr"] is None or h["max_corr"] < 0.65 for h in doc["holdings"])
+    assert doc["cash_pct"] == round(100 - 4.0 * len(doc["holdings"]), 2)
+    led = list(csv.DictReader(open(tmp_path / qvm.LEDGER, encoding="utf-8")))
+    assert {r["action"] for r in led} == {"ADD"} and len(led) == len(doc["holdings"])
+    assert qvm.digest_line(doc, datetime(2026, 12, 21, 22, 45, tzinfo=timezone.utc)).startswith(
+        "QVM core portfolio rebalanced 2026-12-20:")                                         # Monday's digest ...
+    assert qvm.digest_line(doc, datetime(2026, 12, 22, 22, 45, tzinfo=timezone.utc)) is None  # ... and never again
+    first = doc["holdings"][0]["ticker"]
+    closes[first] = closes[first] + [(date(2026, 12, 19) + timedelta(days=k), closes[first][-1][1] * 3) for k in range(1, 4)]
+    out = qvm.run(now=now + timedelta(days=7), data_dir=tmp_path, universe=tickers, bars_fn=bars, info_fn=info,
+                  surprise_fn=lambda t: True)                                                 # weekly, not a rebalance
+    assert not out["doc"]["rebalanced_this_run"] and out["written"] == [qvm.PORTFOLIO]       # no ledger rows between rebalances
+    h = next(x for x in out["doc"]["holdings"] if x["ticker"] == first)
+    assert h["entry_date"] == doc["holdings"][0]["entry_date"] and h["return_pct"] > 150
+    assert any(f.startswith("TRIM: weight") for f in h["flags"]) and first in out["doc"]["flags"]["trim"]
+    m = qvm.mark(now=now + timedelta(days=8), data_dir=tmp_path, bars_fn=bars)
+    assert m["written"] == [qvm.PORTFOLIO] and m["doc"]["marked_utc"].startswith("2026-12-28")
+    assert qvm.weights_now([{"ticker": "A", "entry_price": 10, "last_price": 20}, {"ticker": "B", "entry_price": 10, "last_price": 10}]) == \
+        {"A": round(100 * 8 / 104, 2), "B": round(100 * 4 / 104, 2)}
+
+
+def _bt_universe(n=30, start=date(2019, 1, 1), end=date(2024, 6, 28)):
+    import random
+    rnd = random.Random(11)
+    days = [start + timedelta(days=i) for i in range((end - start).days + 1) if (start + timedelta(days=i)).weekday() < 5]
+    closes, funds = {}, {}
+    for k in range(n):
+        p, drift, ph = 50.0 + k, 0.0002 + 0.00004 * (k % 7), rnd.random() * 6
+        out = []
+        for i, d in enumerate(days):
+            p *= 1 + drift + 0.012 * math.sin(i * (0.7 + 0.05 * k) + ph)
+            out.append((d, round(p, 4)))
+        closes[f"S{k:02d}"] = out
+        funds[f"S{k:02d}"] = [{"fy_end": date(y, 12, 31), "fcf": 1e8 * (k + 1) * (1 + 0.05 * (y - 2018)), "debt": 5e8,
+                               "equity": 2e9, "cash": 1e8, "net_income": 2e8 * (1 + 0.02 * k), "shares": 5e7}
+                              for y in range(2018, 2024)]
+    return closes, funds
+
+
+def test_qvm_backtest_is_walk_forward_with_no_look_ahead():
+    rows = [{"fy_end": date(2021, 12, 31), "fcf": 1.0}, {"fy_end": date(2020, 12, 31), "fcf": 0.5}]
+    assert qvm.funds_at(rows, date(2022, 1, 3))[0]["fy_end"] == date(2020, 12, 31)        # FY2021 not yet published
+    assert qvm.funds_at(rows, date(2022, 4, 1))[0]["fy_end"] == date(2021, 12, 31)        # published: FY end + 90 days
+    assert qvm.funds_at(rows, date(2021, 3, 30)) == (None, None)
+    m = qvm.pit_metrics([{"fy_end": date(2020, 12, 31), "fcf": 100.0, "debt": 300.0, "equity": 800.0, "cash": 100.0,
+                          "net_income": 50.0, "shares": 10.0}], date(2021, 6, 1), price=60.0)
+    assert m == {"croci": 0.1, "pe": 12.0, "growth": 0}                                     # 100 / (300 + 800 - 100); 60 x 10 / 50
+    closes, funds = _bt_universe()
+    d = date(2023, 1, 3)
+    base = qvm.select_at(d, closes, funds)
+    poisoned = {t: [x if x[0] < d else (x[0], x[1] * (50 if int(t[1:]) % 2 else 0.02)) for x in c] for t, c in closes.items()}
+    future_books = {t: r + [{"fy_end": date(2022, 12, 31), "fcf": 9e12, "debt": 1.0, "equity": 1.0, "cash": 0.0,
+                             "net_income": 1e12, "shares": 1.0}] for t, r in funds.items()}
+    assert qvm.select_at(d, poisoned, future_books) == base                                 # nothing dated >= D moves the picks
+    assert base["picked"] and len(base["picked"]) <= 25 and base["gates"]["croci_top25"] and base["gates"]["pe_le_28"]
+    res = qvm.backtest(closes, funds, date(2024, 6, 28), friction=lambda t: 0.15)
+    assert [y["date"] for y in res["years"]] == ["2021-01-04", "2022-01-03", "2023-01-02", "2024-01-02"]
+    assert all(y["until"] > y["date"] for y in res["years"]) and res["rebalance"] == "annual"
+    for k in ("cagr_pct", "max_drawdown_pct", "sortino", "vs_equal_weight_pct"):
+        assert isinstance(res[k], float), k
+    assert res["max_drawdown_pct"] <= 0 and res["vs_equal_weight_pct"] == round(res["cagr_pct"] - res["benchmark"]["cagr_pct"], 2)
+    assert res["years"][0]["cost_pct"] == round(len(res["years"][0]["holdings"]) * 0.04 * 0.15, 3)   # friction on buys only
+
+
+def test_revision_breadth_flags_75pct_with_3_up_1_down_above_the_50_day_and_no_chase():
+    from scanner.quant import revisions as rv
+    up = _series(80, drift=0.001)
+    rev = lambda u, dn, period="0y": {period: {"upLast30days": u, "downLast30days": dn, "upLast7days": 1, "downLast7Days": 0}}
+    assert rv.breadth(3, 1) == 75.0 and rv.breadth(0, 0) is None
+    hit = rv.evaluate(rev(3, 1), up)
+    assert hit["status"] == "HIT" and hit["breadth_pct"] == 75.0 and hit["period"] == "0y"
+    assert rv.evaluate(rev(2, 0), up)["reason"] == "2 up revisions < 3"                     # 100% breadth, too few analysts
+    assert rv.evaluate(rev(5, 2), up)["reason"] == "breadth 71% < 75%; 2 down revisions > 1"
+    assert rv.evaluate(rev(4, 0), _series(80, drift=-0.002))["reason"] == "close not above its 50-day average"
+    assert "30-day run-up" in rv.evaluate(rev(4, 0), _series(80, drift=0.008))["reason"]   # already ran > +15%
+    assert rv.evaluate({"0y": {"upLast30days": 0, "downLast30days": 0}, **rev(3, 0, "+1q")}, up)["period"] == "+1q"
+    assert rv.evaluate(None, up)["status"] == "DATA_MISSING" and rv.evaluate(rev(3, 0), up[:20])["status"] == "DATA_MISSING"
+
+
+def test_revisions_run_logs_once_never_pushes_and_confluence_holds_it_for_the_digest(tmp_path):
+    from scanner.quant import revisions as rv
+    now = datetime(2026, 12, 18, 21, 40, tzinfo=timezone.utc)
+    revs = {"AAA": {"0y": {"upLast30days": 4, "downLast30days": 0}}, "BBB": {"0y": {"upLast30days": 1, "downLast30days": 3}}}
+    kw = dict(data_dir=tmp_path, universe=["AAA", "BBB", "CCC"], revisions_fn=revs.get,
+              closes_fn=lambda ts: {t: _series(80, drift=0.001, day=now.date()) for t in ts})
+    out = rv.run(now=now, **kw)
+    assert out["summary"]["new"] == ["AAA"] and out["summary"]["data_missing"] == 1
+    assert rv.run(now=now + timedelta(days=1), **kw)["summary"]["new"] == []               # once per ticker per 30 days
+    led = list(csv.DictReader(open(tmp_path / rv.LEDGER, encoding="utf-8")))
+    assert [(r["ticker"], r["type"], r["breadth_pct"], r["alerted"]) for r in led] == [("AAA", "REVISION_MOMENTUM", "100.0", "False")]
+    assert rv.digest_line(tmp_path, now.date()) == "Revision momentum today (1): AAA 100% (4↑/0↓)"
+    (tmp_path / "insider_ledger.csv").write_text(csvlog.render(["date", "ticker", "type", "insider_count", "total_usd"],
+        [{"date": "2026-12-17", "ticker": "AAA", "type": "INSIDER_CLUSTER", "insider_count": 3, "total_usd": 900000}]), encoding="utf-8")
+    sent = []
+    res = confluence.run(now=now, data_dir=tmp_path, cfg={}, send=lambda t, b: sent.append(t) or 1, earnings_fn=lambda t, n: None)
+    assert res["summary"]["new"] == ["AAA:INSIDER_CLUSTER+REVISIONS"] and sent == []         # PRE_JUMP_PAIR, held: no push
+    row = list(csv.DictReader(open(tmp_path / "confluence_ledger.csv", encoding="utf-8")))[0]
+    assert row["label"] == "PRE_JUMP_PAIR" and row["alerted"] == "False" and "REVISIONS: 4 up / 0 down" in row["summary"]
+    assert confluence._of(["PEAD", "REVISIONS"]) == 8 and confluence.label(["PEAD", "REVISIONS"]) == "2/8"
+
+
+def test_pair_radar_flags_abs_z_at_least_2_2_with_correlation_0_70_watch_only(tmp_path):
+    from scanner.quant import pairs
+    day0 = date(2026, 9, 1)
+    wob = [0.01 * math.sin(i * 1.3) + 0.006 * math.cos(i * 0.4) for i in range(70)]
+    b = [(day0 + timedelta(days=i), 100 * math.prod(1 + w for w in wob[:i + 1])) for i in range(70)]
+    a_in = [(d, c * (1 + 0.002 * math.sin(i))) for i, (d, c) in enumerate(b)]
+    a_out = a_in[:-1] + [(a_in[-1][0], a_in[-1][1] * 1.06)]                                 # A jumps 6% against B today
+    s = pairs.stats(a_out, b)
+    assert s["z"] >= 2.2 and s["corr"] >= 0.70 and s["sessions"] == 60
+    r = pairs.classify("A", "B", s)
+    assert r["status"] == "DIVERGENCE" and (r["long"], r["short"]) == ("B", "A")             # A rich: short A, long B
+    assert pairs.classify("A", "B", {**s, "z": -2.3})["long"] == "A"
+    assert pairs.classify("A", "B", {**s, "z": 2.19})["status"] == "IN_RANGE"
+    assert pairs.classify("A", "B", {**s, "corr": 0.69})["status"] == "LOW_CORRELATION"
+    assert pairs.stats(a_out[:40], b) is None and pairs.classify("A", "B", None)["status"] == "DATA_MISSING"
+    assert len(pairs.PAIRS) in range(12, 16) and ("KO", "PEP") in pairs.PAIRS and ("SHEL.L", "BP.L") in pairs.PAIRS
+    out = pairs.run(now=datetime(2026, 12, 20, 18, 0, tzinfo=timezone.utc), data_dir=tmp_path, pairs=[("A", "B")],
+                    closes_fn=lambda ts: {"A": a_out, "B": b})
+    doc = json.loads((tmp_path / pairs.FILE).read_text(encoding="utf-8"))
+    assert out["written"] == [pairs.FILE] and doc["divergences"][0]["first_flagged"] == "2026-12-20"
+    assert sorted(p.name for p in tmp_path.iterdir()) == [pairs.FILE]                         # no ledger, no state: watch-only
+    pairs.run(now=datetime(2026, 12, 27, 18, 0, tzinfo=timezone.utc), data_dir=tmp_path, pairs=[("A", "B")],
+              closes_fn=lambda ts: {"A": a_out, "B": b})
+    assert json.loads((tmp_path / pairs.FILE).read_text(encoding="utf-8"))["divergences"][0]["first_flagged"] == "2026-12-20"
+
+
+def test_quarter_kelly_atr_sizing_by_verdict():
+    from scanner.quant import position_sizer as ps
+    bars = [(date(2026, 11, 1) + timedelta(days=i), 100, 102, 98, 100) for i in range(21)]   # TR = 4 -> ATR 4%
+    assert ps.atr_pct(bars) == 0.04 and ps.atr_pct(bars[:20]) is None
+    assert ps.vol_size(0.04) == 2500.0 and ps.vol_size(0.10) == 1250.0                      # 250 / (2 x 4%) = 3,125 -> cap
+    proven = {"verdict": "PROVEN EDGE", "scored": 10, "wins": 6, "avg_win_pct": 4.0, "avg_loss_pct": -2.0}
+    assert ps.kelly(proven) == 0.4                                                           # 0.6 - 0.4 / 2
+    assert ps.size(proven, 0.10)["gbp"] == 1250.0                                            # min(1,250, 0.25 x 0.4 x 50k = 5,000)
+    assert ps.size({**proven, "wins": 4}, 0.10)["gbp"] == 1250.0 and ps.kelly({**proven, "wins": 4}) == 0.1
+    assert ps.size({**proven, "wins": 4, "avg_win_pct": 1.0}, 0.10)["gbp"] == 0.0             # negative Kelly: no position
+    assert ps.size({"verdict": "PROVEN EDGE", "scored": 6, "wins": 3, "avg_win_pct": 3.0, "avg_loss_pct": -2.0}, 0.01)["gbp"] == 2083.75  # Kelly binds: 0.25 x 0.1667 x 50k
+    assert ps.size({"verdict": "TESTING"}, 0.04)["gbp"] == 500.0                              # 2,500 -> test band top
+    assert ps.size({"verdict": "TESTING"}, 0.60)["gbp"] == 250.0                              # 208 -> test band floor
+    assert ps.size({"verdict": "NO EDGE"}, 0.04)["gbp"] == 0.0 and ps.size(None, 0.05)["gbp"] == 500.0
+    assert ps.size({"verdict": "TESTING"}, None)["gbp"] is None
+
+
+def test_drawdown_circuit_breaker_halves_at_minus_5_and_resets_above_minus_2_5(tmp_path):
+    from scanner.quant import position_sizer as ps
+    assert ps.breaker([0, 1000, -1400])["active"] is False                                    # -4.7% from the £51k peak
+    b = ps.breaker([0, 1000, -1600])
+    assert b["active"] and b["multiplier"] == 0.5 and b["drawdown_pct"] == -5.1 and b["peak_gbp"] == 51000
+    assert ps.breaker([0, 1000, -1600, -300])["active"] is True                               # -2.55%: still halved
+    assert ps.breaker([0, 1000, -1600, -200])["active"] is False                              # -2.35%: recovered
+    assert ps.size({"verdict": "TESTING"}, 0.04, b["multiplier"])["gbp"] == 250.0              # £500 x 0.5
+    stake = lambda r: csvlog.render(["date", "ticker", "type", "ret_5d_pct", "ret_20d_pct"], r)
+    (tmp_path / "pead_ledger.csv").write_text(stake(
+        [{"date": f"2026-11-{d:02d}", "ticker": f"L{d}", "type": "PEAD_BREAKOUT", "ret_5d_pct": -60.0} for d in range(1, 6)]), encoding="utf-8")
+    (tmp_path / "open_trades.json").write_text(json.dumps({"totals": {"pnl_gbp": -10.0},
+        "trades": [{"engine": "PEAD", "ticker": "NEW", "date": "2026-12-17"}]}), encoding="utf-8")
+    curve = ps.equity_curve(tmp_path)
+    assert len(curve) == 6 and round(curve[-1], 2) == round(5 * 1000 * -60.15 / 100 - 10, 2)  # -£3,017.50: below -5%
+    out = ps.run(now=datetime(2026, 12, 18, 22, 50, tzinfo=timezone.utc), data_dir=tmp_path,
+                 bars_fn=lambda ts: {t: [(date(2026, 11, 1) + timedelta(days=i), 100, 102, 98, 100) for i in range(21)] for t in ts}, verdicts_fn=lambda d: [{"engine": "PEAD", "verdict": "TESTING"}])
+    doc = out["doc"]
+    assert doc["breaker"]["active"] and [s["ticker"] for s in doc["signals"]] == ["NEW"]
+    assert doc["by_ticker"]["NEW"]["gbp"] == 250.0 and "drawdown breaker" in doc["by_ticker"]["NEW"]["basis"]
+    assert json.loads((tmp_path / ps.FILE).read_text(encoding="utf-8"))["breaker"]["multiplier"] == 0.5
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_dashboard_quant_views_and_signal_sizes():
+    doc = {"signals": [{"ticker": "AAA", "engine": "OPTIONS_SWEEP", "gbp": 500, "verdict": "TESTING", "basis": "b", "atr_pct": 2.1}],
+           "by_ticker": {"AAA": {"gbp": 500}, "BBB": {"gbp": 0, "verdict": "NO EDGE"}}, "breaker": {"active": True, "drawdown_pct": -5.2,
+           "equity_gbp": 47400, "multiplier": 0.5}}
+    got = _js("""({ a: C.sizeFor(D.s, 'AAA', 'OPTIONS'), b: C.sizeFor(D.s, 'BBB', 'PEAD').gbp, n: C.sizeFor(D.s, 'ZZZ', 'PEAD'),
+                    k: C.breakerView(D.s), p: C.pairsView(D.p).divergences, bt: C.backtestView(D.b).cagr, r: C.revisionsView(D.r).hits })""",
+              {"s": doc, "p": {"pairs": [{"pair": "KO / PEP", "z": 2.4, "corr": 0.8, "divergence": True, "long": "PEP", "short": "KO"},
+                                         {"pair": "V / MA", "z": 0.3, "divergence": False}]},
+               "b": {"cagr_pct": 14.2, "benchmark": {"cagr_pct": 9.1}}, "r": {"last_run": {"top": [{"ticker": "AAA", "breadth_pct": 80}]}}})
+    assert got["a"] == {"gbp": 500, "verdict": "TESTING", "basis": "b", "atr": 2.1} and got["b"] == 0 and got["n"] is None
+    assert got["k"] == {"active": True, "dd": -5.2, "equity": 47400, "mult": 0.5} and got["bt"] == 14.2
+    assert [d["pair"] for d in got["p"]] == ["KO / PEP"] and got["r"][0]["breadth"] == 80
 
 
 if __name__ == "__main__":

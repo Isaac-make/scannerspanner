@@ -293,7 +293,8 @@ def main(argv: list[str] | None = None) -> int:
                    choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site",
                             "catalysts", "prepare-reporters", "watch-earnings", "watch-insiders",
                             "merge-catalyst-state", "confluence", "watch-rns", "watch-options", "scorecard",
-                            "watch-widenet", "watch-rns-fast"])
+                            "watch-widenet", "watch-rns-fast", "watch-qvm",
+                            "watch-revisions", "watch-pairs", "size-positions"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
@@ -310,6 +311,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--notify", action="store_true", help="lookup: send a push if it passes")
     p.add_argument("--open-trades-only", dest="open_trades_only", action="store_true",
                    help="scorecard: price the open trades and write data/open_trades.json only")
+    p.add_argument("--rebalance", action="store_true", help="watch-qvm: rebuild the QVM portfolio now (else quarterly)")
+    p.add_argument("--mark-only", dest="mark_only", action="store_true",
+                   help="watch-qvm: refresh the QVM holdings' latest prices and returns only")
     p.add_argument("--dry-run", action="store_true",
                    help="scan: full run without writing state/ledger, sending pushes or spending SerpApi credits")
     p.add_argument("--check", action="store_true",
@@ -326,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--enrich-brands", action="store_true", help="ask Claude for flagship brands (monthly)")
     args = p.parse_args(argv)
 
-    if args.backtest or args.command == "backtest":
+    if (args.backtest and args.command != "watch-qvm") or args.command == "backtest":  # watch-qvm --backtest: the QVM walk-forward
         return cmd_backtest(args)
     if args.command == "lookup":
         args.product = args.product or args.arg
@@ -353,6 +357,35 @@ def main(argv: list[str] | None = None) -> int:
         out = catalysts.scan(dry_run=args.dry_run, material_fn=fast_watch.material_check)
         print(catalysts.report(out))
         _catalyst_heartbeat(out, args.dry_run)
+        return 0
+    if args.command == "watch-qvm":  # QVM core portfolio: weekly (qvm.yml, Sunday 18:00 UTC); --mark-only after the scorecard
+        from .quant import qvm_portfolio
+        if args.backtest:
+            doc = qvm_portfolio.run_backtest(dry_run=args.dry_run)
+            print(qvm_portfolio.backtest_report(doc) + f"\nwritten {'none (dry run)' if args.dry_run else qvm_portfolio.BACKTEST}")
+            return 0
+        if args.mark_only:
+            out = qvm_portfolio.mark(dry_run=args.dry_run)
+            hs = (out["doc"] or {}).get("holdings") or []
+            print(f"QVM mark: {len(hs)} holdings priced; written {out['written'] or 'none'}")
+            return 0
+        out = qvm_portfolio.run(dry_run=args.dry_run, force_rebalance=args.rebalance)
+        print(qvm_portfolio.report(out) + f"\nwritten {out['written'] or 'none (dry run)'}")
+        return 0
+    if args.command == "watch-revisions":  # analyst revision breadth: inside the 21:30 UTC catalyst sweep, never pushes
+        from .quant import revisions
+        out = revisions.run(dry_run=args.dry_run)
+        print(revisions.report(out))
+        return 0
+    if args.command == "watch-pairs":  # pair divergence radar: Sunday 18:00 UTC with QVM, watch-only
+        from .quant import pairs
+        out = pairs.run(dry_run=args.dry_run)
+        print(pairs.report(out))
+        return 0
+    if args.command == "size-positions":  # quarter-Kelly / ATR sizes + drawdown breaker: after the scorecard
+        from .quant import position_sizer
+        out = position_sizer.run(dry_run=args.dry_run)
+        print(position_sizer.report(out))
         return 0
     if args.command == "scorecard":  # 30-day paper ledger forward returns (scorecard.yml)
         from . import heartbeat, scorecard

@@ -42,6 +42,14 @@ jobs:
           set -- catalysts
           if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
           python -m scanner "$@"
+      # Analyst revision breadth (data/revisions_ledger.csv; a PRE-JUMP confluence voter, never pushed)
+      - name: Earnings revision momentum
+        if: always()
+        continue-on-error: true
+        run: |
+          set -- watch-revisions
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
       # Read-only cross-compare of the three independent scanners (writes only data/confluence_* and its data/heartbeat.json entry)
       - name: Confluence cross-compare
         if: always()

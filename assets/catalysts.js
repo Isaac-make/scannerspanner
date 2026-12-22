@@ -249,12 +249,60 @@ tried as before, and a missing one is still just empty. */
       const rows = newestFirst(parseCSV(csv), s.date);
       return { ...s, rows, last_run: lastRun(state), ledger_found: csv != null };
     }));
-    const [heartbeat, marks, openTradesDoc, learningsDoc] = await Promise.all([get("heartbeat.json", "json"),
-      get("scorecard_marks.json", "json"), get("open_trades.json", "json"), get("learnings.json", "json")]);
+    const [heartbeat, marks, openTradesDoc, learningsDoc, qvmDoc, backtestDoc, revisionsDoc, pairsDoc, sizesDoc] =
+      await Promise.all([get("heartbeat.json", "json"), get("scorecard_marks.json", "json"), get("open_trades.json", "json"),
+        get("learnings.json", "json"), get("qvm_portfolio.json", "json"), get("qvm_backtest.json", "json"),
+        get("revisions_state.json", "json"), get("pairs_signals.json", "json"), get("position_sizes.json", "json")]);
     return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)),
              verdicts: scanners.map(s => verdict(s.key, s.rows)), heartbeat, marks: (marks && marks.marks) || [],
-             openTrades: openTradesDoc || null, learnings: learningsDoc || null,
+             openTrades: openTradesDoc || null, learnings: learningsDoc || null, qvm: qvmDoc || null,
+             backtest: backtestDoc || null, revisions: revisionsDoc || null, pairs: pairsDoc || null, sizes: sizesDoc || null,
              data_files: present ? [...present].sort() : null };
+  }
+
+  // ---- QVM core portfolio: data/qvm_portfolio.json (scanner/qvm_portfolio.py, weekly + marked each weekday) ----
+  function qvmView(doc) {
+    if (!doc || !(doc.holdings || []).length) return { holdings: [], empty: true };
+    const hs = doc.holdings.map(h => ({ ticker: h.ticker, qvm: num(h.qvm_score), croci: num(h.croci_pct), fpe: num(h.forward_pe),
+      sortino: num(h.sortino_3y), corr: num(h.max_corr), weight: num(h.target_weight_pct), gbp: num(h.target_gbp),
+      ret: num(h.return_pct), since: h.entry_date || null, flags: h.flags || [] }));
+    const rets = hs.map(h => h.ret).filter(v => v != null);
+    return { holdings: hs, empty: false, target: doc.target_holdings || 25, weight: num(doc.target_weight_pct),
+             position: num(doc.position_gbp), account: num(doc.account_gbp), cash: num(doc.cash_pct),
+             qualified: doc.qualified, universe: doc.universe, corr_limit: num(doc.corr_limit_used),
+             rebalanced: doc.rebalanced_utc || null, next: doc.next_rebalance || null, marked: doc.marked_utc || doc.run_utc || null,
+             avg_ret: rets.length ? round(fsum(rets) / rets.length, 2) : null,
+             trim: (doc.flags && doc.flags.trim) || [], replace: (doc.flags && doc.flags.replace) || [] };
+  }
+
+  // ---- Institutional quant suite (scanner/quant/): backtest, revisions, pairs, position sizes ----
+  function backtestView(doc) {
+    if (!doc || doc.cagr_pct == null) return null;
+    return { start: doc.start || null, end: doc.end || null, cagr: num(doc.cagr_pct), mdd: num(doc.max_drawdown_pct),
+             sortino: num(doc.sortino), vs: num(doc.vs_equal_weight_pct), bench_cagr: num((doc.benchmark || {}).cagr_pct),
+             total: num(doc.total_return_pct), years: (doc.years || []).map(y => ({ date: y.date, held: (y.holdings || []).length,
+               ret: num(y.return_pct), bench: num(y.benchmark_pct) })) };
+  }
+  function revisionsView(doc) {
+    const s = (doc && doc.last_run) || null;
+    return { hits: ((s && s.top) || []).map(h => ({ ticker: h.ticker, breadth: num(h.breadth_pct), up: num(h.up_30d),
+      down: num(h.down_30d), runup: num(h.runup_30d_pct) })), run_utc: (s && s.run_utc) || null };
+  }
+  function pairsView(doc) {
+    const rows = (doc && doc.pairs) || [];
+    return { divergences: rows.filter(r => r.divergence).map(r => ({ pair: r.pair, z: num(r.z), corr: num(r.corr),
+      long: r.long, short: r.short, since: r.first_flagged || null })), count: rows.length, run_utc: (doc && doc.run_utc) || null };
+  }
+  // the recommended size of one signal: its engine's row, else the ticker's largest (data/position_sizes.json)
+  function sizeFor(doc, ticker, engine) {
+    if (!doc || !ticker) return null;
+    const eng = ENGINE_NAME[engine] || engine;
+    const r = (doc.signals || []).find(x => x.ticker === ticker && x.engine === eng) || (doc.by_ticker || {})[ticker];
+    return r ? { gbp: num(r.gbp), verdict: r.verdict, basis: r.basis || "", atr: num(r.atr_pct) } : null;
+  }
+  function breakerView(doc) {
+    const b = doc && doc.breaker;
+    return b ? { active: !!b.active, dd: num(b.drawdown_pct), equity: num(b.equity_gbp), mult: num(b.multiplier) } : null;
   }
 
   // ---- Post-Adaptation Cohort (scorecard.cohort / cohort_line): alerts dated after ADAPTED_ON, all engines but
@@ -462,7 +510,8 @@ tried as before, and a missing one is still just empty. */
                 windowDay, lastRun, newestFirst, engineStatus, heartbeatRows, nearMisses, dataFiles, load,
                 catalystSummary, signalFeed, healthSummary, newestUtc,
                 sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl, pendingText, openTrades,
-                learningCards, tradeRows, cohort, cohortLine, ADAPTED_ON };
+                learningCards, tradeRows, cohort, cohortLine, ADAPTED_ON, qvmView,
+                backtestView, revisionsView, pairsView, sizeFor, breakerView };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);

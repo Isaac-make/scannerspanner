@@ -40,6 +40,10 @@ When WIDENET (a PRE-JUMP source) is one of the votes, out of seven:
                                                                    WIDENET + OPTIONS_SWEEP)
   any other pair               -> [CONFLUENCE | 2/7]              (WIDENET + PEAD)
   three to seven sources       -> [CONFLUENCE | 3/7] ... [CONFLUENCE | 7/7]
+When REVISIONS (analyst revision breadth, scanner/quant/revisions.py: data/revisions_ledger.csv rows
+and REVISION_MOMENTUM:<ticker> stamps in data/revisions_state.json; a PRE-JUMP source) is one of
+the votes, out of eight: two PRE-JUMP sources -> PRE_JUMP_PAIR, otherwise 2/8 ... 8/8. Such a
+combination is NEVER pushed: it is logged with alerted = False and held for the 22:45 UTC digest.
   The confluence ledger has no widenet_date column (its schema is frozen for the 30-day test):
   the WIDENET date and signal are in its `scanners` and `summary` columns.
 Every new overlap also gets the short-squeeze multiplier tag when short interest qualifies.
@@ -65,18 +69,21 @@ log = logging.getLogger(__name__)
 COMMERCE, INSIDER_CLUSTER, PEAD = timing.COMMERCE, timing.INSIDER_CLUSTER, timing.PEAD
 UK_RNS, OPTIONS_SWEEP, MATERIAL_8K = timing.UK_RNS, timing.OPTIONS_SWEEP, timing.MATERIAL_8K
 WIDENET = timing.WIDENET
+REVISIONS = timing.REVISIONS
 WIDENET_TYPES = (timing.WIDENET_SOCIAL, timing.WIDENET_CATALYST, timing.WIDENET_FILING,
                  timing.WIDENET_13D, timing.WIDENET_13G, timing.WIDENET_RVOL)
-SCANNERS = (COMMERCE, INSIDER_CLUSTER, PEAD, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET)
+SCANNERS = (COMMERCE, INSIDER_CLUSTER, PEAD, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET, REVISIONS)
+DIGEST_ONLY = {REVISIONS}                                     # sources whose combinations are held, never pushed
 CORE = {COMMERCE, INSIDER_CLUSTER, PEAD}                      # the original three scanners
-PRE_JUMP = {COMMERCE, INSIDER_CLUSTER, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET}  # sources that fire before the move
+PRE_JUMP = {COMMERCE, INSIDER_CLUSTER, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET, REVISIONS}  # sources that fire before the move
 UK_RNS_TYPES = (timing.UK_RNS_UPGRADE, timing.UK_RNS_COMMERCIAL, timing.UK_PDMR_BUY)
 PRE_JUMP_DOUBLE, PRE_JUMP_PAIR = "PRE_JUMP_DOUBLE", "PRE_JUMP_PAIR"
 DEFAULTS = {"window_days": 45, "min_scanners": 2,
             "sizing_gbp": {PRE_JUMP_DOUBLE: 2000, "3/3": 2500, "2/3": 1500, PRE_JUMP_PAIR: 2000,
                            "2/5": 1500, "3/5": 2500, "4/5": 3000, "5/5": 3500,
                            "2/6": 1500, "3/6": 2500, "4/6": 3000, "5/6": 3500, "6/6": 4000,
-                           "2/7": 1500, "3/7": 2500, "4/7": 3000, "5/7": 3500, "6/7": 4000, "7/7": 4500}}
+                           "2/7": 1500, "3/7": 2500, "4/7": 3000, "5/7": 3500, "6/7": 4000, "7/7": 4500,
+                           "2/8": 1500, "3/8": 2500, "4/8": 3000, "5/8": 3500, "6/8": 4000, "7/8": 4500, "8/8": 5000}}
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "label", "scanners", "commerce_date", "insider_date", "pead_date",
                  "uk_rns_date", "options_date", "material_8k_date", "days_to_earnings", "timing", "squeeze",
                  "target_gbp", "summary", "alerted"]
@@ -163,7 +170,8 @@ def read_hits(today: date, window_days: int = 45, data_dir=None) -> list[dict]:
     for scanner, kind, types in ((UK_RNS, "uk_rns", UK_RNS_TYPES),
                                  (OPTIONS_SWEEP, "options", (OPTIONS_SWEEP,)),
                                  (MATERIAL_8K, "material_8k", (MATERIAL_8K,)),
-                                 (WIDENET, "widenet", WIDENET_TYPES)):
+                                 (WIDENET, "widenet", WIDENET_TYPES),
+                                 (REVISIONS, "revisions", (timing.REVISION_MOMENTUM,))):
         for r in _csv(d / f"{kind}_ledger.csv"):
             if r.get("type") not in types:
                 continue
@@ -175,6 +183,9 @@ def read_hits(today: date, window_days: int = 45, data_dir=None) -> list[dict]:
                            f"on {r.get('volume_multiple')}x volume")
             elif scanner == WIDENET:
                 summary = f"{r['type']}: {r.get('signal_detail', '')}"
+            elif scanner == REVISIONS:
+                summary = (f"{r.get('up_30d')} up / {r.get('down_30d')} down EPS revisions in 30d "
+                           f"({r.get('breadth_pct')}% breadth)")
             else:
                 summary = (f"{int(float(r.get('call_volume') or 0)):,} calls = {r.get('volume_oi_ratio')}x OI, "
                            f"C/P {r.get('call_put_ratio')}, 30d {r.get('return_30d_pct')}%")
@@ -212,9 +223,10 @@ def label(scanners) -> str:
 
 
 def _of(scanners) -> int:
-    """How many sources a combination is counted out of: 3 (original), 5, 6 with MATERIAL_8K, 7 with WIDENET."""
+    """How many sources a combination is counted out of: 3 (original), 5, 6 with MATERIAL_8K, 7 with WIDENET,
+    8 with REVISIONS."""
     s = set(scanners)
-    return 3 if s <= CORE else 7 if WIDENET in s else 6 if MATERIAL_8K in s else 5
+    return 3 if s <= CORE else 8 if REVISIONS in s else 7 if WIDENET in s else 6 if MATERIAL_8K in s else 5
 
 
 def overlaps(hits: list[dict], min_scanners: int = 2) -> list[dict]:
@@ -281,14 +293,18 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, cf
         o["squeeze"] = squeeze.check(o["ticker"])  # multiplier tag, never a gate
         title, body = alert_text(o, sizing)
         new.append(k)
+        held = bool(DIGEST_ONLY & set(o["scanners"]))
         if dry_run:
-            print(f"[dry-run] would push (high): {title}\n  " + body.replace("\n", "\n  "))
+            print(f"[dry-run] would {'hold for the digest' if held else 'push (high)'}: {title}\n  " + body.replace("\n", "\n  "))
             continue
-        try:
-            n = send(title, body)  # alert first ...
-        except Exception as exc:
-            log.error("confluence push failed for %s: %s", k, exc)
-            n = 0
+        if held:
+            n = 0  # a revisions vote: logged, held for the 22:45 UTC digest, no daytime push
+        else:
+            try:
+                n = send(title, body)  # alert first ...
+            except Exception as exc:
+                log.error("confluence push failed for %s: %s", k, exc)
+                n = 0
         sent += n
         st["alerted"][k] = today.isoformat()  # ... record second
         hd = {s: o["hits"][s]["date"].isoformat() for s in o["scanners"]}

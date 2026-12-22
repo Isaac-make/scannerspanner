@@ -43,6 +43,18 @@ jobs:
           set -- scorecard
           if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
           python -m scanner "$@"
+      - name: Mark the QVM core portfolio (latest closes; no re-scoring, no push)
+        continue-on-error: true   # never holds up the scorecard's own commit
+        run: |
+          set -- watch-qvm --mark-only
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
+      - name: Volatility-scaled quarter-Kelly sizes + drawdown breaker (data/position_sizes.json; no push)
+        continue-on-error: true
+        run: |
+          set -- size-positions
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
       - uses: ./.github/actions/commit-data
         if: inputs.dry_run != true
         with:

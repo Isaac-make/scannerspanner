@@ -1,0 +1,702 @@
+"""Quality-Value-Momentum (QVM) core portfolio: `python -m scanner watch-qvm [--dry-run] [--rebalance] [--mark-only] [--backtest]`.
+
+A standalone, slow portfolio engine (not a signal scanner): it never pushes to the phone, writes
+none of the 30-day test ledgers, and runs weekly (clock.yml, Sunday 18:00 UTC, outside market
+hours) plus a price-only mark each weekday after the scorecard (scorecard.yml, --mark-only).
+
+Universe: config/universe.yaml (the liquid US + UK consumer list; no S&P 500 / FTSE 350
+constituent file is cached in the repo, so none is added). Data: one batched yfinance daily
+download of ~3 years (UK in GBP, scorecard.fetch_bars), plus each stock's yfinance info and
+recent earnings dates (marketdata, shared Yahoo rate limiter).
+
+Five scored pillars, each a 0-100 percentile across the stocks that have the number:
+  1) Cash quality (20%)  CROCI = free cash flow / invested capital (total debt + book equity -
+                         cash); operating cash flow / enterprise value when the balance-sheet
+                         fields are partial. Hard gate: >= 75th percentile (top 25%).
+  2) Valuation (20%)     mean of the forward-P/E and trailing-P/E percentiles (lower P/E =
+                         higher score; P/E <= 0 has no score). Hard gate: 0 < forward P/E <= 28,
+                         so the cheapest stock of an expensive sector is still rejected.
+  3) Growth (15%)        50 points for a positive latest earnings surprise (reported EPS >
+                         estimate) + 50 for forward earnings expansion (forward P/E < trailing
+                         P/E, or forward EPS > trailing EPS): 0 / 50 / 100.
+  4) Downside risk (15%) 3-year daily Sortino ratio = mean daily return / downside deviation x
+                         sqrt(252), target return 0 (no risk-free rate is fetched); needs >= 2
+                         years of returns.
+  5) Momentum (30%)      12-1 month return (close 21 sessions ago / close 252 sessions ago - 1).
+                         Hard gate: last close > its 200-day simple average.
+qvm_score = 0.20 croci + 0.20 valuation + 0.15 growth + 0.15 sortino + 0.30 momentum (a pillar
+with no data counts 0).
+
+Check 6, portfolio assembly: the stocks passing all three hard gates, best qvm_score first, are
+added greedily while their Pearson correlation of daily returns (last 252 common sessions, >= 60
+needed) with EVERY holding already picked is < 0.55; if that leaves fewer than 25, a second pass
+admits < 0.65. 25 equal weights of 4.0% (£2,000 each on a £50,000 account); fewer qualifiers
+leave the rest in cash.
+
+Rebalance: on the first run, every 91 days (quarterly), or with --rebalance. Between rebalances
+the weekly run re-scores and flags each holding: TRIM when its weight has drifted to >= 8.0% (2x
+target), REPLACE when it falls out of the top half of qvm_score or closes below its 200-day
+average. A rebalance rebuilds the portfolio from scratch; a stock kept keeps its selection date
+and price. data/qvm_portfolio.json holds the current portfolio; data/qvm_ledger.csv one row per
+holding per rebalance (ADD / KEEP / DROP). The 22:45 UTC digest carries one QVM line only on the
+first digest after a rebalance (digest_line).
+"""
+from __future__ import annotations
+
+import concurrent.futures as cf
+import json
+import logging
+import math
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from typing import Callable, Optional
+
+from ..config import DATA_DIR
+
+log = logging.getLogger(__name__)
+
+WEIGHTS = {"croci": 0.20, "valuation": 0.20, "growth": 0.15, "sortino": 0.15, "momentum": 0.30}
+CROCI_MIN_PCT = 75.0
+FPE_MAX = 28.0
+SMA_DAYS = 200
+MOM_LONG, MOM_SKIP = 252, 21          # 12-1 month momentum, in sessions
+SORTINO_DAYS, SORTINO_MIN_OBS = 756, 504
+CORR_DAYS, CORR_MIN_OBS = 252, 60
+CORR_MAX, CORR_RELAX = 0.55, 0.65
+HOLDINGS = 25
+TARGET_WEIGHT_PCT = 4.0
+ACCOUNT_GBP = 50_000.0
+TRIM_WEIGHT_PCT = 8.0                 # 2x target
+REPLACE_BELOW_PCT = 50.0              # out of the top half of qvm_score
+REBALANCE_DAYS = 91
+HISTORY_DAYS = 3 * 366 + 40
+PORTFOLIO = "qvm_portfolio.json"
+LEDGER = "qvm_ledger.csv"
+LEDGER_FIELDS = ["date", "run_utc", "ticker", "action", "qvm_score", "croci_pct", "croci_rank_pct", "forward_pe",
+                 "trailing_pe", "growth", "sortino_3y", "momentum_12_1_pct", "max_corr", "weight_pct", "target_gbp",
+                 "price", "entry_date", "entry_price", "return_pct"]
+
+
+# ---------------------------------------------------------------- pure numbers
+
+def _num(x) -> Optional[float]:
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(v) or math.isinf(v) else v
+
+
+def percentiles(values: dict, higher_better: bool = True) -> dict:
+    """Pure: {key: 0-100 percentile} over the keys with a number (ties share their average rank;
+    a lone value scores 100); keys without a number map to None."""
+    have = sorted(((v if higher_better else -v), k) for k, v in values.items() if v is not None)
+    out = {k: None for k in values}
+    n, i = len(have), 0
+    while i < n:
+        j = i
+        while j + 1 < n and have[j + 1][0] == have[i][0]:
+            j += 1
+        rank = (i + j) / 2
+        for _, k in have[i:j + 1]:
+            out[k] = 100.0 if n == 1 else round(100 * rank / (n - 1), 2)
+        i = j + 1
+    return out
+
+
+def closes_of(bars: list[tuple]) -> list[tuple[date, float]]:
+    """[(date, close)] from scorecard.fetch_bars rows (date, open, high, low, close), close > 0."""
+    return [(b[0], b[4]) for b in bars if b and b[4] and b[4] > 0]
+
+
+def sma(closes: list[tuple[date, float]], n: int = SMA_DAYS) -> Optional[float]:
+    xs = [c for _, c in closes]
+    return sum(xs[-n:]) / n if len(xs) >= n else None
+
+
+def momentum_12_1(closes: list[tuple[date, float]]) -> Optional[float]:
+    """Pure: % return from 252 sessions ago to 21 sessions ago (the latest month skipped)."""
+    xs = [c for _, c in closes]
+    if len(xs) < MOM_LONG + 1:
+        return None
+    return round((xs[-1 - MOM_SKIP] / xs[-1 - MOM_LONG] - 1) * 100, 2)
+
+
+def daily_returns(closes: list[tuple[date, float]]) -> list[tuple[date, float]]:
+    return [(closes[i][0], closes[i][1] / closes[i - 1][1] - 1) for i in range(1, len(closes)) if closes[i - 1][1] > 0]
+
+
+def sortino(closes: list[tuple[date, float]], days: int = SORTINO_DAYS, min_obs: int = SORTINO_MIN_OBS) -> Optional[float]:
+    """Pure: annualised Sortino ratio of the last `days` daily returns, target 0."""
+    rs = [r for _, r in daily_returns(closes[-(days + 1):])]
+    if len(rs) < min_obs:
+        return None
+    down = math.sqrt(sum(min(r, 0.0) ** 2 for r in rs) / len(rs))
+    if down == 0:
+        return None
+    return round(sum(rs) / len(rs) / down * math.sqrt(252), 3)
+
+
+def correlation(a: list[tuple[date, float]], b: list[tuple[date, float]], days: int = CORR_DAYS,
+                min_obs: int = CORR_MIN_OBS) -> Optional[float]:
+    """Pure: Pearson correlation of two daily-return series over their last `days` common dates."""
+    db = dict(b)
+    common = [(r, db[d]) for d, r in a if d in db][-days:]
+    if len(common) < min_obs:
+        return None
+    xs, ys = [x for x, _ in common], [y for _, y in common]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    sx = math.sqrt(sum((x - mx) ** 2 for x in xs))
+    sy = math.sqrt(sum((y - my) ** 2 for y in ys))
+    if not sx or not sy:
+        return None
+    return round(sum((x - mx) * (y - my) for x, y in common) / (sx * sy), 4)
+
+
+def croci(info: dict) -> tuple[Optional[float], Optional[str]]:
+    """Pure: (cash return on capital invested as a fraction, method) from yfinance info."""
+    fcf, debt, cash = _num(info.get("freeCashflow")), _num(info.get("totalDebt")), _num(info.get("totalCash"))
+    book, shares = _num(info.get("bookValue")), _num(info.get("sharesOutstanding"))
+    if fcf is not None and None not in (debt, cash, book, shares):
+        ic = debt + book * shares - cash
+        if ic > 0:
+            return round(fcf / ic, 4), "FCF / invested capital"
+    ocf, ev = _num(info.get("operatingCashflow")), _num(info.get("enterpriseValue"))
+    if ocf is not None and ev and ev > 0:
+        return round(ocf / ev, 4), "OCF / EV"
+    return None, None
+
+
+def growth(info: dict, surprise: Optional[bool]) -> int:
+    """Pure: 50 for a positive latest earnings surprise + 50 for forward earnings expansion."""
+    fpe, tpe = _num(info.get("forwardPE")), _num(info.get("trailingPE"))
+    feps, teps = _num(info.get("forwardEps")), _num(info.get("trailingEps"))
+    expanding = bool((fpe and tpe and 0 < fpe < tpe) or (feps is not None and teps is not None and feps > teps))
+    return 50 * bool(surprise) + 50 * expanding
+
+
+def qvm_score(p: dict) -> float:
+    """Pure: the weighted score from pillar percentiles (a missing pillar counts 0)."""
+    return round(sum(w * (p.get(k) or 0.0) for k, w in WEIGHTS.items()), 2)
+
+
+def score_universe(data: dict) -> list[dict]:
+    """Pure: data = {ticker: {"closes": [(date, close)], "info": {...}, "surprise": bool | None}}
+    -> one row per ticker, best qvm_score first, with its hard-gate failures."""
+    raw = {}
+    for t, d in data.items():
+        c, info = d.get("closes") or [], d.get("info") or {}
+        cr, how = croci(info)
+        fpe, tpe = _num(info.get("forwardPE")), _num(info.get("trailingPE"))
+        avg = sma(c)
+        raw[t] = {"ticker": t, "croci": cr, "croci_method": how, "forward_pe": fpe, "trailing_pe": tpe,
+                  "growth": growth(info, d.get("surprise")), "surprise": d.get("surprise"),
+                  "sortino_3y": sortino(c), "momentum_12_1_pct": momentum_12_1(c),
+                  "close": c[-1][1] if c else None, "close_date": c[-1][0].isoformat() if c else None,
+                  "sma200": round(avg, 4) if avg else None}
+    pc = percentiles({t: r["croci"] for t, r in raw.items()})
+    pf = percentiles({t: (r["forward_pe"] if r["forward_pe"] and r["forward_pe"] > 0 else None) for t, r in raw.items()}, False)
+    pt = percentiles({t: (r["trailing_pe"] if r["trailing_pe"] and r["trailing_pe"] > 0 else None) for t, r in raw.items()}, False)
+    ps = percentiles({t: r["sortino_3y"] for t, r in raw.items()})
+    pm = percentiles({t: r["momentum_12_1_pct"] for t, r in raw.items()})
+    rows = []
+    for t, r in raw.items():
+        vals = [v for v in (pf[t], pt[t]) if v is not None]
+        p = {"croci": pc[t], "valuation": round(sum(vals) / len(vals), 2) if vals else None,
+             "growth": float(r["growth"]), "sortino": ps[t], "momentum": pm[t]}
+        fails = []
+        if p["croci"] is None or p["croci"] < CROCI_MIN_PCT:
+            fails.append("CROCI below the top 25%" if p["croci"] is not None else "no CROCI data")
+        if not (r["forward_pe"] and 0 < r["forward_pe"] <= FPE_MAX):
+            fails.append(f"forward P/E not in (0, {FPE_MAX:g}]")
+        if not (r["close"] and r["sma200"] and r["close"] > r["sma200"]):
+            fails.append("not above its 200-day average" if r["sma200"] else "under 200 sessions of history")
+        rows.append({**r, **{f"{k}_pct": v for k, v in p.items()}, "croci_rank_pct": p["croci"],
+                     "qvm_score": qvm_score(p), "gates_failed": fails, "qualified": not fails})
+    rank = percentiles({r["ticker"]: r["qvm_score"] for r in rows})
+    for r in rows:
+        r["qvm_rank_pct"] = rank[r["ticker"]]
+    return sorted(rows, key=lambda r: (-r["qvm_score"], r["ticker"]))
+
+
+def build_portfolio(candidates: list[dict], corr_fn: Callable[[str, str], Optional[float]], n: int = HOLDINGS,
+                    limits: tuple = (CORR_MAX, CORR_RELAX)) -> tuple[list[dict], list[dict], float]:
+    """Pure over corr_fn: greedy, best score first; a candidate joins only if its correlation with
+    every holding already picked is below the limit (unknown correlation = not admitted). Returns
+    (holdings, rejected, limit used for the last admission)."""
+    picked, used = [], limits[0]
+    rejected: dict = {}
+    for lim in limits:
+        if len(picked) >= n:
+            break
+        for c in candidates:
+            if len(picked) >= n:
+                break
+            if any(p["ticker"] == c["ticker"] for p in picked):
+                continue
+            worst, why = None, None
+            for p in picked:
+                rho = corr_fn(c["ticker"], p["ticker"])
+                if rho is None or rho >= lim:
+                    worst, why = rho, p["ticker"]
+                    break
+                worst = rho if worst is None else max(worst, rho)
+            if why is None:
+                picked.append({**c, "admitted_at": lim})
+                rejected.pop(c["ticker"], None)
+                used = lim
+            else:
+                rejected[c["ticker"]] = {"ticker": c["ticker"], "qvm_score": c["qvm_score"], "with": why, "corr": worst,
+                                         "reason": (f"correlation {worst:.2f} with {why} (limit {lim:.2f})" if worst is not None
+                                                    else f"correlation with {why} unknown")}
+    for p in picked:  # final: the highest correlation with any other holding
+        others = [corr_fn(p["ticker"], q["ticker"]) for q in picked if q is not p]
+        known = [x for x in others if x is not None]
+        p["max_corr"] = round(max(known), 4) if known else None
+    return picked, list(rejected.values()), used
+
+
+def weights_now(holdings: list[dict], target: float = TARGET_WEIGHT_PCT) -> dict:
+    """Pure: current % weights after price moves (equal targets, cash left unchanged)."""
+    vals = {h["ticker"]: target * (h["last_price"] / h["entry_price"]) if h.get("entry_price") and h.get("last_price")
+            else target for h in holdings}
+    cash = max(0.0, 100.0 - target * len(holdings))
+    tot = sum(vals.values()) + cash
+    return {t: round(100 * v / tot, 2) for t, v in vals.items()} if tot else {}
+
+
+def review(holdings: list[dict], scored: dict) -> list[dict]:
+    """Pure: TRIM / REPLACE flags for the current holdings against this week's scores."""
+    w = weights_now(holdings)
+    out = []
+    for h in holdings:
+        s, flags = scored.get(h["ticker"]), []
+        if w.get(h["ticker"], 0) >= TRIM_WEIGHT_PCT:
+            flags.append(f"TRIM: weight {w[h['ticker']]:.1f}% >= {TRIM_WEIGHT_PCT:g}%")
+        if s is None:
+            flags.append("REPLACE: no data this week")
+        else:
+            if (s.get("qvm_rank_pct") or 0) < REPLACE_BELOW_PCT:
+                flags.append(f"REPLACE: qvm_score fell out of the top half ({s['qvm_rank_pct']:.0f}th pct)")
+            if not (s.get("close") and s.get("sma200") and s["close"] > s["sma200"]):
+                flags.append("REPLACE: closed below its 200-day average")
+        out.append({**h, "weight_now_pct": w.get(h["ticker"]), "flags": flags})
+    return out
+
+
+def due(doc: Optional[dict], today: date, force: bool = False) -> bool:
+    if force or not doc or not doc.get("holdings") or not doc.get("rebalanced_utc"):
+        return True
+    return (today - date.fromisoformat(doc["rebalanced_utc"][:10])).days >= REBALANCE_DAYS
+
+
+def digest_line(doc: Optional[dict], now: datetime) -> Optional[str]:
+    """Pure: one line for the 22:45 UTC digest, only on the first weekday digest after a rebalance."""
+    if not doc or not doc.get("rebalanced_utc"):
+        return None
+    prev = now.astimezone(timezone.utc).replace(hour=22, minute=45, second=0, microsecond=0) - timedelta(days=1)
+    while prev.weekday() > 4:
+        prev -= timedelta(days=1)
+    reb = datetime.fromisoformat(doc["rebalanced_utc"]).astimezone(timezone.utc)
+    if not (prev < reb <= now):
+        return None
+    ch = doc.get("changes") or {}
+    return (f"QVM core portfolio rebalanced {reb:%Y-%m-%d}: {len(doc['holdings'])} holdings at "
+            f"{doc['target_weight_pct']:g}% | added {', '.join(ch.get('added') or []) or 'none'} | "
+            f"dropped {', '.join(ch.get('dropped') or []) or 'none'}")
+
+
+# ---------------------------------------------------------------- data
+
+def _surprise(sym: str) -> Optional[bool]:
+    from .. import marketdata
+    df = marketdata.earnings_dates(sym, 8)
+    if df is None or df.empty:
+        return None
+    for _, row in df.iterrows():
+        rep, est = _num(row.get("Reported EPS")), _num(row.get("EPS Estimate"))
+        if rep is not None and est is not None:
+            return rep > est
+    return None
+
+
+def _info(sym: str) -> dict:
+    from .. import marketdata
+    return marketdata.info(sym)
+
+
+def _bars(tickers: list[str], start: date) -> dict:
+    from .. import scorecard
+    return scorecard.fetch_bars(tickers, start)
+
+
+def load(data_dir=None) -> Optional[dict]:
+    p = Path(data_dir or DATA_DIR) / PORTFOLIO
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _holding(r: dict, prev: Optional[dict], today: date) -> dict:
+    entry_date = prev["entry_date"] if prev else (r["close_date"] or today.isoformat())
+    entry_price = prev["entry_price"] if prev else r["close"]
+    return {"ticker": r["ticker"], "qvm_score": r["qvm_score"], "qvm_rank_pct": r["qvm_rank_pct"],
+            "croci_pct": round(r["croci"] * 100, 2) if r["croci"] is not None else None,
+            "croci_method": r["croci_method"], "croci_rank_pct": r["croci_rank_pct"], "forward_pe": r["forward_pe"],
+            "trailing_pe": r["trailing_pe"], "growth": r["growth"], "sortino_3y": r["sortino_3y"],
+            "momentum_12_1_pct": r["momentum_12_1_pct"], "max_corr": r.get("max_corr"),
+            "target_weight_pct": TARGET_WEIGHT_PCT, "target_gbp": round(ACCOUNT_GBP * TARGET_WEIGHT_PCT / 100, 2),
+            "entry_date": entry_date, "entry_price": entry_price, "last_price": r["close"], "last_date": r["close_date"],
+            "return_pct": round((r["close"] / entry_price - 1) * 100, 2) if entry_price and r["close"] else None}
+
+
+def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, universe: Optional[list[str]] = None,
+        bars_fn: Callable = _bars, info_fn: Callable = _info, surprise_fn: Callable = _surprise,
+        force_rebalance: bool = False, workers: int = 8) -> dict:
+    """Score the universe, rebalance if due, flag drift, and write the two files (not on a dry run)."""
+    from .. import config, csvlog
+    from ..state import atomic_write_text
+    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    today, run_utc = now.date(), now.isoformat(timespec="minutes")
+    d = Path(data_dir or DATA_DIR)
+    tickers = universe if universe is not None else sorted({c["ticker"] for c in config.universe()})
+    prev = load(d)
+    bars = bars_fn(tickers, today - timedelta(days=HISTORY_DAYS))
+    closes = {t: closes_of(b) for t, b in bars.items()}
+    closes = {t: c for t, c in closes.items() if len(c) >= 60}
+
+    def fund(t):
+        try:
+            info = info_fn(t) or {}
+        except Exception as exc:
+            log.info("info for %s failed: %s", t, type(exc).__name__)
+            info = {}
+        try:
+            sup = surprise_fn(t)
+        except Exception as exc:
+            log.info("earnings dates for %s failed: %s", t, type(exc).__name__)
+            sup = None
+        return t, info, sup
+
+    with cf.ThreadPoolExecutor(max_workers=workers) as ex:
+        funds = list(ex.map(fund, sorted(closes)))
+    data = {t: {"closes": closes[t], "info": info, "surprise": sup} for t, info, sup in funds}
+    rows = score_universe(data)
+    by = {r["ticker"]: r for r in rows}
+    rets = {t: daily_returns(c) for t, c in closes.items()}
+    memo: dict = {}
+
+    def corr_fn(a, b):
+        k = tuple(sorted((a, b)))
+        if k not in memo:
+            memo[k] = correlation(rets.get(a, []), rets.get(b, []))
+        return memo[k]
+
+    qualified = [r for r in rows if r["qualified"]]
+    rebalance = due(prev, today, force_rebalance)
+    old = {h["ticker"]: h for h in (prev or {}).get("holdings") or []}
+    ledger_rows, changes = [], None
+    if rebalance:
+        picked, rejected, used = build_portfolio(qualified, corr_fn)
+        holdings = [_holding(r, old.get(r["ticker"]), today) for r in picked]
+        holdings = review(holdings, by)
+        new = {h["ticker"] for h in holdings}
+        changes = {"added": sorted(new - set(old)), "kept": sorted(new & set(old)), "dropped": sorted(set(old) - new)}
+        for h in holdings:
+            ledger_rows.append({"date": today.isoformat(), "run_utc": run_utc, "action": "KEEP" if h["ticker"] in old else "ADD",
+                                "price": h["last_price"], "weight_pct": TARGET_WEIGHT_PCT, **h})
+        for t in changes["dropped"]:
+            o, s = old[t], by.get(t) or {}
+            price = s.get("close") or o.get("last_price")
+            ledger_rows.append({"date": today.isoformat(), "run_utc": run_utc, "ticker": t, "action": "DROP",
+                                "qvm_score": s.get("qvm_score"), "price": price, "weight_pct": 0.0,
+                                "entry_date": o.get("entry_date"), "entry_price": o.get("entry_price"),
+                                "return_pct": round((price / o["entry_price"] - 1) * 100, 2)
+                                if price and o.get("entry_price") else None})
+        rebalanced_utc, corr_limit = run_utc, used
+    else:
+        holdings = []
+        for t, h in old.items():
+            s = by.get(t)
+            if s:
+                h = {**h, **{k: v for k, v in _holding(s, h, today).items() if k not in ("entry_date", "entry_price")}}
+                h["max_corr"] = old[t].get("max_corr")
+            holdings.append(h)
+        holdings = review(holdings, by)
+        rejected = (prev or {}).get("rejected_corr") or []
+        rebalanced_utc, corr_limit = prev["rebalanced_utc"], prev.get("corr_limit_used")
+        changes = prev.get("changes")
+    doc = {"as_of": today.isoformat(), "run_utc": run_utc, "rebalanced_utc": rebalanced_utc,
+           "rebalanced_this_run": rebalance,
+           "next_rebalance": (date.fromisoformat(rebalanced_utc[:10]) + timedelta(days=REBALANCE_DAYS)).isoformat(),
+           "account_gbp": ACCOUNT_GBP, "target_weight_pct": TARGET_WEIGHT_PCT,
+           "position_gbp": round(ACCOUNT_GBP * TARGET_WEIGHT_PCT / 100, 2), "target_holdings": HOLDINGS,
+           "cash_pct": round(100 - TARGET_WEIGHT_PCT * len(holdings), 2), "weights": WEIGHTS,
+           "universe": len(tickers), "priced": len(closes), "qualified": len(qualified), "corr_limit_used": corr_limit,
+           "changes": changes, "holdings": holdings,
+           "flags": {"trim": [h["ticker"] for h in holdings if any(f.startswith("TRIM") for f in h["flags"])],
+                     "replace": [h["ticker"] for h in holdings if any(f.startswith("REPLACE") for f in h["flags"])]},
+           "rejected_corr": rejected[:15],
+           "next_best": [{"ticker": r["ticker"], "qvm_score": r["qvm_score"], "gates_failed": r["gates_failed"]}
+                         for r in rows if r["ticker"] not in {h["ticker"] for h in holdings}][:10]}
+    written = []
+    if not dry_run:
+        atomic_write_text(d / PORTFOLIO, json.dumps(doc, indent=1, ensure_ascii=False, default=str) + "\n")
+        written.append(PORTFOLIO)
+        if ledger_rows:
+            lp = d / LEDGER
+            old_text = lp.read_text(encoding="utf-8") if lp.exists() else ""
+            atomic_write_text(lp, csvlog.append_text(old_text, ledger_rows, LEDGER_FIELDS))
+            written.append(LEDGER)
+    return {"doc": doc, "rows": rows, "written": written}
+
+
+def mark(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, bars_fn: Callable = _bars) -> dict:
+    """Latest close, return since selection and current weight of each holding (no re-scoring)."""
+    from ..state import atomic_write_text
+    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    d = Path(data_dir or DATA_DIR)
+    doc = load(d)
+    if not doc or not doc.get("holdings"):
+        return {"doc": doc, "written": []}
+    bars = bars_fn([h["ticker"] for h in doc["holdings"]], now.date() - timedelta(days=10))
+    hs = []
+    for h in doc["holdings"]:
+        c = closes_of(bars.get(h["ticker"]) or [])
+        if c:
+            h = {**h, "last_price": c[-1][1], "last_date": c[-1][0].isoformat(),
+                 "return_pct": round((c[-1][1] / h["entry_price"] - 1) * 100, 2) if h.get("entry_price") else None}
+        hs.append(h)
+    w = weights_now(hs)
+    doc = {**doc, "marked_utc": now.isoformat(timespec="minutes"),
+           "holdings": [{**h, "weight_now_pct": w.get(h["ticker"])} for h in hs]}
+    if not dry_run:
+        atomic_write_text(d / PORTFOLIO, json.dumps(doc, indent=1, ensure_ascii=False, default=str) + "\n")
+    return {"doc": doc, "written": [] if dry_run else [PORTFOLIO]}
+
+
+def report(out: dict) -> str:
+    doc = out["doc"] or {}
+    hs = doc.get("holdings") or []
+    lines = [f"QVM {doc.get('run_utc')}: universe {doc.get('universe')} | priced {doc.get('priced')} | "
+             f"qualified {doc.get('qualified')} | holdings {len(hs)}/{doc.get('target_holdings')} at "
+             f"{doc.get('target_weight_pct')}% | corr limit {doc.get('corr_limit_used')} | "
+             f"rebalanced {'this run' if doc.get('rebalanced_this_run') else doc.get('rebalanced_utc')}"]
+    for h in hs:
+        lines.append(f"  {h['ticker']:8} QVM {h['qvm_score']:6.1f} CROCI {h.get('croci_pct')}% fwdPE {h.get('forward_pe')} "
+                     f"Sortino {h.get('sortino_3y')} 12-1m {h.get('momentum_12_1_pct')}% max corr {h.get('max_corr')} "
+                     f"ret {h.get('return_pct')}% {' '.join(h.get('flags') or [])}")
+    for r in doc.get("rejected_corr") or []:
+        lines.append(f"  rejected {r['ticker']}: {r['reason']}")
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- 2021-2026 walk-forward backtest (--backtest)
+# Annual rebalance on the first session of each year from 2021. At each rebalance date D only data
+# dated strictly before D is used (prices for momentum / Sortino / 200-day gate / correlation;
+# annual statements only once published, taken as fiscal year end + 90 days), the portfolio is
+# bought at D's close and held to the next rebalance. Point-in-time limits, stated in the output:
+#   - Yahoo keeps no history of analyst forward P/E or earnings estimates, so the backtest values
+#     on trailing P/E (price x ordinary shares / net income) with the same 0 < P/E <= 28 gate, and
+#     scores growth as 50 (net income up on the prior year) + 50 (free cash flow up);
+#   - Yahoo's annual statements reach back about four fiscal years, so a fundamental gate is
+#     applied in a year only when >= 50% of the priced universe has that number then; years
+#     without it run on the price gates alone (each year's `gates` says which);
+#   - the universe is today's list (survivorship bias: names delisted since 2021 are missing).
+# Costs: the scorecard's round-trip friction (0.15% US / 0.60% UK) on every stock bought at a
+# rebalance. Benchmark: every priced universe stock, equal weight, rebalanced on the same dates.
+BT_START_YEAR = 2021
+PUBLISH_LAG_DAYS = 90
+GATE_COVERAGE = 0.5
+BACKTEST = "qvm_backtest.json"
+
+
+def funds_at(rows: list[dict], d: date) -> tuple[Optional[dict], Optional[dict]]:
+    """Pure: (latest, prior) annual statement rows published (fiscal year end + 90 days) before d."""
+    pub = sorted((r for r in rows if r["fy_end"] + timedelta(days=PUBLISH_LAG_DAYS) < d), key=lambda r: r["fy_end"])
+    return (pub[-1] if pub else None), (pub[-2] if len(pub) > 1 else None)
+
+
+def pit_metrics(rows: list[dict], d: date, price: Optional[float], fx: float = 1.0) -> dict:
+    """Pure: point-in-time CROCI, trailing P/E and growth at d (fx converts statement money to the
+    price's currency)."""
+    cur, prev = funds_at(rows, d)
+    out = {"croci": None, "pe": None, "growth": 0}
+    if not cur:
+        return out
+    fcf, debt, eq, cash = (_num(cur.get(k)) for k in ("fcf", "debt", "equity", "cash"))
+    if fcf is not None and None not in (debt, eq, cash) and debt + eq - cash > 0:
+        out["croci"] = round(fcf / (debt + eq - cash), 4)
+    ni, sh = _num(cur.get("net_income")), _num(cur.get("shares"))
+    if price and ni and sh and ni > 0:
+        out["pe"] = round(price * sh / (ni * fx), 2)
+    if prev:
+        up = lambda k: _num(cur.get(k)) is not None and _num(prev.get(k)) is not None and cur[k] > prev[k]
+        out["growth"] = 50 * up("net_income") + 50 * up("fcf")
+    return out
+
+
+def select_at(d: date, closes: dict, funds: dict, fx: Optional[dict] = None, n: int = HOLDINGS) -> dict:
+    """Pure: the portfolio a rebalance on d would have picked, from data dated before d only."""
+    fx = fx or {}
+    past = {t: [x for x in c if x[0] < d] for t, c in closes.items()}
+    past = {t: c for t, c in past.items() if len(c) >= MOM_LONG + 1}
+    m = {t: pit_metrics(funds.get(t) or [], d, c[-1][1], fx.get(t, 1.0)) for t, c in past.items()}
+    raw = {t: {"croci": m[t]["croci"], "pe": m[t]["pe"] if m[t]["pe"] and m[t]["pe"] > 0 else None,
+               "growth": m[t]["growth"], "sortino": sortino(c), "mom": momentum_12_1(c), "close": c[-1][1], "sma": sma(c)}
+           for t, c in past.items()}
+    pc, pv = percentiles({t: r["croci"] for t, r in raw.items()}), percentiles({t: r["pe"] for t, r in raw.items()}, False)
+    ps, pm = percentiles({t: r["sortino"] for t, r in raw.items()}), percentiles({t: r["mom"] for t, r in raw.items()})
+    cover = lambda k: sum(r[k] is not None for r in raw.values()) / len(raw) if raw else 0.0
+    gates = {"croci_top25": cover("croci") >= GATE_COVERAGE, "pe_le_28": cover("pe") >= GATE_COVERAGE, "above_200d": True}
+    rows = []
+    for t, r in raw.items():
+        ok = bool(r["sma"] and r["close"] > r["sma"])
+        if gates["croci_top25"]:
+            ok = ok and pc[t] is not None and pc[t] >= CROCI_MIN_PCT
+        if gates["pe_le_28"]:
+            ok = ok and r["pe"] is not None and r["pe"] <= FPE_MAX
+        p = {"croci": pc[t], "valuation": pv[t], "growth": float(r["growth"]), "sortino": ps[t], "momentum": pm[t]}
+        rows.append({"ticker": t, "qvm_score": qvm_score(p), "qualified": ok})
+    rows.sort(key=lambda r: (-r["qvm_score"], r["ticker"]))
+    rets = {t: daily_returns(c[-(CORR_DAYS + 1):]) for t, c in past.items()}
+    picked, _, used = build_portfolio([r for r in rows if r["qualified"]],
+                                      lambda a, b: correlation(rets[a], rets[b]), n)
+    return {"date": d.isoformat(), "universe": sorted(past), "picked": [p["ticker"] for p in picked],
+            "qualified": sum(r["qualified"] for r in rows), "corr_limit": used, "gates": gates,
+            "coverage": {"croci": round(cover("croci"), 2), "pe": round(cover("pe"), 2)}}
+
+
+def _price_on(c: list[tuple[date, float]], d: date) -> Optional[float]:
+    best = None
+    for x in c:
+        if x[0] > d:
+            break
+        best = x[1]
+    return best
+
+
+def _metrics(curve: list[tuple[date, float]]) -> dict:
+    if len(curve) < 2:
+        return {"cagr_pct": None, "max_drawdown_pct": None, "sortino": None, "total_return_pct": None}
+    days = (curve[-1][0] - curve[0][0]).days or 1
+    tot = curve[-1][1] / curve[0][1]
+    peak, mdd = curve[0][1], 0.0
+    for _, v in curve:
+        peak = max(peak, v)
+        mdd = min(mdd, v / peak - 1)
+    return {"cagr_pct": round((tot ** (365.25 / days) - 1) * 100, 2), "max_drawdown_pct": round(mdd * 100, 2),
+            "sortino": sortino(curve, days=len(curve), min_obs=20), "total_return_pct": round((tot - 1) * 100, 2)}
+
+
+def backtest(closes: dict, funds: dict, end: date, fx: Optional[dict] = None, start_year: int = BT_START_YEAR,
+             friction: Optional[Callable[[str], float]] = None) -> dict:
+    """Pure: the annual walk-forward simulation over closes {t: [(date, close)]} and funds
+    {t: [{fy_end, fcf, debt, equity, cash, net_income, shares}]}."""
+    if friction is None:
+        from ..scorecard import friction as fr
+        friction = fr
+    closes = {t: sorted(c) for t, c in closes.items() if c}
+    cal = sorted({x[0] for c in closes.values() for x in c if x[0] <= end})
+    rebal = []
+    for y in range(start_year, end.year + 1):
+        first = next((x for x in cal if x >= date(y, 1, 2)), None)
+        if first and first not in rebal and first < end:
+            rebal.append(first)
+    if not rebal:
+        return {"error": "no price history from the start year"}
+    port, bench, years = [(rebal[0], 100.0)], [(rebal[0], 100.0)], []
+    held_prev: set = set()
+    for k, d in enumerate(rebal):
+        nxt = rebal[k + 1] if k + 1 < len(rebal) else cal[-1]
+        sel = select_at(d, closes, funds, fx)
+        picks = [t for t in sel["picked"] if _price_on(closes[t], d)]
+        univ = [t for t in sel["universe"] if _price_on(closes[t], d)]
+        cost = sum(TARGET_WEIGHT_PCT / 100 * friction(t) / 100 for t in picks if t not in held_prev)
+        v0p, v0b = port[-1][1] * (1 - cost), bench[-1][1]
+        base = {t: _price_on(closes[t], d) for t in set(picks) | set(univ)}
+        w = TARGET_WEIGHT_PCT / 100
+        for day in (x for x in cal if d < x <= nxt):
+            rel = {t: (_price_on(closes[t], day) or base[t]) / base[t] for t in base}
+            port.append((day, v0p * (1 - w * len(picks) + sum(w * rel[t] for t in picks))))
+            bench.append((day, v0b * (sum(rel[t] for t in univ) / len(univ) if univ else 1.0)))
+        years.append({**{k2: sel[k2] for k2 in ("date", "qualified", "corr_limit", "gates", "coverage")},
+                      "holdings": picks, "until": nxt.isoformat(), "universe": len(univ),
+                      "return_pct": round((port[-1][1] / v0p - 1) * 100, 2) if v0p else None,
+                      "benchmark_pct": round((bench[-1][1] / v0b - 1) * 100, 2) if v0b else None, "cost_pct": round(cost * 100, 3)})
+        held_prev = set(picks)
+    p, b = _metrics(port), _metrics(bench)
+    vs = round(p["cagr_pct"] - b["cagr_pct"], 2) if p["cagr_pct"] is not None and b["cagr_pct"] is not None else None
+    return {"start": rebal[0].isoformat(), "end": port[-1][0].isoformat(), "rebalance": "annual",
+            "cagr_pct": p["cagr_pct"], "max_drawdown_pct": p["max_drawdown_pct"], "sortino": p["sortino"],
+            "total_return_pct": p["total_return_pct"], "vs_equal_weight_pct": vs, "benchmark": b, "years": years,
+            "curve": [(d.isoformat(), round(v, 3)) for d, v in port[::5]],
+            "benchmark_curve": [(d.isoformat(), round(v, 3)) for d, v in bench[::5]]}
+
+
+def _statements(sym: str) -> list[dict]:
+    """Annual statements from yfinance: [{fy_end, fcf, debt, equity, cash, net_income, shares}]."""
+    import yfinance as yf
+    from .. import limits
+    limits.host("yahoo").wait()
+    t = yf.Ticker(sym)
+    inc, bal, cfs = t.income_stmt, t.balance_sheet, t.cashflow
+    val = lambda df, row, col: _num(df.loc[row, col]) if df is not None and row in df.index and col in df.columns else None
+    out = []
+    for col in (inc.columns if inc is not None else []):
+        out.append({"fy_end": col.date(), "net_income": val(inc, "Net Income", col), "fcf": val(cfs, "Free Cash Flow", col),
+                    "debt": val(bal, "Total Debt", col), "equity": val(bal, "Stockholders Equity", col),
+                    "cash": val(bal, "Cash And Cash Equivalents", col), "shares": val(bal, "Ordinary Shares Number", col)})
+    return out
+
+
+def run_backtest(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
+                 universe: Optional[list[str]] = None, bars_fn: Callable = _bars, statements_fn: Callable = _statements,
+                 info_fn: Callable = _info, workers: int = 8) -> dict:
+    """Download prices from 2017 and annual statements, run backtest(), write data/qvm_backtest.json."""
+    from .. import config
+    from ..state import atomic_write_text
+    now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    tickers = universe if universe is not None else sorted({c["ticker"] for c in config.universe()})
+    closes = {t: closes_of(b) for t, b in bars_fn(tickers, date(BT_START_YEAR - 4, 1, 1)).items()}
+
+    def one(t):
+        try:
+            rows = statements_fn(t)
+        except Exception as exc:
+            log.info("statements for %s failed: %s", t, type(exc).__name__)
+            rows = []
+        fx = 1.0
+        if t.upper().endswith(".L"):  # London prices are GBP; some report in USD / EUR (approximate rates)
+            try:
+                cur = (info_fn(t) or {}).get("financialCurrency")
+            except Exception:
+                cur = None
+            fx = {"USD": 1.27, "EUR": 1.17}.get(cur or "GBP", 1.0)
+        return t, rows, fx
+
+    with cf.ThreadPoolExecutor(max_workers=workers) as ex:
+        got = list(ex.map(one, sorted(closes)))
+    funds, fx = {t: r for t, r, _ in got}, {t: f for t, _, f in got}
+    res = backtest(closes, funds, now.date(), fx)
+    doc = {"run_utc": now.isoformat(timespec="minutes"), "universe": len(tickers), "priced": len(closes),
+           "with_statements": sum(bool(r) for r in funds.values()), **res,
+           "method": "annual walk-forward from 2021, point-in-time (data dated before each rebalance only)",
+           "caveats": ["no point-in-time forward P/E or earnings estimates: trailing P/E and statement growth stand in",
+                       "annual statements reach back ~4 fiscal years: fundamental gates only in years with >= 50% coverage",
+                       "survivorship bias: today's universe, names delisted since 2021 are missing",
+                       "London statements in USD / EUR converted at fixed approximate rates"]}
+    if not dry_run:
+        atomic_write_text(Path(data_dir or DATA_DIR) / BACKTEST, json.dumps(doc, indent=1, ensure_ascii=False, default=str) + "\n")
+    return doc
+
+
+def backtest_report(doc: dict) -> str:
+    lines = [f"QVM backtest {doc.get('start')} -> {doc.get('end')}: CAGR {doc.get('cagr_pct')}% | max drawdown "
+             f"{doc.get('max_drawdown_pct')}% | Sortino {doc.get('sortino')} | vs equal weight {doc.get('vs_equal_weight_pct')} pp "
+             f"(benchmark CAGR {(doc.get('benchmark') or {}).get('cagr_pct')}%)"]
+    for y in doc.get("years") or []:
+        lines.append(f"  {y['date']}: {len(y['holdings'])} held of {y['qualified']} qualified, return {y['return_pct']}% vs "
+                     f"{y['benchmark_pct']}% | gates {', '.join(k for k, v in y['gates'].items() if v)}")
+    return "\n".join(lines)

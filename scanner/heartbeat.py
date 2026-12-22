@@ -413,6 +413,20 @@ def digest(now: Optional[datetime] = None, data_dir=None, hb: Optional[dict] = N
             lines.append(doc["top_learning"])
     except Exception as exc:
         log.warning("[WARN] learnings unavailable: %s", type(exc).__name__)
+    try:  # analyst revision momentum: the day's hits (never pushed in the day)
+        from .quant import revisions
+        q = revisions.digest_line(data_dir, now.date())
+        if q:
+            lines.append(q)
+    except Exception as exc:
+        log.warning("[WARN] revisions unavailable: %s", type(exc).__name__)
+    try:  # the QVM core portfolio: one line, only on the first digest after a rebalance
+        from .quant import qvm_portfolio
+        q = qvm_portfolio.digest_line(qvm_portfolio.load(data_dir), now)
+        if q:
+            lines.append(q)
+    except Exception as exc:
+        log.warning("[WARN] QVM portfolio unavailable: %s", type(exc).__name__)
     return title, "\n".join(lines)
 
 

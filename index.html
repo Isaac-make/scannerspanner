@@ -113,6 +113,8 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .ot-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 8px; }
 .ot-head h3 { margin: 0; font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .ot-head .dim { font-size: .74rem; }
+#quant .ot-head { margin-top: 18px; } #quant .ot-head:first-of-type { margin-top: 0; }
+.qs-bt { margin: 0 0 4px; font-size: .9rem; }
 .learn { margin-top: 18px; }
 .lcs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .lc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 6px; font-size: .8rem; }
@@ -531,6 +533,12 @@ let FEED = "all";
 const gbpAbs = v => `£${(+v).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const signCls = v => v > 0 ? "pos" : v < 0 ? "neg" : "flat";
 const pctTxt = v => `${v > 0 ? "+" : v < 0 ? "-" : ""}${Math.abs(v).toFixed(2)}%`;
+// recommended GBP size (data/position_sizes.json, scanner/quant/position_sizer.py at 22:45 UTC)
+const sizeHTML = (ticker, engine) => {
+  const s = Catalysts.sizeFor(CAT.sizes, ticker, engine);
+  if (!s || s.gbp == null) return dash;
+  return `<span title="${esc(s.basis)}${s.atr != null ? ` · ATR ${s.atr.toFixed(2)}%` : ""}">£${Math.round(s.gbp).toLocaleString("en-GB")}</span>`;
+};
 function openTradesHTML() {
   const ot = Catalysts.openTrades(CAT.openTrades, NOW());
   const head = `<div class="ot-head"><h3>Open trades</h3><span class="dim">£1,000 virtual stake each · net of 0.15% US / 0.60% UK friction (spread + stamp duty, 0% commission) · latest close ${ot.as_of ? esc(ot.as_of) : "—"} (22:45 UTC scorecard)</span></div>`;
@@ -543,14 +551,15 @@ function openTradesHTML() {
       ${td("Entry", p ? `<span class="wait">${esc(t.note)}</span>` : price(t.entry_close, t, t.entry_date), "num")}
       ${td("Latest", p ? dash : `${price(t.latest_close, t, t.latest_date)} <span class="dim">${esc(t.note || "")}</span>`, "num")}
       ${td("Net %", `<b class="${signCls(net)}">${pctTxt(net)}</b>`, "num")}
-      ${td("Value now", `<b class="${signCls(pnl)}">${gbpAbs(p ? 1000 : t.current_value_gbp)}</b> <span class="${signCls(pnl)}">(${pnl ? gbpTxt(pnl) : "£0.00"})</span>`, "num")}</tr>`;
+      ${td("Value now", `<b class="${signCls(pnl)}">${gbpAbs(p ? 1000 : t.current_value_gbp)}</b> <span class="${signCls(pnl)}">(${pnl ? gbpTxt(pnl) : "£0.00"})</span>`, "num")}
+      ${td("Size", sizeHTML(t.ticker, t.engine), "num")}</tr>`;
   };
   const T = ot.totals;
   const total = `<tr class="ot-total">${td("Total", `Total open portfolio · ${T.count} trade${T.count === 1 ? "" : "s"} <span class="dim">(${T.open} open · ${T.pending} pending)</span>`, "lead")}
     ${td("Entry", `<span class="dim">${gbpAbs(T.stake_gbp)} staked</span>`, "num")}${td("Latest", "", "num")}
     ${td("Net %", `<b class="${signCls(T.ret_pct)}">${pctTxt(T.ret_pct)}</b>`, "num")}
-    ${td("Value now", `<b class="${signCls(T.pnl_gbp)}">${gbpAbs(T.value_gbp)}</b> <span class="${signCls(T.pnl_gbp)}">(${T.pnl_gbp ? gbpTxt(T.pnl_gbp) : "£0.00"})</span>`, "num")}</tr>`;
-  return `<div class="ot">${head}<table class="rt ot-t"><tr class="h"><th>Ticker · engine</th><th class="num">Entry</th><th class="num">Latest close</th><th class="num">Net %</th><th class="num">Value now (£1,000)</th></tr>
+    ${td("Value now", `<b class="${signCls(T.pnl_gbp)}">${gbpAbs(T.value_gbp)}</b> <span class="${signCls(T.pnl_gbp)}">(${T.pnl_gbp ? gbpTxt(T.pnl_gbp) : "£0.00"})</span>`, "num")}${td("Size", "", "num")}</tr>`;
+  return `<div class="ot">${head}<table class="rt ot-t"><tr class="h"><th>Ticker · engine</th><th class="num">Entry</th><th class="num">Latest close</th><th class="num">Net %</th><th class="num">Value now (£1,000)</th><th class="num" title="Volatility-scaled quarter-Kelly size on £50k">Size</th></tr>
     ${ot.trades.map(row).join("")}${total}</table></div>`;
 }
 
@@ -571,13 +580,13 @@ function feedHTML() {
       <div class="spot-t"><b>${esc(top.ticker)}</b><span class="tag">${esc(top.tag)}</span>${newB(top)}</div><p>${esc(top.summary || "—")}</p></div>
       <div class="spot-r"><div><small>Alert</small><b>${utc(top.alert_utc)}</b></div><div><small>Entry</small><b>${entryPx(top)}</b></div>
       <div><small>Latest close</small><b>${lastPx(top)}</b></div><div><small>Stop</small><b>${px(top.stop, top.uk)}</b></div>
-      <div class="span2"><small>${top.mtm ? "Now (net of friction · £1,000 P&amp;L)" : "Return"}</small><b>${ret(top)}</b></div></div></div>` : "";
+      <div><small>${top.mtm ? "Now (net · £1,000 P&amp;L)" : "Return"}</small><b>${ret(top)}</b></div><div><small>Size (£50k)</small><b>${sizeHTML(top.ticker, top.engine)}</b></div></div></div>` : "";
   const chips = [["all", `All ${all.length}`], ["new", `New ${fresh}`], ...tags.map(([k, t]) => [k, `${t} ${all.filter(f => f.engine === k).length}`])];
-  const table = shown.length ? `<table class="rt feed"><tr class="h"><th>Ticker</th><th>Engine</th><th>Catalyst</th><th>Alert (UTC)</th><th class="num">Entry</th><th class="num">Latest close</th><th class="num">Stop</th><th class="num">Return / now</th></tr>
+  const table = shown.length ? `<table class="rt feed"><tr class="h"><th>Ticker</th><th>Engine</th><th>Catalyst</th><th>Alert (UTC)</th><th class="num">Entry</th><th class="num">Latest close</th><th class="num">Stop</th><th class="num">Return / now</th><th class="num" title="Volatility-scaled quarter-Kelly size on £50k">Size</th></tr>
     ${shown.map(f => `<tr class="${[f.is_new && "new", f === top && "top"].filter(Boolean).join(" ")}">${td("Ticker", `<b class="mono">${esc(f.ticker)}</b>${newB(f)}`, "lead")}
       ${td("Engine", `<span class="tag">${esc(f.tag)}</span>${f.watch ? ` <span class="tag dim" title="Logged and scored, not a virtual trade (Wide-Net confluence-only mode)">watch only</span>` : f.duplicate ? ` <span class="tag dim" title="Same ticker, engine and alert date as another row: one virtual trade">duplicate</span>` : ""}`)}${td("Catalyst", `<span class="sum">${esc(f.summary || "—")}</span>`, "wide")}
       ${td("Alert (UTC)", utcShort(f.alert_utc), "mono")}${td("Entry", entryPx(f), "num")}${td("Latest close", lastPx(f), "num")}
-      ${td("Stop", px(f.stop, f.uk), "num")}${td("Return / now", ret(f), "num ret")}</tr>`).join("")}</table>
+      ${td("Stop", px(f.stop, f.uk), "num")}${td("Return / now", ret(f), "num ret")}${td("Size", sizeHTML(f.ticker, f.engine), "num")}</tr>`).join("")}</table>
     ${all.filter(keep).length > shown.length ? `<p class="hint">Newest ${shown.length}; every row is in the engines' CSV ledgers (Catalysts deep dive).</p>` : ""}`
     : `<div class="empty"><b>${all.length ? "Nothing in this filter" : "No alerts yet"}</b>${all.length ? "Pick another filter." : "Every engine's alerts land here the moment one fires."}</div>`;
   return panel("02", "Live signals", "Active and recent alerts across all engines, newest first", `${all.length} alert${all.length === 1 ? "" : "s"} · ${fresh} new in 72 h`,
@@ -585,7 +594,43 @@ function feedHTML() {
     "signals-feed");
 }
 
-// 03 · Top near-misses (heartbeat.json near_misses, closest to firing first)
+// 03 · Institutional quant suite (scanner/quant/): QVM core portfolio + backtest, revision momentum, pair
+// divergences, and the drawdown breaker behind the Size column of the live signals / open trades
+function quantPanel() {
+  const f = (v, d = 1, s = "") => v == null ? dash : `${v.toFixed(d)}${s}`, sg = (v, d = 1) => v == null ? dash : `<span class="${pcls(v)}">${v > 0 ? "+" : ""}${v.toFixed(d)}%</span>`;
+  const B = Catalysts.backtestView(CAT.backtest), R = Catalysts.revisionsView(CAT.revisions), P = Catalysts.pairsView(CAT.pairs),
+    K = Catalysts.breakerView(CAT.sizes);
+  const bt = B ? `<div class="ot-head"><h3>QVM backtest ${esc((B.start || "").slice(0, 4))}–${esc((B.end || "").slice(0, 4))}</h3><span class="dim">annual walk-forward, point-in-time data only</span></div>
+    <p class="qs-bt">CAGR <b>${sg(B.cagr)}</b> · Max drawdown <b>${sg(B.mdd)}</b> · Sortino <b>${f(B.sortino, 2)}</b> · vs equal weight <b>${B.vs == null ? dash : `${B.vs > 0 ? "+" : ""}${B.vs.toFixed(1)} pp`}</b> <span class="dim">(benchmark CAGR ${f(B.bench_cagr, 1, "%")})</span></p>`
+    : `<p class="hint">Backtest not run yet (<code>python -m scanner watch-qvm --backtest</code>).</p>`;
+  const rev = `<div class="ot-head"><h3>Earnings revision momentum</h3><span class="dim">breadth ≥ 75% · ≥ 3 up / ≤ 1 down in 30d · above the 50-day · run-up ≤ +15% · held for the digest${R.run_utc ? ` · ${esc(utcShort(R.run_utc))}` : ""}</span></div>` +
+    (R.hits.length ? `<table class="rt"><tr class="h"><th>Ticker</th><th class="num">Breadth</th><th class="num">Up / down (30d)</th><th class="num">30d run-up</th><th class="num">Size</th></tr>${R.hits.slice(0, 8).map(h => `<tr>${td("Ticker", `<b class="mono">${esc(h.ticker)}</b>`, "lead")}${td("Breadth", f(h.breadth, 0, "%"), "num")}${td("Up / down (30d)", `${h.up ?? "?"} / ${h.down ?? "?"}`, "num")}${td("30d run-up", sg(h.runup), "num")}${td("Size", sizeHTML(h.ticker, "REVISIONS"), "num")}</tr>`).join("")}</table>`
+      : `<div class="empty slim"><b>No revision hits</b>Checked in the 21:30 UTC catalyst sweep.</div>`);
+  const pr = `<div class="ot-head"><h3>Pair divergences (|Z| ≥ 2.2)</h3><span class="dim">60-day log-spread Z-score, return correlation ≥ 0.70 · watch-only${P.run_utc ? ` · ${esc(utcShort(P.run_utc))}` : ""}</span></div>` +
+    (P.divergences.length ? `<table class="rt"><tr class="h"><th>Pair</th><th class="num">Z-score</th><th class="num">Corr</th><th>Long leg</th><th>Short leg</th><th class="num">Since</th></tr>${P.divergences.map(d => `<tr>${td("Pair", `<b class="mono">${esc(d.pair)}</b>`, "lead")}${td("Z-score", f(d.z, 2), "num")}${td("Corr", f(d.corr, 2), "num")}${td("Long leg", `<span class="pos">${esc(d.long)}</span>`)}${td("Short leg", `<span class="neg">${esc(d.short)}</span>`)}${td("Since", esc(d.since || "—"), "num")}</tr>`).join("")}</table>`
+      : `<div class="empty slim"><b>No active divergences</b>${P.count ? `All ${P.count} pairs inside ±2.2σ (or under 0.70 correlation).` : "Built by the weekly run (Sunday 18:00 UTC)."}</div>`);
+  const kb = K ? `<p class="hint" style="margin:12px 0 0">Kelly sizing: £250 risk per trade ÷ (2 × 20-day ATR %), capped at £2,500; NO EDGE £0, TESTING £250–£500, PROVEN EDGE up to 0.25× Kelly. Drawdown breaker <b class="${K.active ? "neg" : "pos"}">${K.active ? "ON · sizes halved" : "off"}</b> (equity £${Math.round(K.equity || 0).toLocaleString("en-GB")}, ${f(K.dd, 2, "%")} from peak; halves at −5.0%, resets above −2.5%).</p>` : "";
+  const Q = qvmBlock();
+  return panel("03", "Institutional Quant Suite (QVM Core · Revisions · Pairs · Kelly Sizing)",
+    "Slow, rules-based engines: a 25-stock QVM core portfolio, analyst revision momentum, pair divergences and position sizing", Q.meta,
+    bt + Q.body + rev + pr + kb, "quant");
+}
+function qvmBlock() {
+  const Q = Catalysts.qvmView(CAT.qvm), f = (v, d = 1, s = "") => v == null ? dash : `${v.toFixed(d)}${s}`;
+  const head = `<div class="ot-head"><h3>QVM Core Portfolio (25 Uncorrelated Holdings)</h3><span class="dim">4.0% each · £2,000 on £50,000</span></div>`;
+  if (Q.empty) return { meta: "", body: head + `<div class="empty slim"><b>No portfolio yet</b>Built by the weekly QVM run (Sunday 18:00 UTC) or <code>python -m scanner watch-qvm</code>.</div>` };
+  const row = h => `<tr>${td("Ticker", `<b class="mono">${esc(h.ticker)}</b>${h.flags.length ? ` <span class="tag dim" title="${esc(h.flags.join(" · "))}">${esc(h.flags[0].split(":")[0])}</span>` : ""}`, "lead")}
+    ${td("QVM Score", f(h.qvm), "num")}${td("CROCI %", f(h.croci, 1, "%"), "num")}${td("Fwd P/E", f(h.fpe), "num")}
+    ${td("3Y Sortino", f(h.sortino, 2), "num")}${td("Max corr", f(h.corr, 2), "num")}
+    ${td("Target", `${f(h.weight, 1, "%")} <span class="dim">· £${(h.gbp || 0).toLocaleString("en-GB")}</span>`, "num")}
+    ${td("Since selection", h.ret == null ? dash : `<span class="${pcls(h.ret)}">${h.ret > 0 ? "+" : ""}${h.ret.toFixed(1)}%</span> <span class="dim">${esc(h.since || "")}</span>`, "num")}</tr>`;
+  const tbl = `<table class="rt"><tr class="h"><th>Ticker</th><th class="num">QVM Score</th><th class="num">CROCI %</th><th class="num">Fwd P/E</th><th class="num">3Y Sortino</th><th class="num">Max corr</th><th class="num">Target weight</th><th class="num">Since selection</th></tr>${Q.holdings.map(row).join("")}</table>`;
+  const meta = `${Q.holdings.length}/${Q.target} held · ${Q.qualified ?? "?"} of ${Q.universe ?? "?"} pass the gates${Q.avg_ret != null ? ` · avg <span class="${pcls(Q.avg_ret)}">${Q.avg_ret > 0 ? "+" : ""}${Q.avg_ret.toFixed(1)}%</span>` : ""}`;
+  const note = `<p class="hint" style="margin:12px 0 0">Score = 20% CROCI + 20% valuation + 15% growth + 15% 3Y Sortino + 30% 12-1m momentum. Gates: CROCI top 25%, 0 &lt; forward P/E ≤ 28, close above its 200-day average; a stock joins only if its 252-day correlation with every holding is &lt; ${f(Q.corr_limit, 2)}. ${f(Q.weight, 1, "%")} each (£${(Q.position || 0).toLocaleString("en-GB")} on £${(Q.account || 0).toLocaleString("en-GB")})${Q.cash ? `, ${f(Q.cash, 0, "%")} cash` : ""}. Rebalanced ${esc((Q.rebalanced || "").slice(0, 10))}, next ${esc(Q.next || "—")}${Q.trim.length ? ` · trim: ${esc(Q.trim.join(", "))}` : ""}${Q.replace.length ? ` · replace: ${esc(Q.replace.join(", "))}` : ""}. Prices as of ${Q.marked ? esc(utcShort(Q.marked)) : "—"}. Paper portfolio, no orders placed.</p>`;
+  return { meta, body: head + tbl + note };
+}
+
+// 04 · Top near-misses (heartbeat.json near_misses, closest to firing first)
 function nearHTML() {
   const near = Catalysts.nearMisses(CAT.heartbeat, 10);
   const row = m => `<tr>${td("Ticker", `<b class="mono">${esc(m.ticker)}</b>`, "lead")}${td("Engine", `<span class="tag">${esc(m.engine)}</span>`)}
@@ -594,10 +639,10 @@ function nearHTML() {
   const tbl = list => `<table class="rt"><tr class="h"><th>Ticker</th><th>Engine</th><th class="num">Closeness</th><th>Why it has not fired</th><th class="num">Run</th></tr>${list.map(row).join("")}</table>`;
   const body = near.length ? tbl(near.slice(0, 5)) + (near.length > 5 ? `<details class="more"><summary>Show ${near.length - 5} more</summary>${tbl(near.slice(5))}</details>` : "")
     : `<div class="empty slim"><b>Watchlist is empty</b>Near-misses appear after each engine's next live run (100% = it would have fired).</div>`;
-  return panel("03", "Top near-misses", "The closest candidates on each engine's latest run", near.length ? `top ${Math.min(5, near.length)} of ${near.length}` : "", body, "near-misses");
+  return panel("04", "Top near-misses", "The closest candidates on each engine's latest run", near.length ? `top ${Math.min(5, near.length)} of ${near.length}` : "", body, "near-misses");
 }
 
-// 04 · Engine heartbeat: collapsed while every engine that ran is OK; opens itself on any WARN / ERROR
+// 05 · Engine heartbeat: collapsed while every engine that ran is OK; opens itself on any WARN / ERROR
 const HB_BADGE = { OK: ["up", "OK"], WARN: ["warn", "Warn"], ERROR: ["down", "Error"], NO_RUN: ["flat", "No run yet"] };
 function heartbeatHTML() {
   const rows = Catalysts.heartbeatRows(CAT.heartbeat, CAT.scanners), h = Catalysts.healthSummary(rows);
@@ -608,7 +653,7 @@ function heartbeatHTML() {
       ${td("Tickers", `${r.tickers ?? dash}${r.data_missing ? ` <span class="badge warn">${r.data_missing} missing</span>` : ""}`, "num")}
       ${td("Hits", r.hits ?? dash, "num")}${td("Warn", cnt(r.warn, "warn"), "num")}${td("Error", cnt(r.error, "down"), "num")}${td("Signals to date", r.total_signals, "num")}</tr>`; }).join("")}</table>`;
   const state = `${h.ok} of ${h.total} healthy · ${h.ran} have run${h.warn ? ` · ${h.warn} warning` : ""}${h.error ? ` · ${h.error} with errors` : ""}`;
-  return `<section class="panel" id="heartbeat"><details class="drawer"${h.alert ? " open" : ""}><summary><span class="idx">04</span>
+  return `<section class="panel" id="heartbeat"><details class="drawer"${h.alert ? " open" : ""}><summary><span class="idx">05</span>
     <div class="ttl"><h2>Engine heartbeat</h2><p class="q">${state}</p></div><span class="chev" aria-hidden="true"></span></summary>${table}
     <p class="hint" style="margin:12px 0 0">From <a href="${GH}/blob/HEAD/data/heartbeat.json" target="_blank" rel="noopener">heartbeat.json ↗</a>, written at the end of every live run. Opens by itself when an engine reports a warning or an error.</p></details></section>`;
 }
@@ -935,7 +980,7 @@ function render(top = false) {
   const waiting = () => empty("Waiting for the first run", "data/site.json appears after the first scan, lookup or backtest runs on GitHub.",
     `<a class="btn primary" href="${wf("daily-scan.yml")}" target="_blank" rel="noopener">Run a scan</a>`);
   document.getElementById("main").innerHTML = v === "dashboard"
-    ? (CAT ? scoreboardHTML() + feedHTML() + nearHTML() + heartbeatHTML()
+    ? (CAT ? scoreboardHTML() + feedHTML() + quantPanel() + nearHTML() + heartbeatHTML()
            : `<section class="panel"><div class="empty"><b>Engine files unavailable</b>The ledgers under data/ could not be read. Reload to try again.</div></section>`)
     : `<nav class="crumbs" aria-label="Deep dives"><a class="back" href="#">← Dashboard</a>${VIEWS.slice(1).map(([k, t]) =>
         `<a href="#${k}"${k === v ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` + (D ? R[v]() : waiting());
