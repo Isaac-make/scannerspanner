@@ -9,22 +9,18 @@
  },
  "form4_seen": {},
  "last_run": {
-  "announcements_today": 25,
+  "announcements_today": 26,
   "data_missing": [],
   "dry_run": false,
-  "duplicates_suppressed": [
-   "UK_PDMR_BUY:MARS.L"
-  ],
+  "duplicates_suppressed": [],
   "fallback": [
    "AO.L",
    "JD.L"
   ],
-  "hits": [
-   "UK_PDMR_BUY:MARS.L"
-  ],
+  "hits": [],
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-21T16:46+00:00",
+  "run_utc": "2026-12-22T16:46+00:00",
   "tickers": 48
  },
  "seen": {}
