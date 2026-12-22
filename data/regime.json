@@ -1,0 +1,19 @@
+{
+ "run_utc": "2026-12-22T23:27+00:00",
+ "US": {
+  "regime": "BEAR",
+  "close": 728.7,
+  "sma50": 740.07,
+  "sma200": 736.43,
+  "mult": 0.25,
+  "benchmark": "SPY"
+ },
+ "UK": {
+  "regime": "BULL",
+  "close": 10802.32,
+  "sma50": 10734.36,
+  "sma200": 10579.74,
+  "mult": 1.0,
+  "benchmark": "^FTSE"
+ }
+}

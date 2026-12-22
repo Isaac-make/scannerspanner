@@ -24,7 +24,9 @@
    "current_value_gbp": 1000.0,
    "pnl_gbp": 0.0,
    "entry_close_utc": "2026-12-23T21:00+00:00",
-   "note": "Pending the Wed 23 Dec close"
+   "note": "Pending the Wed 23 Dec close",
+   "size_gbp": 0.0,
+   "size_basis": "NO EDGE: no position"
   },
   {
    "engine": "COMMERCE",
@@ -44,7 +46,12 @@
    "current_value_gbp": 994.0,
    "pnl_gbp": -6.0,
    "entry_close_utc": "2026-12-22T16:30+00:00",
-   "note": "entry day"
+   "stop_price": 0.2446,
+   "stop_stage": "HARD",
+   "high_close": 0.2575,
+   "note": "entry day",
+   "size_gbp": 500.0,
+   "size_basis": "TESTING: volatility size in the £250-£500 test band"
   },
   {
    "engine": "UK_RNS",
@@ -64,7 +71,12 @@
    "current_value_gbp": 1003.8,
    "pnl_gbp": 3.8,
    "entry_close_utc": "2026-12-21T16:30+00:00",
-   "note": "day 1"
+   "stop_price": 0.4769,
+   "stop_stage": "HARD",
+   "high_close": 0.515,
+   "note": "day 1",
+   "size_gbp": 500.0,
+   "size_basis": "TESTING: volatility size in the £250-£500 test band"
   },
   {
    "engine": "WIDENET",
@@ -84,7 +96,12 @@
    "current_value_gbp": 991.76,
    "pnl_gbp": -8.24,
    "entry_close_utc": "2026-12-21T21:00+00:00",
-   "note": "day 1"
+   "stop_price": 448.2529,
+   "stop_stage": "HARD",
+   "high_close": 470.13,
+   "note": "day 1",
+   "size_gbp": 0.0,
+   "size_basis": "QUARANTINED — watch-only (23 scored, expectancy -5.11%)"
   },
   {
    "engine": "WIDENET",
@@ -104,7 +121,12 @@
    "current_value_gbp": 992.94,
    "pnl_gbp": -7.06,
    "entry_close_utc": "2026-12-18T21:00+00:00",
-   "note": "day 2"
+   "stop_price": 31.9676,
+   "stop_stage": "HARD",
+   "high_close": 34.19,
+   "note": "day 2",
+   "size_gbp": 0.0,
+   "size_basis": "QUARANTINED — watch-only (23 scored, expectancy -5.11%)"
   },
   {
    "engine": "WIDENET",
@@ -124,14 +146,61 @@
    "current_value_gbp": 1025.88,
    "pnl_gbp": 25.88,
    "entry_close_utc": "2026-12-17T21:00+00:00",
-   "note": "day 3"
+   "stop_price": 17.7556,
+   "stop_stage": "HARD",
+   "high_close": 19.51,
+   "note": "day 3",
+   "size_gbp": 0.0,
+   "size_basis": "QUARANTINED — watch-only (23 scored, expectancy -5.11%)"
   }
  ],
  "totals": {
   "open": 5,
   "pending": 1,
+  "stopped": 0,
   "stake_gbp": 6000.0,
   "value_gbp": 6008.38,
   "pnl_gbp": 8.38
+ },
+ "exit_engine": {
+  "trades": 54,
+  "stopped": 24,
+  "held_pnl_gbp": -2385.2,
+  "managed_pnl_gbp": -1840.0,
+  "saved_gbp": 545.2,
+  "rules": {
+   "hard_stop": "2.0x ATR(14), max -6.5%",
+   "breakeven": "+5.0% -> entry + 0.25% + friction",
+   "trail": "+10.0% -> 4.0% below the highest close"
+  },
+  "worst_held": [
+   {
+    "engine": "OPTIONS_SWEEP",
+    "ticker": "LOVE",
+    "date": "2026-12-09",
+    "held_ret_pct": -49.98,
+    "managed_ret_pct": -34.88,
+    "stage": "HARD",
+    "stopped": true
+   },
+   {
+    "engine": "WIDENET",
+    "ticker": "ELRY",
+    "date": "2026-12-09",
+    "held_ret_pct": -22.49,
+    "managed_ret_pct": -6.65,
+    "stage": "HARD",
+    "stopped": true
+   },
+   {
+    "engine": "OPTIONS_SWEEP",
+    "ticker": "GME",
+    "date": "2026-12-08",
+    "held_ret_pct": -18.92,
+    "managed_ret_pct": -14.87,
+    "stage": "HARD",
+    "stopped": true
+   }
+  ]
  }
 }

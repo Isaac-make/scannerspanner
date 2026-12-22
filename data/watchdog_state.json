@@ -1,0 +1,48 @@
+{
+ "fail_streak": {
+  "COMMERCE": {
+   "days": 0,
+   "last": "2026-12-22"
+  },
+  "INSIDER": {
+   "days": 0,
+   "last": "2026-12-22"
+  },
+  "MATERIAL_8K": {
+   "days": 0,
+   "last": "2026-12-22"
+  },
+  "OPTIONS_SWEEP": {
+   "days": 0,
+   "last": "2026-12-22"
+  },
+  "PEAD": {
+   "days": 0,
+   "last": "2026-12-22"
+  },
+  "UK_RNS": {
+   "days": 0,
+   "last": "2026-12-22"
+  },
+  "WIDENET": {
+   "days": 1,
+   "last": "2026-12-22"
+  }
+ },
+ "last_run": {
+  "alert_sent": false,
+  "alerting": [],
+  "dry_run": false,
+  "errored_today": [
+   "WIDENET"
+  ],
+  "pruned": {},
+  "recovered": {},
+  "repair_failed": [],
+  "repaired": [],
+  "run_utc": "2026-12-22T23:27+00:00",
+  "runs_rotated": 8,
+  "stale": []
+ },
+ "recovered": {}
+}
