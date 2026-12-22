@@ -91,7 +91,7 @@ def test_social_module_fires_on_a_spike_counts_bluesky_and_keeps_history():
     assert by["GME"]["status"] == HIT and by["GME"]["mentions_24h"] == 12 and by["GME"]["bluesky_24h"] == 2
     assert "Bluesky 2 authors" in by["GME"]["reason"] and asked == ["$GME"]
     assert by["YETI"]["status"] == NO_SIGNAL                                                     # 3 authors, no history
-    assert errs == ["Arctic Shift r/gaming unavailable"]
+    assert errs == ["Arctic Shift unavailable: r/gaming"]
     assert st["mentions"]["GME"][TODAY.isoformat()] == 12 and "OLD" not in st["mentions"]       # pruned to 14 days
     assert TODAY.isoformat() in st["social_days"]
 
@@ -99,7 +99,7 @@ def test_social_module_fires_on_a_spike_counts_bluesky_and_keeps_history():
 def test_social_module_with_every_subreddit_down_records_nothing():
     st = {}
     res, errs = wn.social_module(st, resolver(), NOW, CFG, lambda subs, since, pages: ([], list(subs)), never)
-    assert res == [] and len(errs) == 6 and "social_days" not in st or st.get("social_days") == []
+    assert res == [] and len(errs) == 1 and "social_days" not in st or st.get("social_days") == []   # one outage, one entry
 
 
 def test_reddit_posts_pages_through_arctic_shift_and_skips_deleted_authors():

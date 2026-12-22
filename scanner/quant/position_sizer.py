@@ -18,8 +18,17 @@ signal of the last 7 days, revision-momentum hits included) on a £50,000 bankro
                    above -2.5%. The state is replayed over the whole curve each run, so it needs
                    no state file and cannot drift.
 
-Writes data/position_sizes.json only (the dashboard shows the size on the signal and open-trade
-cards). Never pushes.
+Before any of that (Task P+Q):
+  quarantine       an engine with >= 8 scored trades and negative expectancy is QUARANTINED: £0,
+                   watch-only, whatever its badge (it keeps logging and being scored)
+  market regime    scanner/quant/regime.py, SPY for US listings, ^FTSE for London: BULL 1.0x,
+                   CAUTION 0.5x with single-source TESTING at £0, BEAR 0.25x for PROVEN EDGE /
+                   CONFLUENCE stocks above their own 200-day MA, £0 for everything else
+  high conviction  PROVEN EDGE engines and CONFLUENCE: quarter-Kelly clamped to £4,000-£6,000
+                   (8-12% of £50k), cut to £500 / (2 x ATR%) when the stock is volatile; no £2,500 cap
+
+Writes data/position_sizes.json and each open trade's size into data/open_trades.json (size_gbp,
+size_basis), so the dashboard never shows a blank size. Never pushes.
 """
 from __future__ import annotations
 
@@ -43,7 +52,10 @@ ATR_DAYS = 20
 BREAKER_TRIGGER_PCT = -5.0
 BREAKER_RELEASE_PCT = -2.5
 BREAKER_MULT = 0.5
-RECENT_DAYS = 7
+RECENT_DAYS = 30            # every signal the dashboard feed still lists gets a size
+QUARANTINE_MIN_SCORED = 8
+HIGH_CONVICTION_GBP = (4000.0, 6000.0)   # 8-12% of £50k for PROVEN EDGE / CONFLUENCE in a BULL market
+HIGH_RISK_GBP = 500.0                    # 1.0% risk on a 2-ATR stop caps a volatile high-conviction size
 FILE = "position_sizes.json"
 PROVEN, TESTING, NO_EDGE = "PROVEN EDGE", "TESTING", "NO EDGE"
 
@@ -81,28 +93,54 @@ def kelly(v: dict) -> Optional[float]:
     return round(W - (1 - W) / R, 4) if R > 0 else None
 
 
-def size(verdict: Optional[dict], atr: Optional[float], breaker_mult: float = 1.0) -> dict:
-    """Pure: {gbp, basis, vol_gbp, kelly, ...} for one signal."""
+def quarantined(v: Optional[dict]) -> bool:
+    """Pure: >= 8 scored trades and negative expectancy = QUARANTINED (watch-only, £0)."""
+    v = v or {}
+    exp = v.get("expectancy_pct")
+    return (v.get("scored") or 0) >= QUARANTINE_MIN_SCORED and exp is not None and exp < 0
+
+
+def size(verdict: Optional[dict], atr: Optional[float], breaker_mult: float = 1.0, regime: Optional[str] = None,
+         engine: str = "", sources: int = 1, above_own_200d: Optional[bool] = None) -> dict:
+    """Pure: {gbp, basis, vol_gbp, kelly, ...} for one signal. Order: quarantine, NO EDGE, market
+    regime, then the size (high conviction / proven / testing), x regime x drawdown breaker.
+    Never None: without a 20-day ATR the floor of the signal's band is used."""
+    from . import regime as rg
     badge = (verdict or {}).get("verdict") or TESTING
     vg = vol_size(atr)
     k = kelly(verdict or {})
-    out = {"verdict": badge, "atr_pct": None if atr is None else round(atr * 100, 2), "vol_gbp": vg,
-           "kelly": k, "quarter_kelly_gbp": None if k is None else round(max(k, 0) * KELLY_FRACTION * BANKROLL_GBP, 2),
-           "breaker_mult": breaker_mult}
+    qk = None if k is None else round(max(k, 0) * KELLY_FRACTION * BANKROLL_GBP, 2)
+    out = {"verdict": badge, "atr_pct": None if atr is None else round(atr * 100, 2), "vol_gbp": vg, "kelly": k,
+           "quarter_kelly_gbp": qk, "breaker_mult": breaker_mult, "regime": regime, "quarantined": False}
+    if quarantined(verdict):
+        return {**out, "gbp": 0.0, "quarantined": True,
+                "basis": f"QUARANTINED — watch-only ({verdict.get('scored')} scored, expectancy {verdict.get('expectancy_pct'):+.2f}%)"}
     if badge == NO_EDGE:
         return {**out, "gbp": 0.0, "basis": "NO EDGE: no position"}
-    if vg is None:
-        return {**out, "gbp": None, "basis": "DATA_MISSING: no 20-day ATR"}
-    if badge == PROVEN:
-        qk = out["quarter_kelly_gbp"]
-        g = min(vg, MAX_GBP, qk if qk is not None else MAX_GBP)
-        basis = "PROVEN EDGE: min(volatility, 0.25x Kelly, £2,500)"
+    rmult, block = rg.gate(regime, badge, engine, sources, above_own_200d)
+    if block:
+        return {**out, "gbp": 0.0, "regime_mult": 0.0, "basis": block}
+    high = badge == PROVEN or engine == "CONFLUENCE"
+    if badge == PROVEN and k is not None and k <= 0:
+        return {**out, "gbp": 0.0, "basis": "PROVEN EDGE but Kelly <= 0 (win rate too low for its payoff): no position"}
+    if high:   # concentrated: quarter-Kelly inside 8-12% of capital, cut when a 2-ATR stop would risk > 1%
+        lo, hi = HIGH_CONVICTION_GBP
+        g = min(max(qk if qk is not None else lo, lo), hi)
+        if atr:
+            g = min(g, HIGH_RISK_GBP / (STOP_ATR * atr))
+        basis = ("PROVEN EDGE" if badge == PROVEN else "CONFLUENCE") + ": quarter-Kelly in £4,000-£6,000, volatility-capped"
+        if not atr:
+            basis += " (no 20-day ATR: Kelly only)"
+    elif vg is None:
+        g, basis = TEST_BAND[0], "TESTING: no 20-day ATR, test-band floor"
     else:
         g = min(max(vg, TEST_BAND[0]), TEST_BAND[1])
         basis = "TESTING: volatility size in the £250-£500 test band"
+    if rmult != 1.0:
+        basis += f" x {rmult:g} ({regime} regime)"
     if breaker_mult != 1.0:
         basis += f" x {breaker_mult:g} (drawdown breaker)"
-    return {**out, "gbp": round(g * breaker_mult, 2), "basis": basis}
+    return {**out, "gbp": round(g * rmult * breaker_mult, 2), "regime_mult": rmult, "basis": basis}
 
 
 def breaker(curve: list[float], bankroll: float = BANKROLL_GBP) -> dict:
@@ -150,12 +188,15 @@ def _json(p: Path) -> dict:
 
 
 def active_signals(data_dir=None, today: Optional[date] = None) -> list[dict]:
-    """[{engine, ticker, date, source}] - open / pending trades plus ledger signals of the last 7 days
-    (the revisions ledger included)."""
+    """[{engine, ticker, date, source, sources}] - open / pending trades plus ledger signals of the
+    last 30 days (the revisions ledger included); `sources` = scanners agreeing (CONFLUENCE rows)."""
     from .. import csvlog, scorecard
     d = Path(data_dir or DATA_DIR)
     today = today or datetime.now(timezone.utc).date()
     seen, out = set(), []
+    conf = {}
+    for r in csvlog.read(d / "confluence_ledger.csv")[1]:
+        conf[r.get("ticker")] = max(conf.get(r.get("ticker"), 0), len([x for x in str(r.get("scanners") or "").split("+") if x]))
     for t in _json(d / scorecard.OPEN_TRADES).get("trades") or []:
         k = (scorecard.ENGINE_NAME.get(t.get("engine"), t.get("engine")), t.get("ticker"))
         if k[1] and k not in seen:
@@ -175,27 +216,42 @@ def active_signals(data_dir=None, today: Optional[date] = None) -> list[dict]:
         if dd and k[1] and (today - dd).days <= RECENT_DAYS and k not in seen:
             seen.add(k)
             out.append({"engine": k[0], "ticker": k[1], "date": dd.isoformat(), "source": revisions.LEDGER})
+    for x in out:
+        x["sources"] = conf.get(x["ticker"], 2) if x["engine"] == "CONFLUENCE" else 1
     return out
+
+
+def above_200d(bars: list[tuple]) -> Optional[bool]:
+    """Pure: the stock's last close above its own 200-day average (None with < 200 bars)."""
+    xs = [b[4] for b in bars if b[4]]
+    return None if len(xs) < 200 else xs[-1] > sum(xs[-200:]) / 200
 
 
 def _bars(tickers: list[str]) -> dict:
     from .. import scorecard
-    return scorecard.fetch_bars(tickers, datetime.now(timezone.utc).date() - timedelta(days=60))
+    return scorecard.fetch_bars(tickers, datetime.now(timezone.utc).date() - timedelta(days=310))  # ATR + own 200d MA
 
 
 def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, bars_fn: Callable = _bars,
-        verdicts_fn: Optional[Callable] = None) -> dict:
+        verdicts_fn: Optional[Callable] = None, regime_doc: Optional[dict] = None) -> dict:
     from .. import scorecard
     from ..state import atomic_write_text
+    from . import regime as rg
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     d = Path(data_dir or DATA_DIR)
     vs = {v["engine"]: v for v in (verdicts_fn or scorecard.verdicts)(data_dir)}
+    if regime_doc is None:
+        regime_doc = rg.run(dry_run=dry_run, now=now, data_dir=data_dir)   # also writes data/regime.json
     br = breaker(equity_curve(data_dir))
     sigs = active_signals(data_dir, now.date())
     bars = bars_fn(sorted({s["ticker"] for s in sigs})) if sigs else {}
     rows = []
     for s in sigs:
-        rows.append({**s, **size(vs.get(s["engine"]), atr_pct(bars.get(s["ticker"]) or []), br["multiplier"])})
+        b = bars.get(s["ticker"]) or []
+        rows.append({**s, **size(vs.get(s["engine"]), atr_pct(b), br["multiplier"], rg.for_ticker(regime_doc, s["ticker"]),
+                                 s["engine"], s.get("sources", 1), above_200d(b))})
+    defaults = {m: {e: size(v, None, br["multiplier"], (regime_doc.get(m) or {}).get("regime"), e)["gbp"]
+                    for e, v in vs.items()} for m in ("US", "UK")}   # the dashboard's size for a row not listed here
     by_ticker = {}
     for r in rows:  # one card per ticker: the largest recommended size across its engines
         cur = by_ticker.get(r["ticker"])
@@ -203,17 +259,32 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, ba
             by_ticker[r["ticker"]] = r
     doc = {"run_utc": now.isoformat(timespec="minutes"), "bankroll_gbp": BANKROLL_GBP, "risk_gbp": RISK_GBP,
            "max_gbp": MAX_GBP, "test_band_gbp": list(TEST_BAND), "kelly_fraction": KELLY_FRACTION, "breaker": br,
-           "engines": {e: {"verdict": v["verdict"], "kelly": kelly(v)} for e, v in vs.items()},
-           "signals": rows, "by_ticker": by_ticker}
+           "regime": {m: (regime_doc.get(m) or {}).get("regime") for m in ("US", "UK")},
+           "engines": {e: {"verdict": v["verdict"], "kelly": kelly(v), "quarantined": quarantined(v)} for e, v in vs.items()},
+           "quarantined": sorted(e for e, v in vs.items() if quarantined(v)),
+           "defaults": defaults, "signals": rows, "by_ticker": by_ticker}
+    written = []
     if not dry_run:
         atomic_write_text(d / FILE, json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
-    return {"doc": doc, "written": [] if dry_run else [FILE]}
+        written.append(FILE)
+        ot_path = d / scorecard.OPEN_TRADES
+        ot = _json(ot_path)
+        if ot.get("trades"):   # each open trade carries its recommended size (Section 02's Size column)
+            for t in ot["trades"]:
+                eng = scorecard.ENGINE_NAME.get(t.get("engine"), t.get("engine"))
+                r = next((x for x in rows if x["ticker"] == t.get("ticker") and x["engine"] == eng), None)
+                t["size_gbp"] = r["gbp"] if r else defaults["UK" if str(t.get("ticker", "")).endswith(".L") else "US"].get(eng)
+                t["size_basis"] = r["basis"] if r else "engine default"
+            atomic_write_text(ot_path, json.dumps(ot, indent=1, ensure_ascii=False) + "\n")
+            written.append(scorecard.OPEN_TRADES)
+    return {"doc": doc, "written": written}
 
 
 def report(out: dict) -> str:
     doc, b = out["doc"], out["doc"]["breaker"]
     lines = [f"Position sizes {doc['run_utc']}: {len(doc['signals'])} signal(s) | equity £{b['equity_gbp']:,.0f} "
-             f"drawdown {b['drawdown_pct']:+.2f}% | breaker {'ON (0.5x)' if b['active'] else 'off'}"]
+             f"drawdown {b['drawdown_pct']:+.2f}% | breaker {'ON (0.5x)' if b['active'] else 'off'} | regime US "
+             f"{doc['regime']['US']} / UK {doc['regime']['UK']} | quarantined {', '.join(doc['quarantined']) or 'none'}"]
     for r in doc["signals"]:
         g = "—" if r["gbp"] is None else f"£{r['gbp']:,.0f}"
         lines.append(f"  {r['ticker']} ({r['engine']}, {r['verdict']}): {g} | ATR {r['atr_pct']}% | {r['basis']}")

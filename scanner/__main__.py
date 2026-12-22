@@ -294,7 +294,7 @@ def main(argv: list[str] | None = None) -> int:
                             "catalysts", "prepare-reporters", "watch-earnings", "watch-insiders",
                             "merge-catalyst-state", "confluence", "watch-rns", "watch-options", "scorecard",
                             "watch-widenet", "watch-rns-fast", "watch-qvm",
-                            "watch-revisions", "watch-pairs", "size-positions"])
+                            "watch-revisions", "watch-pairs", "size-positions", "watchdog", "regime"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
@@ -382,6 +382,14 @@ def main(argv: list[str] | None = None) -> int:
         out = pairs.run(dry_run=args.dry_run)
         print(pairs.report(out))
         return 0
+    if args.command == "watchdog":  # self-healing maintenance: end of the 22:45 UTC scorecard, silent unless broken
+        from . import watchdog
+        print(watchdog.report(watchdog.run(dry_run=args.dry_run)))
+        return 0
+    if args.command == "regime":  # SPY / ^FTSE market regime (data/regime.json)
+        from .quant import regime
+        print(regime.report(regime.run(dry_run=args.dry_run)))
+        return 0
     if args.command == "size-positions":  # quarter-Kelly / ATR sizes + drawdown breaker: after the scorecard
         from .quant import position_sizer
         out = position_sizer.run(dry_run=args.dry_run)
@@ -440,8 +448,9 @@ def main(argv: list[str] | None = None) -> int:
         s, c = out["summary"], heartbeat.counts("WIDENET")
         heartbeat.record("WIDENET", heartbeat.entry(
             s["run_utc"], s["tickers"], s["hits"], s["data_missing"], heartbeat.widenet_near(out["results"]),
-            c["warn"], c["error"] + len(s["errors"]),
-            note=f"{s['runtime_sec']}s; " + ", ".join(f"{k} {m['candidates']}" for k, m in s["modules"].items())),
+            c["warn"], c["error"],   # an outside source being down is a logged warning, not an engine error
+            note=f"{s['runtime_sec']}s; " + ", ".join(f"{k} {m['candidates']}" for k, m in s["modules"].items())
+                 + (f"; sources down: {'; '.join(s['errors'])}" if s["errors"] else "")),
             dry_run=args.dry_run)
         return 0
     if args.command == "confluence":  # read-only cross-compare of the independent scanners

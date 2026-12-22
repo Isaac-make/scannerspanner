@@ -263,13 +263,14 @@ tried as before, and a missing one is still just empty. */
   // ---- QVM core portfolio: data/qvm_portfolio.json (scanner/qvm_portfolio.py, weekly + marked each weekday) ----
   function qvmView(doc) {
     if (!doc || !(doc.holdings || []).length) return { holdings: [], empty: true };
-    const hs = doc.holdings.map(h => ({ ticker: h.ticker, qvm: num(h.qvm_score), croci: num(h.croci_pct), fpe: num(h.forward_pe),
+    const hs = doc.holdings.map(h => ({ ticker: h.ticker, sector: h.sector || null, qvm: num(h.qvm_score), croci: num(h.croci_pct), fpe: num(h.forward_pe),
       sortino: num(h.sortino_3y), corr: num(h.max_corr), weight: num(h.target_weight_pct), gbp: num(h.target_gbp),
       ret: num(h.return_pct), since: h.entry_date || null, flags: h.flags || [] }));
     const rets = hs.map(h => h.ret).filter(v => v != null);
     return { holdings: hs, empty: false, target: doc.target_holdings || 25, weight: num(doc.target_weight_pct),
              position: num(doc.position_gbp), account: num(doc.account_gbp), cash: num(doc.cash_pct),
              qualified: doc.qualified, universe: doc.universe, corr_limit: num(doc.corr_limit_used),
+             sector_cap: doc.max_per_sector || null, sectors: Object.keys(doc.sector_counts || {}).length,
              rebalanced: doc.rebalanced_utc || null, next: doc.next_rebalance || null, marked: doc.marked_utc || doc.run_utc || null,
              avg_ret: rets.length ? round(fsum(rets) / rets.length, 2) : null,
              trim: (doc.flags && doc.flags.trim) || [], replace: (doc.flags && doc.flags.replace) || [] };
@@ -293,12 +294,15 @@ tried as before, and a missing one is still just empty. */
     return { divergences: rows.filter(r => r.divergence).map(r => ({ pair: r.pair, z: num(r.z), corr: num(r.corr),
       long: r.long, short: r.short, since: r.first_flagged || null })), count: rows.length, run_utc: (doc && doc.run_utc) || null };
   }
-  // the recommended size of one signal: its engine's row, else the ticker's largest (data/position_sizes.json)
+  // the recommended size of one signal (data/position_sizes.json): its engine's row, else the ticker's
+  // largest, else the engine's default for that market (a row too old to be listed still shows a £ size)
   function sizeFor(doc, ticker, engine) {
     if (!doc || !ticker) return null;
     const eng = ENGINE_NAME[engine] || engine;
     const r = (doc.signals || []).find(x => x.ticker === ticker && x.engine === eng) || (doc.by_ticker || {})[ticker];
-    return r ? { gbp: num(r.gbp), verdict: r.verdict, basis: r.basis || "", atr: num(r.atr_pct) } : null;
+    if (r) return { gbp: num(r.gbp), verdict: r.verdict, basis: r.basis || "", atr: num(r.atr_pct) };
+    const d = ((doc.defaults || {})[/\.L$/i.test(ticker) ? "UK" : "US"] || {})[eng];
+    return d == null ? null : { gbp: num(d), verdict: ((doc.engines || {})[eng] || {}).verdict || null, basis: "engine default", atr: null };
   }
   function breakerView(doc) {
     const b = doc && doc.breaker;

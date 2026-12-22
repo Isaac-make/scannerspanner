@@ -25,7 +25,7 @@ concurrency:
 jobs:
   scorecard:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60   # the watchdog may run one recovery pass per stale engine (15-minute cap each)
     env:
       DRY: ${{ inputs.dry_run }}
       # daily proof-of-life push (scanner/heartbeat.py): read from secrets only, never printed
@@ -53,6 +53,22 @@ jobs:
         continue-on-error: true
         run: |
           set -- size-positions
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
+      - name: Self-healing watchdog (repairs silently; ntfy only after 2 failing days)
+        continue-on-error: true
+        env:   # a stale engine's recovery pass runs its own command here, so it needs that engine's secrets
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          KEEPA_API_KEY: ${{ secrets.KEEPA_API_KEY }}
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+        run: |
+          set -- watchdog
           if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
           python -m scanner "$@"
       - uses: ./.github/actions/commit-data

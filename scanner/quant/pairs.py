@@ -93,7 +93,9 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, pa
         if r["divergence"]:
             r["first_flagged"] = first.get(r["pair"]) or now.date().isoformat()
         rows.append(r)
+    from .regime import PAIRS_MULT
     doc = {"run_utc": now.isoformat(timespec="minutes"), "window": WINDOW, "z_min": Z_MIN, "corr_min": CORR_MIN,
+           "sizing_mult": PAIRS_MULT, "sizing_note": "market-neutral: 1.0x in BULL, CAUTION and BEAR",
            "mode": "watch-only (no ledger, no push, no directional trade)", "pairs": rows,
            "divergences": [r for r in rows if r["divergence"]]}
     if not dry_run:

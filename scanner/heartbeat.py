@@ -130,6 +130,17 @@ def commerce_near(records: list[dict]) -> list[dict]:
     return _top(out)
 
 
+def insider_blocker(reason) -> Optional[str]:
+    """Pure: the Task M / N gate that held an insider buy that met the dollar rule, as near-miss text."""
+    r = str(reason or "")
+    if "squeeze-tension tag: blocked" in r:
+        return "Blocked by Squeeze-Tension tag (short >= 15% of float and >= 5 days to cover); passed the insider $ rule"
+    if "trend gate:" in r:
+        why = r.split("trend gate:", 1)[1].split(": buying into a downtrend")[0].strip()
+        return f"Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: {why}); passed the insider $ rule"
+    return None
+
+
 def insider_near(results: list[dict], cfg: Optional[dict] = None) -> list[dict]:
     """Open-market buying below the cluster ($100k, 2+ insiders) or single-buyer ($250k) bar."""
     from .catalysts import NO_SIGNAL
@@ -137,7 +148,13 @@ def insider_near(results: list[dict], cfg: Optional[dict] = None) -> list[dict]:
     c = {**DEFAULTS, **(cfg or {})}
     out = []
     for r in results or []:
-        if r.get("type") != "INSIDER_CLUSTER" or r.get("status") != NO_SIGNAL or not _f(r.get("total_usd")):
+        if r.get("status") != NO_SIGNAL:
+            continue
+        block = insider_blocker(r.get("reason"))
+        if block and r.get("type") in ("INSIDER_CLUSTER", "INSIDER_SINGLE_LARGE"):
+            out.append({"ticker": r["ticker"], "score": 0.99, "detail": block})   # passed the $ rule, held by a gate
+            continue
+        if r.get("type") != "INSIDER_CLUSTER" or not _f(r.get("total_usd")):
             continue
         usd, n = _f(r["total_usd"]), int(r.get("insider_count") or 0)
         cluster = usd / c["min_total_usd"] * (1 if n >= c["min_insiders"] else 0.5)

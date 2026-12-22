@@ -41,7 +41,20 @@ every open alert across the engines, for the dashboard's Open Trades table (open
            current_value_gbp = £1,000 x (1 + current_ret_pct / 100)
   pending  alerted in the last 7 days, first closing session not printed yet: entry pending,
            0.00% and £1,000.00 until it is
+  stopped  the asymmetric exit engine closed it before +5d (below): exit_price / exit_date, the
+           return is the exit's, net of friction
 `python -m scanner scorecard --open-trades-only` prices and writes data/open_trades.json alone.
+
+Asymmetric exit engine (Task P+Q, exit_path): every open trade carries a live stop, walked session
+by session from the entry close over daily highs / lows / closes:
+  hard stop        entry - 2.0 x ATR(14), never more than 6.5% below the entry (5.0% while the
+                   trade's market is in a BEAR regime, scanner/quant/regime.py)
+  breakeven lock   once a close is >= +5.0% above the entry: stop raised to entry + 0.25% + friction
+  trailing lock    once a close is >= +10.0%: stop trails 4.0% below the highest close (ratchets up only)
+A session whose low reaches the stop closes the trade there (at the open if it gapped through).
+The ledgers' +Nd cells and the Scoreboard Verdict are NOT changed by it (the 30-day test ledgers
+are frozen); open_trades.json `exit_engine` replays the same rules over every scored trade's first
+20 sessions and reports the managed vs. buy-and-hold P&L side by side.
 
 data/learnings.json (separate too; scanner/learnings.py): the Trade Learning & Adaptation
 Diagnostics over the rows just scored (hold-time decay, prior run-up, liquidity tier, squeeze tag,
@@ -249,7 +262,87 @@ def pending_note(close: Optional[datetime], now: datetime) -> str:
     return "Pending: entry close not priced yet"
 
 
-def open_trade(row: dict, date_col: str, bars: list[tuple], now: datetime) -> Optional[dict]:
+STOP_ATR_MULT, STOP_MAX_PCT = 2.0, 6.5
+BREAKEVEN_AT_PCT, BREAKEVEN_LOCK_PCT = 5.0, 0.25
+TRAIL_AT_PCT, TRAIL_PCT = 10.0, 4.0
+ATR_N = 14
+
+
+def atr_at(bars: list[tuple], i: int, n: int = ATR_N) -> Optional[float]:
+    """Pure: the n-session average true range over bars[(d, o, h, l, c)] ending at index i (absolute)."""
+    if i is None or i < 1:
+        return None
+    lo = max(1, i - n + 1)
+    trs = []
+    for k in range(lo, i + 1):
+        h, l, pc = _f(bars[k][2]), _f(bars[k][3]), _f(bars[k - 1][4])
+        if h is None or l is None or pc is None:
+            continue
+        trs.append(max(h - l, abs(h - pc), abs(l - pc)))
+    return sum(trs) / len(trs) if trs else None
+
+
+def exit_path(entry: float, path: list[tuple], atr: Optional[float], friction_pct: float,
+              max_loss_pct: float = STOP_MAX_PCT) -> dict:
+    """Pure: walk the sessions after the entry close through the stop rules (module docstring).
+    max_loss_pct: the hard-stop cap (6.5%; 5.0% for an open trade while its market is in BEAR).
+    {status: open | stopped, stop, stage: HARD | BREAKEVEN | TRAIL, high_close, exit_price, exit_date}."""
+    hard = entry * (1 - max_loss_pct / 100)
+    stop = max(entry - STOP_ATR_MULT * atr, hard) if atr else hard
+    stage, high = "HARD", entry
+    for b in path:
+        o, l, c = _f(b[1]), _f(b[3]), _f(b[4])
+        if l is not None and l <= stop:
+            px = o if o is not None and o < stop else stop
+            return {"status": "stopped", "stop": round(stop, 4), "stage": stage, "high_close": round(high, 4),
+                    "exit_price": round(px, 4), "exit_date": b[0].isoformat() if hasattr(b[0], "isoformat") else str(b[0])}
+        if c is None:
+            continue
+        high = max(high, c)
+        gain = (c / entry - 1) * 100
+        if stage == "TRAIL" or gain >= TRAIL_AT_PCT:
+            if high * (1 - TRAIL_PCT / 100) > stop or stage != "TRAIL":
+                stop, stage = max(stop, high * (1 - TRAIL_PCT / 100)), "TRAIL"
+        elif gain >= BREAKEVEN_AT_PCT:
+            be = entry * (1 + (BREAKEVEN_LOCK_PCT + friction_pct) / 100)
+            if be > stop:
+                stop, stage = be, "BREAKEVEN"
+    return {"status": "open", "stop": round(stop, 4), "stage": stage, "high_close": round(high, 4),
+            "exit_price": None, "exit_date": None}
+
+
+def managed_trade(row: dict, date_col: str, bars: list[tuple], horizon: int = 20) -> Optional[dict]:
+    """Pure: one scored trade replayed through exit_path over its first `horizon` sessions:
+    {ticker, held_ret_pct (the ledger's trade_ret), managed_ret_pct, stage, stopped}."""
+    held = trade_ret(row)
+    i0 = entry_index(row, date_col, bars)
+    if held is None or i0 is None:
+        return None
+    entry = _f(row.get("price_0d")) or _f(bars[i0][4])
+    n = 20 if net_ret(row, 20) is not None else 5
+    path = bars[i0 + 1:i0 + 1 + min(n, horizon)]
+    if not entry or not path:
+        return None
+    fr = friction(row.get("ticker") or "")
+    e = exit_path(entry, path, atr_at(bars, i0), fr)
+    managed = (e["exit_price"] / entry - 1) * 100 - fr if e["status"] == "stopped" else held
+    return {"ticker": row.get("ticker"), "date": str(row.get(date_col) or ""), "held_ret_pct": round(held, 2),
+            "managed_ret_pct": round(managed, 2), "stage": e["stage"], "stopped": e["status"] == "stopped"}
+
+
+def exit_summary(trades: list[dict]) -> dict:
+    """Pure: managed vs buy-and-hold over the replayed trades (£1,000 per trade)."""
+    held = sum(STAKE_GBP * t["held_ret_pct"] / 100 for t in trades)
+    man = sum(STAKE_GBP * t["managed_ret_pct"] / 100 for t in trades)
+    worst = sorted(trades, key=lambda t: t["held_ret_pct"])[:3]
+    return {"trades": len(trades), "stopped": sum(t["stopped"] for t in trades),
+            "held_pnl_gbp": round(held, 2), "managed_pnl_gbp": round(man, 2), "saved_gbp": round(man - held, 2),
+            "rules": {"hard_stop": f"2.0x ATR(14), max -{STOP_MAX_PCT}%", "breakeven": f"+{BREAKEVEN_AT_PCT}% -> entry + {BREAKEVEN_LOCK_PCT}% + friction",
+                      "trail": f"+{TRAIL_AT_PCT}% -> {TRAIL_PCT}% below the highest close"},
+            "worst_held": worst}
+
+
+def open_trade(row: dict, date_col: str, bars: list[tuple], now: datetime, regime: Optional[str] = None) -> Optional[dict]:
     """Pure: one ledger row as an open trade (see the module docstring), or None when it is scored
     (+5d in) or too old to be waiting for its first close."""
     if _f_any(row.get("ret_5d_pct")) is not None:
@@ -263,14 +356,21 @@ def open_trade(row: dict, date_col: str, bars: list[tuple], now: datetime) -> Op
             "currency": "GBP" if is_uk(t) else "USD", "friction_pct": fr}
     m = mark_row(row, date_col, bars)
     if m:
-        ret = (m["last_close"] / m["entry_close"] - 1) * 100
+        i0 = entry_index(row, date_col, bars)
+        from .quant.regime import stop_max_pct
+        ex = exit_path(m["entry_close"], bars[i0 + 1:], atr_at(bars, i0), fr, stop_max_pct(regime))
+        last = ex["exit_price"] if ex["status"] == "stopped" else m["last_close"]
+        ret = (last / m["entry_close"] - 1) * 100
         net = ret - fr
-        return {**base, "status": "open", "entry_close": m["entry_close"], "entry_date": m["entry_date"],
-                "latest_close": m["last_close"], "latest_date": m["last_date"], "sessions": m["sessions"],
+        note = (f"stopped {ex['exit_date'][5:]} ({ex['stage'].lower()} stop)" if ex["status"] == "stopped"
+                else f"day {m['sessions']}" if m["sessions"] else "entry day")
+        return {**base, "status": "stopped" if ex["status"] == "stopped" else "open", "entry_close": m["entry_close"],
+                "entry_date": m["entry_date"], "latest_close": round(last, 4),
+                "latest_date": ex["exit_date"] or m["last_date"], "sessions": m["sessions"],
                 "ret_pct": round(ret, 2), "current_ret_pct": round(net, 2),
                 "current_value_gbp": round(STAKE_GBP * (1 + net / 100), 2), "pnl_gbp": round(STAKE_GBP * net / 100, 2),
                 "entry_close_utc": session_close_utc(date.fromisoformat(m["entry_date"]), t).isoformat(timespec="minutes"),
-                "note": f"day {m['sessions']}" if m["sessions"] else "entry day"}
+                "stop_price": ex["stop"], "stop_stage": ex["stage"], "high_close": ex["high_close"], "note": note}
     if entry_index(row, date_col, bars) is not None or (now - at).days > PENDING_DAYS:
         return None  # entered but +5d not yet written (a gap), or never priced: not a live trade
     close = next_close_utc(at, t)
@@ -287,6 +387,7 @@ def open_trades_doc(trades: list[dict]) -> dict:
             "stake_gbp": STAKE_GBP, "friction_pct": FRICTION_PCT, "trades": trades,
             "totals": {"open": sum(x["status"] == "open" for x in trades),
                        "pending": sum(x["status"] == "pending" for x in trades),
+                       "stopped": sum(x["status"] == "stopped" for x in trades),
                        "stake_gbp": round(STAKE_GBP * len(trades), 2),
                        "value_gbp": round(sum(x["current_value_gbp"] for x in trades), 2),
                        "pnl_gbp": round(sum(x["pnl_gbp"] for x in trades), 2)}}
@@ -536,7 +637,9 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
     dates = [x for x in dates if x]
     tickers = sorted({r["ticker"] for _, _, _, rows in ledgers.values() for r in rows if r.get("ticker")})
     bars = fetch(tickers, min(dates) - timedelta(days=HISTORY_DAYS)) if tickers and dates else {}
-    filled, changed_files, lines, vs, marks, opens, cbars = 0, [], [], [], [], [], {}
+    filled, changed_files, lines, vs, marks, opens, cbars, managed = 0, [], [], [], [], [], {}, []
+    from .quant.regime import for_ticker as rg_for, load as rg_load
+    regime_doc = rg_load(d)   # yesterday's data/regime.json (the sizer refreshes it after this run)
     for name, (fname, col, header, rows) in ledgers.items():
         n, trades = 0, {id(r) for r in trade_rows(rows, col)}
         for r in rows:
@@ -550,9 +653,13 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
             m = mark_row(r, col, b)
             if m:
                 marks.append({"engine": ENGINE_NAME.get(name, name), **m})
-            o = open_trade(r, col, b, now)
+            o = open_trade(r, col, b, now, rg_for(regime_doc, r.get("ticker") or ""))
             if o:
                 opens.append({"engine": ENGINE_NAME.get(name, name), **o})
+            elif name != "CONFLUENCE":   # its trades repeat its sources'
+                mt = managed_trade(r, col, b)
+                if mt:
+                    managed.append({"engine": ENGINE_NAME.get(name, name), **mt})
         filled += n
         lines.append(summarize(name, rows))
         vs.append(verdict(name, rows))
@@ -582,7 +689,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
     if write and (not mp.exists() or mp.read_text(encoding="utf-8") != mtext):
         atomic_write_text(mp, mtext)
         changed_files.append(MARKS)
-    odoc = open_trades_doc(opens)
+    odoc = {**open_trades_doc(opens), "exit_engine": exit_summary(managed)}
     otext, op = json.dumps(odoc, indent=1, ensure_ascii=False) + "\n", d / OPEN_TRADES
     if not dry_run and (not op.exists() or op.read_text(encoding="utf-8") != otext):
         atomic_write_text(op, otext)

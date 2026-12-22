@@ -1,0 +1,1982 @@
+# QVM multi-sector universe (scanner/quant/universe.py). NOT the consumer universe.yaml.
+# Built 2026-12-22 from Wikipedia's S&P 500 (GICS sector; the largest 400 by Yahoo
+# market cap) and FTSE 100 constituent lists; FTSE sectors from Yahoo, mapped onto the eleven GICS sectors.
+# 494 companies: Information Technology 68, Health Care 54, Financials 85, Industrials 83, Energy 23, Consumer Staples 36, Consumer Discretionary 46, Materials 21, Utilities 33, Real Estate 20, Communication Services 25
+# Refresh: python -m scanner.quant.universe   (review the diff before committing)
+companies:
+- ticker: A
+  name: Agilent Technologies
+  sector: Health Care
+  index: S&P 500
+- ticker: AAF.L
+  name: Airtel Africa
+  sector: Communication Services
+  index: FTSE 100
+- ticker: AAL.L
+  name: Anglo American plc
+  sector: Materials
+  index: FTSE 100
+- ticker: AAPL
+  name: Apple Inc.
+  sector: Information Technology
+  index: S&P 500
+- ticker: ABBV
+  name: AbbVie
+  sector: Health Care
+  index: S&P 500
+- ticker: ABDN.L
+  name: Aberdeen Group
+  sector: Financials
+  index: FTSE 100
+- ticker: ABF.L
+  name: Associated British Foods
+  sector: Consumer Staples
+  index: FTSE 100
+- ticker: ABNB
+  name: Airbnb
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: ABT
+  name: Abbott Laboratories
+  sector: Health Care
+  index: S&P 500
+- ticker: ACGL
+  name: Arch Capital Group
+  sector: Financials
+  index: S&P 500
+- ticker: ACN
+  name: Accenture
+  sector: Information Technology
+  index: S&P 500
+- ticker: ADBE
+  name: Adobe Inc.
+  sector: Information Technology
+  index: S&P 500
+- ticker: ADI
+  name: Analog Devices
+  sector: Information Technology
+  index: S&P 500
+- ticker: ADM
+  name: Archer Daniels Midland
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: ADM.L
+  name: Admiral Group
+  sector: Financials
+  index: FTSE 100
+- ticker: ADP
+  name: Automatic Data Processing
+  sector: Industrials
+  index: S&P 500
+- ticker: ADSK
+  name: Autodesk
+  sector: Information Technology
+  index: S&P 500
+- ticker: AEE
+  name: Ameren
+  sector: Utilities
+  index: S&P 500
+- ticker: AEP
+  name: American Electric Power
+  sector: Utilities
+  index: S&P 500
+- ticker: AFL
+  name: Aflac
+  sector: Financials
+  index: S&P 500
+- ticker: AIG
+  name: American International Group
+  sector: Financials
+  index: S&P 500
+- ticker: AJG
+  name: Arthur J. Gallagher & Co.
+  sector: Financials
+  index: S&P 500
+- ticker: ALL
+  name: Allstate
+  sector: Financials
+  index: S&P 500
+- ticker: AMAT
+  name: Applied Materials
+  sector: Information Technology
+  index: S&P 500
+- ticker: AMC.L
+  name: Airtel Mobile Commerce
+  sector: Information Technology
+  index: FTSE 100
+- ticker: AMD
+  name: Advanced Micro Devices
+  sector: Information Technology
+  index: S&P 500
+- ticker: AME
+  name: Ametek
+  sector: Industrials
+  index: S&P 500
+- ticker: AMGN
+  name: Amgen
+  sector: Health Care
+  index: S&P 500
+- ticker: AMP
+  name: Ameriprise Financial
+  sector: Financials
+  index: S&P 500
+- ticker: AMT
+  name: American Tower
+  sector: Real Estate
+  index: S&P 500
+- ticker: AMZN
+  name: Amazon
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: ANET
+  name: Arista Networks
+  sector: Information Technology
+  index: S&P 500
+- ticker: ANTO.L
+  name: Antofagasta plc
+  sector: Materials
+  index: FTSE 100
+- ticker: AON
+  name: Aon plc
+  sector: Financials
+  index: S&P 500
+- ticker: APD
+  name: Air Products
+  sector: Materials
+  index: S&P 500
+- ticker: APH
+  name: Amphenol
+  sector: Information Technology
+  index: S&P 500
+- ticker: APO
+  name: Apollo Global Management
+  sector: Financials
+  index: S&P 500
+- ticker: APP
+  name: AppLovin
+  sector: Communication Services
+  index: S&P 500
+- ticker: ARES
+  name: Ares Management
+  sector: Financials
+  index: S&P 500
+- ticker: ATO
+  name: Atmos Energy
+  sector: Utilities
+  index: S&P 500
+- ticker: AUTO.L
+  name: Autotrader Group
+  sector: Communication Services
+  index: FTSE 100
+- ticker: AV.L
+  name: Aviva
+  sector: Financials
+  index: FTSE 100
+- ticker: AVGO
+  name: Broadcom
+  sector: Information Technology
+  index: S&P 500
+- ticker: AWK
+  name: American Water Works
+  sector: Utilities
+  index: S&P 500
+- ticker: AXON
+  name: Axon Enterprise
+  sector: Industrials
+  index: S&P 500
+- ticker: AXP
+  name: American Express
+  sector: Financials
+  index: S&P 500
+- ticker: AZN.L
+  name: AstraZeneca
+  sector: Health Care
+  index: FTSE 100
+- ticker: AZO
+  name: AutoZone
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: BA
+  name: Boeing
+  sector: Industrials
+  index: S&P 500
+- ticker: BA.L
+  name: BAE Systems
+  sector: Industrials
+  index: FTSE 100
+- ticker: BAB.L
+  name: Babcock International
+  sector: Industrials
+  index: FTSE 100
+- ticker: BAC
+  name: Bank of America
+  sector: Financials
+  index: S&P 500
+- ticker: BARC.L
+  name: Barclays
+  sector: Financials
+  index: FTSE 100
+- ticker: BATS.L
+  name: British American Tobacco
+  sector: Consumer Staples
+  index: FTSE 100
+- ticker: BBY.L
+  name: Balfour Beatty
+  sector: Industrials
+  index: FTSE 100
+- ticker: BDX
+  name: Becton Dickinson
+  sector: Health Care
+  index: S&P 500
+- ticker: BE
+  name: Bloom Energy
+  sector: Industrials
+  index: S&P 500
+- ticker: BGEO.L
+  name: Lion Finance Group
+  sector: Financials
+  index: FTSE 100
+- ticker: BIIB
+  name: Biogen
+  sector: Health Care
+  index: S&P 500
+- ticker: BKNG
+  name: Booking Holdings
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: BKR
+  name: Baker Hughes
+  sector: Energy
+  index: S&P 500
+- ticker: BLK
+  name: BlackRock
+  sector: Financials
+  index: S&P 500
+- ticker: BLND.L
+  name: British Land
+  sector: Real Estate
+  index: FTSE 100
+- ticker: BMY
+  name: Bristol Myers Squibb
+  sector: Health Care
+  index: S&P 500
+- ticker: BNY
+  name: BNY Mellon
+  sector: Financials
+  index: S&P 500
+- ticker: BNZL.L
+  name: Bunzl
+  sector: Industrials
+  index: FTSE 100
+- ticker: BP.L
+  name: BP
+  sector: Energy
+  index: FTSE 100
+- ticker: BR
+  name: Broadridge Financial Solutions
+  sector: Industrials
+  index: S&P 500
+- ticker: BRBY.L
+  name: Burberry Group
+  sector: Consumer Discretionary
+  index: FTSE 100
+- ticker: BRK-B
+  name: Berkshire Hathaway
+  sector: Financials
+  index: S&P 500
+- ticker: BRO
+  name: Brown & Brown
+  sector: Financials
+  index: S&P 500
+- ticker: BSX
+  name: Boston Scientific
+  sector: Health Care
+  index: S&P 500
+- ticker: BT-A.L
+  name: BT Group
+  sector: Communication Services
+  index: FTSE 100
+- ticker: BTRW.L
+  name: Barratt Redrow
+  sector: Consumer Discretionary
+  index: FTSE 100
+- ticker: BX
+  name: Blackstone Inc.
+  sector: Financials
+  index: S&P 500
+- ticker: C
+  name: Citigroup
+  sector: Financials
+  index: S&P 500
+- ticker: CAH
+  name: Cardinal Health
+  sector: Health Care
+  index: S&P 500
+- ticker: CARR
+  name: Carrier Global
+  sector: Industrials
+  index: S&P 500
+- ticker: CASY
+  name: Casey's
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: CAT
+  name: Caterpillar Inc.
+  sector: Industrials
+  index: S&P 500
+- ticker: CB
+  name: Chubb Limited
+  sector: Financials
+  index: S&P 500
+- ticker: CBOE
+  name: Cboe Global Markets
+  sector: Financials
+  index: S&P 500
+- ticker: CBRE
+  name: CBRE Group
+  sector: Real Estate
+  index: S&P 500
+- ticker: CCC.L
+  name: Computacenter
+  sector: Information Technology
+  index: FTSE 100
+- ticker: CCEP.L
+  name: Coca-Cola Europacific Partners
+  sector: Consumer Staples
+  index: FTSE 100
+- ticker: CCH.L
+  name: Coca-Cola HBC
+  sector: Consumer Staples
+  index: FTSE 100
+- ticker: CCI
+  name: Crown Castle
+  sector: Real Estate
+  index: S&P 500
+- ticker: CCL
+  name: Carnival Corporation
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: CDNS
+  name: Cadence Design Systems
+  sector: Information Technology
+  index: S&P 500
+- ticker: CDW
+  name: CDW Corporation
+  sector: Information Technology
+  index: S&P 500
+- ticker: CEG
+  name: Constellation Energy
+  sector: Utilities
+  index: S&P 500
+- ticker: CFG
+  name: Citizens Financial Group
+  sector: Financials
+  index: S&P 500
+- ticker: CHD
+  name: Church & Dwight
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: CHTR
+  name: Charter Communications
+  sector: Communication Services
+  index: S&P 500
+- ticker: CI
+  name: Cigna
+  sector: Health Care
+  index: S&P 500
+- ticker: CIEN
+  name: Ciena
+  sector: Information Technology
+  index: S&P 500
+- ticker: CINF
+  name: Cincinnati Financial
+  sector: Financials
+  index: S&P 500
+- ticker: CL
+  name: Colgate-Palmolive
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: CMCSA
+  name: Comcast
+  sector: Communication Services
+  index: S&P 500
+- ticker: CME
+  name: CME Group
+  sector: Financials
+  index: S&P 500
+- ticker: CMG
+  name: Chipotle Mexican Grill
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: CMI
+  name: Cummins
+  sector: Industrials
+  index: S&P 500
+- ticker: CMS
+  name: CMS Energy
+  sector: Utilities
+  index: S&P 500
+- ticker: CNA.L
+  name: Centrica
+  sector: Utilities
+  index: FTSE 100
+- ticker: CNC
+  name: Centene Corporation
+  sector: Health Care
+  index: S&P 500
+- ticker: CNP
+  name: CenterPoint Energy
+  sector: Utilities
+  index: S&P 500
+- ticker: COF
+  name: Capital One
+  sector: Financials
+  index: S&P 500
+- ticker: COHR
+  name: Coherent Corp.
+  sector: Information Technology
+  index: S&P 500
+- ticker: COIN
+  name: Coinbase
+  sector: Financials
+  index: S&P 500
+- ticker: COP
+  name: ConocoPhillips
+  sector: Energy
+  index: S&P 500
+- ticker: COR
+  name: Cencora
+  sector: Health Care
+  index: S&P 500
+- ticker: COST
+  name: Costco
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: CPAY
+  name: Corpay
+  sector: Financials
+  index: S&P 500
+- ticker: CPG.L
+  name: Compass Group
+  sector: Consumer Discretionary
+  index: FTSE 100
+- ticker: CPRT
+  name: Copart
+  sector: Industrials
+  index: S&P 500
+- ticker: CRDA.L
+  name: Croda International
+  sector: Materials
+  index: FTSE 100
+- ticker: CRH
+  name: CRH plc
+  sector: Materials
+  index: S&P 500
+- ticker: CRM
+  name: Salesforce
+  sector: Information Technology
+  index: S&P 500
+- ticker: CRWD
+  name: CrowdStrike
+  sector: Information Technology
+  index: S&P 500
+- ticker: CSCO
+  name: Cisco
+  sector: Information Technology
+  index: S&P 500
+- ticker: CSX
+  name: CSX Corporation
+  sector: Industrials
+  index: S&P 500
+- ticker: CTAS
+  name: Cintas
+  sector: Industrials
+  index: S&P 500
+- ticker: CTEC.L
+  name: Convatec
+  sector: Health Care
+  index: FTSE 100
+- ticker: CTSH
+  name: Cognizant
+  sector: Information Technology
+  index: S&P 500
+- ticker: CVNA
+  name: Carvana
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: CVS
+  name: CVS Health
+  sector: Health Care
+  index: S&P 500
+- ticker: CVX
+  name: Chevron Corporation
+  sector: Energy
+  index: S&P 500
+- ticker: D
+  name: Dominion Energy
+  sector: Utilities
+  index: S&P 500
+- ticker: DAL
+  name: Delta Air Lines
+  sector: Industrials
+  index: S&P 500
+- ticker: DASH
+  name: DoorDash
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: DCC.L
+  name: DCC Energy
+  sector: Energy
+  index: FTSE 100
+- ticker: DD
+  name: DuPont
+  sector: Industrials
+  index: S&P 500
+- ticker: DDOG
+  name: Datadog
+  sector: Information Technology
+  index: S&P 500
+- ticker: DE
+  name: Deere & Company
+  sector: Industrials
+  index: S&P 500
+- ticker: DELL
+  name: Dell Technologies
+  sector: Information Technology
+  index: S&P 500
+- ticker: DG
+  name: Dollar General
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: DGE.L
+  name: Diageo
+  sector: Consumer Staples
+  index: FTSE 100
+- ticker: DGX
+  name: Quest Diagnostics
+  sector: Health Care
+  index: S&P 500
+- ticker: DHI
+  name: D. R. Horton
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: DHR
+  name: Danaher Corporation
+  sector: Health Care
+  index: S&P 500
+- ticker: DIS
+  name: Walt Disney Company (The)
+  sector: Communication Services
+  index: S&P 500
+- ticker: DLR
+  name: Digital Realty
+  sector: Real Estate
+  index: S&P 500
+- ticker: DLTR
+  name: Dollar Tree
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: DOV
+  name: Dover Corporation
+  sector: Industrials
+  index: S&P 500
+- ticker: DPLM.L
+  name: Diploma
+  sector: Industrials
+  index: FTSE 100
+- ticker: DRI
+  name: Darden Restaurants
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: DTE
+  name: DTE Energy
+  sector: Utilities
+  index: S&P 500
+- ticker: DUK
+  name: Duke Energy
+  sector: Utilities
+  index: S&P 500
+- ticker: DVN
+  name: Devon Energy
+  sector: Energy
+  index: S&P 500
+- ticker: DXCM
+  name: Dexcom
+  sector: Health Care
+  index: S&P 500
+- ticker: EBAY
+  name: eBay Inc.
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: ECHO
+  name: EchoStar
+  sector: Communication Services
+  index: S&P 500
+- ticker: ECL
+  name: Ecolab
+  sector: Materials
+  index: S&P 500
+- ticker: ED
+  name: Consolidated Edison
+  sector: Utilities
+  index: S&P 500
+- ticker: EDV.L
+  name: Endeavour Mining
+  sector: Materials
+  index: FTSE 100
+- ticker: EFX
+  name: Equifax
+  sector: Industrials
+  index: S&P 500
+- ticker: EIX
+  name: Edison International
+  sector: Utilities
+  index: S&P 500
+- ticker: EL
+  name: Estée Lauder Companies (The)
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: ELV
+  name: Elevance Health
+  sector: Health Care
+  index: S&P 500
+- ticker: EME
+  name: Emcor
+  sector: Industrials
+  index: S&P 500
+- ticker: EMR
+  name: Emerson Electric
+  sector: Industrials
+  index: S&P 500
+- ticker: EOG
+  name: EOG Resources
+  sector: Energy
+  index: S&P 500
+- ticker: EQIX
+  name: Equinix
+  sector: Real Estate
+  index: S&P 500
+- ticker: EQT
+  name: EQT Corporation
+  sector: Energy
+  index: S&P 500
+- ticker: ES
+  name: Eversource Energy
+  sector: Utilities
+  index: S&P 500
+- ticker: ETN
+  name: Eaton Corporation
+  sector: Industrials
+  index: S&P 500
+- ticker: ETR
+  name: Entergy
+  sector: Utilities
+  index: S&P 500
+- ticker: EW
+  name: Edwards Lifesciences
+  sector: Health Care
+  index: S&P 500
+- ticker: EXC
+  name: Exelon
+  sector: Utilities
+  index: S&P 500
+- ticker: EXE
+  name: Expand Energy
+  sector: Energy
+  index: S&P 500
+- ticker: EXPD
+  name: Expeditors International
+  sector: Industrials
+  index: S&P 500
+- ticker: EXPE
+  name: Expedia Group
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: EXPN.L
+  name: Experian
+  sector: Industrials
+  index: FTSE 100
+- ticker: EXR
+  name: Extra Space Storage
+  sector: Real Estate
+  index: S&P 500
+- ticker: EZJ.L
+  name: EasyJet
+  sector: Industrials
+  index: FTSE 100
+- ticker: F
+  name: Ford Motor Company
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: FANG
+  name: Diamondback Energy
+  sector: Energy
+  index: S&P 500
+- ticker: FAST
+  name: Fastenal
+  sector: Industrials
+  index: S&P 500
+- ticker: FCX
+  name: Freeport-McMoRan
+  sector: Materials
+  index: S&P 500
+- ticker: FDX
+  name: FedEx
+  sector: Industrials
+  index: S&P 500
+- ticker: FE
+  name: FirstEnergy
+  sector: Utilities
+  index: S&P 500
+- ticker: FERG
+  name: Ferguson Enterprises
+  sector: Industrials
+  index: S&P 500
+- ticker: FFIV
+  name: F5, Inc.
+  sector: Information Technology
+  index: S&P 500
+- ticker: FISV
+  name: Fiserv
+  sector: Financials
+  index: S&P 500
+- ticker: FITB
+  name: Fifth Third Bancorp
+  sector: Financials
+  index: S&P 500
+- ticker: FIX
+  name: Comfort Systems USA
+  sector: Industrials
+  index: S&P 500
+- ticker: FLEX
+  name: Flex Ltd.
+  sector: Information Technology
+  index: S&P 500
+- ticker: FOXA
+  name: Fox Corporation (Class A)
+  sector: Communication Services
+  index: S&P 500
+- ticker: FRES.L
+  name: Fresnillo plc
+  sector: Materials
+  index: FTSE 100
+- ticker: FTNT
+  name: Fortinet
+  sector: Information Technology
+  index: S&P 500
+- ticker: GAW.L
+  name: Games Workshop
+  sector: Consumer Discretionary
+  index: FTSE 100
+- ticker: GD
+  name: General Dynamics
+  sector: Industrials
+  index: S&P 500
+- ticker: GE
+  name: GE Aerospace
+  sector: Industrials
+  index: S&P 500
+- ticker: GEHC
+  name: GE HealthCare
+  sector: Health Care
+  index: S&P 500
+- ticker: GEV
+  name: GE Vernova
+  sector: Industrials
+  index: S&P 500
+- ticker: GILD
+  name: Gilead Sciences
+  sector: Health Care
+  index: S&P 500
+- ticker: GLEN.L
+  name: Glencore
+  sector: Materials
+  index: FTSE 100
+- ticker: GLW
+  name: Corning Inc.
+  sector: Information Technology
+  index: S&P 500
+- ticker: GM
+  name: General Motors
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: GOOGL
+  name: Alphabet Inc. (Class A)
+  sector: Communication Services
+  index: S&P 500
+- ticker: GPN
+  name: Global Payments
+  sector: Financials
+  index: S&P 500
+- ticker: GRMN
+  name: Garmin
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: GS
+  name: Goldman Sachs
+  sector: Financials
+  index: S&P 500
+- ticker: GSK.L
+  name: GSK plc
+  sector: Health Care
+  index: FTSE 100
+- ticker: GWW
+  name: W. W. Grainger
+  sector: Industrials
+  index: S&P 500
+- ticker: HAL
+  name: Halliburton
+  sector: Energy
+  index: S&P 500
+- ticker: HBAN
+  name: Huntington Bancshares
+  sector: Financials
+  index: S&P 500
+- ticker: HCA
+  name: HCA Healthcare
+  sector: Health Care
+  index: S&P 500
+- ticker: HD
+  name: Home Depot (The)
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: HIG
+  name: Hartford (The)
+  sector: Financials
+  index: S&P 500
+- ticker: HLMA.L
+  name: Halma plc
+  sector: Industrials
+  index: FTSE 100
+- ticker: HLN.L
+  name: Haleon
+  sector: Health Care
+  index: FTSE 100
+- ticker: HLT
+  name: Hilton Worldwide
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: HON
+  name: Honeywell Technologies
+  sector: Industrials
+  index: S&P 500
+- ticker: HONA
+  name: Honeywell Aerospace
+  sector: Industrials
+  index: S&P 500
+- ticker: HOOD
+  name: Robinhood Markets
+  sector: Financials
+  index: S&P 500
+- ticker: HPE
+  name: Hewlett Packard Enterprise
+  sector: Information Technology
+  index: S&P 500
+- ticker: HPQ
+  name: HP Inc.
+  sector: Information Technology
+  index: S&P 500
+- ticker: HSBA.L
+  name: HSBC
+  sector: Financials
+  index: FTSE 100
+- ticker: HSX.L
+  name: Hiscox
+  sector: Financials
+  index: FTSE 100
+- ticker: HSY
+  name: Hershey Company (The)
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: HUBB
+  name: Hubbell Incorporated
+  sector: Industrials
+  index: S&P 500
+- ticker: HUM
+  name: Humana
+  sector: Health Care
+  index: S&P 500
+- ticker: HWDN.L
+  name: Howdens Joinery
+  sector: Consumer Discretionary
+  index: FTSE 100
+- ticker: HWM
+  name: Howmet Aerospace
+  sector: Industrials
+  index: S&P 500
+- ticker: IAG.L
+  name: International Airlines Group
+  sector: Industrials
+  index: FTSE 100
+- ticker: IBKR
+  name: Interactive Brokers
+  sector: Financials
+  index: S&P 500
+- ticker: IBM
+  name: IBM
+  sector: Information Technology
+  index: S&P 500
+- ticker: ICE
+  name: Intercontinental Exchange
+  sector: Financials
+  index: S&P 500
+- ticker: ICG.L
+  name: ICG
+  sector: Financials
+  index: FTSE 100
+- ticker: IDXX
+  name: Idexx Laboratories
+  sector: Health Care
+  index: S&P 500
+- ticker: IHG.L
+  name: IHG Hotels & Resorts
+  sector: Consumer Discretionary
+  index: FTSE 100
+- ticker: III.L
+  name: 3i
+  sector: Financials
+  index: FTSE 100
+- ticker: ILMN
+  name: Illumina, Inc.
+  sector: Health Care
+  index: S&P 500
+- ticker: IMB.L
+  name: Imperial Brands
+  sector: Consumer Staples
+  index: FTSE 100
+- ticker: IMI.L
+  name: IMI
+  sector: Industrials
+  index: FTSE 100
+- ticker: INCY
+  name: Incyte
+  sector: Health Care
+  index: S&P 500
+- ticker: INF.L
+  name: Informa
+  sector: Communication Services
+  index: FTSE 100
+- ticker: INTC
+  name: Intel
+  sector: Information Technology
+  index: S&P 500
+- ticker: INTU
+  name: Intuit
+  sector: Information Technology
+  index: S&P 500
+- ticker: INVP.L
+  name: Investec
+  sector: Financials
+  index: FTSE 100
+- ticker: IQV
+  name: IQVIA
+  sector: Health Care
+  index: S&P 500
+- ticker: IR
+  name: Ingersoll Rand
+  sector: Industrials
+  index: S&P 500
+- ticker: IRM
+  name: Iron Mountain
+  sector: Real Estate
+  index: S&P 500
+- ticker: ISRG
+  name: Intuitive Surgical
+  sector: Health Care
+  index: S&P 500
+- ticker: ITH.L
+  name: Ithaca Energy
+  sector: Energy
+  index: FTSE 100
+- ticker: ITRK.L
+  name: Intertek
+  sector: Industrials
+  index: FTSE 100
+- ticker: ITW
+  name: Illinois Tool Works
+  sector: Industrials
+  index: S&P 500
+- ticker: JBHT
+  name: J.B. Hunt
+  sector: Industrials
+  index: S&P 500
+- ticker: JBL
+  name: Jabil
+  sector: Information Technology
+  index: S&P 500
+- ticker: JCI
+  name: Johnson Controls
+  sector: Industrials
+  index: S&P 500
+- ticker: JD.L
+  name: JD Sports
+  sector: Consumer Discretionary
+  index: FTSE 100
+- ticker: JNJ
+  name: Johnson & Johnson
+  sector: Health Care
+  index: S&P 500
+- ticker: JPM
+  name: JPMorgan Chase
+  sector: Financials
+  index: S&P 500
+- ticker: KDP
+  name: Keurig Dr Pepper
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: KEYS
+  name: Keysight Technologies
+  sector: Information Technology
+  index: S&P 500
+- ticker: KGF.L
+  name: Kingfisher plc
+  sector: Consumer Discretionary
+  index: FTSE 100
+- ticker: KHC
+  name: Kraft Heinz
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: KKR
+  name: KKR & Co.
+  sector: Financials
+  index: S&P 500
+- ticker: KLAC
+  name: KLA Corporation
+  sector: Information Technology
+  index: S&P 500
+- ticker: KMB
+  name: Kimberly-Clark
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: KMI
+  name: Kinder Morgan
+  sector: Energy
+  index: S&P 500
+- ticker: KO
+  name: Coca-Cola Company (The)
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: KR
+  name: Kroger
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: L
+  name: Loews Corporation
+  sector: Financials
+  index: S&P 500
+- ticker: LAND.L
+  name: Land Securities
+  sector: Real Estate
+  index: FTSE 100
+- ticker: LGEN.L
+  name: Legal & General
+  sector: Financials
+  index: FTSE 100
+- ticker: LH
+  name: Labcorp
+  sector: Health Care
+  index: S&P 500
+- ticker: LHX
+  name: L3Harris
+  sector: Industrials
+  index: S&P 500
+- ticker: LIN
+  name: Linde plc
+  sector: Materials
+  index: S&P 500
+- ticker: LITE
+  name: Lumentum
+  sector: Information Technology
+  index: S&P 500
+- ticker: LLOY.L
+  name: Lloyds Banking Group
+  sector: Financials
+  index: FTSE 100
+- ticker: LLY
+  name: Lilly (Eli)
+  sector: Health Care
+  index: S&P 500
+- ticker: LMP.L
+  name: LondonMetric Property
+  sector: Real Estate
+  index: FTSE 100
+- ticker: LMT
+  name: Lockheed Martin
+  sector: Industrials
+  index: S&P 500
+- ticker: LOW
+  name: Lowe's
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: LRCX
+  name: Lam Research
+  sector: Information Technology
+  index: S&P 500
+- ticker: LSEG.L
+  name: London Stock Exchange Group
+  sector: Financials
+  index: FTSE 100
+- ticker: LUV
+  name: Southwest Airlines
+  sector: Industrials
+  index: S&P 500
+- ticker: LVS
+  name: Las Vegas Sands
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: LYV
+  name: Live Nation Entertainment
+  sector: Communication Services
+  index: S&P 500
+- ticker: MA
+  name: Mastercard
+  sector: Financials
+  index: S&P 500
+- ticker: MAR
+  name: Marriott International
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: MCD
+  name: McDonald's
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: MCHP
+  name: Microchip Technology
+  sector: Information Technology
+  index: S&P 500
+- ticker: MCK
+  name: McKesson
+  sector: Health Care
+  index: S&P 500
+- ticker: MCO
+  name: Moody's Corporation
+  sector: Financials
+  index: S&P 500
+- ticker: MDLZ
+  name: Mondelez International
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: MDT
+  name: Medtronic
+  sector: Health Care
+  index: S&P 500
+- ticker: MET
+  name: MetLife
+  sector: Financials
+  index: S&P 500
+- ticker: META
+  name: Meta Platforms
+  sector: Communication Services
+  index: S&P 500
+- ticker: MKS.L
+  name: Marks & Spencer
+  sector: Consumer Discretionary
+  index: FTSE 100
+- ticker: MLM
+  name: Martin Marietta Materials
+  sector: Materials
+  index: S&P 500
+- ticker: MMM
+  name: 3M
+  sector: Industrials
+  index: S&P 500
+- ticker: MNG.L
+  name: M&G
+  sector: Financials
+  index: FTSE 100
+- ticker: MNST
+  name: Monster Beverage
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: MO
+  name: Altria
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: MPC
+  name: Marathon Petroleum
+  sector: Energy
+  index: S&P 500
+- ticker: MPWR
+  name: Monolithic Power Systems
+  sector: Information Technology
+  index: S&P 500
+- ticker: MRK
+  name: Merck & Co.
+  sector: Health Care
+  index: S&P 500
+- ticker: MRNA
+  name: Moderna
+  sector: Health Care
+  index: S&P 500
+- ticker: MRO.L
+  name: Melrose Industries
+  sector: Industrials
+  index: FTSE 100
+- ticker: MRSH
+  name: Marsh McLennan
+  sector: Financials
+  index: S&P 500
+- ticker: MRVL
+  name: Marvell Technology
+  sector: Information Technology
+  index: S&P 500
+- ticker: MS
+  name: Morgan Stanley
+  sector: Financials
+  index: S&P 500
+- ticker: MSCI
+  name: MSCI
+  sector: Financials
+  index: S&P 500
+- ticker: MSFT
+  name: Microsoft
+  sector: Information Technology
+  index: S&P 500
+- ticker: MSI
+  name: Motorola Solutions
+  sector: Information Technology
+  index: S&P 500
+- ticker: MTB
+  name: M&T Bank
+  sector: Financials
+  index: S&P 500
+- ticker: MTD
+  name: Mettler Toledo
+  sector: Health Care
+  index: S&P 500
+- ticker: MTLN.L
+  name: Metlen Energy & Metals
+  sector: Utilities
+  index: FTSE 100
+- ticker: MU
+  name: Micron Technology
+  sector: Information Technology
+  index: S&P 500
+- ticker: NDAQ
+  name: Nasdaq, Inc.
+  sector: Financials
+  index: S&P 500
+- ticker: NEE
+  name: NextEra Energy
+  sector: Utilities
+  index: S&P 500
+- ticker: NEM
+  name: Newmont
+  sector: Materials
+  index: S&P 500
+- ticker: NFLX
+  name: Netflix
+  sector: Communication Services
+  index: S&P 500
+- ticker: NG.L
+  name: National Grid plc
+  sector: Utilities
+  index: FTSE 100
+- ticker: NI
+  name: NiSource
+  sector: Utilities
+  index: S&P 500
+- ticker: NKE
+  name: Nike, Inc.
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: NOC
+  name: Northrop Grumman
+  sector: Industrials
+  index: S&P 500
+- ticker: NOW
+  name: ServiceNow
+  sector: Information Technology
+  index: S&P 500
+- ticker: NRG
+  name: NRG Energy
+  sector: Utilities
+  index: S&P 500
+- ticker: NSC
+  name: Norfolk Southern
+  sector: Industrials
+  index: S&P 500
+- ticker: NTAP
+  name: NetApp
+  sector: Information Technology
+  index: S&P 500
+- ticker: NTRS
+  name: Northern Trust
+  sector: Financials
+  index: S&P 500
+- ticker: NUE
+  name: Nucor
+  sector: Materials
+  index: S&P 500
+- ticker: NVDA
+  name: Nvidia
+  sector: Information Technology
+  index: S&P 500
+- ticker: NWG.L
+  name: NatWest Group
+  sector: Financials
+  index: FTSE 100
+- ticker: NXPI
+  name: NXP Semiconductors
+  sector: Information Technology
+  index: S&P 500
+- ticker: NXT.L
+  name: Next plc
+  sector: Consumer Discretionary
+  index: FTSE 100
+- ticker: O
+  name: Realty Income
+  sector: Real Estate
+  index: S&P 500
+- ticker: ODFL
+  name: Old Dominion
+  sector: Industrials
+  index: S&P 500
+- ticker: OKE
+  name: Oneok
+  sector: Energy
+  index: S&P 500
+- ticker: OKTA
+  name: Okta, Inc.
+  sector: Information Technology
+  index: S&P 500
+- ticker: OMC
+  name: Omnicom Group
+  sector: Communication Services
+  index: S&P 500
+- ticker: 'ON'
+  name: ON Semiconductor
+  sector: Information Technology
+  index: S&P 500
+- ticker: ORCL
+  name: Oracle Corporation
+  sector: Information Technology
+  index: S&P 500
+- ticker: ORLY
+  name: O'Reilly Automotive
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: OTIS
+  name: Otis Worldwide
+  sector: Industrials
+  index: S&P 500
+- ticker: OXY
+  name: Occidental Petroleum
+  sector: Energy
+  index: S&P 500
+- ticker: P
+  name: Everpure
+  sector: Information Technology
+  index: S&P 500
+- ticker: PANW
+  name: Palo Alto Networks
+  sector: Information Technology
+  index: S&P 500
+- ticker: PAYX
+  name: Paychex
+  sector: Industrials
+  index: S&P 500
+- ticker: PCAR
+  name: Paccar
+  sector: Industrials
+  index: S&P 500
+- ticker: PCG
+  name: PG&E Corporation
+  sector: Utilities
+  index: S&P 500
+- ticker: PEG
+  name: Public Service Enterprise Group
+  sector: Utilities
+  index: S&P 500
+- ticker: PEP
+  name: PepsiCo
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: PFE
+  name: Pfizer
+  sector: Health Care
+  index: S&P 500
+- ticker: PFG
+  name: Principal Financial Group
+  sector: Financials
+  index: S&P 500
+- ticker: PG
+  name: Procter & Gamble
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: PGR
+  name: Progressive Corporation
+  sector: Financials
+  index: S&P 500
+- ticker: PH
+  name: Parker Hannifin
+  sector: Industrials
+  index: S&P 500
+- ticker: PHM
+  name: PulteGroup
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: PKG
+  name: Packaging Corporation of America
+  sector: Materials
+  index: S&P 500
+- ticker: PLD
+  name: Prologis
+  sector: Real Estate
+  index: S&P 500
+- ticker: PLTR
+  name: Palantir Technologies
+  sector: Information Technology
+  index: S&P 500
+- ticker: PM
+  name: Philip Morris International
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: PNC
+  name: PNC Financial Services
+  sector: Financials
+  index: S&P 500
+- ticker: PPG
+  name: PPG Industries
+  sector: Materials
+  index: S&P 500
+- ticker: PPL
+  name: PPL Corporation
+  sector: Utilities
+  index: S&P 500
+- ticker: PRU
+  name: Prudential Financial
+  sector: Financials
+  index: S&P 500
+- ticker: PRU.L
+  name: Prudential plc
+  sector: Financials
+  index: FTSE 100
+- ticker: PSA
+  name: Public Storage
+  sector: Real Estate
+  index: S&P 500
+- ticker: PSON.L
+  name: Pearson plc
+  sector: Communication Services
+  index: FTSE 100
+- ticker: PSX
+  name: Phillips 66
+  sector: Energy
+  index: S&P 500
+- ticker: PTC
+  name: PTC Inc.
+  sector: Information Technology
+  index: S&P 500
+- ticker: PWR
+  name: Quanta Services
+  sector: Industrials
+  index: S&P 500
+- ticker: PYPL
+  name: PayPal
+  sector: Financials
+  index: S&P 500
+- ticker: Q
+  name: Qnity Electronics
+  sector: Information Technology
+  index: S&P 500
+- ticker: QCOM
+  name: Qualcomm
+  sector: Information Technology
+  index: S&P 500
+- ticker: RCL
+  name: Royal Caribbean Group
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: RDDT
+  name: Reddit
+  sector: Communication Services
+  index: S&P 500
+- ticker: REGN
+  name: Regeneron Pharmaceuticals
+  sector: Health Care
+  index: S&P 500
+- ticker: REL.L
+  name: RELX
+  sector: Industrials
+  index: FTSE 100
+- ticker: RF
+  name: Regions Financial Corporation
+  sector: Financials
+  index: S&P 500
+- ticker: RIO.L
+  name: Rio Tinto
+  sector: Materials
+  index: FTSE 100
+- ticker: RJF
+  name: Raymond James Financial
+  sector: Financials
+  index: S&P 500
+- ticker: RKT
+  name: Rocket Companies
+  sector: Financials
+  index: S&P 500
+- ticker: RKT.L
+  name: Reckitt
+  sector: Consumer Staples
+  index: FTSE 100
+- ticker: RL
+  name: Ralph Lauren Corporation
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: RMD
+  name: ResMed
+  sector: Health Care
+  index: S&P 500
+- ticker: ROK
+  name: Rockwell Automation
+  sector: Industrials
+  index: S&P 500
+- ticker: ROP
+  name: Roper Technologies
+  sector: Information Technology
+  index: S&P 500
+- ticker: ROST
+  name: Ross Stores
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: RR.L
+  name: Rolls-Royce Holdings
+  sector: Industrials
+  index: FTSE 100
+- ticker: RSG
+  name: Republic Services
+  sector: Industrials
+  index: S&P 500
+- ticker: RTO.L
+  name: Rentokil Initial
+  sector: Industrials
+  index: FTSE 100
+- ticker: RTX
+  name: RTX Corporation
+  sector: Industrials
+  index: S&P 500
+- ticker: SBAC
+  name: SBA Communications
+  sector: Real Estate
+  index: S&P 500
+- ticker: SBRY.L
+  name: Sainsbury's
+  sector: Consumer Staples
+  index: FTSE 100
+- ticker: SBUX
+  name: Starbucks
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: SCHW
+  name: Charles Schwab Corporation
+  sector: Financials
+  index: S&P 500
+- ticker: SDLF.L
+  name: Standard Life
+  sector: Financials
+  index: FTSE 100
+- ticker: SGE.L
+  name: Sage Group
+  sector: Information Technology
+  index: FTSE 100
+- ticker: SGRO.L
+  name: Segro
+  sector: Real Estate
+  index: FTSE 100
+- ticker: SHEL.L
+  name: Shell plc
+  sector: Energy
+  index: FTSE 100
+- ticker: SHW
+  name: Sherwin-Williams
+  sector: Materials
+  index: S&P 500
+- ticker: SKYD
+  name: Skydance
+  sector: Communication Services
+  index: S&P 500
+- ticker: SLB
+  name: Schlumberger
+  sector: Energy
+  index: S&P 500
+- ticker: SMIN.L
+  name: Smiths Group
+  sector: Industrials
+  index: FTSE 100
+- ticker: SN
+  name: SharkNinja
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: SN.L
+  name: Smith & Nephew
+  sector: Health Care
+  index: FTSE 100
+- ticker: SNDK
+  name: Sandisk
+  sector: Information Technology
+  index: S&P 500
+- ticker: SNPS
+  name: Synopsys
+  sector: Information Technology
+  index: S&P 500
+- ticker: SO
+  name: Southern Company
+  sector: Utilities
+  index: S&P 500
+- ticker: SPG
+  name: Simon Property Group
+  sector: Real Estate
+  index: S&P 500
+- ticker: SPGI
+  name: S&P Global
+  sector: Financials
+  index: S&P 500
+- ticker: SPX.L
+  name: Spirax Group
+  sector: Industrials
+  index: FTSE 100
+- ticker: SRE
+  name: Sempra
+  sector: Utilities
+  index: S&P 500
+- ticker: SSE.L
+  name: SSE plc
+  sector: Utilities
+  index: FTSE 100
+- ticker: STAN.L
+  name: Standard Chartered
+  sector: Financials
+  index: FTSE 100
+- ticker: STE
+  name: Steris
+  sector: Health Care
+  index: S&P 500
+- ticker: STJ.L
+  name: St. James's Place
+  sector: Financials
+  index: FTSE 100
+- ticker: STLD
+  name: Steel Dynamics
+  sector: Materials
+  index: S&P 500
+- ticker: STT
+  name: State Street Corporation
+  sector: Financials
+  index: S&P 500
+- ticker: STX
+  name: Seagate Technology
+  sector: Information Technology
+  index: S&P 500
+- ticker: STZ
+  name: Constellation Brands
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: SVT.L
+  name: Severn Trent
+  sector: Utilities
+  index: FTSE 100
+- ticker: SW
+  name: Smurfit Westrock
+  sector: Materials
+  index: S&P 500
+- ticker: SYK
+  name: Stryker Corporation
+  sector: Health Care
+  index: S&P 500
+- ticker: SYY
+  name: Sysco
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: T
+  name: AT&T
+  sector: Communication Services
+  index: S&P 500
+- ticker: TDG
+  name: TransDigm Group
+  sector: Industrials
+  index: S&P 500
+- ticker: TDY
+  name: Teledyne Technologies
+  sector: Information Technology
+  index: S&P 500
+- ticker: TEL
+  name: TE Connectivity
+  sector: Information Technology
+  index: S&P 500
+- ticker: TER
+  name: Teradyne
+  sector: Information Technology
+  index: S&P 500
+- ticker: TFC
+  name: Truist Financial
+  sector: Financials
+  index: S&P 500
+- ticker: TGT
+  name: Target Corporation
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: TJX
+  name: TJX Companies
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: TKO
+  name: TKO Group Holdings
+  sector: Communication Services
+  index: S&P 500
+- ticker: TMO
+  name: Thermo Fisher Scientific
+  sector: Health Care
+  index: S&P 500
+- ticker: TMUS
+  name: T-Mobile US
+  sector: Communication Services
+  index: S&P 500
+- ticker: TPR
+  name: Tapestry, Inc.
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: TRGP
+  name: Targa Resources
+  sector: Energy
+  index: S&P 500
+- ticker: TROW
+  name: T. Rowe Price
+  sector: Financials
+  index: S&P 500
+- ticker: TRV
+  name: Travelers Companies (The)
+  sector: Financials
+  index: S&P 500
+- ticker: TSCO.L
+  name: Tesco
+  sector: Consumer Staples
+  index: FTSE 100
+- ticker: TSLA
+  name: Tesla, Inc.
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: TSN
+  name: Tyson Foods
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: TT
+  name: Trane Technologies
+  sector: Industrials
+  index: S&P 500
+- ticker: TTWO
+  name: Take-Two Interactive
+  sector: Communication Services
+  index: S&P 500
+- ticker: TWLO
+  name: Twilio
+  sector: Information Technology
+  index: S&P 500
+- ticker: TXN
+  name: Texas Instruments
+  sector: Information Technology
+  index: S&P 500
+- ticker: UAL
+  name: United Airlines Holdings
+  sector: Industrials
+  index: S&P 500
+- ticker: UBER
+  name: Uber
+  sector: Industrials
+  index: S&P 500
+- ticker: ULTA
+  name: Ulta Beauty
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: ULVR.L
+  name: Unilever
+  sector: Consumer Staples
+  index: FTSE 100
+- ticker: UNH
+  name: UnitedHealth Group
+  sector: Health Care
+  index: S&P 500
+- ticker: UNP
+  name: Union Pacific Corporation
+  sector: Industrials
+  index: S&P 500
+- ticker: UPS
+  name: United Parcel Service
+  sector: Industrials
+  index: S&P 500
+- ticker: URI
+  name: United Rentals
+  sector: Industrials
+  index: S&P 500
+- ticker: USB
+  name: U.S. Bancorp
+  sector: Financials
+  index: S&P 500
+- ticker: UU.L
+  name: United Utilities
+  sector: Utilities
+  index: FTSE 100
+- ticker: V
+  name: Visa Inc.
+  sector: Financials
+  index: S&P 500
+- ticker: VEEV
+  name: Veeva Systems
+  sector: Health Care
+  index: S&P 500
+- ticker: VICI
+  name: Vici Properties
+  sector: Real Estate
+  index: S&P 500
+- ticker: VLO
+  name: Valero Energy
+  sector: Energy
+  index: S&P 500
+- ticker: VLTO
+  name: Veralto
+  sector: Industrials
+  index: S&P 500
+- ticker: VMC
+  name: Vulcan Materials Company
+  sector: Materials
+  index: S&P 500
+- ticker: VMRK
+  name: Vivmark Residential
+  sector: Real Estate
+  index: S&P 500
+- ticker: VOD.L
+  name: Vodafone Group
+  sector: Communication Services
+  index: FTSE 100
+- ticker: VRSK
+  name: Verisk Analytics
+  sector: Industrials
+  index: S&P 500
+- ticker: VRSN
+  name: Verisign
+  sector: Information Technology
+  index: S&P 500
+- ticker: VRT
+  name: Vertiv
+  sector: Industrials
+  index: S&P 500
+- ticker: VRTX
+  name: Vertex Pharmaceuticals
+  sector: Health Care
+  index: S&P 500
+- ticker: VST
+  name: Vistra Corp.
+  sector: Utilities
+  index: S&P 500
+- ticker: VTR
+  name: Ventas
+  sector: Real Estate
+  index: S&P 500
+- ticker: VTRS
+  name: Viatris
+  sector: Health Care
+  index: S&P 500
+- ticker: VYLR
+  name: Vylor
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: VZ
+  name: Verizon
+  sector: Communication Services
+  index: S&P 500
+- ticker: WAB
+  name: Wabtec
+  sector: Industrials
+  index: S&P 500
+- ticker: WAT
+  name: Waters Corporation
+  sector: Health Care
+  index: S&P 500
+- ticker: WDAY
+  name: Workday, Inc.
+  sector: Information Technology
+  index: S&P 500
+- ticker: WDC
+  name: Western Digital
+  sector: Information Technology
+  index: S&P 500
+- ticker: WEC
+  name: WEC Energy Group
+  sector: Utilities
+  index: S&P 500
+- ticker: WEIR.L
+  name: Weir
+  sector: Industrials
+  index: FTSE 100
+- ticker: WELL
+  name: Welltower
+  sector: Real Estate
+  index: S&P 500
+- ticker: WFC
+  name: Wells Fargo
+  sector: Financials
+  index: S&P 500
+- ticker: WM
+  name: Waste Management
+  sector: Industrials
+  index: S&P 500
+- ticker: WMB
+  name: Williams Companies
+  sector: Energy
+  index: S&P 500
+- ticker: WMT
+  name: Walmart
+  sector: Consumer Staples
+  index: S&P 500
+- ticker: WPP.L
+  name: WPP
+  sector: Communication Services
+  index: FTSE 100
+- ticker: WRB
+  name: W. R. Berkley Corporation
+  sector: Financials
+  index: S&P 500
+- ticker: WSM
+  name: Williams-Sonoma, Inc.
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: WST
+  name: West Pharmaceutical Services
+  sector: Health Care
+  index: S&P 500
+- ticker: WTB.L
+  name: Whitbread
+  sector: Consumer Discretionary
+  index: FTSE 100
+- ticker: WTW
+  name: Willis Towers Watson
+  sector: Financials
+  index: S&P 500
+- ticker: XEL
+  name: Xcel Energy
+  sector: Utilities
+  index: S&P 500
+- ticker: XOM
+  name: ExxonMobil
+  sector: Energy
+  index: S&P 500
+- ticker: XYL
+  name: Xylem Inc.
+  sector: Industrials
+  index: S&P 500
+- ticker: XYZ
+  name: Block, Inc.
+  sector: Financials
+  index: S&P 500
+- ticker: YUM
+  name: Yum! Brands
+  sector: Consumer Discretionary
+  index: S&P 500
+- ticker: ZBH
+  name: Zimmer Biomet
+  sector: Health Care
+  index: S&P 500
+- ticker: ZTS
+  name: Zoetis
+  sector: Health Care
+  index: S&P 500

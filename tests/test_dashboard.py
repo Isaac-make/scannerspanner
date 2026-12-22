@@ -341,7 +341,7 @@ def test_no_workflow_runs_a_separate_legacy_marker_scan():
     assert sc["concurrency"] == {"group": "scanner-scorecard", "cancel-in-progress": False}
     steps = sc["jobs"]["scorecard"]["steps"]
     assert [s["run"].split("\n")[0] for s in steps if "python -m scanner" in s.get("run", "")] == \
-        ["set -- scorecard", "set -- watch-qvm --mark-only", "set -- size-positions"]   # then the QVM marks + position sizes
+        ["set -- scorecard", "set -- watch-qvm --mark-only", "set -- size-positions", "set -- watchdog"]   # then QVM marks, sizes, watchdog
     assert steps[-1]["uses"] == "./.github/actions/commit-data" and steps[-1]["if"] == "inputs.dry_run != true"
     for f, cmd in (("options-watch.yml", "watch-options"), ("uk-rns-watch.yml", "watch-rns")):
         w = yaml.safe_load((ROOT / ".github/workflows" / f).read_text(encoding="utf-8"))

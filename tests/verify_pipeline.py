@@ -1413,7 +1413,7 @@ def test_open_trades_json_net_returns_and_1000_values_after_friction(tmp_path):
     assert dk["entry_close_utc"] == "2026-12-09T21:00+00:00" and dk["note"] == "Pending the Wed 9 Dec close"
     assert scorecard.pending_note(datetime(2026, 12, 9, 21, 0, tzinfo=timezone.utc),
                                   datetime(2026, 12, 9, 15, 0, tzinfo=timezone.utc)) == "Pending today's close"
-    assert doc["totals"] == {"open": 2, "pending": 1, "stake_gbp": 3000.0, "value_gbp": 3017.5, "pnl_gbp": 17.5}
+    assert doc["totals"] == {"open": 2, "pending": 1, "stopped": 0, "stake_gbp": 3000.0, "value_gbp": 3017.5, "pnl_gbp": 17.5}
     assert doc["as_of"] == "2026-12-08"
     # +5d in: the trade is scored, it leaves the open book; the nightly run writes the file with the rest
     full = scorecard.run(now=datetime(2026, 12, 15, 23, 0, tzinfo=timezone.utc), data_dir=tmp_path, fetch=lambda t, s: {
@@ -2189,14 +2189,17 @@ def test_quarter_kelly_atr_sizing_by_verdict():
     assert ps.vol_size(0.04) == 2500.0 and ps.vol_size(0.10) == 1250.0                      # 250 / (2 x 4%) = 3,125 -> cap
     proven = {"verdict": "PROVEN EDGE", "scored": 10, "wins": 6, "avg_win_pct": 4.0, "avg_loss_pct": -2.0}
     assert ps.kelly(proven) == 0.4                                                           # 0.6 - 0.4 / 2
-    assert ps.size(proven, 0.10)["gbp"] == 1250.0                                            # min(1,250, 0.25 x 0.4 x 50k = 5,000)
-    assert ps.size({**proven, "wins": 4}, 0.10)["gbp"] == 1250.0 and ps.kelly({**proven, "wins": 4}) == 0.1
+    # high conviction (Task P+Q): quarter-Kelly clamped to £4,000-£6,000, cut to £500 / (2 x ATR) when volatile
+    assert ps.size(proven, 0.02)["gbp"] == 5000.0                                            # 0.25 x 0.4 x 50k = 5,000
+    assert ps.size(proven, 0.10)["gbp"] == 2500.0                                            # 10% ATR: 500 / 0.2
+    assert ps.size({**proven, "wins": 4}, 0.02)["gbp"] == 4000.0 and ps.kelly({**proven, "wins": 4}) == 0.1  # floor
+    assert ps.size({**proven, "scored": 10, "wins": 9, "avg_win_pct": 9.0, "avg_loss_pct": -1.0}, 0.01)["gbp"] == 6000.0  # cap
     assert ps.size({**proven, "wins": 4, "avg_win_pct": 1.0}, 0.10)["gbp"] == 0.0             # negative Kelly: no position
-    assert ps.size({"verdict": "PROVEN EDGE", "scored": 6, "wins": 3, "avg_win_pct": 3.0, "avg_loss_pct": -2.0}, 0.01)["gbp"] == 2083.75  # Kelly binds: 0.25 x 0.1667 x 50k
+    assert ps.size({"verdict": "TESTING"}, 0.02, engine="CONFLUENCE")["gbp"] == 4000.0        # a confluence: concentrated too
     assert ps.size({"verdict": "TESTING"}, 0.04)["gbp"] == 500.0                              # 2,500 -> test band top
     assert ps.size({"verdict": "TESTING"}, 0.60)["gbp"] == 250.0                              # 208 -> test band floor
     assert ps.size({"verdict": "NO EDGE"}, 0.04)["gbp"] == 0.0 and ps.size(None, 0.05)["gbp"] == 500.0
-    assert ps.size({"verdict": "TESTING"}, None)["gbp"] is None
+    assert ps.size({"verdict": "TESTING"}, None)["gbp"] == 250.0                              # never blank: band floor
 
 
 def test_drawdown_circuit_breaker_halves_at_minus_5_and_resets_above_minus_2_5(tmp_path):
@@ -2215,7 +2218,7 @@ def test_drawdown_circuit_breaker_halves_at_minus_5_and_resets_above_minus_2_5(t
     curve = ps.equity_curve(tmp_path)
     assert len(curve) == 6 and round(curve[-1], 2) == round(5 * 1000 * -60.15 / 100 - 10, 2)  # -£3,017.50: below -5%
     out = ps.run(now=datetime(2026, 12, 18, 22, 50, tzinfo=timezone.utc), data_dir=tmp_path,
-                 bars_fn=lambda ts: {t: [(date(2026, 11, 1) + timedelta(days=i), 100, 102, 98, 100) for i in range(21)] for t in ts}, verdicts_fn=lambda d: [{"engine": "PEAD", "verdict": "TESTING"}])
+                 regime_doc={}, bars_fn=lambda ts: {t: [(date(2026, 11, 1) + timedelta(days=i), 100, 102, 98, 100) for i in range(21)] for t in ts}, verdicts_fn=lambda d: [{"engine": "PEAD", "verdict": "TESTING"}])
     doc = out["doc"]
     assert doc["breaker"]["active"] and [s["ticker"] for s in doc["signals"]] == ["NEW"]
     assert doc["by_ticker"]["NEW"]["gbp"] == 250.0 and "drawdown breaker" in doc["by_ticker"]["NEW"]["basis"]
@@ -2235,6 +2238,272 @@ def test_dashboard_quant_views_and_signal_sizes():
     assert got["a"] == {"gbp": 500, "verdict": "TESTING", "basis": "b", "atr": 2.1} and got["b"] == 0 and got["n"] is None
     assert got["k"] == {"active": True, "dd": -5.2, "equity": 47400, "mult": 0.5} and got["bt"] == 14.2
     assert [d["pair"] for d in got["p"]] == ["KO / PEP"] and got["r"][0]["breadth"] == 80
+
+
+# ---------------------------------------------------------------- Task P: multi-sector QVM universe + sector cap
+FROZEN = ("paper_ledger.csv", "insider_ledger.csv", "uk_rns_ledger.csv", "options_ledger.csv", "pead_ledger.csv",
+          "confluence_ledger.csv")
+
+
+def test_qvm_universe_is_multi_sector_and_separate_from_the_consumer_universe():
+    from scanner.quant import universe as qu
+    cs = qu.companies()
+    ts = [c["ticker"] for c in cs]
+    assert 400 <= len(cs) <= 520 and len(set(ts)) == len(ts)
+    counts = {s: sum(c["sector"] == s for c in cs) for s in qu.SECTORS}
+    assert all(counts[s] >= 10 for s in qu.SECTORS), counts                   # all eleven GICS sectors, none token
+    assert {c["sector"] for c in cs} <= set(qu.SECTORS) and max(counts.values()) < 0.25 * len(cs)
+    assert {"AAPL", "JPM", "XOM", "NEE", "BRK-B", "SHEL.L", "AZN.L", "HSBA.L"} <= set(ts)
+    assert sum(t.endswith(".L") for t in ts) >= 80 and {c["index"] for c in cs} == {"S&P 500", "FTSE 100"}
+    assert qu.yahoo_us("BRK.B") == "BRK-B" and qu.yahoo_uk("RR.") == "RR.L" and qu.yahoo_uk("BT.A") == "BT-A.L"
+    from scanner import config
+    assert len(config.universe()) >= 250                                         # consumer universe.yaml untouched
+
+
+def test_qvm_sector_cap_holds_any_sector_to_4_even_when_the_top_10_share_one():
+    cands = [{"ticker": f"TECH{i}", "qvm_score": 99.0 - i, "sector": "Information Technology"} for i in range(10)]
+    cands += [{"ticker": f"OTH{i}", "qvm_score": 60.0 - i, "sector": s} for i, s in enumerate(
+        ["Health Care", "Financials", "Energy", "Utilities", "Materials", "Industrials", "Consumer Staples", "Real Estate"])]
+    picked, rejected, used = qvm.build_portfolio(cands, lambda a, b: 0.10, n=25)
+    tech = [p["ticker"] for p in picked if p["sector"] == "Information Technology"]
+    assert tech == ["TECH0", "TECH1", "TECH2", "TECH3"] and len(picked) == 12          # best four, then the other sectors
+    assert max(sum(p["sector"] == s for p in picked) for s in {p["sector"] for p in picked}) <= qvm.MAX_PER_SECTOR == 4
+    assert {r["ticker"] for r in rejected} == {f"TECH{i}" for i in range(4, 10)}
+    assert rejected[0]["reason"] == "sector cap: 4 Information Technology already held"
+    assert len(qvm.build_portfolio([{**c, "sector": None} for c in cands], lambda a, b: 0.10, n=25)[0]) == 18   # no sector: uncapped
+    bare = [{"ticker": c["ticker"], "qvm_score": c["qvm_score"]} for c in cands]              # sector from the universe map
+    sec = {c["ticker"]: c["sector"] for c in cands}
+    assert len([p for p in qvm.build_portfolio(bare, lambda a, b: 0.1, sector_fn=sec.get)[0] if p["ticker"].startswith("TECH")]) == 4
+    closes, funds = _bt_universe()
+    sel = qvm.select_at(date(2023, 1, 3), closes, funds, sectors={t: "Financials" for t in closes})
+    assert len(sel["picked"]) == 4 and sel["sectors"] == {"Financials": 4}                  # the backtest is capped too
+
+
+def test_frozen_30_day_ledgers_have_zero_diff():
+    import shutil
+    import subprocess
+    git = shutil.which("git")
+    if not git or not (ROOT / ".git").exists():
+        pytest.skip("not a git checkout")
+    paths = [f"data/{f}" for f in FROZEN]
+    out = subprocess.run([git, "diff", "--name-only", "HEAD", "--", *paths], cwd=ROOT, capture_output=True, text=True)
+    assert out.returncode == 0 and out.stdout.strip() == "", out.stdout
+    for mod in ("qvm_portfolio", "revisions", "pairs", "position_sizer", "universe", "regime"):   # no quant engine writes them
+        for line in (ROOT / "scanner" / "quant" / f"{mod}.py").read_text(encoding="utf-8").splitlines():
+            if "atomic_write_text" in line or "write_text" in line or ".open(" in line:
+                assert not any(f in line for f in FROZEN), (mod, line)
+    watchdog = (ROOT / "scanner" / "watchdog.py").read_text(encoding="utf-8")
+    assert all(f in watchdog for f in FROZEN)                                          # its never-touch list
+
+
+
+# ---------------------------------------------------------------- Task P+Q / R: regime, exits, quarantine, watchdog
+def _trend(n, start=100.0, step=0.0, last=None):
+    xs = [start + step * i for i in range(n)]
+    if last is not None:
+        xs[-1] = last
+    return xs
+
+
+def test_regime_spy_ftse_multipliers_and_bear_leader_mode():
+    from scanner.quant import regime as rg
+    assert rg.benchmark("AAPL") == "SPY" and rg.benchmark("NXT.L") == "^FTSE" and rg.UK_FALLBACK == "ISF.L"
+    bull = rg.classify(_trend(250, step=0.5))                                    # rising: above 50d and 200d
+    caution = rg.classify(_trend(250, step=0.5, last=200.0))                     # dips under the 50d (~211), over the 200d (~175)
+    bear = rg.classify(_trend(250, step=0.5, last=150.0))                        # under the 200d
+    assert (bull["regime"], caution["regime"], bear["regime"]) == ("BULL", "CAUTION", "BEAR")
+    assert rg.classify(_trend(199)) is None and rg.MULT == {"BULL": 1.0, "CAUTION": 0.5, "BEAR": 0.25}
+    assert rg.gate("BULL", "TESTING", "WIDENET") == (1.0, None) and rg.gate(None, "TESTING", "X") == (1.0, None)
+    assert rg.gate("CAUTION", "TESTING", "WIDENET")[0] == 0.0                    # single-source TESTING blocked
+    assert rg.gate("CAUTION", "PROVEN EDGE", "COMMERCE") == (0.5, None) and rg.gate("CAUTION", "TESTING", "CONFLUENCE") == (0.5, None)
+    # Task R: BEAR = 0.25x only for PROVEN EDGE / CONFLUENCE stocks above their own 200d MA
+    assert rg.gate("BEAR", "PROVEN EDGE", "COMMERCE", above_own_200d=True) == (0.25, None)
+    assert rg.gate("BEAR", "TESTING", "CONFLUENCE", sources=2, above_own_200d=True) == (0.25, None)
+    assert rg.gate("BEAR", "PROVEN EDGE", "COMMERCE", above_own_200d=False)[0] == 0.0
+    assert rg.gate("BEAR", "PROVEN EDGE", "COMMERCE", above_own_200d=None)[0] == 0.0   # unknown = not a leader
+    assert rg.gate("BEAR", "TESTING", "WIDENET", above_own_200d=True)[0] == 0.0
+    assert all(rg.gate(r, "TESTING", "PAIRS") == (1.0, None) for r in ("BULL", "CAUTION", "BEAR"))   # market-neutral
+    assert rg.stop_max_pct("BEAR") == 5.0 and rg.stop_max_pct("BULL") == 6.5 and rg.stop_max_pct(None) == 6.5
+    closes = {"SPY": _trend(250, step=0.5, last=150.0), "^FTSE": [], "ISF.L": _trend(250, step=0.5)}
+    doc = rg.current(lambda s: closes[s])
+    assert doc["US"]["regime"] == "BEAR" and doc["UK"]["regime"] == "BULL" and doc["UK"]["benchmark"] == "ISF.L"
+    assert rg.for_ticker(doc, "TSCO.L") == "BULL" and rg.for_ticker(doc, "AAPL") == "BEAR"
+
+
+def _bars_path(closes, lows=None, start=date(2026, 11, 2)):
+    out = []
+    for i, c in enumerate(closes):
+        lo = (lows or {}).get(i, c * 0.995)
+        out.append((start + timedelta(days=i), c, c * 1.005, lo, c))
+    return out
+
+
+def test_exit_engine_hard_stop_breakeven_and_trailing_profit_lock():
+    sc = scorecard
+    # hard stop: 2 x ATR(14) but never more than 6.5% below (BEAR: 5.0%)
+    e = sc.exit_path(100.0, _bars_path([99, 97], lows={1: 93.0}), atr=5.0, friction_pct=0.15)
+    assert e["status"] == "stopped" and e["stop"] == 93.5 and e["exit_price"] == 93.5 and e["stage"] == "HARD"
+    assert sc.exit_path(100.0, _bars_path([99]), atr=1.0, friction_pct=0.15)["stop"] == 98.0     # 2 x ATR tighter
+    assert sc.exit_path(100.0, _bars_path([99]), atr=5.0, friction_pct=0.15, max_loss_pct=5.0)["stop"] == 95.0
+    gap = sc.exit_path(100.0, [(date(2026, 11, 2), 90.0, 91.0, 89.0, 90.5)], atr=5.0, friction_pct=0.15)
+    assert gap["exit_price"] == 90.0                                                           # gapped through: the open
+    # +5%: breakeven lock at entry + 0.25% + friction; a later dip exits at a profit, not a loss
+    be = sc.exit_path(100.0, _bars_path([103, 105.5, 104]) + [(date(2026, 11, 5), 101.0, 101.5, 100.0, 100.5)], atr=2.0, friction_pct=0.15)
+    assert be["status"] == "stopped" and be["stage"] == "BREAKEVEN" and be["exit_price"] == 100.4
+    # +10%: trail 4% under the highest close, ratchets up only
+    tr = sc.exit_path(100.0, _bars_path([106, 111, 115, 113, 112]), atr=2.0, friction_pct=0.15)
+    assert tr["status"] == "open" and tr["stage"] == "TRAIL" and tr["high_close"] == 115 and tr["stop"] == 110.4
+    hit = sc.exit_path(100.0, _bars_path([106, 111, 115]) + [(date(2026, 11, 5), 112.0, 112.5, 109.5, 110.0)], atr=2.0,
+                       friction_pct=0.15)
+    assert hit["status"] == "stopped" and hit["exit_price"] == 110.4 and hit["stage"] == "TRAIL"
+    # ATR(14) from true ranges
+    bars = [(date(2026, 11, 1) + timedelta(days=i), 100, 102, 98, 100) for i in range(20)]
+    assert sc.atr_at(bars, 19) == 4.0 and sc.atr_at(bars, 0) is None
+    sm = sc.exit_summary([{"held_ret_pct": -12.0, "managed_ret_pct": -6.65, "stopped": True},
+                          {"held_ret_pct": 3.0, "managed_ret_pct": 3.0, "stopped": False}])
+    assert sm["trades"] == 2 and sm["stopped"] == 1 and sm["saved_gbp"] == 53.5
+
+
+def test_auto_quarantine_and_concentrated_high_conviction_sizing():
+    from scanner.quant import position_sizer as ps
+    widenet = {"engine": "WIDENET", "verdict": "TESTING", "scored": 9, "wins": 3, "avg_win_pct": 2.0, "avg_loss_pct": -3.0,
+               "expectancy_pct": -1.33}
+    options = {**widenet, "engine": "OPTIONS_SWEEP", "scored": 8, "expectancy_pct": -0.01}
+    commerce = {"engine": "COMMERCE", "verdict": "PROVEN EDGE", "scored": 12, "wins": 7, "avg_win_pct": 7.0,
+                "avg_loss_pct": -3.0, "expectancy_pct": 2.90}
+    assert ps.quarantined(widenet) and ps.quarantined(options)
+    assert not ps.quarantined({**widenet, "scored": 7}) and not ps.quarantined(commerce)
+    q = ps.size(widenet, 0.02, regime="BULL", engine="WIDENET")
+    assert q["gbp"] == 0.0 and q["quarantined"] and q["basis"].startswith("QUARANTINED — watch-only")
+    hi = ps.size(commerce, 0.02, regime="BULL", engine="COMMERCE")
+    assert 4000.0 <= hi["gbp"] <= 6000.0 and "PROVEN EDGE" in hi["basis"]                    # 8-12% of £50k
+    assert ps.size(commerce, 0.02, regime="CAUTION", engine="COMMERCE")["gbp"] == round(hi["gbp"] * 0.5, 2)
+    assert ps.size(commerce, 0.02, regime="BEAR", engine="COMMERCE", above_own_200d=True)["gbp"] == round(hi["gbp"] * 0.25, 2)
+    assert ps.size(commerce, 0.02, regime="BEAR", engine="COMMERCE", above_own_200d=False)["gbp"] == 0.0
+    assert ps.size({"verdict": "TESTING"}, 0.04, regime="CAUTION", engine="INSIDER")["gbp"] == 0.0
+    assert ps.size({"verdict": "TESTING"}, None, regime="BULL", engine="INSIDER")["gbp"] == 250.0   # never blank
+    bars = [(date(2026, 1, 1) + timedelta(days=i), 1, 1, 1, 100 + i * 0.1) for i in range(210)]
+    assert ps.above_200d(bars) is True and ps.above_200d(bars[:150]) is None
+
+
+def test_sizer_writes_a_gbp_size_into_every_open_trade(tmp_path):
+    from scanner.quant import position_sizer as ps
+    (tmp_path / "open_trades.json").write_text(json.dumps({"trades": [
+        {"engine": "COMMERCE", "ticker": "CROX", "date": "2026-12-20"},
+        {"engine": "INSIDER", "ticker": "TSCO.L", "date": "2026-12-19"}]}), encoding="utf-8")
+    vs = [{"engine": "COMMERCE", "verdict": "PROVEN EDGE", "scored": 12, "wins": 7, "avg_win_pct": 7.0, "avg_loss_pct": -3.0,
+           "expectancy_pct": 2.9}, {"engine": "INSIDER", "verdict": "TESTING", "scored": 2}]
+    out = ps.run(now=datetime(2026, 12, 22, 23, 0, tzinfo=timezone.utc), data_dir=tmp_path, verdicts_fn=lambda d: vs,
+                 regime_doc={"US": {"regime": "BULL"}, "UK": {"regime": "BULL"}}, bars_fn=lambda ts: {})
+    trades = json.loads((tmp_path / "open_trades.json").read_text(encoding="utf-8"))["trades"]
+    assert all(isinstance(t["size_gbp"], float) for t in trades) and "open_trades.json" in out["written"]
+    assert trades[0]["size_gbp"] == 5060.0 and trades[1]["size_gbp"] == 250.0              # Kelly 0.405 x 0.25 x 50k; test-band floor
+    assert out["doc"]["defaults"]["US"]["COMMERCE"] == 5060.0 and out["doc"]["quarantined"] == []
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert "t.size_gbp != null" in html and "engine default" in (ROOT / "assets" / "catalysts.js").read_text(encoding="utf-8")
+
+
+def test_widenet_stoplist_rejects_next_james_bond_for_nxt_l():
+    r = wide_net.Resolver([{"ticker": "NXT.L", "name": "Next", "brands": ["Next"]}], [])
+    assert r.find("Who will perform the next James Bond Song?") == set()
+    assert r.find("the next big thing in retail") == set()
+    assert r.find("Next plc profit warning?") == {"NXT.L"} and r.find("Next (NXT.L) raises guidance") == {"NXT.L"}
+    assert r.find("Will $NXT beat?") == {"NXT.L"}
+    assert {"next", "all", "now", "gap", "best", "true", "play", "love", "cash", "fast", "real", "open", "post", "big",
+            "one", "two", "five"} <= set(wide_net.COMMON_TICKER_WORDS)
+    rows = csvlog.read(DATA_DIR / "widenet_ledger.csv")[1]
+    assert not [x for x in rows if x.get("ticker") == "NXT.L" and "Bond" in json.dumps(x)]   # the bad row is gone
+
+
+def test_near_miss_shows_the_exact_trend_gate_and_squeeze_tension_blockers():
+    res = [{"ticker": "AAA", "type": "INSIDER_CLUSTER", "status": NO_SIGNAL,
+            "reason": "trend gate: close 10.0 < 50d 11.0, 30d -4.0%: buying into a downtrend"},
+           {"ticker": "BBB", "type": "INSIDER_SINGLE_LARGE", "status": NO_SIGNAL, "reason": "squeeze-tension tag: blocked"}]
+    near = {x["ticker"]: x["detail"] for x in heartbeat.insider_near(res)}
+    assert near["AAA"].startswith("Blocked by Trend Gate") and "close 10.0 < 50d 11.0, 30d -4.0%" in near["AAA"]
+    assert near["BBB"].startswith("Blocked by Squeeze-Tension tag")
+
+
+def test_watchdog_repairs_corrupt_json_prunes_rows_and_rotates_runs(tmp_path):
+    from scanner import watchdog as wd
+    d = tmp_path
+    (d / "heartbeat.json").write_text("{not json", encoding="utf-8")
+    (d / "insider_state.json").write_text("[1, 2", encoding="utf-8")
+    (d / "insider_ledger.csv").write_text("date,ticker,type\n2026-12-20,AAA,INSIDER_CLUSTER\n", encoding="utf-8")
+    frozen_before = (d / "insider_ledger.csv").read_bytes()
+    (d / "widenet_ledger.csv").write_text("date,ticker,type,entry_price\n2026-12-20,X,W,10\n2026-12-20,X,W,10\n"
+                                          "2026-12-21,Y,W,nan\n2026-12-21,Z,W,0\n2026-12-22,Q,W,\n", encoding="utf-8")
+    (d / "runs").mkdir()
+    for n in ("2026-12-01.json", "2026-12-07T1609.json", "2026-12-08.json", "2026-12-22.json"):
+        (d / "runs" / n).write_text("{}", encoding="utf-8")
+    sent = []
+    now = datetime(2026, 12, 22, 23, 0, tzinfo=timezone.utc)
+    out = wd.run(now=now, data_dir=d, recover_fn=lambda c: True, send=lambda *a: sent.append(a))["summary"]
+    assert json.loads((d / "heartbeat.json").read_text(encoding="utf-8")) == {"engines": {}}
+    st = json.loads((d / "insider_state.json").read_text(encoding="utf-8"))
+    assert st["alerted"] == {"INSIDER_CLUSTER:AAA": "2026-12-20"}                           # rebuilt from its ledger
+    assert (d / "insider_ledger.csv").read_bytes() == frozen_before                        # frozen: never written
+    assert {"heartbeat.json (corrupt)", "insider_state.json (corrupt)", "open_trades.json (missing)"} <= set(out["repaired"])
+    kept = csvlog.read(d / "widenet_ledger.csv")[1]
+    assert [r["ticker"] for r in kept] == ["X", "Q"] and out["pruned"]["widenet_ledger.csv"] == {"duplicates": 1, "bad_prices": 2}
+    assert sorted(p.name for p in (d / "runs").iterdir()) == ["2026-12-08.json", "2026-12-22.json"]   # > 14 days pruned
+    assert out["runs_rotated"] == 2 and not sent                                            # first failing day: silent
+
+
+def test_watchdog_stale_engines_get_one_recovery_and_alert_only_on_day_two(tmp_path):
+    from scanner import watchdog as wd
+    mon = datetime(2026, 12, 21, 23, 0, tzinfo=timezone.utc)
+    fresh = (mon - timedelta(hours=3)).isoformat()
+    hb = {"engines": {e: {"run_utc": fresh} for e in wd.WEEKDAY_ENGINES}}
+    hb["engines"]["UK_RNS"]["run_utc"] = (mon - timedelta(hours=30)).isoformat()          # Sunday 17:00 -> Mon 23:00 = 23 wk h
+    assert wd.stale_engines(hb, mon) == []                                                 # weekend hours do not count
+    hb["engines"]["UK_RNS"]["run_utc"] = (mon - timedelta(days=4)).isoformat()
+    del hb["engines"]["WIDENET"]
+    assert wd.stale_engines(hb, mon) == ["UK_RNS", "WIDENET"]
+    assert wd.stale_engines(hb, datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)) == []  # Saturday: nothing stale
+    assert wd.weekday_hours(datetime(2026, 12, 18, 23, 0, tzinfo=timezone.utc), mon) == 24.0
+    (tmp_path / "heartbeat.json").write_text(json.dumps(hb), encoding="utf-8")
+    ran, sent = [], []
+    r1 = wd.run(now=mon, data_dir=tmp_path, recover_fn=lambda c: ran.append(c) or False, send=lambda *a: sent.append(a))
+    assert sorted(ran) == ["watch-rns", "watch-widenet"] and not sent and r1["alert"] is None   # day 1: recover, silent
+    r2 = wd.run(now=mon + timedelta(days=1), data_dir=tmp_path, recover_fn=lambda c: ran.append(c) or False,
+                send=lambda *a: sent.append(a))
+    assert len(sent) == 1 and sent[0][0].startswith("[WATCHDOG ALERT]") and "UK_RNS: failing 2 days" in sent[0][1]
+    wd.run(now=mon + timedelta(days=1, hours=-1), data_dir=tmp_path, recover_fn=lambda c: False, send=lambda *a: sent.append(a))
+    assert len(sent) == 1                                                                   # once a day at most
+    assert "NTFY_TOPIC" not in (ROOT / "scanner" / "watchdog.py").read_text(encoding="utf-8")
+    assert wd.runs_to_prune(["2026-12-07.json", "2026-12-08T0101.json", "notes.txt"], date(2026, 12, 22)) == ["2026-12-07.json"]
+    assert wd.bad_price("nan") and wd.bad_price("0") and wd.bad_price("-1") and not wd.bad_price("") and not wd.bad_price("3.2")
+
+
+def test_qvm_backtest_regime_guard_and_out_of_sample_refinement():
+    closes, funds = _bt_universe()
+    bear = [(date(2019, 1, 1) + timedelta(days=i), 300.0 - i * 0.1) for i in range(2100)]      # always under its 200d
+    bull = [(date(2019, 1, 1) + timedelta(days=i), 100.0 + i * 0.1) for i in range(2100)]
+    end = date(2024, 6, 28)
+    plain = qvm.backtest(closes, funds, end, friction=lambda t: 0.15)
+    guarded_bull = qvm.backtest(closes, funds, end, friction=lambda t: 0.15, bench={"US": bull, "UK": bull})
+    guarded_bear = qvm.backtest(closes, funds, end, friction=lambda t: 0.15, bench={"US": bear, "UK": bear})
+    assert guarded_bull["cagr_pct"] == plain["cagr_pct"] and guarded_bull["guarded_sessions"] == 0
+    assert guarded_bear["guarded_sessions"] > 0 and all(y["avg_exposure_pct"] <= 25.0 for y in guarded_bear["years"])
+    assert abs(guarded_bear["max_drawdown_pct"]) <= abs(plain["max_drawdown_pct"]) + 1e-9
+    assert qvm.guard_mult(bear, bull, date(2022, 6, 1)) == 0.25 and qvm.guard_mult(bear, bear, date(2022, 6, 1)) == 0.0
+    assert qvm.guard_mult(None, bear, date(2022, 6, 1)) == 1.0
+    q = qvm.backtest(closes, funds, end, friction=lambda t: 0.15, rebalance="quarterly")
+    assert [y["date"] for y in q["years"]][:5] == ["2021-01-04", "2021-04-01", "2021-07-01", "2021-10-01", "2022-01-03"]
+    t15 = qvm.backtest(closes, funds, end, friction=lambda t: 0.15, n=15)
+    assert all(len(y["holdings"]) <= 15 for y in t15["years"]) and t15["holdings_n"] == 15
+    assert set(plain["periods"]) == {"train_2021_2023", "test_2024_2026"}
+    assert plain["periods"]["test_2024_2026"]["portfolio"]["cagr_pct"] is not None
+    calls = []
+    good = {"cagr_pct": 20.0, "max_drawdown_pct": -10.0}
+    assert qvm.refine(good, lambda r, n: calls.append((r, n)))["triggered"] is False and calls == []   # no need: untouched
+    ref = qvm.refine(plain, lambda r, n: calls.append((r, n)) or qvm.backtest(closes, funds, end, friction=lambda t: 0.15,
+                                                                               rebalance=r, n=n))
+    assert ref["triggered"] and len(calls) == 1 and calls[0] in (("quarterly", 25), ("annual", 15))   # ONE structural change
+    assert ref["candidate"] == ref["diagnosis"]["candidate"] and set(ref["checks"]) == {
+        "beat_baseline_in_train", "beat_2_29_pct_out_of_sample", "beat_equal_weight_out_of_sample"}
+    assert ref["adopted"] == (ref["candidate"] if all(ref["checks"].values()) else "baseline")
 
 
 if __name__ == "__main__":

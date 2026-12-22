@@ -103,6 +103,7 @@ CLINICAL_RE = re.compile(r"\bclinical[- ](?:trials?|stud(?:y|ies)|stage|data|hol
                          r"|\bphase\s*(?:1|2|3|i{1,3})[ab]?\b|\bFDA\b|\btopline\b|\bPDUFA\b|\bpivotal (?:trial|study)\b"
                          r"|\bdrug candidates?\b|\bpatients? (?:were |was )?(?:dosed|enrolled)\b", re.I)
 ARCTIC = "https://arctic-shift.photon-reddit.com/api/posts/search"
+ARCTIC_BREAK = 2   # consecutive subreddits failing = the mirror is down: skip the rest of this run
 APPLE_TOP_GROSSING = "https://itunes.apple.com/us/rss/topgrossingapplications/limit={n}/json"
 STEAM_MOST_PLAYED = "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/"
 STEAM_APP = "https://store.steampowered.com/api/appdetails"
@@ -122,6 +123,12 @@ COMMON_WORDS = {"target", "visa", "block", "match", "gap", "best", "general", "n
                 "growth", "value", "power", "world", "group", "systems", "solutions", "technologies", "partners",
                 "resources", "brands", "foods", "apple", "amazon", "meta", "alphabet", "oracle", "shell", "lucid",
                 "rivian", "coinbase", "robinhood", "carvana", "chewy", "roblox", "unity", "snap", "pinterest"}
+# company names that are everyday English words: a bare "next" / "gap" / "open" in a prediction-market
+# question or a post is NOT the company. They count only as the full name ("Next plc", "Gap Inc") or
+# in ticker form ($NXT, (NXT), (NXT.L)).
+COMMON_TICKER_WORDS = {"next", "all", "now", "gap", "best", "true", "play", "love", "cash", "fast", "real", "open",
+                       "post", "big", "one", "two", "five"}
+EXPLICIT_SUFFIX = r"(?:plc|inc\.?|incorporated|corp\.?|corporation|co\.?|company|ltd\.?|limited|group|holdings)"
 SUFFIX_RE = re.compile(r"\b(the|inc|incorporated|corp|corporation|co|company|companies|ltd|limited|llc|plc|lp|"
                        r"holdings?|group|sa|nv|ag|se|de|class [a-c]|ord|ordinary shares?|common stock|new|/\w\w)\b")
 PLAIN_TICKER_RE = re.compile(r"^[A-Z]{1,5}$")
@@ -209,7 +216,16 @@ class Resolver:
         return t not in NOT_COMPANIES and (t in self.sec or t in self.universe)
 
     def cashtags(self, text: str) -> set[str]:
-        return {m.upper() for m in CASHTAG_RE.findall(text or "") if self.known(m)}
+        """$TICKER: a listed US ticker, else a London universe name by its root ($NXT -> NXT.L)."""
+        roots = {t.split(".")[0]: t for t in self.universe if t.endswith(".L")}
+        out = set()
+        for m in CASHTAG_RE.findall(text or ""):
+            m = m.upper()
+            if self.known(m):
+                out.add(m)
+            elif m in roots and m not in NOT_COMPANIES:
+                out.add(roots[m])
+        return out
 
     def find(self, text: str, sec_names: bool = False, proper: bool = False) -> set[str]:
         """Cashtags, universe names / brands, and (sec_names) listed company names in free text.
@@ -222,6 +238,8 @@ class Resolver:
                 t = self.alias.get(g)
                 if t is None and sec_names and g in self.names and (n > 1 or (len(g) >= 5 and g not in COMMON_WORDS)):
                     t = self.names[g]
+                if t and n == 1 and g in COMMON_TICKER_WORDS and not _explicit(text, g, t):
+                    continue  # "the next James Bond song" is not Next plc
                 if t and (n > 1 or not proper or _capitalised(text, g)):
                     found.add(t)
         return found
@@ -230,6 +248,13 @@ class Resolver:
         """The listed company with exactly this name (suffixes ignored), else None."""
         n = norm_name(name)
         return self.alias.get(n) or self.names.get(n)
+
+
+def _explicit(text: str, word: str, ticker: str) -> bool:
+    """A common-word company name used unmistakably: "Next plc", "$NXT", "(NXT)" or "(NXT.L)"."""
+    root = re.escape(ticker.split(".")[0])
+    return bool(re.search(rf"(?<![A-Za-z0-9]){re.escape(word)}\s+{EXPLICIT_SUFFIX}(?![A-Za-z])", text or "", re.I)
+                or re.search(rf"(?:\${root}(?![A-Za-z0-9])|\({root}(?:\.L)?\))", text or "", re.I))
 
 
 def _capitalised(text: str, word: str) -> bool:
@@ -346,11 +371,18 @@ def confirmations(ticker: str, day: date, data_dir=None, days: int = CONFIRM_DAY
 # ---------------------------------------------------------------- 1. social velocity
 
 def reddit_posts(subs: list[str], since: datetime, pages: int, fetch_json: Optional[Callable] = None) -> tuple[list[dict], list[str]]:
-    """Posts since `since` per subreddit via Arctic Shift: ([{author, text, sub}], failed subs)."""
+    """Posts since `since` per subreddit via Arctic Shift: ([{author, text, sub}], failed subs).
+    After ARCTIC_BREAK subreddits fail in a row the mirror is treated as down: the remaining ones
+    are skipped (listed as failed) and one warning is logged, not one per subreddit."""
     if fetch_json is None:
         from .sources.reddit import _fetch_json as fetch_json  # backoff + polite spacing
     posts, failed = [], []
-    for sub in subs:
+    streak, last = 0, ""
+    for i, sub in enumerate(subs):
+        if streak >= ARCTIC_BREAK:
+            failed += subs[i:]
+            log.warning("[WARN] Arctic Shift down (%s): skipped r/%s", last, ", r/".join(failed))
+            break
         before = None
         try:
             for _ in range(pages):
@@ -365,9 +397,14 @@ def reddit_posts(subs: list[str], since: datetime, pages: int, fetch_json: Optio
                 if len(batch) < 100:
                     break
                 before = int(min(float(p["created_utc"]) for p in batch))
+            streak = 0
         except Exception as exc:
             failed.append(sub)
-            log.warning("[WARN] Arctic Shift r/%s failed: %s", sub, str(exc)[:120])
+            streak, last = streak + 1, str(exc)[:80]
+            log.info("Arctic Shift r/%s failed: %s", sub, last)
+    else:
+        if failed:
+            log.warning("[WARN] Arctic Shift unavailable for r/%s", ", r/".join(failed))
     return posts, failed
 
 
@@ -417,7 +454,7 @@ def social_module(st: dict, resolver: Resolver, now: datetime, c: dict, posts_fn
                   bsky: Callable) -> tuple[list[dict], list[str]]:
     today = now.date()
     posts, failed = posts_fn(c["subreddits"], now - timedelta(hours=24), int(c["reddit_pages"]))
-    errors = [f"Arctic Shift r/{s} unavailable" for s in failed]
+    errors = [f"Arctic Shift unavailable: r/{', r/'.join(failed)}"] if failed else []   # one entry per outage
     if len(failed) == len(c["subreddits"]):
         return [], errors
     counts = mention_counts(posts, resolver)

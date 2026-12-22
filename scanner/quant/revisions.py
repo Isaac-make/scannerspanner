@@ -1,6 +1,7 @@
 """Analyst earnings-revision momentum: `python -m scanner watch-revisions [--dry-run]`.
 
-Runs inside the 21:30 UTC catalyst sweep. For every ticker in config/universe.yaml it reads Yahoo's
+Runs inside the 21:30 UTC catalyst sweep. For every ticker in config/universe.yaml (the consumer
+universe the other engines vote on) and config/qvm_universe.yaml (S&P 500 + FTSE 100) it reads Yahoo's
 EPS revision counts (yfinance `Ticker.eps_revisions`) for the current fiscal year (`0y`; the next
 quarter `+1q` when the year row is empty) and computes
 
@@ -128,10 +129,11 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, un
         revisions_fn: Callable = _revisions, closes_fn: Callable = _closes, workers: int = 8) -> dict:
     from .. import config, csvlog
     from ..state import atomic_write_text
+    from . import universe as qu
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     today, run_utc = now.date(), now.isoformat(timespec="minutes")
     d = Path(data_dir or DATA_DIR)
-    tickers = universe if universe is not None else sorted({c["ticker"] for c in config.universe()})
+    tickers = universe if universe is not None else sorted({c["ticker"] for c in config.universe()} | set(qu.tickers()))
     closes = closes_fn(tickers)
 
     def one(t):

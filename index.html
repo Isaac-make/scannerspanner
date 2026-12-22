@@ -552,7 +552,7 @@ function openTradesHTML() {
       ${td("Latest", p ? dash : `${price(t.latest_close, t, t.latest_date)} <span class="dim">${esc(t.note || "")}</span>`, "num")}
       ${td("Net %", `<b class="${signCls(net)}">${pctTxt(net)}</b>`, "num")}
       ${td("Value now", `<b class="${signCls(pnl)}">${gbpAbs(p ? 1000 : t.current_value_gbp)}</b> <span class="${signCls(pnl)}">(${pnl ? gbpTxt(pnl) : "£0.00"})</span>`, "num")}
-      ${td("Size", sizeHTML(t.ticker, t.engine), "num")}</tr>`;
+      ${td("Size", t.size_gbp != null ? `<span title="${esc(t.size_basis || "")}">£${Math.round(+t.size_gbp).toLocaleString("en-GB")}</span>` : sizeHTML(t.ticker, t.engine), "num")}</tr>`;
   };
   const T = ot.totals;
   const total = `<tr class="ot-total">${td("Total", `Total open portfolio · ${T.count} trade${T.count === 1 ? "" : "s"} <span class="dim">(${T.open} open · ${T.pending} pending)</span>`, "lead")}
@@ -619,14 +619,14 @@ function qvmBlock() {
   const Q = Catalysts.qvmView(CAT.qvm), f = (v, d = 1, s = "") => v == null ? dash : `${v.toFixed(d)}${s}`;
   const head = `<div class="ot-head"><h3>QVM Core Portfolio (25 Uncorrelated Holdings)</h3><span class="dim">4.0% each · £2,000 on £50,000</span></div>`;
   if (Q.empty) return { meta: "", body: head + `<div class="empty slim"><b>No portfolio yet</b>Built by the weekly QVM run (Sunday 18:00 UTC) or <code>python -m scanner watch-qvm</code>.</div>` };
-  const row = h => `<tr>${td("Ticker", `<b class="mono">${esc(h.ticker)}</b>${h.flags.length ? ` <span class="tag dim" title="${esc(h.flags.join(" · "))}">${esc(h.flags[0].split(":")[0])}</span>` : ""}`, "lead")}
+  const row = h => `<tr>${td("Ticker", `<b class="mono">${esc(h.ticker)}</b>${h.sector ? ` <span class="dim">${esc(h.sector)}</span>` : ""}${h.flags.length ? ` <span class="tag dim" title="${esc(h.flags.join(" · "))}">${esc(h.flags[0].split(":")[0])}</span>` : ""}`, "lead")}
     ${td("QVM Score", f(h.qvm), "num")}${td("CROCI %", f(h.croci, 1, "%"), "num")}${td("Fwd P/E", f(h.fpe), "num")}
     ${td("3Y Sortino", f(h.sortino, 2), "num")}${td("Max corr", f(h.corr, 2), "num")}
     ${td("Target", `${f(h.weight, 1, "%")} <span class="dim">· £${(h.gbp || 0).toLocaleString("en-GB")}</span>`, "num")}
     ${td("Since selection", h.ret == null ? dash : `<span class="${pcls(h.ret)}">${h.ret > 0 ? "+" : ""}${h.ret.toFixed(1)}%</span> <span class="dim">${esc(h.since || "")}</span>`, "num")}</tr>`;
   const tbl = `<table class="rt"><tr class="h"><th>Ticker</th><th class="num">QVM Score</th><th class="num">CROCI %</th><th class="num">Fwd P/E</th><th class="num">3Y Sortino</th><th class="num">Max corr</th><th class="num">Target weight</th><th class="num">Since selection</th></tr>${Q.holdings.map(row).join("")}</table>`;
-  const meta = `${Q.holdings.length}/${Q.target} held · ${Q.qualified ?? "?"} of ${Q.universe ?? "?"} pass the gates${Q.avg_ret != null ? ` · avg <span class="${pcls(Q.avg_ret)}">${Q.avg_ret > 0 ? "+" : ""}${Q.avg_ret.toFixed(1)}%</span>` : ""}`;
-  const note = `<p class="hint" style="margin:12px 0 0">Score = 20% CROCI + 20% valuation + 15% growth + 15% 3Y Sortino + 30% 12-1m momentum. Gates: CROCI top 25%, 0 &lt; forward P/E ≤ 28, close above its 200-day average; a stock joins only if its 252-day correlation with every holding is &lt; ${f(Q.corr_limit, 2)}. ${f(Q.weight, 1, "%")} each (£${(Q.position || 0).toLocaleString("en-GB")} on £${(Q.account || 0).toLocaleString("en-GB")})${Q.cash ? `, ${f(Q.cash, 0, "%")} cash` : ""}. Rebalanced ${esc((Q.rebalanced || "").slice(0, 10))}, next ${esc(Q.next || "—")}${Q.trim.length ? ` · trim: ${esc(Q.trim.join(", "))}` : ""}${Q.replace.length ? ` · replace: ${esc(Q.replace.join(", "))}` : ""}. Prices as of ${Q.marked ? esc(utcShort(Q.marked)) : "—"}. Paper portfolio, no orders placed.</p>`;
+  const meta = `${Q.holdings.length}/${Q.target} held${Q.sectors ? ` · ${Q.sectors} sectors` : ""} · ${Q.qualified ?? "?"} of ${Q.universe ?? "?"} pass the gates${Q.avg_ret != null ? ` · avg <span class="${pcls(Q.avg_ret)}">${Q.avg_ret > 0 ? "+" : ""}${Q.avg_ret.toFixed(1)}%</span>` : ""}`;
+  const note = `<p class="hint" style="margin:12px 0 0">Score = 20% CROCI + 20% valuation + 15% growth + 15% 3Y Sortino + 30% 12-1m momentum. Gates: CROCI top 25%, 0 &lt; forward P/E ≤ 28, close above its 200-day average; a stock joins only if its 252-day correlation with every holding is &lt; ${f(Q.corr_limit, 2)}${Q.sector_cap ? ` and its sector holds fewer than ${Q.sector_cap}` : ""}. ${f(Q.weight, 1, "%")} each (£${(Q.position || 0).toLocaleString("en-GB")} on £${(Q.account || 0).toLocaleString("en-GB")})${Q.cash ? `, ${f(Q.cash, 0, "%")} cash` : ""}. Rebalanced ${esc((Q.rebalanced || "").slice(0, 10))}, next ${esc(Q.next || "—")}${Q.trim.length ? ` · trim: ${esc(Q.trim.join(", "))}` : ""}${Q.replace.length ? ` · replace: ${esc(Q.replace.join(", "))}` : ""}. Prices as of ${Q.marked ? esc(utcShort(Q.marked)) : "—"}. Paper portfolio, no orders placed.</p>`;
   return { meta, body: head + tbl + note };
 }
 

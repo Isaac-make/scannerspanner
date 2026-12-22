@@ -4,8 +4,10 @@ A standalone, slow portfolio engine (not a signal scanner): it never pushes to t
 none of the 30-day test ledgers, and runs weekly (clock.yml, Sunday 18:00 UTC, outside market
 hours) plus a price-only mark each weekday after the scorecard (scorecard.yml, --mark-only).
 
-Universe: config/universe.yaml (the liquid US + UK consumer list; no S&P 500 / FTSE 350
-constituent file is cached in the repo, so none is added). Data: one batched yfinance daily
+Universe: config/qvm_universe.yaml (scanner/quant/universe.py: the S&P 500 + FTSE 100, ~600
+large/mid caps across all eleven GICS sectors, each with its sector). The consumer-only
+config/universe.yaml stays the commerce scanner's and the other engines' universe.
+Data: one batched yfinance daily
 download of ~3 years (UK in GBP, scorecard.fetch_bars), plus each stock's yfinance info and
 recent earnings dates (marketdata, shared Yahoo rate limiter).
 
@@ -30,7 +32,9 @@ with no data counts 0).
 Check 6, portfolio assembly: the stocks passing all three hard gates, best qvm_score first, are
 added greedily while their Pearson correlation of daily returns (last 252 common sessions, >= 60
 needed) with EVERY holding already picked is < 0.55; if that leaves fewer than 25, a second pass
-admits < 0.65. 25 equal weights of 4.0% (£2,000 each on a £50,000 account); fewer qualifiers
+admits < 0.65. Sector cap: no GICS sector may hold more than 4 of the 25 (16%), in both passes,
+so one sector's sell-off cannot sink the book (the 2022 consumer-only portfolio held CROX, ETSY,
+FOXF and BBWI together). 25 equal weights of 4.0% (£2,000 each on a £50,000 account); fewer qualifiers
 leave the rest in cash.
 
 Rebalance: on the first run, every 91 days (quarterly), or with --rebalance. Between rebalances
@@ -63,6 +67,7 @@ MOM_LONG, MOM_SKIP = 252, 21          # 12-1 month momentum, in sessions
 SORTINO_DAYS, SORTINO_MIN_OBS = 756, 504
 CORR_DAYS, CORR_MIN_OBS = 252, 60
 CORR_MAX, CORR_RELAX = 0.55, 0.65
+MAX_PER_SECTOR = 4                    # of 25 holdings: 16% per GICS sector at most
 HOLDINGS = 25
 TARGET_WEIGHT_PCT = 4.0
 ACCOUNT_GBP = 50_000.0
@@ -74,7 +79,7 @@ PORTFOLIO = "qvm_portfolio.json"
 LEDGER = "qvm_ledger.csv"
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "action", "qvm_score", "croci_pct", "croci_rank_pct", "forward_pe",
                  "trailing_pe", "growth", "sortino_3y", "momentum_12_1_pct", "max_corr", "weight_pct", "target_gbp",
-                 "price", "entry_date", "entry_price", "return_pct"]
+                 "price", "entry_date", "entry_price", "return_pct", "sector"]
 
 
 # ---------------------------------------------------------------- pure numbers
@@ -220,10 +225,13 @@ def score_universe(data: dict) -> list[dict]:
 
 
 def build_portfolio(candidates: list[dict], corr_fn: Callable[[str, str], Optional[float]], n: int = HOLDINGS,
-                    limits: tuple = (CORR_MAX, CORR_RELAX)) -> tuple[list[dict], list[dict], float]:
-    """Pure over corr_fn: greedy, best score first; a candidate joins only if its correlation with
-    every holding already picked is below the limit (unknown correlation = not admitted). Returns
-    (holdings, rejected, limit used for the last admission)."""
+                    limits: tuple = (CORR_MAX, CORR_RELAX), sector_fn: Optional[Callable[[str], Optional[str]]] = None,
+                    max_per_sector: int = MAX_PER_SECTOR) -> tuple[list[dict], list[dict], float]:
+    """Pure over corr_fn: greedy, best score first; a candidate joins only if its sector (its
+    `sector` key, else sector_fn(ticker); none = uncapped) holds fewer than max_per_sector picks
+    and its correlation with every holding already picked is below the limit (unknown correlation
+    = not admitted). Returns (holdings, rejected, limit used for the last admission)."""
+    sec = lambda c: c.get("sector") or (sector_fn(c["ticker"]) if sector_fn else None)
     picked, used = [], limits[0]
     rejected: dict = {}
     for lim in limits:
@@ -234,6 +242,11 @@ def build_portfolio(candidates: list[dict], corr_fn: Callable[[str, str], Option
                 break
             if any(p["ticker"] == c["ticker"] for p in picked):
                 continue
+            s = sec(c)
+            if s and sum(sec(p) == s for p in picked) >= max_per_sector:
+                rejected[c["ticker"]] = {"ticker": c["ticker"], "qvm_score": c["qvm_score"], "with": None, "corr": None,
+                                         "sector": s, "reason": f"sector cap: {max_per_sector} {s} already held"}
+                continue
             worst, why = None, None
             for p in picked:
                 rho = corr_fn(c["ticker"], p["ticker"])
@@ -242,7 +255,7 @@ def build_portfolio(candidates: list[dict], corr_fn: Callable[[str, str], Option
                     break
                 worst = rho if worst is None else max(worst, rho)
             if why is None:
-                picked.append({**c, "admitted_at": lim})
+                picked.append({**c, "admitted_at": lim, **({"sector": s} if s else {})})
                 rejected.pop(c["ticker"], None)
                 used = lim
             else:
@@ -338,10 +351,19 @@ def load(data_dir=None) -> Optional[dict]:
         return None
 
 
+def adopted_holdings(data_dir=None) -> int:
+    """25, or 15 when the walk-forward refinement adopted the top-15 configuration out of sample."""
+    p = Path(data_dir or DATA_DIR) / BACKTEST
+    try:
+        return 15 if json.loads(p.read_text(encoding="utf-8")).get("adopted") == "top15" else HOLDINGS
+    except (OSError, ValueError):
+        return HOLDINGS
+
+
 def _holding(r: dict, prev: Optional[dict], today: date) -> dict:
     entry_date = prev["entry_date"] if prev else (r["close_date"] or today.isoformat())
     entry_price = prev["entry_price"] if prev else r["close"]
-    return {"ticker": r["ticker"], "qvm_score": r["qvm_score"], "qvm_rank_pct": r["qvm_rank_pct"],
+    return {"ticker": r["ticker"], "sector": r.get("sector"), "qvm_score": r["qvm_score"], "qvm_rank_pct": r["qvm_rank_pct"],
             "croci_pct": round(r["croci"] * 100, 2) if r["croci"] is not None else None,
             "croci_method": r["croci_method"], "croci_rank_pct": r["croci_rank_pct"], "forward_pe": r["forward_pe"],
             "trailing_pe": r["trailing_pe"], "growth": r["growth"], "sortino_3y": r["sortino_3y"],
@@ -353,14 +375,17 @@ def _holding(r: dict, prev: Optional[dict], today: date) -> dict:
 
 def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, universe: Optional[list[str]] = None,
         bars_fn: Callable = _bars, info_fn: Callable = _info, surprise_fn: Callable = _surprise,
-        force_rebalance: bool = False, workers: int = 8) -> dict:
+        force_rebalance: bool = False, workers: int = 8, sectors: Optional[dict] = None) -> dict:
     """Score the universe, rebalance if due, flag drift, and write the two files (not on a dry run)."""
-    from .. import config, csvlog
+    from .. import csvlog
     from ..state import atomic_write_text
+    from . import universe as qu
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     today, run_utc = now.date(), now.isoformat(timespec="minutes")
     d = Path(data_dir or DATA_DIR)
-    tickers = universe if universe is not None else sorted({c["ticker"] for c in config.universe()})
+    if sectors is None:
+        sectors = qu.sectors() if universe is None else {}
+    tickers = universe if universe is not None else qu.tickers()
     prev = load(d)
     bars = bars_fn(tickers, today - timedelta(days=HISTORY_DAYS))
     closes = {t: closes_of(b) for t, b in bars.items()}
@@ -383,6 +408,8 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, un
         funds = list(ex.map(fund, sorted(closes)))
     data = {t: {"closes": closes[t], "info": info, "surprise": sup} for t, info, sup in funds}
     rows = score_universe(data)
+    for r in rows:
+        r["sector"] = sectors.get(r["ticker"])
     by = {r["ticker"]: r for r in rows}
     rets = {t: daily_returns(c) for t, c in closes.items()}
     memo: dict = {}
@@ -398,7 +425,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, un
     old = {h["ticker"]: h for h in (prev or {}).get("holdings") or []}
     ledger_rows, changes = [], None
     if rebalance:
-        picked, rejected, used = build_portfolio(qualified, corr_fn)
+        picked, rejected, used = build_portfolio(qualified, corr_fn, adopted_holdings(data_dir))
         holdings = [_holding(r, old.get(r["ticker"]), today) for r in picked]
         holdings = review(holdings, by)
         new = {h["ticker"] for h in holdings}
@@ -434,6 +461,9 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, un
            "position_gbp": round(ACCOUNT_GBP * TARGET_WEIGHT_PCT / 100, 2), "target_holdings": HOLDINGS,
            "cash_pct": round(100 - TARGET_WEIGHT_PCT * len(holdings), 2), "weights": WEIGHTS,
            "universe": len(tickers), "priced": len(closes), "qualified": len(qualified), "corr_limit_used": corr_limit,
+           "universe_file": "config/qvm_universe.yaml" if universe is None else None, "max_per_sector": MAX_PER_SECTOR,
+           "sector_counts": {s: sum((h.get("sector") or "Unknown") == s for h in holdings)
+                             for s in sorted({h.get("sector") or "Unknown" for h in holdings})},
            "changes": changes, "holdings": holdings,
            "flags": {"trim": [h["ticker"] for h in holdings if any(f.startswith("TRIM") for f in h["flags"])],
                      "replace": [h["ticker"] for h in holdings if any(f.startswith("REPLACE") for f in h["flags"])]},
@@ -537,7 +567,8 @@ def pit_metrics(rows: list[dict], d: date, price: Optional[float], fx: float = 1
     return out
 
 
-def select_at(d: date, closes: dict, funds: dict, fx: Optional[dict] = None, n: int = HOLDINGS) -> dict:
+def select_at(d: date, closes: dict, funds: dict, fx: Optional[dict] = None, n: int = HOLDINGS,
+              sectors: Optional[dict] = None) -> dict:
     """Pure: the portfolio a rebalance on d would have picked, from data dated before d only."""
     fx = fx or {}
     past = {t: [x for x in c if x[0] < d] for t, c in closes.items()}
@@ -561,9 +592,13 @@ def select_at(d: date, closes: dict, funds: dict, fx: Optional[dict] = None, n: 
         rows.append({"ticker": t, "qvm_score": qvm_score(p), "qualified": ok})
     rows.sort(key=lambda r: (-r["qvm_score"], r["ticker"]))
     rets = {t: daily_returns(c[-(CORR_DAYS + 1):]) for t, c in past.items()}
+    sectors = sectors or {}
     picked, _, used = build_portfolio([r for r in rows if r["qualified"]],
-                                      lambda a, b: correlation(rets[a], rets[b]), n)
-    return {"date": d.isoformat(), "universe": sorted(past), "picked": [p["ticker"] for p in picked],
+                                      lambda a, b: correlation(rets[a], rets[b]), n, sector_fn=sectors.get)
+    by_sector: dict = {}
+    for p in picked:
+        by_sector[sectors.get(p["ticker"]) or "Unknown"] = by_sector.get(sectors.get(p["ticker"]) or "Unknown", 0) + 1
+    return {"date": d.isoformat(), "universe": sorted(past), "picked": [p["ticker"] for p in picked], "sectors": by_sector,
             "qualified": sum(r["qualified"] for r in rows), "corr_limit": used, "gates": gates,
             "coverage": {"croci": round(cover("croci"), 2), "pe": round(cover("pe"), 2)}}
 
@@ -590,49 +625,185 @@ def _metrics(curve: list[tuple[date, float]]) -> dict:
             "sortino": sortino(curve, days=len(curve), min_obs=20), "total_return_pct": round((tot - 1) * 100, 2)}
 
 
+def _aligned(c: list[tuple[date, float]], cal: list[date]) -> list[Optional[float]]:
+    """Closes forward-filled onto the calendar (None before the first print)."""
+    out, j, last = [], 0, None
+    for d in cal:
+        while j < len(c) and c[j][0] <= d:
+            last = c[j][1]
+            j += 1
+        out.append(last)
+    return out
+
+
+def guard_mult(bench_closes: Optional[list[tuple[date, float]]], own: list[tuple[date, float]], d: date) -> float:
+    """Pure, point-in-time: the regime multiplier for one holding on d, from closes dated before d.
+    BULL 1.0, CAUTION 0.5, BEAR 0.25 if the stock is above its own 200-day MA (Task R leader mode), else 0.0.
+    No benchmark history = 1.0 (the guard never acts on missing data)."""
+    from . import regime as rg
+    if not bench_closes:
+        return 1.0
+    res = rg.classify([x[1] for x in bench_closes if x[0] < d][-400:])
+    if not res:
+        return 1.0
+    if res["regime"] != rg.BEAR:
+        return res["mult"]
+    past = [x[1] for x in own if x[0] < d]
+    return rg.MULT[rg.BEAR] if len(past) >= SMA_DAYS and past[-1] > sum(past[-SMA_DAYS:]) / SMA_DAYS else 0.0
+
+
 def backtest(closes: dict, funds: dict, end: date, fx: Optional[dict] = None, start_year: int = BT_START_YEAR,
-             friction: Optional[Callable[[str], float]] = None) -> dict:
-    """Pure: the annual walk-forward simulation over closes {t: [(date, close)]} and funds
-    {t: [{fy_end, fcf, debt, equity, cash, net_income, shares}]}."""
+             friction: Optional[Callable[[str], float]] = None, sectors: Optional[dict] = None,
+             rebalance: str = "annual", n: int = HOLDINGS, bench: Optional[dict] = None) -> dict:
+    """Pure: the walk-forward simulation over closes {t: [(date, close)]} and funds
+    {t: [{fy_end, fcf, debt, equity, cash, net_income, shares}]}.
+    rebalance: "annual" (first session of each year) or "quarterly" (first session of Jan / Apr / Jul / Oct).
+    n: holdings (each 1/25 = 4% of the portfolio; with n = 15 each is 1/15).
+    bench: {"US": closes of SPY, "UK": closes of ^FTSE} switches on the market-regime cash guard, re-checked
+    on the first session of every month from closes dated before it (guard_mult); the unused part of a
+    holding's slot sits in cash at 0%. The equal-weight benchmark is never guarded."""
     if friction is None:
         from ..scorecard import friction as fr
         friction = fr
     closes = {t: sorted(c) for t, c in closes.items() if c}
     cal = sorted({x[0] for c in closes.values() for x in c if x[0] <= end})
+    months = (1, 4, 7, 10) if rebalance == "quarterly" else (1,)
     rebal = []
     for y in range(start_year, end.year + 1):
-        first = next((x for x in cal if x >= date(y, 1, 2)), None)
-        if first and first not in rebal and first < end:
-            rebal.append(first)
+        for mth in months:
+            first = next((x for x in cal if x >= date(y, mth, 2 if mth == 1 else 1)), None)
+            if first and first not in rebal and first < end and first.year == y and first.month == mth:
+                rebal.append(first)
     if not rebal:
         return {"error": "no price history from the start year"}
-    port, bench, years = [(rebal[0], 100.0)], [(rebal[0], 100.0)], []
+    idx = {d: i for i, d in enumerate(cal)}
+    px = {t: _aligned(c, cal) for t, c in closes.items()}
+    checks = set()
+    if bench:
+        seen = set()
+        for d in cal:
+            if d >= rebal[0] and (d.year, d.month) not in seen:
+                seen.add((d.year, d.month))
+                checks.add(d)
+    w = 1.0 / n
+    port, bench_curve, years = [(rebal[0], 100.0)], [(rebal[0], 100.0)], []
     held_prev: set = set()
+    guard_days = 0
     for k, d in enumerate(rebal):
         nxt = rebal[k + 1] if k + 1 < len(rebal) else cal[-1]
-        sel = select_at(d, closes, funds, fx)
-        picks = [t for t in sel["picked"] if _price_on(closes[t], d)]
-        univ = [t for t in sel["universe"] if _price_on(closes[t], d)]
-        cost = sum(TARGET_WEIGHT_PCT / 100 * friction(t) / 100 for t in picks if t not in held_prev)
-        v0p, v0b = port[-1][1] * (1 - cost), bench[-1][1]
-        base = {t: _price_on(closes[t], d) for t in set(picks) | set(univ)}
-        w = TARGET_WEIGHT_PCT / 100
-        for day in (x for x in cal if d < x <= nxt):
-            rel = {t: (_price_on(closes[t], day) or base[t]) / base[t] for t in base}
-            port.append((day, v0p * (1 - w * len(picks) + sum(w * rel[t] for t in picks))))
-            bench.append((day, v0b * (sum(rel[t] for t in univ) / len(univ) if univ else 1.0)))
-        years.append({**{k2: sel[k2] for k2 in ("date", "qualified", "corr_limit", "gates", "coverage")},
+        sel = select_at(d, closes, funds, fx, n=n, sectors=sectors)
+        i0 = idx[d]
+        picks = [t for t in sel["picked"] if px[t][i0]]
+        univ = [t for t in sel["universe"] if px[t][i0]]
+        cost = sum(w * friction(t) / 100 for t in picks if t not in held_prev)
+        v0p, v0b = port[-1][1] * (1 - cost), bench_curve[-1][1]
+        free = v0p * (1 - w * len(picks))
+        slots = {t: [v0p * w / px[t][i0], 0.0] for t in picks}       # [units, cash] per holding
+        mults = {t: 1.0 for t in picks}
+        if bench:
+            for t in picks:
+                mults[t] = guard_mult(bench.get("UK" if t.upper().endswith(".L") else "US"), closes[t], d)
+                if mults[t] < 1.0:
+                    val = slots[t][0] * px[t][i0]
+                    slots[t] = [val * mults[t] / px[t][i0], val * (1 - mults[t])]
+        expo = []
+        for i in range(i0 + 1, idx[nxt] + 1):
+            day = cal[i]
+            if day in checks and day != d:
+                for t in picks:
+                    m = guard_mult(bench.get("UK" if t.upper().endswith(".L") else "US"), closes[t], day)
+                    if m != mults[t]:
+                        p_ = px[t][i] or px[t][i - 1]
+                        val = slots[t][0] * p_ + slots[t][1]
+                        buy = max(0.0, val * m - slots[t][0] * p_)
+                        val -= buy * friction(t) / 100
+                        slots[t], mults[t] = [val * m / p_, val * (1 - m)], m
+            v = free + sum(u * (px[t][i] or 0) + c for t, (u, c) in slots.items())
+            port.append((day, v))
+            bench_curve.append((day, v0b * (sum((px[t][i] or px[t][i0]) / px[t][i0] for t in univ) / len(univ) if univ else 1.0)))
+            e = sum(mults.values()) / len(picks) if picks else 0.0
+            expo.append(e)
+            guard_days += e < 1.0
+        years.append({**{k2: sel[k2] for k2 in ("date", "qualified", "corr_limit", "gates", "coverage", "sectors")},
                       "holdings": picks, "until": nxt.isoformat(), "universe": len(univ),
                       "return_pct": round((port[-1][1] / v0p - 1) * 100, 2) if v0p else None,
-                      "benchmark_pct": round((bench[-1][1] / v0b - 1) * 100, 2) if v0b else None, "cost_pct": round(cost * 100, 3)})
+                      "benchmark_pct": round((bench_curve[-1][1] / v0b - 1) * 100, 2) if v0b else None,
+                      "cost_pct": round(cost * 100, 3),
+                      "avg_exposure_pct": round(sum(expo) / len(expo) * 100, 1) if expo else None})
         held_prev = set(picks)
-    p, b = _metrics(port), _metrics(bench)
+    p, b = _metrics(port), _metrics(bench_curve)
     vs = round(p["cagr_pct"] - b["cagr_pct"], 2) if p["cagr_pct"] is not None and b["cagr_pct"] is not None else None
-    return {"start": rebal[0].isoformat(), "end": port[-1][0].isoformat(), "rebalance": "annual",
+    return {"start": rebal[0].isoformat(), "end": port[-1][0].isoformat(), "rebalance": rebalance, "holdings_n": n,
+            "regime_guard": bool(bench), "guarded_sessions": guard_days,
             "cagr_pct": p["cagr_pct"], "max_drawdown_pct": p["max_drawdown_pct"], "sortino": p["sortino"],
             "total_return_pct": p["total_return_pct"], "vs_equal_weight_pct": vs, "benchmark": b, "years": years,
+            "periods": periods(port, bench_curve),
             "curve": [(d.isoformat(), round(v, 3)) for d, v in port[::5]],
-            "benchmark_curve": [(d.isoformat(), round(v, 3)) for d, v in bench[::5]]}
+            "benchmark_curve": [(d.isoformat(), round(v, 3)) for d, v in bench_curve[::5]],
+            "_port": port, "_bench": bench_curve}
+
+
+TRAIN_END = date(2023, 12, 31)          # select on 2021-2023, validate untouched on 2024-2026
+OLD_CONSUMER_CAGR = 2.29                # the consumer-only run of Task O (2.29% CAGR / -56.82% max DD)
+TARGET_CAGR, TARGET_MAX_DD = 12.0, -25.0
+
+
+def periods(port: list, bench: list, split: date = TRAIN_END) -> dict:
+    """Pure: metrics of the train (start..split) and out-of-sample (split..end) halves of a curve."""
+    def cut(c, lo, hi):
+        return [x for x in c if (lo is None or x[0] >= lo) and (hi is None or x[0] <= hi)]
+    test_start = max((x[0] for x in port if x[0] <= split), default=None)
+    out = {}
+    for name, lo, hi in (("train_2021_2023", None, split), ("test_2024_2026", test_start, None)):
+        out[name] = {"portfolio": _metrics(cut(port, lo, hi)), "benchmark": _metrics(cut(bench, lo, hi))}
+    return out
+
+
+def momentum_decay(res: dict, split: date = TRAIN_END) -> dict:
+    """Pure diagnosis on the TRAIN years only: the portfolio's excess return over the benchmark in the
+    first quarter after each annual rebalance vs the average of the later three quarters. A first
+    quarter that beats the rest = the momentum signal fades within the year -> test quarterly rebalancing;
+    otherwise the excess is spread thin across too many names -> test the top 15."""
+    port, bench = res["_port"], res["_bench"]
+    q1, rest = [], []
+    for y in res["years"]:
+        d0 = date.fromisoformat(y["date"])
+        if d0 > split:
+            continue
+        seg = [i for i, x in enumerate(port) if d0 <= x[0] <= date.fromisoformat(y["until"])]
+        if len(seg) < 8:
+            continue
+        cuts = [seg[0] + (seg[-1] - seg[0]) * q // 4 for q in range(5)]
+        ex = [(port[cuts[q + 1]][1] / port[cuts[q]][1]) - (bench[cuts[q + 1]][1] / bench[cuts[q]][1]) for q in range(4)]
+        q1.append(ex[0])
+        rest.append(sum(ex[1:]) / 3)
+    a = sum(q1) / len(q1) * 100 if q1 else None
+    b = sum(rest) / len(rest) * 100 if rest else None
+    decays = a is not None and b is not None and a > b
+    return {"q1_excess_pct": None if a is None else round(a, 2), "q2_q4_excess_pct": None if b is None else round(b, 2),
+            "years": len(q1), "momentum_decays": decays, "candidate": "quarterly" if decays else "top15"}
+
+
+def refine(baseline: dict, run_fn: Callable[[str, int], dict]) -> dict:
+    """The one-shot, anti-overfit refinement (Task P+Q step 5). Only when the baseline misses 12% CAGR or
+    -25% max drawdown: diagnose on 2021-2023, test ONE structural change (quarterly rebalancing OR the
+    top 15), and keep it only if it beat the baseline on 2021-2023 AND, on the untouched 2024-2026, beats
+    both the old consumer run's 2.29% CAGR and the equal-weight multi-sector benchmark."""
+    out = {"triggered": False, "adopted": "baseline", "rule": refine.__doc__.split("(Task P+Q step 5). ")[1].replace("\n", " ")}
+    if (baseline["cagr_pct"] or 0) >= TARGET_CAGR and (baseline["max_drawdown_pct"] or -100) >= TARGET_MAX_DD:
+        return out
+    diag = momentum_decay(baseline)
+    cand = run_fn("quarterly", HOLDINGS) if diag["candidate"] == "quarterly" else run_fn("annual", 15)
+    tr = lambda r: r["periods"]["train_2021_2023"]["portfolio"]["cagr_pct"]
+    te = lambda r: r["periods"]["test_2024_2026"]["portfolio"]["cagr_pct"]
+    te_bench = baseline["periods"]["test_2024_2026"]["benchmark"]["cagr_pct"]
+    checks = {"beat_baseline_in_train": tr(cand) is not None and tr(baseline) is not None and tr(cand) > tr(baseline),
+              "beat_2_29_pct_out_of_sample": te(cand) is not None and te(cand) > OLD_CONSUMER_CAGR,
+              "beat_equal_weight_out_of_sample": te(cand) is not None and te_bench is not None and te(cand) > te_bench}
+    keep = all(checks.values())
+    out.update({"triggered": True, "diagnosis": diag, "candidate": diag["candidate"], "checks": checks,
+                "adopted": diag["candidate"] if keep else "baseline", "candidate_result": cand})
+    return out
 
 
 def _statements(sym: str) -> list[dict]:
@@ -653,12 +824,14 @@ def _statements(sym: str) -> list[dict]:
 
 def run_backtest(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
                  universe: Optional[list[str]] = None, bars_fn: Callable = _bars, statements_fn: Callable = _statements,
-                 info_fn: Callable = _info, workers: int = 8) -> dict:
+                 info_fn: Callable = _info, workers: int = 8, sectors: Optional[dict] = None) -> dict:
     """Download prices from 2017 and annual statements, run backtest(), write data/qvm_backtest.json."""
-    from .. import config
     from ..state import atomic_write_text
+    from . import universe as qu
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
-    tickers = universe if universe is not None else sorted({c["ticker"] for c in config.universe()})
+    if sectors is None:
+        sectors = qu.sectors() if universe is None else {}
+    tickers = universe if universe is not None else qu.tickers()
     closes = {t: closes_of(b) for t, b in bars_fn(tickers, date(BT_START_YEAR - 4, 1, 1)).items()}
 
     def one(t):
@@ -679,13 +852,37 @@ def run_backtest(dry_run: bool = False, now: Optional[datetime] = None, data_dir
     with cf.ThreadPoolExecutor(max_workers=workers) as ex:
         got = list(ex.map(one, sorted(closes)))
     funds, fx = {t: r for t, r, _ in got}, {t: f for t, _, f in got}
-    res = backtest(closes, funds, now.date(), fx)
+    from . import regime as rg
+    bb = bars_fn([rg.US_BENCH, rg.UK_BENCH], date(BT_START_YEAR - 2, 1, 1))
+    bench = {"US": closes_of(bb.get(rg.US_BENCH) or []), "UK": closes_of(bb.get(rg.UK_BENCH) or [])}
+    runner = lambda reb, n: backtest(closes, funds, now.date(), fx, sectors=sectors, rebalance=reb, n=n, bench=bench)
+    base = runner("annual", HOLDINGS)
+    ref = refine(base, runner)
+    res = ref.pop("candidate_result") if ref["adopted"] != "baseline" else base
+    slim = lambda r: {k: r[k] for k in ("rebalance", "holdings_n", "regime_guard", "cagr_pct", "max_drawdown_pct",
+                                        "sortino", "total_return_pct", "vs_equal_weight_pct", "periods", "guarded_sessions")}
+    configs = [{"name": "baseline: annual, 25 holdings, regime guard", **slim(base)}]
+    if ref.get("candidate_result"):
+        configs.append({"name": f"candidate: {ref['candidate']}", **slim(ref.pop("candidate_result"))})
+    elif ref["adopted"] != "baseline":
+        configs.append({"name": f"candidate: {ref['candidate']}", **slim(res)})
+    unguarded = backtest(closes, funds, now.date(), fx, sectors=sectors)   # diagnostic only: what the guard costs or saves
+    configs.append({"name": "diagnostic (not a candidate): baseline without the regime guard", **slim(unguarded)})
+    res = {k: v for k, v in res.items() if not k.startswith("_")}
     doc = {"run_utc": now.isoformat(timespec="minutes"), "universe": len(tickers), "priced": len(closes),
+           "configs": configs, "refinement": ref, "adopted": ref["adopted"],
+           "comparison": {"old_consumer_only": {"cagr_pct": 2.29, "max_drawdown_pct": -56.82, "sortino": 0.345,
+                                                "vs_equal_weight_pct": -1.72, "benchmark_cagr_pct": 4.01,
+                                                "benchmark_max_drawdown_pct": -38.43}},
+           "universe_file": "config/qvm_universe.yaml" if universe is None else None, "max_per_sector": MAX_PER_SECTOR,
            "with_statements": sum(bool(r) for r in funds.values()), **res,
-           "method": "annual walk-forward from 2021, point-in-time (data dated before each rebalance only)",
+           "method": f"{res['rebalance']} walk-forward from 2021, point-in-time (data dated before each rebalance only); "
+                     "SPY / ^FTSE 200-day regime guard re-checked monthly from prior closes (BULL 1.0x, CAUTION 0.5x, "
+                     "BEAR 0.25x for holdings above their own 200d MA, else cash); train 2021-2023, test 2024-2026",
            "caveats": ["no point-in-time forward P/E or earnings estimates: trailing P/E and statement growth stand in",
                        "annual statements reach back ~4 fiscal years: fundamental gates only in years with >= 50% coverage",
                        "survivorship bias: today's universe, names delisted since 2021 are missing",
+                       "sectors are today's GICS classification, applied to every year",
                        "London statements in USD / EUR converted at fixed approximate rates"]}
     if not dry_run:
         atomic_write_text(Path(data_dir or DATA_DIR) / BACKTEST, json.dumps(doc, indent=1, ensure_ascii=False, default=str) + "\n")
@@ -698,5 +895,15 @@ def backtest_report(doc: dict) -> str:
              f"(benchmark CAGR {(doc.get('benchmark') or {}).get('cagr_pct')}%)"]
     for y in doc.get("years") or []:
         lines.append(f"  {y['date']}: {len(y['holdings'])} held of {y['qualified']} qualified, return {y['return_pct']}% vs "
-                     f"{y['benchmark_pct']}% | gates {', '.join(k for k, v in y['gates'].items() if v)}")
+                     f"{y['benchmark_pct']}% | exposure {y.get('avg_exposure_pct')}% | gates {', '.join(k for k, v in y['gates'].items() if v)}")
+    for c in doc.get("configs") or []:
+        tr, te = c["periods"]["train_2021_2023"], c["periods"]["test_2024_2026"]
+        lines.append(f"  [{c['name']}] CAGR {c['cagr_pct']}% maxDD {c['max_drawdown_pct']}% | train {tr['portfolio']['cagr_pct']}% "
+                     f"(EW {tr['benchmark']['cagr_pct']}%) | out-of-sample 2024-26 {te['portfolio']['cagr_pct']}% "
+                     f"(EW {te['benchmark']['cagr_pct']}%, maxDD {te['portfolio']['max_drawdown_pct']}%)")
+    ref = doc.get("refinement") or {}
+    if ref.get("triggered"):
+        lines.append(f"  refinement: diagnosis {ref['diagnosis']} -> tested {ref['candidate']} | checks {ref['checks']} | adopted {ref['adopted']}")
+    elif ref:
+        lines.append("  refinement: not triggered (baseline met 12% CAGR and -25% max drawdown)")
     return "\n".join(lines)
