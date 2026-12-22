@@ -6,26 +6,25 @@
   "OPTIONS_SWEEP:CELH": "2026-12-14",
   "OPTIONS_SWEEP:COLM": "2026-12-11",
   "OPTIONS_SWEEP:DOO": "2026-12-11",
-  "OPTIONS_SWEEP:GME": "2026-12-08",
   "OPTIONS_SWEEP:LOVE": "2026-12-09",
   "OPTIONS_SWEEP:M": "2026-12-14",
   "OPTIONS_SWEEP:OLLI": "2026-12-14",
   "OPTIONS_SWEEP:PTON": "2026-12-14",
   "OPTIONS_SWEEP:RVLV": "2026-12-11",
-  "OPTIONS_SWEEP:SIG": "2026-12-08",
-  "OPTIONS_SWEEP:TPR": "2026-12-08",
   "OPTIONS_SWEEP:URBN": "2026-12-09",
   "OPTIONS_SWEEP:VFC": "2026-12-14"
  },
  "last_run": {
-  "adapt_blocked": [],
+  "adapt_blocked": [
+   "MZTI: squeeze-tension tag: watch only (tagged sweeps -26.6% vs -5.8%, learnings 2026-12-16)"
+  ],
   "data_missing": 16,
   "dry_run": false,
   "duplicates_suppressed": [],
   "hits": [],
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-21T19:46+00:00",
+  "run_utc": "2026-12-22T19:46+00:00",
   "tickers": 212
  }
 }
