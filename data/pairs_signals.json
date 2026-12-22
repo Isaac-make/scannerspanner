@@ -1,8 +1,10 @@
 {
- "run_utc": "2026-12-22T22:41+00:00",
+ "run_utc": "2026-12-22T23:29+00:00",
  "window": 60,
  "z_min": 2.2,
  "corr_min": 0.7,
+ "sizing_mult": 1.0,
+ "sizing_note": "market-neutral: 1.0x in BULL, CAUTION and BEAR",
  "mode": "watch-only (no ledger, no push, no directional trade)",
  "pairs": [
   {
