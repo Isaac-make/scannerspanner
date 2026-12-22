@@ -2504,6 +2504,9 @@ def test_qvm_backtest_regime_guard_and_out_of_sample_refinement():
     assert ref["candidate"] == ref["diagnosis"]["candidate"] and set(ref["checks"]) == {
         "beat_baseline_in_train", "beat_2_29_pct_out_of_sample", "beat_equal_weight_out_of_sample"}
     assert ref["adopted"] == (ref["candidate"] if all(ref["checks"].values()) else "baseline")
+    assert qvm.complete({"universe": 494, "priced": 480, "with_statements": 470})
+    assert not qvm.complete({"universe": 494, "priced": 413, "with_statements": 0})       # the throttled CI run
+    assert not qvm.complete({})
 
 
 if __name__ == "__main__":

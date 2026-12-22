@@ -824,7 +824,7 @@ def _statements(sym: str) -> list[dict]:
 
 def run_backtest(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
                  universe: Optional[list[str]] = None, bars_fn: Callable = _bars, statements_fn: Callable = _statements,
-                 info_fn: Callable = _info, workers: int = 8, sectors: Optional[dict] = None) -> dict:
+                 info_fn: Callable = _info, workers: int = 4, sectors: Optional[dict] = None) -> dict:
     """Download prices from 2017 and annual statements, run backtest(), write data/qvm_backtest.json."""
     from ..state import atomic_write_text
     from . import universe as qu
@@ -835,11 +835,16 @@ def run_backtest(dry_run: bool = False, now: Optional[datetime] = None, data_dir
     closes = {t: closes_of(b) for t, b in bars_fn(tickers, date(BT_START_YEAR - 4, 1, 1)).items()}
 
     def one(t):
-        try:
-            rows = statements_fn(t)
-        except Exception as exc:
-            log.info("statements for %s failed: %s", t, type(exc).__name__)
-            rows = []
+        rows = []
+        for attempt in range(3):   # Yahoo throttles bursts (a CI run once got 0 of 413): back off and retry
+            try:
+                rows = statements_fn(t)
+                break
+            except Exception as exc:
+                log.info("statements for %s failed (try %d): %s", t, attempt + 1, type(exc).__name__)
+                if statements_fn is _statements:
+                    import time
+                    time.sleep(5 * (attempt + 1))
         fx = 1.0
         if t.upper().endswith(".L"):  # London prices are GBP; some report in USD / EUR (approximate rates)
             try:
@@ -884,9 +889,31 @@ def run_backtest(dry_run: bool = False, now: Optional[datetime] = None, data_dir
                        "survivorship bias: today's universe, names delisted since 2021 are missing",
                        "sectors are today's GICS classification, applied to every year",
                        "London statements in USD / EUR converted at fixed approximate rates"]}
+    doc["data_complete"] = complete(doc)
+    if not doc["data_complete"]:
+        doc["caveats"].insert(0, f"INCOMPLETE DATA: {doc['priced']} of {doc['universe']} priced, {doc['with_statements']} with "
+                                 "statements: the fundamental gates could not run; not a valid QVM result")
+    p = Path(data_dir or DATA_DIR) / BACKTEST
+    prev = {}
+    try:
+        prev = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    except ValueError:
+        prev = {}
+    if not dry_run and not doc["data_complete"] and complete(prev):
+        log.warning("[WARN] QVM backtest: incomplete data (%s priced, %s with statements): kept the previous complete run",
+                    doc["priced"], doc["with_statements"])
+        doc["written"] = False
+        return doc
     if not dry_run:
-        atomic_write_text(Path(data_dir or DATA_DIR) / BACKTEST, json.dumps(doc, indent=1, ensure_ascii=False, default=str) + "\n")
+        atomic_write_text(p, json.dumps(doc, indent=1, ensure_ascii=False, default=str) + "\n")
     return doc
+
+
+def complete(doc: Optional[dict]) -> bool:
+    """Pure: >= 90% of the universe priced and >= 80% of the priced names with statements."""
+    d = doc or {}
+    u, pr, st = d.get("universe") or 0, d.get("priced") or 0, d.get("with_statements") or 0
+    return bool(u and pr >= 0.9 * u and st >= 0.8 * pr)
 
 
 def backtest_report(doc: dict) -> str:
