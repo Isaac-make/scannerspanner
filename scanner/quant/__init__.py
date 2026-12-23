@@ -1,8 +1,8 @@
 """Institutional quant suite: slow, rules-based engines that never push to the phone.
 
   alpha_model       cross-sectional alpha: sector-neutral residual momentum, SUE and Sloan accrual z-scores
-                    + the 2021-2026 monthly walk-forward backtest
-  portfolio_engine  20-name sector-neutral, inverse-idiosyncratic-variance portfolio (monthly rebuild)
+                    + the 2021-2026 quarterly walk-forward backtest
+  portfolio_engine  20-name sector-neutral, equal-weight portfolio (quarterly, with a hold buffer)
   universe          config/qvm_universe.yaml (S&P 500 + FTSE 100, 11 GICS sectors)
   revisions         analyst earnings-revision breadth (a PRE-JUMP confluence voter, digest only)
   regime            SPY / ^FTSE market regime that gates the tactical engines' sizes

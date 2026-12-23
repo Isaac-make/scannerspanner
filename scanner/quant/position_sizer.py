@@ -1,6 +1,10 @@
 """Volatility-scaled quarter-Kelly position sizer + portfolio drawdown circuit breaker:
 `python -m scanner size-positions [--dry-run]` (after the 22:45 UTC scorecard).
 
+Primary alpha catalyst engines: COMMERCE and MATERIAL_8K (the two whose scored trades beat SPY / ^FTSE
+over identical dates); flagged on every row and in position_sizes.json for the dashboard. WIDENET and
+OPTIONS_SWEEP stay DISABLED at £0 (scorecard.SILENT_ENGINES).
+
 For every active signal (each open or pending trade in data/open_trades.json, plus every ledger
 signal of the last 7 days, revision-momentum hits included) on a £50,000 bankroll:
 
@@ -58,6 +62,7 @@ HIGH_CONVICTION_GBP = (4000.0, 6000.0)   # 8-12% of £50k for PROVEN EDGE / CONF
 HIGH_RISK_GBP = 500.0                    # 1.0% risk on a 2-ATR stop caps a volatile high-conviction size
 FILE = "position_sizes.json"
 PROVEN, TESTING, NO_EDGE = "PROVEN EDGE", "TESTING", "NO EDGE"
+PRIMARY_ENGINES = ("COMMERCE", "MATERIAL_8K")   # benchmark-beating catalyst engines (highlighted, sized by the same rules)
 
 
 def atr_pct(bars: list[tuple], days: int = ATR_DAYS) -> Optional[float]:
@@ -253,7 +258,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, ba
     for s in sigs:
         b = bars.get(s["ticker"]) or []
         rows.append({**s, **size(vs.get(s["engine"]), atr_pct(b), br["multiplier"], rg.for_ticker(regime_doc, s["ticker"]),
-                                 s["engine"], s.get("sources", 1), above_200d(b))})
+                                 s["engine"], s.get("sources", 1), above_200d(b)), "primary": s["engine"] in PRIMARY_ENGINES})
     defaults = {m: {e: size(v, None, br["multiplier"], (regime_doc.get(m) or {}).get("regime"), e)["gbp"]
                     for e, v in vs.items()} for m in ("US", "UK")}   # the dashboard's size for a row not listed here
     by_ticker = {}
@@ -265,7 +270,8 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, ba
            "max_gbp": MAX_GBP, "test_band_gbp": list(TEST_BAND), "kelly_fraction": KELLY_FRACTION, "breaker": br,
            "regime": {m: (regime_doc.get(m) or {}).get("regime") for m in ("US", "UK")},
            "engines": {e: {"verdict": v["verdict"], "kelly": kelly(v), "quarantined": quarantined(v)} for e, v in vs.items()},
-           "quarantined": sorted(e for e, v in vs.items() if quarantined(v)),
+           "quarantined": sorted(set(e for e, v in vs.items() if quarantined(v)) | set(scorecard.SILENT_ENGINES)),
+           "primary_engines": list(PRIMARY_ENGINES), "disabled_engines": list(scorecard.SILENT_ENGINES),
            "defaults": defaults, "signals": rows, "by_ticker": by_ticker}
     written = []
     if not dry_run:

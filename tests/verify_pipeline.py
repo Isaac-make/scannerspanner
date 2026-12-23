@@ -1112,7 +1112,7 @@ def test_dashboard_renders_five_sections_in_order_with_the_signal_spotlight():
     ids = ['id="scoreboard"', 'id="signals-feed"', 'id="quant"', 'id="near-misses"', 'id="heartbeat"']
     assert [main.index(i) for i in ids] == sorted(main.index(i) for i in ids)          # 01 -> 05, in this order
     assert main.count('<section class="panel"') == 5
-    assert "<h2>Institutional Cross-Sectional Alpha Engine (Residual Momentum · SUE · Sloan Accruals · Inverse-Variance)</h2>" in main and "<b>No holdings yet</b>" in main
+    assert "<h2>Institutional Cross-Sectional Alpha Engine (Residual Momentum · SUE · Sloan Accruals · Equal-Weight)</h2>" in main and "<b>No holdings yet</b>" in main
     assert "<h2>Scoreboard Verdict</h2>" in main and "Is it right or wrong?" in main and "PROVEN EDGE = expectancy above +0.50%" in main
     assert "<h2>Live signals</h2>" in main and '<div class="spot is-new">' in main and "<b>AOUT</b>" in main
     assert "EPS surprise +54.5% · reaction +13.4% · 3.53× volume" in main and "$19.25" in main and "$18.78" in main
@@ -2224,7 +2224,9 @@ def test_sizer_writes_a_gbp_size_into_every_open_trade(tmp_path):
     trades = json.loads((tmp_path / "open_trades.json").read_text(encoding="utf-8"))["trades"]
     assert all(isinstance(t["size_gbp"], float) for t in trades) and "open_trades.json" in out["written"]
     assert trades[0]["size_gbp"] == 5060.0 and trades[1]["size_gbp"] == 250.0              # Kelly 0.405 x 0.25 x 50k; test-band floor
-    assert out["doc"]["defaults"]["US"]["COMMERCE"] == 5060.0 and out["doc"]["quarantined"] == []
+    assert out["doc"]["defaults"]["US"]["COMMERCE"] == 5060.0 and out["doc"]["quarantined"] == ["OPTIONS_SWEEP", "WIDENET"]   # always £0
+    assert out["doc"]["primary_engines"] == ["COMMERCE", "MATERIAL_8K"] and all(r["primary"] == (r["engine"] in ("COMMERCE", "MATERIAL_8K"))
+                                                                                for r in out["doc"]["signals"])
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     assert "t.size_gbp != null" in html and "engine default" in (ROOT / "assets" / "catalysts.js").read_text(encoding="utf-8")
 
@@ -2377,19 +2379,6 @@ def test_sloan_accruals_and_sue_are_point_in_time():
     assert am.sue_at(er[:3], date(2024, 8, 1)) is None                           # < 4 quarters of history
 
 
-def test_inverse_idiosyncratic_variance_weights_capped_2_to_7_5_pct():
-    from scanner.quant import portfolio_engine as pe
-    var = {"LOW": 0.01, "MID": 0.04, "HIGH": 0.16} | {f"X{i}": 0.05 for i in range(17)}
-    w = pe.inverse_variance_weights(var)
-    assert abs(sum(w.values()) - 1) < 1e-9 and all(pe.W_MIN - 1e-12 <= x <= pe.W_MAX + 1e-12 for x in w.values())
-    assert w["LOW"] == pe.W_MAX and w["HIGH"] == pe.W_MIN and w["LOW"] > w["MID"] > w["HIGH"]
-    assert abs(w["MID"] / w["X0"] - 0.05 / 0.04) < 1e-9                         # proportional to 1 / variance between the caps
-    few = pe.inverse_variance_weights({"A": 0.01, "B": 0.09})
-    assert few == {"A": 0.125, "B": 0.125}                                       # never levered up: the rest is cash
-    assert round(pe.W_MIN * pe.ACCOUNT_GBP) == 1000 and round(pe.W_MAX * pe.ACCOUNT_GBP) == 6250
-    assert pe.inverse_variance_weights({"Z": 0.0}) == {}
-
-
 def test_vs_benchmark_alpha_grading_uses_identical_dates(tmp_path):
     from datetime import date
     from scanner import scorecard as sc
@@ -2453,7 +2442,10 @@ def test_qvm_pairs_megatrend_are_pruned_and_the_alpha_engine_replaces_them():
     assert "alpha_portfolio.json" in wd and "dual_momentum.json" in wd
     html, js = (ROOT / "index.html").read_text(encoding="utf-8"), (ROOT / "assets" / "catalysts.js").read_text(encoding="utf-8")
     assert "03 · Institutional Cross-Sectional Alpha Engine" not in html   # title is set through panel("03", ...)
-    assert '"Institutional Cross-Sectional Alpha Engine (Residual Momentum · SUE · Sloan Accruals · Inverse-Variance)"' in html
+    import json as _j
+    _j.loads((ROOT / "data" / "alpha_portfolio.json").read_text(encoding="utf-8"),
+             parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))   # browsers reject NaN / Infinity
+    assert '"Institutional Cross-Sectional Alpha Engine (Residual Momentum · SUE · Sloan Accruals · Equal-Weight)"' in html
     assert "qvmBlock" not in html and "megatrendBlock" not in html and "pairsView" not in js and "qvm_portfolio.json" not in js
     assert all(f in js for f in ("alpha_portfolio.json", "alpha_backtest.json", "dual_momentum.json", "dual_momentum_backtest.json"))
     import json
@@ -2463,7 +2455,7 @@ def test_qvm_pairs_megatrend_are_pruned_and_the_alpha_engine_replaces_them():
     assert bt["start"][:4] == "2021" and bt["data_complete"] is True
 
 
-def test_alpha_backtest_is_point_in_time_monthly_with_costs():
+def test_alpha_backtest_is_point_in_time_quarterly_with_costs():
     import numpy as np
     from datetime import date, timedelta
     from scanner.quant import alpha_model as am
@@ -2488,7 +2480,7 @@ def test_alpha_backtest_is_point_in_time_monthly_with_costs():
                        for y in (2018, 2019, 2020, 2021)]
     assert am.combine(3.0, None, None) == 3.0                                     # a lone factor is re-weighted to 100%
     out = am.backtest(closes, bench, st, er, sectors, date(2022, 6, 30), start=date(2021, 1, 1))
-    assert [m["date"][:7] for m in out["months"]][:3] == ["2021-01", "2021-02", "2021-03"]
+    assert [m["date"][:7] for m in out["months"]][:3] == ["2021-01", "2021-04", "2021-07"]   # quarterly
     assert all(set(m["holdings"]) <= {f"S{k}" for k in range(30)} for m in out["months"])
     assert {"S0", "S1", "S2"} & set(out["months"][-1]["holdings"])                # the alpha drifters are found
     assert out["months"][0]["cost_pct"] > 0 and out["monthly_turnover_pct"] is not None
@@ -2521,18 +2513,52 @@ def test_alpha_score_renormalises_weights_over_available_factors_and_qualifies_a
     assert all(r["qualified"] == (r["alpha_score"] >= 0.85) for r in rows.values())
 
 
-def test_inverse_variance_weights_cap_12_5_pct_and_fully_deploy_the_basket():
+
+# ---------------------------------------------------------------- Task Y: equal weights, glitch filter, quarterly hold buffer
+def test_idiosyncratic_volatility_above_80pct_is_rejected_as_a_glitch():
+    from scanner.quant import alpha_model as am
+    assert am.IDIO_VOL_MAX == 0.80
+    res = {"MRNA": {"ir": 9.0, "beta": 1.0, "idio_var": 1.99 ** 2}, "EDGE": {"ir": 2.9, "beta": 1.0, "idio_var": 0.79 ** 2}}
+    res |= {f"N{i}": {"ir": (i - 3) * 0.5, "beta": 1.0, "idio_var": 0.04} for i in range(7)}
+    sec = {t: "Health Care" for t in res}
+    rows = {r["ticker"]: r for r in am.factor_scores(res, {}, {}, sec)}
+    assert rows["MRNA"]["glitch"] and not rows["MRNA"]["qualified"] and rows["MRNA"]["z_resid_mom"] is None
+    assert not rows["EDGE"]["glitch"] and rows["EDGE"]["qualified"]                       # 79% passes, 80% is the line
+    clean = {r["ticker"]: r for r in am.factor_scores({t: v for t, v in res.items() if t != "MRNA"}, {}, {}, sec)}
+    assert rows["EDGE"]["z_resid_mom"] == clean["EDGE"]["z_resid_mom"]                    # the bad tick never distorts its sector's z
+
+
+def test_equal_weight_5pct_per_holding_20_names_fully_invested():
     from scanner.quant import portfolio_engine as pe
-    assert pe.W_MAX == 0.125 and round(pe.W_MAX * pe.ACCOUNT_GBP) == 6250
-    for n in (8, 12, 20):
-        var = {f"T{i}": 0.02 * (1 + i) for i in range(n)}
-        w = pe.inverse_variance_weights(var)
-        assert abs(sum(w.values()) - 1.0) < 1e-9                                 # 100% deployed, no idle cash
-        assert max(w.values()) <= 0.125 + 1e-12 and min(w.values()) >= 0.02 - 1e-12
-        assert w["T0"] >= w["T1"] >= w[f"T{n - 1}"]                              # lower idiosyncratic variance, more capital
-    w = pe.inverse_variance_weights({"A": 0.001} | {f"X{i}": 0.05 for i in range(11)})
-    assert w["A"] == 0.125 and abs(sum(w.values()) - 1) < 1e-9                    # the cap binds, the rest re-scaled up
-    assert abs(sum(pe.inverse_variance_weights({f"T{i}": 0.04 for i in range(7)}).values()) - 0.875) < 1e-9   # < 8 names: cap leaves cash
+    assert not hasattr(pe, "inverse_variance_weights")
+    w = pe.equal_weights([f"T{i}" for i in range(20)])
+    assert set(w.values()) == {0.05} and abs(sum(w.values()) - 1) < 1e-9
+    assert round(pe.W_EQ * pe.ACCOUNT_GBP) == 2500 and pe.N_HOLDINGS == 20 and pe.MAX_PER_SECTOR == 3
+
+
+def test_quarterly_rebalance_with_hold_buffer_keeps_holdings_above_0_40():
+    import numpy as np
+    from datetime import date
+    from scanner.quant import alpha_model as am, portfolio_engine as pe
+    assert am.REBALANCE_MONTHS == (1, 4, 7, 10) and pe.HOLD_MIN == 0.40
+    rng = np.random.default_rng(9)
+    tick = [f"S{i}" for i in range(30)]
+    resid = {t: rng.normal(0, 0.01, 200) for t in tick}
+    sec = {t: f"Sec{i % 10}" for i, t in enumerate(tick)}
+    rows = [{"ticker": t, "alpha_score": 2.0 - i * 0.05, "qualified": 2.0 - i * 0.05 >= am.ALPHA_MIN} for i, t in enumerate(tick)]
+    fresh = pe.select(rows, resid, sec)
+    assert len(fresh) == 20 and fresh[:3] == ["S0", "S1", "S2"]
+    rows[25]["alpha_score"], rows[25]["qualified"] = 0.55, False                    # a holding fallen below +0.85 ...
+    rows[26]["alpha_score"], rows[26]["qualified"] = 0.30, False                    # ... and one below the +0.40 buffer
+    kept = pe.select(rows, resid, sec, held=["S25", "S26"])
+    assert "S25" in kept and "S26" not in kept and len(kept) == 20                  # buffer: kept at >= +0.40, dropped below
+    glitchy = [dict(r, glitch=(r["ticker"] == "S25")) for r in rows]
+    assert "S25" not in pe.select(glitchy, resid, sec, held=["S25"])                # a glitch is never kept
+    held = [t for t in fresh]
+    assert pe.select(rows, resid, sec, held=held)[:len(held)] != [] and set(pe.select(rows, resid, sec, held=held)) == set(fresh)  # nothing changed: no trades
+    assert pe.due({"rebalanced_utc": "2026-10-01T18:00+00:00"}, date(2026, 12, 23)) is False      # same quarter
+    assert pe.due({"rebalanced_utc": "2026-12-23T18:00+00:00"}, date(2027, 1, 3)) is True         # new quarter
+    assert pe.next_quarter(date(2026, 12, 23)) == date(2027, 1, 1) and pe.next_quarter(date(2027, 2, 9)) == date(2027, 4, 1)
 
 
 # ---------------------------------------------------------------- Task W: dual momentum macro core

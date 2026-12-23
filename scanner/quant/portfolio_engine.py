@@ -4,17 +4,22 @@ Selection: the highest Alpha_Score names with Alpha_Score >= +0.85, best first, 
 per GICS sector (15% of 20), and a pairwise correlation of daily regression residuals < 0.45 with
 every name already picked (two stocks with the same idiosyncratic driver count once).
 
-Weights: w_i proportional to 1 / var(residual_i) (idiosyncratic variance), then clipped to
-[2.0%, 12.5%] of the £50,000 account (£1,000-£6,250), normalised so the qualified basket is fully
-deployed: the low-noise alpha leaders carry the most capital. Only with fewer than 8 names does the 12.5%
-cap leave cash over (never levered up).
+Glitch filter: a stock whose annualised idiosyncratic volatility is above 80% (a bad price or split tick,
+e.g. 199%) is never scored or held (alpha_model.IDIO_VOL_MAX).
+
+Weights: equal, 5.0% each (£2,500 on the £50,000 account), 20 holdings = fully invested. Inverse-variance
+weighting was dropped: it piled capital into the slowest names (utilities) rather than the best alpha.
+
+Rebalance: quarterly (first session of January, April, July, October) with a hold buffer: a holding is
+kept while its Alpha_Score stays >= +0.40 (still inside the sector cap); only the freed slots are refilled
+from new names at >= +0.85, which cuts turnover by roughly two thirds against a monthly full rebuild.
 
 Overlays (shown, not traded on): index membership (S&P 500 / FTSE 100, config/qvm_universe.yaml)
 and any open catalyst trade on the same ticker from COMMERCE, MATERIAL_8K, PEAD, INSIDER or UK_RNS
 (data/open_trades.json), so a factor pick that also has an event behind it is visible.
 
 Live: `python -m scanner watch-alpha` (weekly, alpha.yml, Sunday 18:00 UTC) rescores the universe and
-rebuilds the portfolio once a calendar month (or with --rebalance); `--mark-only` (after the 22:45 UTC
+rebalances once a calendar quarter (or with --rebalance); `--mark-only` (after the 22:45 UTC
 scorecard) prices the holdings' total return since selection (Adj Close). Writes data/alpha_portfolio.json
 and data/alpha_ledger.csv. Paper only: never pushes, never trades.
 """
@@ -34,7 +39,8 @@ from ..config import DATA_DIR
 log = logging.getLogger(__name__)
 
 N_HOLDINGS, MAX_PER_SECTOR, CORR_MAX = 20, 3, 0.45
-W_MIN, W_MAX = 0.020, 0.125
+W_EQ = 0.05
+HOLD_MIN = 0.40
 ACCOUNT_GBP = 50_000.0
 CATALYST_ENGINES = ("COMMERCE", "MATERIAL_8K", "PEAD", "INSIDER", "UK_RNS")
 PORTFOLIO, LEDGER = "alpha_portfolio.json", "alpha_ledger.csv"
@@ -43,15 +49,25 @@ LEDGER_FIELDS = ["date", "run_utc", "ticker", "action", "alpha_score", "z_resid_
 
 
 def select(rows: list[dict], resid: dict, sectors: dict, n: int = N_HOLDINGS, max_per_sector: int = MAX_PER_SECTOR,
-           corr_max: float = CORR_MAX) -> list[str]:
-    """Pure: greedy pick over rows (best Alpha_Score first, qualified only) under the sector and
-    residual-correlation limits. resid {ticker: 1-D residual array on a common window}."""
+           corr_max: float = CORR_MAX, held=(), hold_min: float = HOLD_MIN) -> list[str]:
+    """Pure: the holdings after a rebalance. First the hold buffer: current holdings (`held`) still
+    scored at Alpha_Score >= hold_min (and not a volatility glitch) are kept, best first, under the sector
+    cap. Then a greedy pick over rows (best first, qualified only) fills the free slots under the sector
+    and residual-correlation limits. resid {ticker: 1-D residual array on a common window}."""
     picked, per = [], {}
+    by = {r["ticker"]: r for r in rows}
+    keep = sorted((t for t in held if t in by and t in resid and not by[t].get("glitch")
+                   and (by[t].get("alpha_score") or -9) >= hold_min), key=lambda t: (-by[t]["alpha_score"], t))
+    for t in keep:
+        s = sectors.get(t) or by[t].get("sector") or "Unknown"
+        if len(picked) < n and per.get(s, 0) < max_per_sector:
+            picked.append(t)
+            per[s] = per.get(s, 0) + 1
     for r in rows:
         if len(picked) >= n:
             break
         t = r["ticker"]
-        if not r.get("qualified") or t not in resid:
+        if not r.get("qualified") or t not in resid or t in picked:
             continue
         s = sectors.get(t) or r.get("sector") or "Unknown"
         if per.get(s, 0) >= max_per_sector:
@@ -71,31 +87,9 @@ def select(rows: list[dict], resid: dict, sectors: dict, n: int = N_HOLDINGS, ma
     return picked
 
 
-def inverse_variance_weights(var: dict, lo: float = W_MIN, hi: float = W_MAX) -> dict:
-    """Pure: {ticker: weight} proportional to 1 / var, each clipped to [lo, hi], summing to 1 (fully
-    deployed). Names over `hi` are fixed there first and the rest re-scaled to the remaining budget; only
-    once nothing exceeds `hi` are names under `lo` lifted to it (and the rest re-scaled down), repeated until
-    nothing moves. When every name sits at `hi` (fewer than 1 / hi names) the remainder is cash."""
-    inv = {t: 1.0 / v for t, v in var.items() if v and v > 0 and math.isfinite(v)}
-    if not inv:
-        return {}
-    if len(inv) * hi <= 1.0:
-        return {t: hi for t in inv}
-    fixed: dict = {}
-    for _ in range(len(inv) + 2):
-        free = {t: x for t, x in inv.items() if t not in fixed}
-        budget = 1.0 - sum(fixed.values())
-        tot = sum(free.values())
-        w = {t: budget * x / tot for t, x in free.items()} if tot else {}
-        over = [t for t, x in w.items() if x > hi + 1e-12]
-        under = [] if over else [t for t, x in w.items() if x < lo - 1e-12]
-        for t in over:
-            fixed[t] = hi
-        for t in under:
-            fixed[t] = lo
-        if not over and not under:
-            return {**fixed, **w}
-    return {**fixed, **w}
+def equal_weights(picks: list[str], w: float = W_EQ) -> dict:
+    """Pure: 5.0% (GBP 2,500 on GBP 50,000) per holding; 20 holdings = fully invested."""
+    return {t: w for t in picks}
 
 
 def catalysts_by_ticker(data_dir=None) -> dict:
@@ -135,9 +129,20 @@ def load(data_dir=None) -> dict:
         return {}
 
 
+def quarter(d: date) -> tuple[int, int]:
+    return d.year, (d.month - 1) // 3
+
+
 def due(doc: dict, today: date, force: bool = False) -> bool:
-    """A rebuild once per calendar month."""
-    return force or not doc.get("rebalanced_utc") or str(doc["rebalanced_utc"])[:7] != today.isoformat()[:7]
+    """A rebalance once per calendar quarter."""
+    if force or not doc.get("rebalanced_utc"):
+        return True
+    return quarter(date.fromisoformat(str(doc["rebalanced_utc"])[:10])) != quarter(today)
+
+
+def next_quarter(today: date) -> date:
+    y, q = quarter(today)
+    return date(y + (q == 3), 1 + 3 * ((q + 1) % 4), 1)
 
 
 def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, force_rebalance: bool = False,
@@ -173,11 +178,11 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, fo
     by = {r["ticker"]: r for r in rows}
     rebalance = due(prev, today, force_rebalance)
     if rebalance:
-        picks = select(rows, {t: r["resid"] for t, r in res.items()}, sectors)
-        w = inverse_variance_weights({t: res[t]["idio_var"] for t in picks})
         old = {h["ticker"]: h for h in prev.get("holdings") or []}
+        picks = select(rows, {t: r["resid"] for t, r in res.items()}, sectors, held=list(old))
+        w = equal_weights(picks)
         holdings = []
-        for t in sorted(w, key=lambda x: -w[x]):
+        for t in sorted(w, key=lambda x: (-by[x]["alpha_score"], x)):
             o = old.get(t) or {}
             holdings.append({**{k: by[t][k] for k in ("ticker", "sector", "alpha_score", "z_resid_mom", "z_sue", "z_accruals",
                                                       "resid_ir", "beta", "idio_vol_pct", "sue", "revision_breadth", "accruals")},
@@ -195,11 +200,12 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, fo
         h["index"] = index.get(h["ticker"])
         h["catalysts"] = cats.get(h["ticker"], [])
     doc = {"run_utc": now.isoformat(timespec="minutes"), "rebalanced_utc": rebalanced_utc,
-           "next_rebalance": (date(today.year + (today.month == 12), today.month % 12 + 1, 1)).isoformat(),
+           "next_rebalance": next_quarter(today).isoformat(), "rebalance": "quarterly, hold buffer Alpha >= +0.40",
            "universe": len(tickers), "scored": len(rows), "qualified": sum(r["qualified"] for r in rows),
            "alpha_min": am.ALPHA_MIN, "weights": {"resid_mom": am.W_MOM, "sue": am.W_SUE, "accruals": am.W_ACC},
            "limits": {"holdings": N_HOLDINGS, "max_per_sector": MAX_PER_SECTOR, "corr_max": CORR_MAX,
-                      "weight_pct": [W_MIN * 100, W_MAX * 100]},
+                      "weight_pct": W_EQ * 100, "hold_min": HOLD_MIN, "idio_vol_max_pct": am.IDIO_VOL_MAX * 100},
+           "glitches": [r["ticker"] for r in rows if r.get("glitch")],
            "invested_pct": round(sum(h["weight_pct"] for h in holdings), 2), "account_gbp": ACCOUNT_GBP,
            "coverage": {"resid_mom": len(res), "sue": sum(v is not None for v in sue.values()),
                         "accruals": sum(v is not None for v in acc.values()),
@@ -209,7 +215,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, fo
                           for r in rows if r["ticker"] not in {h["ticker"] for h in holdings}][:10]}
     written = []
     if not dry_run:
-        atomic_write_text(d / PORTFOLIO, json.dumps(doc, indent=1, ensure_ascii=False, default=str) + "\n")
+        atomic_write_text(d / PORTFOLIO, json.dumps(doc, indent=1, ensure_ascii=False, default=str, allow_nan=False) + "\n")
         written.append(PORTFOLIO)
         if rebalance:
             old_t = {h["ticker"] for h in prev.get("holdings") or []}
@@ -251,7 +257,7 @@ def mark(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, b
 
 
 def digest_line(doc: dict, now: datetime) -> Optional[str]:
-    """One digest line on the evening of a rebalance."""
+    """One digest line on the evening of a quarterly rebalance."""
     if not doc or not doc.get("rebalanced_utc") or str(doc["rebalanced_utc"])[:10] != now.date().isoformat():
         return None
     hs = doc.get("holdings") or []

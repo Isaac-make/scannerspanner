@@ -278,7 +278,7 @@ tried as before, and a missing one is still just empty. */
     return { start: doc.start || null, end: doc.end || null, cagr: num(doc.cagr_pct), excess: num(doc.excess_alpha_pct),
              ir: num(doc.information_ratio), sortino: num(doc.sortino), mdd: num(doc.max_drawdown_pct), turnover: num(doc.monthly_turnover_pct),
              bench_cagr: num((doc.benchmark || {}).cagr_pct), bench_mdd: num((doc.benchmark || {}).max_drawdown_pct),
-             invested: num(doc.avg_invested_pct), held: num(doc.avg_held),
+             invested: num(doc.avg_invested_pct), held: num(doc.avg_held), ew_cagr: num((doc.equal_weight_universe || {}).cagr_pct),
              oos: { cagr: num(t.cagr_pct), excess: num(t.excess_alpha_pct), ir: num(t.information_ratio) } };
   }
   // ---- Dual momentum macro core: data/dual_momentum.json + dual_momentum_backtest.json (scanner/quant/dual_momentum.py) ----
@@ -291,6 +291,15 @@ tried as before, and a missing one is still just empty. */
       stress: bt.stress || {} } : null;
     return { empty: !al, cash: (doc && doc.cash) || "SHV", held: al ? { as_of: al.as_of, gate: al.gate, weights: w(al) } : null,
              signal: sg ? { as_of: sg.as_of, gate: sg.gate, weights: w(sg), ranking: (sg.ranking || []).slice(0, 5) } : null, backtest: b };
+  }
+  // ---- Primary alpha catalyst engines (scanner/quant/position_sizer.py PRIMARY_ENGINES): their live vs-benchmark alpha ----
+  const PRIMARY = ["COMMERCE", "MATERIAL_8K"], DISABLED = ["WIDENET", "OPTIONS_SWEEP"];
+  const isPrimary = e => PRIMARY.includes(ENGINE_NAME[e] || e), isDisabled = e => DISABLED.includes(ENGINE_NAME[e] || e);
+  function primaryView(openTradesDoc, sizesDoc) {
+    const names = (sizesDoc && sizesDoc.primary_engines) || PRIMARY, a = (openTradesDoc && openTradesDoc.alpha_vs_benchmark) || {};
+    return names.map(e => { const s = (a.scored || {})[e] || {}, o = (a.open || {})[e] || {};
+      return { engine: e, trades: s.trades || 0, alpha: num(s.alpha_pct), net: num(s.net_pct), bench: num(s.bench_pct), beat: num(s.beat_pct),
+               open_trades: o.trades || 0, open_alpha: num(o.alpha_pct) }; });
   }
   // ---- vs-benchmark alpha of the catalyst engines: data/open_trades.json alpha_vs_benchmark (scanner/scorecard.py) ----
   function benchAlphaView(doc) {
@@ -527,7 +536,7 @@ tried as before, and a missing one is still just empty. */
                 catalystSummary, signalFeed, healthSummary, newestUtc,
                 sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl, pendingText, openTrades,
                 learningCards, tradeRows, cohort, cohortLine, ADAPTED_ON, alphaView, alphaBacktestView,
-                dualMomentumView, benchAlphaView, revisionsView, sizeFor, breakerView };
+                dualMomentumView, benchAlphaView, primaryView, isPrimary, isDisabled, PRIMARY, revisionsView, sizeFor, breakerView };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);

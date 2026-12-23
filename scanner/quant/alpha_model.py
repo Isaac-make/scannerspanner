@@ -25,10 +25,12 @@ Alpha_Score = 0.40 Z_resid_mom + 0.35 Z_sue + 0.25 Z_accruals, re-normalised ove
 actually has: a missing SUE (no quarterly estimates, common in London) or accruals score (Yahoo's annual
 statements reach back ~4 years) drops out of both the sum and the weights instead of counting as a 0
 penalty, e.g. momentum + accruals only = (0.40 Z_mom + 0.25 Z_acc) / 0.65. A stock qualifies at
-Alpha_Score >= +0.85 (and needs a residual momentum score). Portfolio construction and weights:
+Alpha_Score >= +0.85 (and needs a residual momentum score). A stock with annualised idiosyncratic
+volatility above 80% is a price / split glitch: never scored or held. Portfolio construction and weights:
 scanner/quant/portfolio_engine.py.
 
---backtest: a purged walk-forward 2021-2026, monthly rebalance on the first session of each month,
+--backtest: a purged walk-forward 2021-2026, quarterly rebalance on the first session of January, April,
+July and October (hold buffer: holdings at Alpha >= +0.40 are kept, equal 5% weights),
 strictly point-in-time (prices before the rebalance day, the regression window ending 21 sessions
 earlier, statements 90 days after fiscal year end, earnings after their announcement date), 15 bps
 US / 60 bps London round trip per unit of turnover. Writes data/alpha_backtest.json.
@@ -50,6 +52,8 @@ log = logging.getLogger(__name__)
 
 W_MOM, W_SUE, W_ACC = 0.40, 0.35, 0.25
 ALPHA_MIN = 0.85
+IDIO_VOL_MAX = 0.80                    # annualised idiosyncratic vol above this = a bad tick
+REBALANCE_MONTHS = (1, 4, 7, 10)
 WIN, SKIP = 252, 21                   # regression window t-252 .. t-21
 MIN_OBS = 180
 Z_CLIP = 3.0
@@ -187,10 +191,16 @@ class Panel:
         return out
 
 
+def _finite(x):
+    return x if x is None or (isinstance(x, (int, float)) and math.isfinite(x)) else None
+
+
 def factor_scores(res: dict, sue_raw: dict, acc_raw: dict, sectors: dict, rev_raw: Optional[dict] = None) -> list[dict]:
     """Pure: one row per ticker with raw factors, sector z-scores and Alpha_Score, best first.
     rev_raw (live only): 30-day revision breadth, averaged with the SUE z inside Z_sue."""
-    tick = sorted(set(res) | set(sue_raw) | set(acc_raw))
+    glitch = {t for t, r in res.items() if r.get("idio_var") is not None and math.sqrt(r["idio_var"]) > IDIO_VOL_MAX}
+    res = {t: r for t, r in res.items() if t not in glitch}          # never z-scored: a bad tick distorts its sector
+    tick = sorted(set(res) | set(sue_raw) | set(acc_raw) | glitch)
     z_mom = sector_z({t: (res.get(t) or {}).get("ir") for t in tick}, sectors)
     z_s = sector_z({t: sue_raw.get(t) for t in tick}, sectors)
     if rev_raw:
@@ -205,13 +215,14 @@ def factor_scores(res: dict, sue_raw: dict, acc_raw: dict, sectors: dict, rev_ra
         rows.append({"ticker": t, "sector": sectors.get(t), "resid_ir": None if not r else round(r["ir"], 4),
                      "beta": None if not r else round(r["beta"], 3),
                      "idio_vol_pct": None if not r else round(math.sqrt(r["idio_var"]) * 100, 2),
-                     "sue": sue_raw.get(t), "revision_breadth": (rev_raw or {}).get(t), "accruals": acc_raw.get(t),
+                     "sue": _finite(sue_raw.get(t)), "revision_breadth": _finite((rev_raw or {}).get(t)), "accruals": _finite(acc_raw.get(t)),
                      "z_resid_mom": None if z_mom[t] is None else round(z_mom[t], 3),
                      "z_sue": None if z_s[t] is None else round(z_s[t], 3),
                      "z_accruals": None if z_acc[t] is None else round(z_acc[t], 3),
                      "alpha_score": combine(z_mom[t], z_s[t], z_acc[t])})
     for r in rows:
-        r["qualified"] = r["alpha_score"] >= ALPHA_MIN and r["resid_ir"] is not None
+        r["glitch"] = r["ticker"] in glitch
+        r["qualified"] = r["alpha_score"] >= ALPHA_MIN and r["resid_ir"] is not None and not r["glitch"]
     return sorted(rows, key=lambda r: (-r["alpha_score"], r["ticker"]))
 
 
@@ -245,7 +256,7 @@ def relative(port: list, bench: list) -> dict:
 
 def backtest(closes: dict, bench: dict, statements: dict, earnings: dict, sectors: dict, end: date,
              start: date = BT_START, cost_rt: Optional[dict] = None) -> dict:
-    """Pure: the monthly walk-forward. closes {t: [(date, adj close)]}, bench {"US": [...], "UK": [...]}."""
+    """Pure: the quarterly walk-forward. closes {t: [(date, adj close)]}, bench {"US": [...], "UK": [...]}."""
     from . import portfolio_engine as pe
     cost_rt = cost_rt or COST_RT
     P = Panel(closes, bench, end)
@@ -253,7 +264,7 @@ def backtest(closes: dict, bench: dict, statements: dict, earnings: dict, sector
     for y in range(start.year, end.year + 1):
         for m in range(1, 13):
             i = P.first_session_on_or_after(date(y, m, 1))
-            if i is not None and P.cal[i] >= start and P.cal[i] < end and P.cal[i].month == m and i not in rebal:
+            if m in REBALANCE_MONTHS and i is not None and P.cal[i] >= start and P.cal[i] < end and P.cal[i].month == m and i not in rebal:
                 rebal.append(i)
     if not rebal:
         return {"error": "no price history from the start date"}
@@ -269,8 +280,9 @@ def backtest(closes: dict, bench: dict, statements: dict, earnings: dict, sector
         sue = {t: sue_at(earnings.get(t) or [], d) for t in res}
         acc = {t: accruals_at(statements.get(t) or [], d) for t in res}
         rows = factor_scores(res, sue, acc, sectors)
-        picks = pe.select(rows, {t: r["resid"] for t, r in res.items()}, sectors)
-        w = pe.inverse_variance_weights({t: res[t]["idio_var"] for t in picks})
+        picks = pe.select(rows, {t: r["resid"] for t, r in res.items()}, sectors, held=[t for t, x in w_prev.items() if x > 0])
+        w = pe.equal_weights(picks)
+        w_kept = {t for t, x in w_prev.items() if x > 0}
         names = set(w) | set(w_prev)
         trade = {t: abs(w.get(t, 0.0) - w_prev.get(t, 0.0)) for t in names}
         cost = sum(dw * cost_rt[market(t)] / 2 for t, dw in trade.items())   # each leg pays half a round trip
@@ -299,7 +311,8 @@ def backtest(closes: dict, bench: dict, statements: dict, earnings: dict, sector
         val = {t: units[t] * (P.px[nxt, col[t]] if math.isfinite(P.px[nxt, col[t]]) else P.px[i, col[t]]) for t in units}
         w_prev = {t: x / v for t, x in val.items()} if v else {}
         months.append({"date": d.isoformat(), "scored": len(rows), "qualified": sum(r["qualified"] for r in rows),
-                       "held": len(w), "invested_pct": round(tot * 100, 1), "turnover_pct": round(turnovers[-1] * 100, 1),
+                       "held": len(w), "kept": len(set(w) & set(w_kept)), "glitches": sum(r.get("glitch", False) for r in rows),
+                       "invested_pct": round(tot * 100, 1), "turnover_pct": round(turnovers[-1] * 100, 1),
                        "cost_pct": round(cost * 100, 3), "return_pct": round((v / v0 - 1) * 100, 2) if v0 else None,
                        "benchmark_pct": round((bv / bv0 - 1) * 100, 2), "holdings": sorted(w),
                        "coverage": {"resid_mom": len(res), "sue": sum(x is not None for x in sue.values()),
@@ -311,9 +324,11 @@ def backtest(closes: dict, bench: dict, statements: dict, earnings: dict, sector
     for name, lo, hi in (("train_2021_2023", None, TRAIN_END), ("test_2024_2026", split, None)):
         pc, bc = window(port, lo, hi), window(bcurve, lo, hi)
         periods[name] = {**_metrics(pc), **relative(pc, bc), "benchmark": _metrics(bc)}
-    return {"start": port[0][0].isoformat(), "end": port[-1][0].isoformat(), "rebalance": "monthly",
+    q_turn = float(np.mean(turnovers[1:])) * 100 if len(turnovers) > 1 else None
+    return {"start": port[0][0].isoformat(), "end": port[-1][0].isoformat(), "rebalance": "quarterly, hold buffer Alpha >= +0.40",
             **_metrics(port), **relative(port, bcurve),
-            "monthly_turnover_pct": round(float(np.mean(turnovers[1:])) * 100, 1) if len(turnovers) > 1 else None,
+            "turnover_per_rebalance_pct": None if q_turn is None else round(q_turn, 1),
+            "monthly_turnover_pct": None if q_turn is None else round(q_turn / 3, 1),   # quarterly turnover spread over 3 months
             "avg_held": round(float(np.mean([m["held"] for m in months])), 1),
             "avg_invested_pct": round(float(np.mean([m["invested_pct"] for m in months])), 1),
             "benchmark": {"name": "SPY / ISF.L blended by the portfolio's US / UK mix", **_metrics(bcurve)},
@@ -371,7 +386,7 @@ def revision_breadth(sym: str) -> Optional[float]:
         df = yf.Ticker(sym).eps_revisions
         up = sum(float(df.loc[p, "upLast30days"]) for p in ("0q", "0y") if p in df.index)
         dn = sum(float(df.loc[p, "downLast30days"]) for p in ("0q", "0y") if p in df.index)
-        return up - dn
+        return up - dn if math.isfinite(up - dn) else None   # Yahoo leaves NaN counts: never write NaN into JSON
     except Exception:
         return None
 
@@ -416,7 +431,7 @@ def run_backtest(dry_run: bool = False, now: Optional[datetime] = None, data_dir
     doc = {"run_utc": now.isoformat(timespec="minutes"), "universe": len(tickers), "priced": len(px),
            "with_statements": sum(bool(v) for v in st.values()), "with_earnings": sum(bool(v) for v in er.values()), **res,
            "costs": "15 bps US / 60 bps London round trip per unit of turnover",
-           "method": "purged monthly walk-forward: prices before each rebalance, regression window t-252..t-21, "
+           "method": "purged quarterly walk-forward (hold buffer, equal 5% weights): prices before each rebalance, regression window t-252..t-21, "
                      "statements >= 90 days after fiscal year end, earnings after announcement",
            "caveats": ["survivorship bias: today's index members, names delisted since 2021 are missing",
                        "SUE in the backtest has no revision-breadth half (Yahoo keeps no revision history)",
@@ -441,10 +456,11 @@ def backtest_report(doc: dict) -> str:
     if doc.get("error"):
         return f"Alpha backtest: {doc['error']}"
     t = doc["periods"]["test_2024_2026"]
-    return (f"Alpha backtest {doc['start']} -> {doc['end']} (monthly): CAGR {doc['cagr_pct']}% | excess alpha "
+    return (f"Alpha backtest {doc['start']} -> {doc['end']} (quarterly): CAGR {doc['cagr_pct']}% | excess alpha "
             f"{doc['excess_alpha_pct']} pp vs {doc['benchmark']['cagr_pct']}% | IR {doc['information_ratio']} | Sortino "
             f"{doc['sortino']} | max DD {doc['max_drawdown_pct']}% (benchmark {doc['benchmark']['max_drawdown_pct']}%) | "
-            f"turnover {doc['monthly_turnover_pct']}%/month | held {doc['avg_held']} avg, {doc['avg_invested_pct']}% invested\n"
+            f"turnover {doc['monthly_turnover_pct']}%/month ({doc.get('turnover_per_rebalance_pct')}%/quarter) | EW universe "
+            f"{doc['equal_weight_universe']['cagr_pct']}% | held {doc['avg_held']} avg, {doc['avg_invested_pct']}% invested\n"
             f"  out of sample 2024-26: CAGR {t['cagr_pct']}% | excess {t['excess_alpha_pct']} pp | IR {t['information_ratio']} | "
             f"max DD {t['max_drawdown_pct']}% | data: {doc.get('priced')} priced, {doc.get('with_statements')} statements, "
             f"{doc.get('with_earnings')} earnings")

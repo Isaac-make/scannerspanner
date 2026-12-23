@@ -514,17 +514,30 @@ function scoreboardHTML() {
     <div class="k"><small>Win rate</small><b>${scored ? `${(100 * wins / scored).toFixed(1)}%` : "—"}</b><span>${wins} of ${scored} scored trade${scored === 1 ? "" : "s"} won</span></div>
     <div class="k"><small>Alerts</small><b>${alerts}</b><span>${scored} scored · ${open} open</span>${mtm}</div>
     <div class="k"><small>Verdicts</small><b>${proven} <em class="pos">edge</em> · ${none} <em class="neg">no edge</em></b><span>${V.length - proven - none} of ${V.length} still testing</span></div></div>`;
-  const rows = V.map(v => `<tr${v.alerts ? "" : ' class="quiet"'}>${td("Engine", `<b>${esc(v.engine)}</b>`, "lead")}
+  const rows = V.map(v => `<tr${v.alerts ? "" : ' class="quiet"'}>${td("Engine", `<b>${esc(v.engine)}</b>${engineFlag(v.engine)}`, "lead")}
     ${td("Verdict", `<span class="badge ${VB[v.verdict] || "flat"}">${esc(v.verdict)}</span>`, "vd")}${td("Scored / open", `${v.scored} / ${v.open}`, "num")}
     ${td("Hit +5d", rate(v.hit_5d_pct), "num")}${td("Hit +20d", rate(v.hit_20d_pct), "num")}${td("Expectancy", p2(v.expectancy_pct), "num")}
     ${td("Avg win / loss", `${p2(v.avg_win_pct)} <span class="dim">/</span> ${p2(v.avg_loss_pct)}`, "num")}${td("£1,000/alert P&amp;L", gbpPnl(v.pnl_gbp), "num")}</tr>`).join("");
   return panel("01", "Scoreboard Verdict", "Is it right or wrong? Every alert as a virtual trade, net of costs", `${wins}/${scored} winning virtual trades`,
-    kpis + `<table class="rt"><tr class="h"><th>Engine</th><th>Verdict</th><th class="num">Scored / open</th><th class="num">Hit +5d</th><th class="num">Hit +20d</th>
+    primaryHTML(false) + kpis + `<table class="rt"><tr class="h"><th>Engine</th><th>Verdict</th><th class="num">Scored / open</th><th class="num">Hit +5d</th><th class="num">Hit +20d</th>
       <th class="num">Expectancy</th><th class="num">Avg win / loss</th><th class="num">£1,000/alert P&amp;L</th></tr>${rows}</table>
     ${learningsHTML()}
     ${cohortHTML()}
     <p class="hint" style="margin:12px 0 0">A virtual £${Catalysts.STAKE_GBP.toLocaleString("en-GB")} per alert, bought at the entry-session close. Returns are net of a round-trip friction buffer (${Catalysts.FRICTION_PCT.US.toFixed(2)}% US, ${Catalysts.FRICTION_PCT.UK.toFixed(2)}% UK .L); a trade's return is its net +20d once in, else net +5d. PROVEN EDGE = expectancy above +0.50% with at least 5 scored trades; NO EDGE = negative expectancy with at least 5; otherwise TESTING. No real trades are placed.</p>`,
     "scoreboard");
+}
+
+// Primary alpha catalyst engines (COMMERCE, MATERIAL_8K): live excess alpha vs SPY (US) / ISF.L-^FTSE (UK) over identical dates
+function engineFlag(e) {
+  return Catalysts.isPrimary(e) ? ` <span class="badge up" title="Primary alpha catalyst engine: scored trades beat SPY / ^FTSE">Primary alpha</span>`
+    : Catalysts.isDisabled(e) ? ` <span class="tag dim" title="No standalone virtual trades, £0 allocation">quarantined · £0</span>` : "";
+}
+function primaryHTML(compact) {
+  const P = Catalysts.primaryView(CAT.openTrades, CAT.sizes);
+  const pp = v => v == null ? dash : `<span class="${pcls(v)}">${v > 0 ? "+" : ""}${v.toFixed(2)} pp</span>`;
+  const card = p => `<div class="k"><small>${esc(p.engine)} · primary alpha engine</small><b>${pp(p.alpha)}</b><span>vs SPY / ^FTSE · ${p.trades} scored, ${p.beat == null ? "—" : `${p.beat.toFixed(0)}% beat`}${p.net != null ? ` · net ${p.net > 0 ? "+" : ""}${p.net.toFixed(2)}% vs ${p.bench > 0 ? "+" : ""}${p.bench.toFixed(2)}%` : ""}${p.open_trades ? ` · ${p.open_trades} open ${pp(p.open_alpha)}` : ""}</span></div>`;
+  if (compact) return `<p class="hint primary-strip"><b>Primary alpha catalyst engines</b> · ${P.map(p => `${esc(p.engine)} ${pp(p.alpha)} vs SPY / ^FTSE (${p.trades} scored)`).join(" · ")} · WIDENET and OPTIONS_SWEEP quarantined at £0</p>`;
+  return `<div class="kpis primary">${P.map(card).join("")}</div>`;
 }
 
 // 02 · Live signals: every ledger row of every engine, newest first (assets/catalysts.js signalFeed)
@@ -547,7 +560,7 @@ function openTradesHTML() {
   const row = t => {
     const p = t.status === "pending";
     const net = p ? 0 : +t.current_ret_pct, pnl = p ? 0 : +t.pnl_gbp;
-    return `<tr class="${p ? "ot-pending" : `ot-${signCls(net)}`}">${td("Ticker", `<b class="mono">${esc(t.ticker)}</b> <span class="tag">${esc(t.engine)}</span>`, "lead")}
+    return `<tr class="${p ? "ot-pending" : `ot-${signCls(net)}`}">${td("Ticker", `<b class="mono">${esc(t.ticker)}</b> <span class="tag">${esc(t.engine)}</span>${Catalysts.isPrimary(t.engine) ? ` <span class="badge up">Primary</span>` : ""}${t.alpha_pct != null ? ` <span class="${pcls(t.alpha_pct)}" title="vs ${esc(t.benchmark || "benchmark")} over the same dates">${t.alpha_pct > 0 ? "+" : ""}${(+t.alpha_pct).toFixed(2)} pp α</span>` : ""}`, "lead")}
       ${td("Entry", p ? `<span class="wait">${esc(t.note)}</span>` : price(t.entry_close, t, t.entry_date), "num")}
       ${td("Latest", p ? dash : `${price(t.latest_close, t, t.latest_date)} <span class="dim">${esc(t.note || "")}</span>`, "num")}
       ${td("Net %", `<b class="${signCls(net)}">${pctTxt(net)}</b>`, "num")}
@@ -584,13 +597,13 @@ function feedHTML() {
   const chips = [["all", `All ${all.length}`], ["new", `New ${fresh}`], ...tags.map(([k, t]) => [k, `${t} ${all.filter(f => f.engine === k).length}`])];
   const table = shown.length ? `<table class="rt feed"><tr class="h"><th>Ticker</th><th>Engine</th><th>Catalyst</th><th>Alert (UTC)</th><th class="num">Entry</th><th class="num">Latest close</th><th class="num">Stop</th><th class="num">Return / now</th><th class="num" title="Volatility-scaled quarter-Kelly size on £50k">Size</th></tr>
     ${shown.map(f => `<tr class="${[f.is_new && "new", f === top && "top"].filter(Boolean).join(" ")}">${td("Ticker", `<b class="mono">${esc(f.ticker)}</b>${newB(f)}`, "lead")}
-      ${td("Engine", `<span class="tag">${esc(f.tag)}</span>${f.watch ? ` <span class="tag dim" title="Logged and scored, not a virtual trade (Wide-Net confluence-only mode)">watch only</span>` : f.duplicate ? ` <span class="tag dim" title="Same ticker, engine and alert date as another row: one virtual trade">duplicate</span>` : ""}`)}${td("Catalyst", `<span class="sum">${esc(f.summary || "—")}</span>`, "wide")}
+      ${td("Engine", `<span class="tag">${esc(f.tag)}</span>${Catalysts.isPrimary(f.engine) ? ` <span class="badge up">Primary</span>` : ""}${f.watch ? ` <span class="tag dim" title="Logged and scored, not a virtual trade (Wide-Net confluence-only mode)">watch only</span>` : f.duplicate ? ` <span class="tag dim" title="Same ticker, engine and alert date as another row: one virtual trade">duplicate</span>` : ""}`)}${td("Catalyst", `<span class="sum">${esc(f.summary || "—")}</span>`, "wide")}
       ${td("Alert (UTC)", utcShort(f.alert_utc), "mono")}${td("Entry", entryPx(f), "num")}${td("Latest close", lastPx(f), "num")}
       ${td("Stop", px(f.stop, f.uk), "num")}${td("Return / now", ret(f), "num ret")}${td("Size", sizeHTML(f.ticker, f.engine), "num")}</tr>`).join("")}</table>
     ${all.filter(keep).length > shown.length ? `<p class="hint">Newest ${shown.length}; every row is in the engines' CSV ledgers (Catalysts deep dive).</p>` : ""}`
     : `<div class="empty"><b>${all.length ? "Nothing in this filter" : "No alerts yet"}</b>${all.length ? "Pick another filter." : "Every engine's alerts land here the moment one fires."}</div>`;
   return panel("02", "Live signals", "Active and recent alerts across all engines, newest first", `${all.length} alert${all.length === 1 ? "" : "s"} · ${fresh} new in 72 h`,
-    openTradesHTML() + spot + (all.length ? `<div class="filters" role="group" aria-label="Filter signals">${chips.map(([k, t]) => `<button data-feed="${esc(k)}" aria-pressed="${FEED === k}">${esc(t)}</button>`).join("")}</div>` : "") + table,
+    primaryHTML(true) + openTradesHTML() + spot + (all.length ? `<div class="filters" role="group" aria-label="Filter signals">${chips.map(([k, t]) => `<button data-feed="${esc(k)}" aria-pressed="${FEED === k}">${esc(t)}</button>`).join("")}</div>` : "") + table,
     "signals-feed");
 }
 
@@ -601,24 +614,24 @@ function quantPanel() {
     pp = v => v == null ? dash : `<span class="${pcls(v)}">${v > 0 ? "+" : ""}${v.toFixed(2)} pp</span>`, z = v => v == null ? dash : `<span class="${pcls(v)}">${v > 0 ? "+" : ""}${v.toFixed(2)}</span>`;
   const A = Catalysts.alphaView(CAT.alpha), B = Catalysts.alphaBacktestView(CAT.alphaBacktest), R = Catalysts.revisionsView(CAT.revisions),
     K = Catalysts.breakerView(CAT.sizes);
-  const bt = B ? `<div class="ot-head"><h3>Purged walk-forward ${esc((B.start || "").slice(0, 4))}–${esc((B.end || "").slice(0, 4))}</h3><span class="dim">monthly rebalance · strictly point-in-time · 15 bps US / 60 bps UK round trip · total return vs SPY / ISF.L</span></div>
-    <p class="qs-bt">Information Ratio <b>${f(B.ir, 2)}</b> · Excess alpha <b>${pp(B.excess)}</b>/yr · CAGR <b>${sg(B.cagr, 2)}</b> <span class="dim">(benchmark ${f(B.bench_cagr, 2, "%")})</span> · Sortino <b>${f(B.sortino, 2)}</b> · Max drawdown <b>${sg(B.mdd)}</b> <span class="dim">(benchmark ${f(B.bench_mdd, 1, "%")})</span> · Turnover <b>${f(B.turnover, 1, "%")}</b>/month</p>
-    <p class="hint">Out of sample 2024–26: CAGR ${sg(B.oos.cagr, 2)} · excess ${pp(B.oos.excess)} · IR ${f(B.oos.ir, 2)}. Avg ${f(B.held, 1)} names, ${f(B.invested, 0, "%")} invested: weights are normalised to deploy the whole basket; cash is left only when fewer than 8 names clear +${f(A.alpha_min || 0.85, 2)} (12.5% cap).</p>`
+  const bt = B ? `<div class="ot-head"><h3>Purged walk-forward ${esc((B.start || "").slice(0, 4))}–${esc((B.end || "").slice(0, 4))}</h3><span class="dim">quarterly rebalance, hold buffer · strictly point-in-time · 15 bps US / 60 bps UK round trip · total return vs SPY / ISF.L</span></div>
+    <p class="qs-bt">Information Ratio <b>${f(B.ir, 2)}</b> · Excess alpha <b>${pp(B.excess)}</b>/yr · CAGR <b>${sg(B.cagr, 2)}</b> <span class="dim">(benchmark ${f(B.bench_cagr, 2, "%")})</span> · Sortino <b>${f(B.sortino, 2)}</b> · Max drawdown <b>${sg(B.mdd)}</b> <span class="dim">(benchmark ${f(B.bench_mdd, 1, "%")})</span> · Turnover <b>${f(B.turnover, 1, "%")}</b>/month · vs equal-weight universe <b>${B.ew_cagr == null ? dash : `${f(B.ew_cagr, 2, "%")}`}</b> CAGR</p>
+    <p class="hint">Out of sample 2024–26: CAGR ${sg(B.oos.cagr, 2)} · excess ${pp(B.oos.excess)} · IR ${f(B.oos.ir, 2)}. Avg ${f(B.held, 1)} names, ${f(B.invested, 0, "%")} invested: equal 5.0% weights (£2,500), quarterly rebalance with a hold buffer (kept while Alpha ≥ +0.40), so turnover stays low; names with idiosyncratic vol above 80% are rejected as bad ticks.</p>`
     : `<p class="hint">Backtest not run yet (<code>python -m scanner watch-alpha --backtest</code>).</p>`;
-  const head = `<div class="ot-head"><h3>Alpha portfolio (top 20 · ≤ 3 per sector · residual corr &lt; 0.45)</h3><span class="dim">Alpha = 0.40 Z<sub>resid mom</sub> + 0.35 Z<sub>SUE</sub> + 0.25 Z<sub>accruals</sub>, re-normalised over the factors present · sector-neutral, winsorised ±3 · weights ∝ 1 / idiosyncratic variance, 2.0–12.5% (£1,000–£6,250), fully deployed</span></div>`;
+  const head = `<div class="ot-head"><h3>Alpha portfolio (top 20 · ≤ 3 per sector · residual corr &lt; 0.45)</h3><span class="dim">Alpha = 0.40 Z<sub>resid mom</sub> + 0.35 Z<sub>SUE</sub> + 0.25 Z<sub>accruals</sub>, re-normalised over the factors present · sector-neutral, winsorised ±3 · equal 5.0% each (£2,500) · quarterly, hold buffer Alpha ≥ +0.40 · idio vol &gt; 80% rejected</span></div>`;
   const row = h => `<tr>${td("Ticker", `<b class="mono">${esc(h.ticker)}</b>${h.sector ? ` <span class="dim">${esc(h.sector)}</span>` : ""}${h.catalysts.map(c => ` <span class="tag">${esc(c)}</span>`).join("")}`, "lead")}
     ${td("Alpha", `<b>${f(h.alpha, 2)}</b>`, "num")}${td("Z resid mom", z(h.zm), "num")}${td("Z SUE", z(h.zs), "num")}${td("Z accruals", z(h.za), "num")}
     ${td("Idio vol", f(h.idio, 1, "%"), "num")}${td("Weight", `${f(h.weight, 2, "%")} <span class="dim">· £${Math.round(h.gbp || 0).toLocaleString("en-GB")}</span>`, "num")}
     ${td("Since selection (total return)", h.ret == null ? dash : `${sg(h.ret)} <span class="dim">${esc(h.since || "")}</span>`, "num")}</tr>`;
-  const tbl = A.empty ? `<div class="empty slim"><b>No holdings yet</b>Built by the weekly alpha run (Sunday 18:00 UTC), rebuilt once a month, or <code>python -m scanner watch-alpha --rebalance</code>.</div>`
+  const tbl = A.empty ? `<div class="empty slim"><b>No holdings yet</b>Built by the weekly alpha run (Sunday 18:00 UTC), rebalanced once a quarter, or <code>python -m scanner watch-alpha --rebalance</code>.</div>`
     : `<table class="rt"><tr class="h"><th>Ticker</th><th class="num">Alpha</th><th class="num">Z resid mom</th><th class="num">Z SUE</th><th class="num">Z accruals</th><th class="num">Idio vol</th><th class="num">Weight · GBP</th><th class="num" title="Adj Close: dividends and splits included">Since selection (total return)</th></tr>${A.holdings.map(row).join("")}</table>
-      <p class="hint" style="margin:12px 0 0">${A.qualified ?? "?"} of ${A.scored ?? "?"} scored clear Alpha ≥ +${f(A.alpha_min, 2)} · ${f(A.invested, 1, "%")} of £${Math.round(A.account || 50000).toLocaleString("en-GB")} invested, the rest cash. Residual momentum: OLS of daily total returns on SPY (US) / ISF.L (London) over t−252…t−21, scored as residual IR. SUE: latest EPS surprise ÷ stdev of 8 quarters' surprises, blended with 30-day revision breadth. Accruals: (operating cash flow − net income) ÷ total assets. Rebalanced ${esc((A.rebalanced || "").slice(0, 10))}, next ${esc(A.next || "—")}. Paper portfolio, no orders placed.</p>`;
+      <p class="hint" style="margin:12px 0 0">${A.qualified ?? "?"} of ${A.scored ?? "?"} scored clear Alpha ≥ +${f(A.alpha_min, 2)} · ${f(A.invested, 1, "%")} of £${Math.round(A.account || 50000).toLocaleString("en-GB")} invested, the rest cash. Residual momentum: OLS of daily total returns on SPY (US) / ISF.L (London) over t−252…t−21, scored as residual IR. SUE: latest EPS surprise ÷ stdev of 8 quarters' surprises, blended with 30-day revision breadth. Accruals: (operating cash flow − net income) ÷ total assets. Rebalanced ${esc((A.rebalanced || "").slice(0, 10))}, next quarterly review ${esc(A.next || "—")}. Paper portfolio, no orders placed.</p>`;
   const meta = A.empty ? "" : `${A.holdings.length} held · ${f(A.invested, 0, "%")} invested${B ? ` · IR ${f(B.ir, 2)}` : ""}`;
   const rev = `<div class="ot-head"><h3>Earnings revision momentum</h3><span class="dim">breadth ≥ 75% · ≥ 3 up / ≤ 1 down in 30d · above the 50-day · run-up ≤ +15% · held for the digest${R.run_utc ? ` · ${esc(utcShort(R.run_utc))}` : ""}</span></div>` +
     (R.hits.length ? `<table class="rt"><tr class="h"><th>Ticker</th><th class="num">Breadth</th><th class="num">Up / down (30d)</th><th class="num">30d run-up</th><th class="num">Size</th></tr>${R.hits.slice(0, 8).map(h => `<tr>${td("Ticker", `<b class="mono">${esc(h.ticker)}</b>`, "lead")}${td("Breadth", f(h.breadth, 0, "%"), "num")}${td("Up / down (30d)", `${h.up ?? "?"} / ${h.down ?? "?"}`, "num")}${td("30d run-up", sg(h.runup), "num")}${td("Size", sizeHTML(h.ticker, "REVISIONS"), "num")}</tr>`).join("")}</table>`
       : `<div class="empty slim"><b>No revision hits</b>Checked in the 21:30 UTC catalyst sweep.</div>`);
   const kb = K ? `<p class="hint" style="margin:12px 0 0">Sizing: WIDENET and OPTIONS_SWEEP are disabled (£0, no standalone trades; Wide-Net still votes silently in CONFLUENCE). NO EDGE and QUARANTINED engines £0; TESTING £250–£500 by 20-day ATR; PROVEN EDGE / CONFLUENCE 0.25× Kelly in £4,000–£6,000; × the SPY / ^FTSE regime (BULL 1×, CAUTION 0.5×, BEAR 0.25× leaders only). Drawdown breaker <b class="${K.active ? "neg" : "pos"}">${K.active ? "ON · sizes halved" : "off"}</b> (equity £${Math.round(K.equity || 0).toLocaleString("en-GB")}, ${f(K.dd, 2, "%")} from peak; halves at −5.0%, resets above −2.5%).</p>` : "";
-  return panel("03", "Institutional Cross-Sectional Alpha Engine (Residual Momentum · SUE · Sloan Accruals · Inverse-Variance)",
+  return panel("03", "Institutional Cross-Sectional Alpha Engine (Residual Momentum · SUE · Sloan Accruals · Equal-Weight)",
     "Sector-neutral factor portfolio, a dual momentum macro core, and every catalyst trade graded against SPY / ^FTSE", meta,
     bt + head + tbl + dualMomentumBlock(f, sg, pp) + benchAlphaBlock(f, sg, pp) + rev + kb, "quant");
 }

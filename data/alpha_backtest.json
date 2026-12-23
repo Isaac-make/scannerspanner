@@ -1,64 +1,65 @@
 {
- "run_utc": "2026-12-23T10:26+00:00",
+ "run_utc": "2026-12-23T10:37+00:00",
  "universe": 494,
  "priced": 494,
  "with_statements": 494,
  "with_earnings": 412,
  "start": "2021-01-04",
  "end": "2026-12-23",
- "rebalance": "monthly",
- "cagr_pct": 12.17,
- "max_drawdown_pct": -18.94,
- "sortino": 1.276,
- "total_return_pct": 98.45,
- "excess_alpha_pct": -0.4,
- "information_ratio": -0.044,
- "tracking_error_pct": 8.46,
- "monthly_turnover_pct": 43.9,
+ "rebalance": "quarterly, hold buffer Alpha >= +0.40",
+ "cagr_pct": 18.48,
+ "max_drawdown_pct": -24.98,
+ "sortino": 1.627,
+ "total_return_pct": 174.98,
+ "excess_alpha_pct": 6.09,
+ "information_ratio": 0.635,
+ "tracking_error_pct": 8.77,
+ "turnover_per_rebalance_pct": 30.0,
+ "monthly_turnover_pct": 10.0,
  "avg_held": 20.0,
  "avg_invested_pct": 100.0,
  "benchmark": {
   "name": "SPY / ISF.L blended by the portfolio's US / UK mix",
-  "cagr_pct": 12.57,
-  "max_drawdown_pct": -19.08,
-  "sortino": 1.314,
-  "total_return_pct": 102.67
+  "cagr_pct": 12.39,
+  "max_drawdown_pct": -18.42,
+  "sortino": 1.34,
+  "total_return_pct": 100.76
  },
  "equal_weight_universe": {
-  "cagr_pct": 17.32,
-  "max_drawdown_pct": -20.06,
-  "sortino": 1.685,
-  "total_return_pct": 159.28
+  "cagr_pct": 17.34,
+  "max_drawdown_pct": -19.87,
+  "sortino": 1.69,
+  "total_return_pct": 159.62
  },
  "periods": {
   "train_2021_2023": {
-   "cagr_pct": 7.22,
-   "max_drawdown_pct": -18.94,
-   "sortino": 0.764,
-   "total_return_pct": 23.1,
-   "excess_alpha_pct": -1.73,
-   "information_ratio": -0.197,
-   "tracking_error_pct": 7.9,
+   "cagr_pct": 6.31,
+   "max_drawdown_pct": -24.98,
+   "sortino": 0.641,
+   "total_return_pct": 20.02,
+   "excess_alpha_pct": -2.95,
+   "information_ratio": -0.303,
+   "tracking_error_pct": 7.88,
    "benchmark": {
-    "cagr_pct": 8.95,
-    "max_drawdown_pct": -19.08,
-    "sortino": 0.937,
-    "total_return_pct": 29.1
+    "cagr_pct": 9.26,
+    "max_drawdown_pct": -18.42,
+    "sortino": 0.982,
+    "total_return_pct": 30.22
    }
   },
   "test_2024_2026": {
-   "cagr_pct": 17.35,
-   "max_drawdown_pct": -12.5,
-   "sortino": 1.891,
-   "total_return_pct": 61.21,
-   "excess_alpha_pct": 1.04,
-   "information_ratio": 0.091,
-   "tracking_error_pct": 9.0,
+   "cagr_pct": 32.02,
+   "max_drawdown_pct": -17.13,
+   "sortino": 2.684,
+   "total_return_pct": 129.11,
+   "excess_alpha_pct": 16.41,
+   "information_ratio": 1.421,
+   "tracking_error_pct": 9.55,
    "benchmark": {
-    "cagr_pct": 16.31,
-    "max_drawdown_pct": -16.5,
-    "sortino": 1.741,
-    "total_return_pct": 56.98
+    "cagr_pct": 15.61,
+    "max_drawdown_pct": -15.67,
+    "sortino": 1.764,
+    "total_return_pct": 54.17
    }
   }
  },
@@ -66,25 +67,26 @@
   {
    "date": "2021-01-04",
    "scored": 472,
-   "qualified": 73,
+   "qualified": 72,
    "held": 20,
+   "kept": 0,
+   "glitches": 11,
    "invested_pct": 100.0,
    "turnover_pct": 50.0,
-   "cost_pct": 0.221,
-   "return_pct": 0.63,
-   "benchmark_pct": -0.37,
+   "cost_pct": 0.188,
+   "return_pct": 1.57,
+   "benchmark_pct": 5.74,
    "holdings": [
-    "AAL.L",
     "ADM.L",
     "ANTO.L",
     "AWK",
     "CARR",
     "CRWD",
     "DCC.L",
-    "EQT",
     "FRES.L",
     "GAW.L",
     "ICG.L",
+    "MPC",
     "QCOM",
     "SGRO.L",
     "SPX.L",
@@ -92,6 +94,7 @@
     "TMUS",
     "TSLA",
     "WEIR.L",
+    "WMB",
     "WST",
     "XYZ"
    ],
@@ -102,306 +105,82 @@
    }
   },
   {
-   "date": "2021-02-01",
+   "date": "2021-04-01",
    "scored": 472,
    "qualified": 67,
    "held": 20,
+   "kept": 14,
+   "glitches": 4,
    "invested_pct": 100.0,
-   "turnover_pct": 27.6,
-   "cost_pct": 0.104,
-   "return_pct": 0.54,
-   "benchmark_pct": 2.9,
-   "holdings": [
-    "AAPL",
-    "ADM.L",
-    "ANTO.L",
-    "AWK",
-    "CARR",
-    "CRWD",
-    "EQT",
-    "GAW.L",
-    "ICG.L",
-    "IDXX",
-    "QCOM",
-    "RIO.L",
-    "SGRO.L",
-    "SPX.L",
-    "SSE.L",
-    "TGT",
-    "TMUS",
-    "WEIR.L",
-    "WST",
-    "XYZ"
-   ],
-   "coverage": {
-    "resid_mom": 472,
-    "sue": 357,
-    "accruals": 0
-   }
-  },
-  {
-   "date": "2021-03-01",
-   "scored": 472,
-   "qualified": 73,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 43.7,
-   "cost_pct": 0.13,
-   "return_pct": -0.28,
-   "benchmark_pct": 2.58,
-   "holdings": [
-    "A",
-    "ADM.L",
-    "AMZN",
-    "ANTO.L",
-    "AXON",
-    "CRWD",
-    "DE",
-    "EQT",
-    "GAW.L",
-    "IDXX",
-    "NEE",
-    "RIO.L",
-    "SGRO.L",
-    "SSE.L",
-    "STJ.L",
-    "TGT",
-    "UU.L",
-    "WEIR.L",
-    "WST",
-    "XYZ"
-   ],
-   "coverage": {
-    "resid_mom": 472,
-    "sue": 361,
-    "accruals": 0
-   }
-  },
-  {
-   "date": "2021-04-01",
-   "scored": 472,
-   "qualified": 68,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 41.4,
-   "cost_pct": 0.126,
-   "return_pct": 3.59,
-   "benchmark_pct": 4.14,
+   "turnover_pct": 33.1,
+   "cost_pct": 0.089,
+   "return_pct": 10.14,
+   "benchmark_pct": 6.64,
    "holdings": [
     "A",
     "ADM.L",
     "ANTO.L",
     "CNA.L",
-    "DE",
+    "CRWD",
     "EL",
     "FERG",
     "GAW.L",
-    "LH",
-    "NEE",
-    "NXT.L",
+    "ICG.L",
+    "IDXX",
+    "MPC",
+    "SGRO.L",
+    "SPX.L",
     "SSE.L",
-    "STJ.L",
-    "STZ",
-    "TGT",
-    "VEEV",
-    "VICI",
+    "TSLA",
     "WEIR.L",
+    "WMB",
     "WSM",
+    "WST",
     "XYZ"
    ],
    "coverage": {
     "resid_mom": 472,
     "sue": 364,
-    "accruals": 0
-   }
-  },
-  {
-   "date": "2021-05-03",
-   "scored": 472,
-   "qualified": 66,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 55.0,
-   "cost_pct": 0.207,
-   "return_pct": 1.1,
-   "benchmark_pct": 0.97,
-   "holdings": [
-    "A",
-    "AMAT",
-    "ANTO.L",
-    "AV.L",
-    "CCC.L",
-    "CNA.L",
-    "DE",
-    "F",
-    "FERG",
-    "HPQ",
-    "III.L",
-    "IMI.L",
-    "KGF.L",
-    "NEE",
-    "PSA",
-    "PSON.L",
-    "SSE.L",
-    "WAT",
-    "WSM",
-    "XYZ"
-   ],
-   "coverage": {
-    "resid_mom": 472,
-    "sue": 365,
-    "accruals": 0
-   }
-  },
-  {
-   "date": "2021-06-01",
-   "scored": 473,
-   "qualified": 70,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 50.9,
-   "cost_pct": 0.147,
-   "return_pct": 0.91,
-   "benchmark_pct": 1.5,
-   "holdings": [
-    "ADM.L",
-    "ANTO.L",
-    "CCC.L",
-    "CNA.L",
-    "DE",
-    "DELL",
-    "FERG",
-    "IDXX",
-    "III.L",
-    "IQV",
-    "IRM",
-    "KGF.L",
-    "PSA",
-    "PSON.L",
-    "SSE.L",
-    "TGT",
-    "WEIR.L",
-    "WSM",
-    "WST",
-    "XYZ"
-   ],
-   "coverage": {
-    "resid_mom": 473,
-    "sue": 368,
     "accruals": 0
    }
   },
   {
    "date": "2021-07-01",
    "scored": 473,
-   "qualified": 73,
+   "qualified": 72,
    "held": 20,
+   "kept": 14,
+   "glitches": 3,
    "invested_pct": 100.0,
-   "turnover_pct": 61.4,
-   "cost_pct": 0.204,
-   "return_pct": 2.01,
-   "benchmark_pct": 1.28,
+   "turnover_pct": 33.8,
+   "cost_pct": 0.116,
+   "return_pct": 1.08,
+   "benchmark_pct": 0.15,
    "holdings": [
-    "ADM",
+    "A",
+    "ADM.L",
+    "ANTO.L",
     "CCC.L",
     "CNA.L",
-    "DE",
+    "CRWD",
     "FERG",
-    "GM",
-    "GS",
-    "HCA",
-    "IMI.L",
-    "IQV",
+    "ICG.L",
+    "IDXX",
     "IRM",
+    "MPC",
     "MSI",
-    "NXT.L",
-    "ORCL",
-    "PM",
-    "PSA",
+    "SSE.L",
     "TGT",
     "TPR",
-    "WAT",
-    "WPP.L"
+    "WEIR.L",
+    "WMB",
+    "WPP.L",
+    "WSM",
+    "WST"
    ],
    "coverage": {
     "resid_mom": 473,
     "sue": 364,
-    "accruals": 0
-   }
-  },
-  {
-   "date": "2021-08-02",
-   "scored": 474,
-   "qualified": 61,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 52.8,
-   "cost_pct": 0.129,
-   "return_pct": 4.49,
-   "benchmark_pct": 2.91,
-   "holdings": [
-    "A",
-    "CBRE",
-    "CCEP.L",
-    "DUK",
-    "EXPD",
-    "FE",
-    "FERG",
-    "GM",
-    "HWDN.L",
-    "IMI.L",
-    "MRNA",
-    "MSI",
-    "ORCL",
-    "PLTR",
-    "PSA",
-    "SBRY.L",
-    "TGT",
-    "TPR",
-    "WAT",
-    "WPP.L"
-   ],
-   "coverage": {
-    "resid_mom": 474,
-    "sue": 364,
-    "accruals": 0
-   }
-  },
-  {
-   "date": "2021-09-01",
-   "scored": 474,
-   "qualified": 64,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 60.6,
-   "cost_pct": 0.172,
-   "return_pct": -6.65,
-   "benchmark_pct": -3.23,
-   "holdings": [
-    "CBRE",
-    "DGE.L",
-    "DUK",
-    "FERG",
-    "FFIV",
-    "FTNT",
-    "GOOGL",
-    "GRMN",
-    "HWDN.L",
-    "IMI.L",
-    "KKR",
-    "MRNA",
-    "ORCL",
-    "PSON.L",
-    "SBRY.L",
-    "SPX.L",
-    "STJ.L",
-    "UU.L",
-    "WAT",
-    "WSM"
-   ],
-   "coverage": {
-    "resid_mom": 474,
-    "sue": 369,
     "accruals": 0
    }
   },
@@ -410,112 +189,38 @@
    "scored": 476,
    "qualified": 66,
    "held": 20,
+   "kept": 17,
+   "glitches": 2,
    "invested_pct": 100.0,
-   "turnover_pct": 32.1,
-   "cost_pct": 0.101,
-   "return_pct": 5.13,
-   "benchmark_pct": 5.07,
+   "turnover_pct": 17.0,
+   "cost_pct": 0.05,
+   "return_pct": 7.13,
+   "benchmark_pct": 8.13,
    "holdings": [
-    "CRDA.L",
-    "DOV",
-    "FFIV",
+    "A",
+    "ADM.L",
+    "ANTO.L",
+    "CCC.L",
+    "CNA.L",
+    "FERG",
     "FTNT",
-    "GLEN.L",
-    "GOOGL",
     "GRMN",
-    "HWDN.L",
+    "ICG.L",
+    "IDXX",
     "IMI.L",
-    "KKR",
-    "KR",
-    "MRNA",
-    "NRG",
-    "SBRY.L",
-    "SPX.L",
-    "STJ.L",
-    "TSN",
-    "UU.L",
-    "WAT",
-    "WSM"
-   ],
-   "coverage": {
-    "resid_mom": 476,
-    "sue": 369,
-    "accruals": 0
-   }
-  },
-  {
-   "date": "2021-11-01",
-   "scored": 476,
-   "qualified": 60,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 64.7,
-   "cost_pct": 0.183,
-   "return_pct": -0.34,
-   "benchmark_pct": -1.86,
-   "holdings": [
-    "AZO",
-    "BX",
-    "CCEP.L",
-    "CNA.L",
-    "CRDA.L",
-    "FE",
-    "FTNT",
-    "GLEN.L",
-    "IMI.L",
-    "INVP.L",
-    "MKS.L",
-    "MRNA",
+    "IRM",
+    "MPC",
     "MSI",
-    "NRG",
-    "OMC",
-    "PAYX",
-    "SBRY.L",
-    "TSN",
-    "WAT",
-    "WSM"
-   ],
-   "coverage": {
-    "resid_mom": 476,
-    "sue": 369,
-    "accruals": 0
-   }
-  },
-  {
-   "date": "2021-12-01",
-   "scored": 477,
-   "qualified": 77,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 57.1,
-   "cost_pct": 0.174,
-   "return_pct": 5.24,
-   "benchmark_pct": 4.85,
-   "holdings": [
-    "ANET",
-    "AZO",
-    "BX",
-    "CNA.L",
-    "CRDA.L",
-    "DGE.L",
-    "DPLM.L",
-    "DUK",
-    "EXR",
-    "FE",
-    "FTNT",
-    "HWDN.L",
-    "IMI.L",
-    "KR",
-    "MSI",
-    "SBRY.L",
-    "WM",
+    "SSE.L",
+    "TGT",
+    "TPR",
     "WPP.L",
     "WSM",
     "WST"
    ],
    "coverage": {
-    "resid_mom": 477,
-    "sue": 371,
+    "resid_mom": 476,
+    "sue": 369,
     "accruals": 0
    }
   },
@@ -524,32 +229,34 @@
    "scored": 477,
    "qualified": 72,
    "held": 20,
+   "kept": 10,
+   "glitches": 1,
    "invested_pct": 100.0,
-   "turnover_pct": 51.3,
-   "cost_pct": 0.142,
-   "return_pct": -7.88,
-   "benchmark_pct": -2.14,
+   "turnover_pct": 50.6,
+   "cost_pct": 0.167,
+   "return_pct": -7.33,
+   "benchmark_pct": -0.93,
    "holdings": [
-    "ANET",
     "BX",
+    "CCC.L",
     "CNA.L",
     "COST",
     "CRDA.L",
     "DGE.L",
     "DHI",
-    "DPLM.L",
-    "HD",
+    "FERG",
+    "FTNT",
+    "ICG.L",
+    "IMI.L",
     "INVP.L",
-    "KR",
     "MKS.L",
     "MSI",
-    "PAYX",
-    "PFE",
     "PLD",
-    "SGE.L",
     "SVT.L",
     "WM",
-    "WPP.L"
+    "WPP.L",
+    "WSM",
+    "WST"
    ],
    "coverage": {
     "resid_mom": 477,
@@ -558,112 +265,38 @@
    }
   },
   {
-   "date": "2022-02-01",
-   "scored": 479,
-   "qualified": 80,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 34.6,
-   "cost_pct": 0.101,
-   "return_pct": -3.75,
-   "benchmark_pct": -4.01,
-   "holdings": [
-    "ACGL",
-    "ANET",
-    "AZO",
-    "COST",
-    "CRDA.L",
-    "DGE.L",
-    "DGX",
-    "DVN",
-    "EXR",
-    "HD",
-    "INVP.L",
-    "MKS.L",
-    "MSI",
-    "NDAQ",
-    "PAYX",
-    "PFE",
-    "REL.L",
-    "SGE.L",
-    "SVT.L",
-    "WM"
-   ],
-   "coverage": {
-    "resid_mom": 479,
-    "sue": 370,
-    "accruals": 0
-   }
-  },
-  {
-   "date": "2022-03-01",
-   "scored": 479,
-   "qualified": 73,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 68.4,
-   "cost_pct": 0.219,
-   "return_pct": 7.79,
-   "benchmark_pct": 4.49,
-   "holdings": [
-    "ANET",
-    "AZO",
-    "BNZL.L",
-    "CRDA.L",
-    "DDOG",
-    "DHI",
-    "DVN",
-    "EXC",
-    "FTNT",
-    "GLEN.L",
-    "INVP.L",
-    "KKR",
-    "NG.L",
-    "PAYX",
-    "PFE",
-    "PKG",
-    "PLD",
-    "REL.L",
-    "TMO",
-    "TSCO.L"
-   ],
-   "coverage": {
-    "resid_mom": 479,
-    "sue": 371,
-    "accruals": 0
-   }
-  },
-  {
    "date": "2022-04-01",
    "scored": 479,
    "qualified": 74,
    "held": 20,
+   "kept": 14,
+   "glitches": 0,
    "invested_pct": 100.0,
-   "turnover_pct": 42.2,
-   "cost_pct": 0.119,
-   "return_pct": -5.27,
-   "benchmark_pct": -5.7,
+   "turnover_pct": 33.6,
+   "cost_pct": 0.136,
+   "return_pct": -12.83,
+   "benchmark_pct": -11.95,
    "holdings": [
-    "ABBV",
     "ANET",
     "ARES",
     "BA.L",
     "BX",
-    "DDOG",
+    "CNA.L",
+    "COST",
+    "DGE.L",
     "DHI",
     "EXC",
-    "EXR",
+    "FERG",
     "FTNT",
     "GLEN.L",
     "INVP.L",
-    "KR",
-    "MCK",
-    "NG.L",
+    "MKS.L",
+    "MSI",
     "ORLY",
-    "PAYX",
-    "PFE",
-    "PKG",
-    "REL.L"
+    "PLD",
+    "SVT.L",
+    "WM",
+    "WST"
    ],
    "coverage": {
     "resid_mom": 479,
@@ -672,192 +305,42 @@
    }
   },
   {
-   "date": "2022-05-02",
-   "scored": 479,
-   "qualified": 74,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 42.3,
-   "cost_pct": 0.106,
-   "return_pct": -0.25,
-   "benchmark_pct": -0.85,
-   "holdings": [
-    "ADM",
-    "ANET",
-    "AZO",
-    "BA.L",
-    "BX",
-    "CNA.L",
-    "DDOG",
-    "EXC",
-    "EXR",
-    "GLEN.L",
-    "INVP.L",
-    "KR",
-    "MCK",
-    "P",
-    "PAYX",
-    "REL.L",
-    "STLD",
-    "TMO",
-    "TSLA",
-    "WRB"
-   ],
-   "coverage": {
-    "resid_mom": 479,
-    "sue": 373,
-    "accruals": 0
-   }
-  },
-  {
-   "date": "2022-06-01",
-   "scored": 480,
-   "qualified": 73,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 51.7,
-   "cost_pct": 0.135,
-   "return_pct": -4.72,
-   "benchmark_pct": -6.33,
-   "holdings": [
-    "ADM",
-    "AVGO",
-    "AZO",
-    "BA.L",
-    "BNZL.L",
-    "BX",
-    "CNA.L",
-    "COR",
-    "DLTR",
-    "FTNT",
-    "GLEN.L",
-    "HSY",
-    "INVP.L",
-    "NG.L",
-    "ON",
-    "PAYX",
-    "PLD",
-    "STLD",
-    "TSLA",
-    "WRB"
-   ],
-   "coverage": {
-    "resid_mom": 480,
-    "sue": 375,
-    "accruals": 0
-   }
-  },
-  {
    "date": "2022-07-01",
    "scored": 480,
    "qualified": 68,
    "held": 20,
+   "kept": 12,
+   "glitches": 2,
    "invested_pct": 100.0,
-   "turnover_pct": 43.7,
-   "cost_pct": 0.119,
-   "return_pct": 6.63,
-   "benchmark_pct": 7.18,
+   "turnover_pct": 41.9,
+   "cost_pct": 0.093,
+   "return_pct": -0.4,
+   "benchmark_pct": -3.5,
    "holdings": [
     "ADM",
-    "AVGO",
-    "AZO",
     "BA.L",
     "BX",
-    "CDNS",
+    "CNA.L",
     "COR",
     "DHI",
     "DLTR",
+    "EXC",
+    "FTNT",
     "GLEN.L",
     "HSY",
     "INVP.L",
-    "IRM",
-    "ODFL",
+    "MKS.L",
+    "MSI",
     "ON",
+    "PLD",
     "STLD",
     "TKO",
-    "ULTA",
-    "WAB",
+    "WM",
     "WRB"
    ],
    "coverage": {
     "resid_mom": 480,
     "sue": 373,
-    "accruals": 0
-   }
-  },
-  {
-   "date": "2022-08-01",
-   "scored": 480,
-   "qualified": 64,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 52.2,
-   "cost_pct": 0.112,
-   "return_pct": -0.57,
-   "benchmark_pct": -3.25,
-   "holdings": [
-    "ADM",
-    "AZO",
-    "BA.L",
-    "BATS.L",
-    "CI",
-    "CNA.L",
-    "DLTR",
-    "GLEN.L",
-    "INVP.L",
-    "LIN",
-    "ODFL",
-    "ON",
-    "P",
-    "PWR",
-    "SO",
-    "STLD",
-    "TKO",
-    "ULTA",
-    "V",
-    "WRB"
-   ],
-   "coverage": {
-    "resid_mom": 480,
-    "sue": 373,
-    "accruals": 0
-   }
-  },
-  {
-   "date": "2022-09-01",
-   "scored": 480,
-   "qualified": 67,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 54.7,
-   "cost_pct": 0.125,
-   "return_pct": -2.05,
-   "benchmark_pct": -6.5,
-   "holdings": [
-    "ABBV",
-    "ADM",
-    "AME",
-    "ANET",
-    "AVGO",
-    "AZO",
-    "BA.L",
-    "CI",
-    "CNA.L",
-    "DVN",
-    "FIX",
-    "GLEN.L",
-    "HSBA.L",
-    "INVP.L",
-    "KR",
-    "MAR",
-    "STLD",
-    "TKO",
-    "TSLA",
-    "WRB"
-   ],
-   "coverage": {
-    "resid_mom": 480,
-    "sue": 376,
     "accruals": 0
    }
   },
@@ -866,31 +349,33 @@
    "scored": 480,
    "qualified": 70,
    "held": 20,
+   "kept": 14,
+   "glitches": 1,
    "invested_pct": 100.0,
-   "turnover_pct": 45.9,
-   "cost_pct": 0.105,
-   "return_pct": 8.44,
-   "benchmark_pct": 4.65,
+   "turnover_pct": 31.7,
+   "cost_pct": 0.092,
+   "return_pct": 10.34,
+   "benchmark_pct": 5.52,
    "holdings": [
     "ADM",
     "AME",
-    "ANET",
     "AZO",
     "BA.L",
     "BATS.L",
-    "DVN",
+    "COR",
+    "DHI",
+    "FTNT",
     "GLEN.L",
     "HSBA.L",
-    "HUBB",
+    "HSY",
     "INVP.L",
     "IRM",
-    "KEYS",
-    "MCK",
+    "MSI",
     "ON",
-    "PSON.L",
-    "SO",
+    "SRE",
     "STLD",
     "TKO",
+    "WM",
     "WRB"
    ],
    "coverage": {
@@ -900,111 +385,37 @@
    }
   },
   {
-   "date": "2022-11-01",
-   "scored": 481,
-   "qualified": 70,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 40.6,
-   "cost_pct": 0.101,
-   "return_pct": 3.35,
-   "benchmark_pct": 5.84,
-   "holdings": [
-    "ADM",
-    "AME",
-    "BA.L",
-    "BATS.L",
-    "BBY.L",
-    "CEG",
-    "CI",
-    "FLEX",
-    "GLEN.L",
-    "IRM",
-    "KEYS",
-    "MPC",
-    "ON",
-    "PFG",
-    "PSON.L",
-    "STLD",
-    "TKO",
-    "TMUS",
-    "VRTX",
-    "WRB"
-   ],
-   "coverage": {
-    "resid_mom": 481,
-    "sue": 376,
-    "accruals": 3
-   }
-  },
-  {
-   "date": "2022-12-01",
-   "scored": 481,
-   "qualified": 73,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 43.9,
-   "cost_pct": 0.117,
-   "return_pct": -5.6,
-   "benchmark_pct": -5.2,
-   "holdings": [
-    "ADM",
-    "AME",
-    "ANET",
-    "AZO",
-    "BA.L",
-    "BMY",
-    "FIX",
-    "FLEX",
-    "GLEN.L",
-    "IMB.L",
-    "IRM",
-    "LIN",
-    "PANW",
-    "PFG",
-    "PSON.L",
-    "SRE",
-    "STLD",
-    "TKO",
-    "TMUS",
-    "WRB"
-   ],
-   "coverage": {
-    "resid_mom": 481,
-    "sue": 376,
-    "accruals": 3
-   }
-  },
-  {
    "date": "2023-01-03",
    "scored": 481,
    "qualified": 74,
    "held": 20,
+   "kept": 17,
+   "glitches": 2,
    "invested_pct": 100.0,
-   "turnover_pct": 23.3,
-   "cost_pct": 0.075,
-   "return_pct": 5.11,
-   "benchmark_pct": 7.65,
+   "turnover_pct": 19.2,
+   "cost_pct": 0.045,
+   "return_pct": 5.83,
+   "benchmark_pct": 7.07,
    "holdings": [
-    "ABBV",
     "ADM",
     "AME",
-    "ANET",
-    "BGEO.L",
-    "BMY",
-    "FIX",
-    "FLEX",
-    "HUBB",
+    "AZO",
+    "BA.L",
+    "BATS.L",
+    "FTNT",
+    "GLEN.L",
+    "HSY",
+    "INVP.L",
     "IRM",
-    "LIN",
+    "MSI",
     "ON",
     "PFG",
-    "PSON.L",
     "SRE",
     "STLD",
     "TKO",
     "TMUS",
     "ULTA",
+    "WM",
     "WRB"
    ],
    "coverage": {
@@ -1014,112 +425,38 @@
    }
   },
   {
-   "date": "2023-02-01",
-   "scored": 481,
-   "qualified": 79,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 41.1,
-   "cost_pct": 0.062,
-   "return_pct": -1.98,
-   "benchmark_pct": -3.66,
-   "holdings": [
-    "ABBV",
-    "ADM",
-    "AME",
-    "APD",
-    "BGEO.L",
-    "CASY",
-    "CDNS",
-    "FIX",
-    "IRM",
-    "LIN",
-    "PCG",
-    "PFG",
-    "PHM",
-    "PSON.L",
-    "STLD",
-    "TKO",
-    "TMUS",
-    "ULTA",
-    "WTW",
-    "XYL"
-   ],
-   "coverage": {
-    "resid_mom": 481,
-    "sue": 374,
-    "accruals": 21
-   }
-  },
-  {
-   "date": "2023-03-01",
-   "scored": 481,
-   "qualified": 72,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 57.5,
-   "cost_pct": 0.108,
-   "return_pct": 0.51,
-   "benchmark_pct": 3.48,
-   "holdings": [
-    "ACGL",
-    "AME",
-    "BBY.L",
-    "BGEO.L",
-    "BRBY.L",
-    "CAH",
-    "CASY",
-    "LIN",
-    "MPC",
-    "MSI",
-    "MTD",
-    "PCAR",
-    "PFG",
-    "PSON.L",
-    "SRE",
-    "STLD",
-    "T",
-    "TKO",
-    "ULTA",
-    "VICI"
-   ],
-   "coverage": {
-    "resid_mom": 481,
-    "sue": 374,
-    "accruals": 23
-   }
-  },
-  {
    "date": "2023-04-03",
    "scored": 481,
    "qualified": 43,
    "held": 20,
+   "kept": 12,
+   "glitches": 2,
    "invested_pct": 100.0,
-   "turnover_pct": 47.3,
-   "cost_pct": 0.119,
-   "return_pct": 2.68,
-   "benchmark_pct": 1.48,
+   "turnover_pct": 41.4,
+   "cost_pct": 0.146,
+   "return_pct": 3.4,
+   "benchmark_pct": 6.25,
    "holdings": [
     "ACGL",
+    "AME",
+    "AZO",
     "BGEO.L",
     "BRBY.L",
-    "CAH",
     "CCH.L",
     "CNA.L",
+    "FTNT",
     "HSY",
-    "IMB.L",
-    "LIN",
-    "MTD",
+    "MSI",
     "ODFL",
-    "PCAR",
-    "PH",
+    "ON",
+    "PFG",
+    "SRE",
     "STLD",
     "T",
     "TKO",
+    "TMUS",
     "ULTA",
-    "V",
-    "VEEV",
-    "VICI"
+    "VEEV"
    ],
    "coverage": {
     "resid_mom": 481,
@@ -1128,112 +465,38 @@
    }
   },
   {
-   "date": "2023-05-01",
-   "scored": 482,
-   "qualified": 43,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 58.7,
-   "cost_pct": 0.132,
-   "return_pct": -2.21,
-   "benchmark_pct": -0.03,
-   "holdings": [
-    "ABF.L",
-    "BGEO.L",
-    "BRBY.L",
-    "BSX",
-    "CCH.L",
-    "CNA.L",
-    "CRH",
-    "DHI",
-    "FIX",
-    "HSY",
-    "III.L",
-    "LIN",
-    "MSCI",
-    "MSI",
-    "NEE",
-    "RR.L",
-    "SNPS",
-    "TKO",
-    "VEEV",
-    "VICI"
-   ],
-   "coverage": {
-    "resid_mom": 482,
-    "sue": 373,
-    "accruals": 398
-   }
-  },
-  {
-   "date": "2023-06-01",
-   "scored": 482,
-   "qualified": 48,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 50.1,
-   "cost_pct": 0.103,
-   "return_pct": 4.65,
-   "benchmark_pct": 4.28,
-   "holdings": [
-    "ACGL",
-    "AME",
-    "BGEO.L",
-    "BP.L",
-    "BRBY.L",
-    "BSX",
-    "CAH",
-    "CCH.L",
-    "CNA.L",
-    "CPRT",
-    "CSCO",
-    "DHI",
-    "HSY",
-    "III.L",
-    "IRM",
-    "LIN",
-    "MSI",
-    "TKO",
-    "TPR",
-    "WMT"
-   ],
-   "coverage": {
-    "resid_mom": 482,
-    "sue": 375,
-    "accruals": 402
-   }
-  },
-  {
    "date": "2023-07-03",
    "scored": 482,
    "qualified": 51,
    "held": 20,
+   "kept": 12,
+   "glitches": 2,
    "invested_pct": 100.0,
-   "turnover_pct": 26.8,
-   "cost_pct": 0.07,
-   "return_pct": -0.42,
-   "benchmark_pct": 2.7,
+   "turnover_pct": 41.3,
+   "cost_pct": 0.088,
+   "return_pct": -6.06,
+   "benchmark_pct": -2.41,
    "holdings": [
     "ACGL",
     "AME",
     "BGEO.L",
-    "BSX",
+    "BRBY.L",
     "CAH",
     "CCH.L",
-    "CMG",
     "CNA.L",
     "CPRT",
     "DHI",
+    "FTNT",
     "HCA",
     "HSY",
     "III.L",
-    "IRM",
-    "JBL",
     "LIN",
     "MSI",
+    "ON",
     "SBRY.L",
-    "TDG",
-    "TPR"
+    "TKO",
+    "TPR",
+    "VEEV"
    ],
    "coverage": {
     "resid_mom": 482,
@@ -1242,112 +505,38 @@
    }
   },
   {
-   "date": "2023-08-01",
-   "scored": 482,
-   "qualified": 48,
+   "date": "2023-10-02",
+   "scored": 484,
+   "qualified": 41,
    "held": 20,
+   "kept": 15,
+   "glitches": 2,
    "invested_pct": 100.0,
-   "turnover_pct": 52.6,
-   "cost_pct": 0.109,
-   "return_pct": 1.49,
-   "benchmark_pct": -1.29,
+   "turnover_pct": 26.4,
+   "cost_pct": 0.093,
+   "return_pct": 9.21,
+   "benchmark_pct": 7.67,
    "holdings": [
     "ABF.L",
     "ACGL",
     "AME",
     "BGEO.L",
+    "BKNG",
     "CAH",
     "CCH.L",
     "CMCSA",
     "CNA.L",
-    "COP",
-    "CSCO",
-    "DHI",
-    "GE",
-    "III.L",
-    "IRM",
-    "JBL",
-    "META",
-    "ORCL",
-    "RR.L",
-    "TPR",
-    "WMT"
-   ],
-   "coverage": {
-    "resid_mom": 482,
-    "sue": 373,
-    "accruals": 429
-   }
-  },
-  {
-   "date": "2023-09-01",
-   "scored": 483,
-   "qualified": 42,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 61.2,
-   "cost_pct": 0.154,
-   "return_pct": -2.88,
-   "benchmark_pct": -2.63,
-   "holdings": [
-    "ABDN.L",
-    "ABF.L",
-    "BGEO.L",
-    "BKNG",
-    "BKR",
-    "CCH.L",
-    "CMCSA",
-    "CNA.L",
-    "CRH",
+    "CPRT",
     "DHI",
     "GAW.L",
-    "IAG.L",
     "III.L",
-    "JBL",
-    "LMP.L",
-    "NVDA",
-    "PH",
+    "LIN",
+    "MSI",
+    "ON",
     "RR.L",
     "SBRY.L",
-    "TKO"
-   ],
-   "coverage": {
-    "resid_mom": 483,
-    "sue": 374,
-    "accruals": 437
-   }
-  },
-  {
-   "date": "2023-10-02",
-   "scored": 484,
-   "qualified": 41,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 37.6,
-   "cost_pct": 0.111,
-   "return_pct": -0.34,
-   "benchmark_pct": -1.47,
-   "holdings": [
-    "ABF.L",
-    "ACGL",
-    "BGEO.L",
-    "BKNG",
-    "BKR",
-    "CHD",
-    "CMCSA",
-    "CNA.L",
-    "CRH",
-    "CSCO",
-    "GAW.L",
-    "III.L",
-    "JBL",
-    "LMP.L",
-    "MKS.L",
-    "MRO.L",
-    "NVDA",
-    "RR.L",
-    "SBRY.L",
-    "TDG"
+    "TKO",
+    "VEEV"
    ],
    "coverage": {
     "resid_mom": 484,
@@ -1356,192 +545,42 @@
    }
   },
   {
-   "date": "2023-11-01",
-   "scored": 484,
-   "qualified": 45,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 30.3,
-   "cost_pct": 0.091,
-   "return_pct": 8.6,
-   "benchmark_pct": 6.05,
-   "holdings": [
-    "ABF.L",
-    "ACGL",
-    "BGEO.L",
-    "BKNG",
-    "CCH.L",
-    "CHD",
-    "CMCSA",
-    "CNA.L",
-    "CRWD",
-    "EQIX",
-    "GAW.L",
-    "III.L",
-    "JBL",
-    "LMP.L",
-    "META",
-    "MKS.L",
-    "NVDA",
-    "RR.L",
-    "TDG",
-    "WST"
-   ],
-   "coverage": {
-    "resid_mom": 484,
-    "sue": 375,
-    "accruals": 460
-   }
-  },
-  {
-   "date": "2023-12-01",
-   "scored": 484,
-   "qualified": 50,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 50.4,
-   "cost_pct": 0.132,
-   "return_pct": 0.61,
-   "benchmark_pct": 2.54,
-   "holdings": [
-    "ABF.L",
-    "ADBE",
-    "AJG",
-    "BAB.L",
-    "BKNG",
-    "CBOE",
-    "CCH.L",
-    "CMCSA",
-    "CNA.L",
-    "EDV.L",
-    "GAW.L",
-    "III.L",
-    "LMP.L",
-    "META",
-    "MKS.L",
-    "MRO.L",
-    "NOW",
-    "RR.L",
-    "TSCO.L",
-    "WELL"
-   ],
-   "coverage": {
-    "resid_mom": 484,
-    "sue": 375,
-    "accruals": 465
-   }
-  },
-  {
    "date": "2024-01-02",
-   "scored": 484,
-   "qualified": 54,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 33.2,
-   "cost_pct": 0.13,
-   "return_pct": 0.77,
-   "benchmark_pct": 0.31,
-   "holdings": [
-    "ABF.L",
-    "AJG",
-    "CAH",
-    "CBOE",
-    "CCH.L",
-    "CNA.L",
-    "CRWD",
-    "DASH",
-    "DCC.L",
-    "EDV.L",
-    "GAW.L",
-    "III.L",
-    "LMP.L",
-    "META",
-    "MKS.L",
-    "NOW",
-    "REL.L",
-    "RR.L",
-    "SSE.L",
-    "TSCO.L"
-   ],
-   "coverage": {
-    "resid_mom": 484,
-    "sue": 375,
-    "accruals": 482
-   }
-  },
-  {
-   "date": "2024-02-01",
-   "scored": 484,
-   "qualified": 53,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 49.1,
-   "cost_pct": 0.167,
-   "return_pct": 3.17,
-   "benchmark_pct": 3.0,
-   "holdings": [
-    "ATO",
-    "BKNG",
-    "CBOE",
-    "CCH.L",
-    "CNA.L",
-    "COR",
-    "CRWD",
-    "DASH",
-    "DCC.L",
-    "DDOG",
-    "III.L",
-    "LMP.L",
-    "META",
-    "MKS.L",
-    "MRO.L",
-    "RKT",
-    "RR.L",
-    "RSG",
-    "SGE.L",
-    "TSCO.L"
-   ],
-   "coverage": {
-    "resid_mom": 484,
-    "sue": 375,
-    "accruals": 482
-   }
-  },
-  {
-   "date": "2024-03-01",
    "scored": 484,
    "qualified": 55,
    "held": 20,
+   "kept": 16,
+   "glitches": 2,
    "invested_pct": 100.0,
-   "turnover_pct": 33.2,
-   "cost_pct": 0.098,
-   "return_pct": 3.67,
-   "benchmark_pct": 2.69,
+   "turnover_pct": 22.5,
+   "cost_pct": 0.065,
+   "return_pct": 12.59,
+   "benchmark_pct": 7.13,
    "holdings": [
-    "APP",
-    "CBOE",
+    "ABF.L",
+    "ACGL",
+    "AME",
+    "BGEO.L",
+    "BKNG",
+    "CAH",
     "CCH.L",
+    "CMCSA",
     "CNA.L",
-    "COR",
-    "COST",
+    "CPRT",
     "CRWD",
-    "DCC.L",
-    "IHG.L",
+    "GAW.L",
     "III.L",
+    "LIN",
     "LMP.L",
     "META",
     "MKS.L",
-    "RKT",
+    "MSI",
     "RR.L",
-    "RSG",
-    "SGE.L",
-    "UBER",
-    "VST",
-    "WMT"
+    "SBRY.L"
    ],
    "coverage": {
     "resid_mom": 484,
-    "sue": 374,
+    "sue": 375,
     "accruals": 482
    }
   },
@@ -1550,113 +589,39 @@
    "scored": 484,
    "qualified": 45,
    "held": 20,
+   "kept": 14,
+   "glitches": 1,
    "invested_pct": 100.0,
-   "turnover_pct": 27.6,
-   "cost_pct": 0.089,
-   "return_pct": -2.53,
-   "benchmark_pct": -2.0,
-   "holdings": [
-    "ALL",
-    "APP",
-    "COR",
-    "COST",
-    "CRWD",
-    "DCC.L",
-    "ICG.L",
-    "IHG.L",
-    "III.L",
-    "IRM",
-    "LMP.L",
-    "META",
-    "MPC",
-    "MRK",
-    "MRO.L",
-    "RR.L",
-    "RSG",
-    "SGE.L",
-    "VST",
-    "WMT"
-   ],
-   "coverage": {
-    "resid_mom": 484,
-    "sue": 374,
-    "accruals": 482
-   }
-  },
-  {
-   "date": "2024-05-01",
-   "scored": 484,
-   "qualified": 45,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 31.5,
-   "cost_pct": 0.102,
-   "return_pct": 1.32,
-   "benchmark_pct": 4.24,
+   "turnover_pct": 32.2,
+   "cost_pct": 0.098,
+   "return_pct": 3.87,
+   "benchmark_pct": 3.49,
    "holdings": [
     "ABF.L",
-    "ALL",
+    "ACGL",
+    "AME",
     "APP",
-    "COR",
+    "BGEO.L",
+    "CAH",
+    "CCH.L",
     "CRWD",
-    "CTEC.L",
+    "GAW.L",
     "IHG.L",
     "III.L",
     "IRM",
-    "KR",
     "LMP.L",
     "META",
-    "MRK",
-    "MRO.L",
+    "MKS.L",
+    "MSI",
     "RR.L",
     "RSG",
     "SGE.L",
-    "VST",
-    "WRB",
-    "WSM"
+    "VST"
    ],
    "coverage": {
     "resid_mom": 484,
     "sue": 374,
     "accruals": 482
-   }
-  },
-  {
-   "date": "2024-06-03",
-   "scored": 485,
-   "qualified": 60,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 58.0,
-   "cost_pct": 0.171,
-   "return_pct": 1.99,
-   "benchmark_pct": 2.3,
-   "holdings": [
-    "ABBV",
-    "ANTO.L",
-    "APH",
-    "CL",
-    "CMG",
-    "CRWD",
-    "EME",
-    "HOOD",
-    "III.L",
-    "KR",
-    "LMP.L",
-    "MRK",
-    "P",
-    "PGR",
-    "RCL",
-    "RR.L",
-    "RSG",
-    "SHEL.L",
-    "VST",
-    "WSM"
-   ],
-   "coverage": {
-    "resid_mom": 485,
-    "sue": 377,
-    "accruals": 483
    }
   },
   {
@@ -1664,32 +629,34 @@
    "scored": 485,
    "qualified": 48,
    "held": 20,
+   "kept": 15,
+   "glitches": 1,
    "invested_pct": 100.0,
-   "turnover_pct": 23.2,
-   "cost_pct": 0.057,
-   "return_pct": -1.65,
-   "benchmark_pct": 0.06,
+   "turnover_pct": 25.5,
+   "cost_pct": 0.08,
+   "return_pct": 9.09,
+   "benchmark_pct": 3.23,
    "holdings": [
-    "ANTO.L",
-    "APH",
-    "BKNG",
+    "ABF.L",
+    "ACGL",
+    "APP",
     "BLND.L",
-    "CL",
+    "CCH.L",
     "CRWD",
     "EME",
-    "FANG",
+    "GAW.L",
     "HOOD",
+    "IHG.L",
     "III.L",
+    "IRM",
+    "META",
     "MKS.L",
     "MRK",
+    "MSI",
     "P",
-    "PGR",
     "RR.L",
     "RSG",
-    "SHEL.L",
-    "VST",
-    "WMT",
-    "WSM"
+    "VST"
    ],
    "coverage": {
     "resid_mom": 485,
@@ -1698,192 +665,42 @@
    }
   },
   {
-   "date": "2024-08-01",
-   "scored": 486,
-   "qualified": 46,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 29.8,
-   "cost_pct": 0.077,
-   "return_pct": 4.41,
-   "benchmark_pct": 3.08,
-   "holdings": [
-    "ANTO.L",
-    "BLND.L",
-    "CL",
-    "CRWD",
-    "HOOD",
-    "III.L",
-    "IRM",
-    "MKS.L",
-    "MRK",
-    "MSI",
-    "P",
-    "PGR",
-    "REL.L",
-    "RR.L",
-    "RSG",
-    "SHEL.L",
-    "SN",
-    "VST",
-    "WMT",
-    "WSM"
-   ],
-   "coverage": {
-    "resid_mom": 486,
-    "sue": 378,
-    "accruals": 484
-   }
-  },
-  {
-   "date": "2024-09-02",
-   "scored": 486,
-   "qualified": 43,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 37.4,
-   "cost_pct": 0.12,
-   "return_pct": 2.05,
-   "benchmark_pct": 0.68,
-   "holdings": [
-    "AXP",
-    "BATS.L",
-    "CL",
-    "FIX",
-    "III.L",
-    "MCK",
-    "MKS.L",
-    "MRK",
-    "MSI",
-    "NOW",
-    "PGR",
-    "RR.L",
-    "RSG",
-    "SN",
-    "SO",
-    "STX",
-    "TRGP",
-    "VST",
-    "WMT",
-    "WSM"
-   ],
-   "coverage": {
-    "resid_mom": 486,
-    "sue": 380,
-    "accruals": 484
-   }
-  },
-  {
    "date": "2024-10-01",
    "scored": 486,
    "qualified": 43,
    "held": 20,
+   "kept": 16,
+   "glitches": 0,
    "invested_pct": 100.0,
-   "turnover_pct": 31.6,
-   "cost_pct": 0.056,
-   "return_pct": -1.7,
-   "benchmark_pct": 0.24,
+   "turnover_pct": 25.9,
+   "cost_pct": 0.075,
+   "return_pct": 8.37,
+   "benchmark_pct": 2.33,
    "holdings": [
-    "ABBV",
-    "AXP",
-    "BATS.L",
+    "ACGL",
+    "CCH.L",
     "CL",
-    "CTAS",
-    "DASH",
-    "FTNT",
-    "HCA",
+    "CRWD",
+    "EME",
+    "GAW.L",
+    "HOOD",
     "III.L",
+    "IRM",
+    "META",
     "MKS.L",
     "MRK",
     "MSI",
-    "NOW",
     "OKE",
-    "PGR",
+    "P",
+    "RR.L",
     "RSG",
-    "RTX",
     "SN",
     "SO",
-    "WMT"
+    "VST"
    ],
    "coverage": {
     "resid_mom": 486,
     "sue": 379,
-    "accruals": 484
-   }
-  },
-  {
-   "date": "2024-11-01",
-   "scored": 486,
-   "qualified": 44,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 41.7,
-   "cost_pct": 0.075,
-   "return_pct": 7.85,
-   "benchmark_pct": 5.45,
-   "holdings": [
-    "ABBV",
-    "ALL",
-    "BSX",
-    "CL",
-    "CTAS",
-    "ECL",
-    "FTNT",
-    "III.L",
-    "MKS.L",
-    "MSI",
-    "NOW",
-    "PKG",
-    "RSG",
-    "RTX",
-    "SN",
-    "T",
-    "TMUS",
-    "TRGP",
-    "WMT",
-    "WSM"
-   ],
-   "coverage": {
-    "resid_mom": 486,
-    "sue": 380,
-    "accruals": 484
-   }
-  },
-  {
-   "date": "2024-12-02",
-   "scored": 486,
-   "qualified": 46,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 41.4,
-   "cost_pct": 0.101,
-   "return_pct": -4.85,
-   "benchmark_pct": -2.55,
-   "holdings": [
-    "ABBV",
-    "ALL",
-    "APP",
-    "BATS.L",
-    "CTAS",
-    "DASH",
-    "EDV.L",
-    "FOXA",
-    "FTNT",
-    "GAW.L",
-    "MKS.L",
-    "MSI",
-    "NOW",
-    "PKG",
-    "RSG",
-    "RTX",
-    "TRGP",
-    "VST",
-    "WELL",
-    "WMT"
-   ],
-   "coverage": {
-    "resid_mom": 486,
-    "sue": 380,
     "accruals": 484
    }
   },
@@ -1892,31 +709,33 @@
    "scored": 486,
    "qualified": 45,
    "held": 20,
+   "kept": 18,
+   "glitches": 1,
    "invested_pct": 100.0,
-   "turnover_pct": 29.4,
-   "cost_pct": 0.067,
-   "return_pct": 7.17,
-   "benchmark_pct": 2.54,
+   "turnover_pct": 15.8,
+   "cost_pct": 0.038,
+   "return_pct": 1.8,
+   "benchmark_pct": -1.12,
    "holdings": [
-    "BATS.L",
-    "CAH",
-    "CMI",
-    "CTAS",
-    "DASH",
+    "ACGL",
+    "CCH.L",
+    "CL",
+    "CRWD",
     "EDV.L",
-    "FOXA",
+    "EME",
     "GAW.L",
+    "HOOD",
     "III.L",
+    "IRM",
+    "META",
+    "MKS.L",
     "MSI",
-    "NI",
-    "NOW",
-    "PKG",
-    "PLTR",
+    "P",
+    "RR.L",
     "RSG",
-    "TRGP",
-    "VEEV",
+    "SN",
+    "SO",
     "VST",
-    "WELL",
     "WMT"
    ],
    "coverage": {
@@ -1926,306 +745,82 @@
    }
   },
   {
-   "date": "2025-02-03",
-   "scored": 488,
-   "qualified": 49,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 31.9,
-   "cost_pct": 0.073,
-   "return_pct": 1.27,
-   "benchmark_pct": -0.72,
-   "holdings": [
-    "BARC.L",
-    "BATS.L",
-    "EDV.L",
-    "FOXA",
-    "GAW.L",
-    "IBKR",
-    "III.L",
-    "MKS.L",
-    "MMM",
-    "MSI",
-    "NI",
-    "PLTR",
-    "RSG",
-    "RTX",
-    "TWLO",
-    "VEEV",
-    "VST",
-    "WELL",
-    "WMT",
-    "WSM"
-   ],
-   "coverage": {
-    "resid_mom": 488,
-    "sue": 380,
-    "accruals": 486
-   }
-  },
-  {
-   "date": "2025-03-03",
-   "scored": 488,
-   "qualified": 43,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 38.9,
-   "cost_pct": 0.1,
-   "return_pct": -1.62,
-   "benchmark_pct": -3.44,
-   "holdings": [
-    "AAF.L",
-    "BATS.L",
-    "BNY",
-    "BSX",
-    "EDV.L",
-    "FOXA",
-    "FTNT",
-    "GAW.L",
-    "HOOD",
-    "IBKR",
-    "MMM",
-    "NEM",
-    "PLTR",
-    "RSG",
-    "RTX",
-    "SN",
-    "WELL",
-    "WMT",
-    "WSM",
-    "XEL"
-   ],
-   "coverage": {
-    "resid_mom": 488,
-    "sue": 381,
-    "accruals": 486
-   }
-  },
-  {
    "date": "2025-04-01",
    "scored": 488,
    "qualified": 42,
    "held": 20,
+   "kept": 14,
+   "glitches": 1,
    "invested_pct": 100.0,
-   "turnover_pct": 39.7,
-   "cost_pct": 0.129,
-   "return_pct": 0.63,
-   "benchmark_pct": -0.53,
+   "turnover_pct": 31.9,
+   "cost_pct": 0.092,
+   "return_pct": 20.02,
+   "benchmark_pct": 7.38,
    "holdings": [
-    "ADBE",
-    "BMY",
-    "BNY",
+    "ACGL",
     "BSX",
+    "CCH.L",
+    "CL",
     "CRWD",
-    "FOXA",
     "FRES.L",
     "GAW.L",
     "GILD",
+    "HOOD",
     "IAG.L",
-    "IBKR",
-    "IMB.L",
-    "PLTR",
-    "PM",
-    "RSG",
-    "RTX",
-    "TPR",
-    "WELL",
-    "WMT",
-    "WTW"
-   ],
-   "coverage": {
-    "resid_mom": 488,
-    "sue": 381,
-    "accruals": 486
-   }
-  },
-  {
-   "date": "2025-05-01",
-   "scored": 488,
-   "qualified": 46,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 49.4,
-   "cost_pct": 0.11,
-   "return_pct": 3.11,
-   "benchmark_pct": 5.47,
-   "holdings": [
-    "AAF.L",
-    "AXON",
-    "BAB.L",
-    "BKNG",
-    "BMY",
-    "BSX",
-    "CCI",
-    "ETR",
-    "FISV",
-    "FRES.L",
-    "GAW.L",
-    "GILD",
-    "IMB.L",
-    "MA",
-    "MKS.L",
-    "PLTR",
-    "PM",
-    "RR.L",
-    "WELL",
-    "WTW"
-   ],
-   "coverage": {
-    "resid_mom": 488,
-    "sue": 381,
-    "accruals": 486
-   }
-  },
-  {
-   "date": "2025-06-02",
-   "scored": 488,
-   "qualified": 46,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 47.5,
-   "cost_pct": 0.115,
-   "return_pct": 2.01,
-   "benchmark_pct": 3.19,
-   "holdings": [
-    "BKNG",
-    "BMY",
-    "BNY",
-    "BSX",
-    "CAH",
-    "CCI",
-    "CRWD",
-    "DASH",
-    "FIX",
-    "FRES.L",
-    "GAW.L",
-    "HWM",
     "III.L",
-    "IMB.L",
-    "MA",
-    "NI",
+    "META",
+    "MKS.L",
+    "MSI",
     "PLTR",
-    "PM",
     "RR.L",
-    "VTR"
+    "RSG",
+    "SN",
+    "WELL",
+    "WMT"
    ],
    "coverage": {
     "resid_mom": 488,
-    "sue": 383,
+    "sue": 381,
     "accruals": 486
    }
   },
   {
    "date": "2025-07-01",
    "scored": 488,
-   "qualified": 45,
+   "qualified": 44,
    "held": 20,
+   "kept": 17,
+   "glitches": 2,
    "invested_pct": 100.0,
-   "turnover_pct": 38.5,
-   "cost_pct": 0.126,
-   "return_pct": 1.64,
-   "benchmark_pct": 1.09,
+   "turnover_pct": 21.3,
+   "cost_pct": 0.04,
+   "return_pct": 6.57,
+   "benchmark_pct": 8.05,
    "holdings": [
-    "APP",
-    "BKNG",
     "BNY",
     "BSX",
     "CAH",
     "CCH.L",
-    "CCI",
-    "DASH",
-    "EQT",
-    "FIX",
+    "CL",
+    "CRWD",
     "FRES.L",
     "GAW.L",
-    "HWM",
+    "GILD",
     "IAG.L",
+    "III.L",
     "MA",
+    "META",
+    "MKS.L",
     "PLTR",
-    "PM",
-    "VEEV",
-    "WMT",
-    "WRB"
+    "RR.L",
+    "RSG",
+    "SN",
+    "WELL",
+    "WMT"
    ],
    "coverage": {
     "resid_mom": 488,
     "sue": 381,
-    "accruals": 486
-   }
-  },
-  {
-   "date": "2025-08-01",
-   "scored": 488,
-   "qualified": 47,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 57.4,
-   "cost_pct": 0.11,
-   "return_pct": 2.32,
-   "benchmark_pct": 3.27,
-   "holdings": [
-    "BAB.L",
-    "BKNG",
-    "BMY",
-    "BNY",
-    "BRBY.L",
-    "CAH",
-    "CBRE",
-    "CCH.L",
-    "CRWD",
-    "FRES.L",
-    "GAW.L",
-    "IAG.L",
-    "IBKR",
-    "JBL",
-    "LITE",
-    "RDDT",
-    "RR.L",
-    "V",
-    "VEEV",
-    "WELL"
-   ],
-   "coverage": {
-    "resid_mom": 488,
-    "sue": 383,
-    "accruals": 486
-   }
-  },
-  {
-   "date": "2025-09-01",
-   "scored": 488,
-   "qualified": 46,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 46.1,
-   "cost_pct": 0.117,
-   "return_pct": 2.37,
-   "benchmark_pct": 3.39,
-   "holdings": [
-    "BAB.L",
-    "BATS.L",
-    "BMY",
-    "BNY",
-    "BRBY.L",
-    "CBRE",
-    "CCI",
-    "DASH",
-    "ETR",
-    "FIX",
-    "FRES.L",
-    "GAW.L",
-    "IBKR",
-    "IDXX",
-    "JBL",
-    "MA",
-    "PLTR",
-    "RDDT",
-    "RR.L",
-    "WELL"
-   ],
-   "coverage": {
-    "resid_mom": 488,
-    "sue": 384,
     "accruals": 486
    }
   },
@@ -2234,111 +829,37 @@
    "scored": 488,
    "qualified": 46,
    "held": 20,
+   "kept": 13,
+   "glitches": 4,
    "invested_pct": 100.0,
-   "turnover_pct": 26.0,
-   "cost_pct": 0.061,
-   "return_pct": 1.94,
-   "benchmark_pct": 2.47,
+   "turnover_pct": 38.0,
+   "cost_pct": 0.124,
+   "return_pct": 10.06,
+   "benchmark_pct": 3.71,
    "holdings": [
     "AAF.L",
     "ANET",
     "BAB.L",
-    "BATS.L",
-    "BMY",
     "BNY",
     "BRBY.L",
-    "CASY",
     "CBRE",
+    "CCH.L",
+    "CRWD",
     "DLTR",
-    "FIX",
     "FRES.L",
     "GAW.L",
+    "GILD",
+    "IAG.L",
     "IDXX",
     "MA",
+    "META",
     "PLTR",
-    "RDDT",
     "RR.L",
-    "TPR",
-    "WELL"
+    "WELL",
+    "WMT"
    ],
    "coverage": {
     "resid_mom": 488,
-    "sue": 383,
-    "accruals": 486
-   }
-  },
-  {
-   "date": "2025-11-03",
-   "scored": 488,
-   "qualified": 48,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 42.9,
-   "cost_pct": 0.164,
-   "return_pct": 0.95,
-   "benchmark_pct": -0.12,
-   "holdings": [
-    "AAF.L",
-    "ANET",
-    "AV.L",
-    "BAB.L",
-    "BNY",
-    "BRBY.L",
-    "CAH",
-    "CASY",
-    "CBOE",
-    "CBRE",
-    "DASH",
-    "DLTR",
-    "FRES.L",
-    "IDXX",
-    "PLTR",
-    "RR.L",
-    "SMIN.L",
-    "SN.L",
-    "TPR",
-    "WELL"
-   ],
-   "coverage": {
-    "resid_mom": 488,
-    "sue": 383,
-    "accruals": 485
-   }
-  },
-  {
-   "date": "2025-12-01",
-   "scored": 489,
-   "qualified": 45,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 40.7,
-   "cost_pct": 0.148,
-   "return_pct": 3.79,
-   "benchmark_pct": 1.19,
-   "holdings": [
-    "AAF.L",
-    "ABBV",
-    "BAB.L",
-    "BNY",
-    "BRBY.L",
-    "CAH",
-    "CASY",
-    "CBRE",
-    "DLTR",
-    "FOXA",
-    "FRES.L",
-    "HCA",
-    "NXT.L",
-    "PLTR",
-    "PRU.L",
-    "RTX",
-    "SMIN.L",
-    "SNDK",
-    "TPR",
-    "WELL"
-   ],
-   "coverage": {
-    "resid_mom": 489,
     "sue": 383,
     "accruals": 486
    }
@@ -2346,262 +867,116 @@
   {
    "date": "2026-01-02",
    "scored": 489,
-   "qualified": 47,
+   "qualified": 49,
    "held": 20,
+   "kept": 14,
+   "glitches": 3,
    "invested_pct": 100.0,
-   "turnover_pct": 40.5,
-   "cost_pct": 0.116,
-   "return_pct": 7.77,
-   "benchmark_pct": 2.57,
+   "turnover_pct": 32.4,
+   "cost_pct": 0.094,
+   "return_pct": 2.83,
+   "benchmark_pct": 0.05,
    "holdings": [
     "AAF.L",
     "BAB.L",
-    "BGEO.L",
+    "BNY",
+    "BRBY.L",
     "CAH",
     "CBOE",
     "CBRE",
+    "CCH.L",
+    "DLTR",
     "FIX",
-    "FOXA",
     "FRES.L",
     "GAW.L",
     "GILD",
-    "HCA",
+    "IDXX",
     "NXT.L",
+    "PLTR",
     "PRU.L",
-    "RTX",
-    "SNDK",
-    "TPR",
-    "TSN",
+    "RR.L",
     "VLO",
     "WELL"
    ],
    "coverage": {
     "resid_mom": 489,
     "sue": 382,
-    "accruals": 486
-   }
-  },
-  {
-   "date": "2026-02-02",
-   "scored": 489,
-   "qualified": 53,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 49.0,
-   "cost_pct": 0.109,
-   "return_pct": 5.91,
-   "benchmark_pct": 1.17,
-   "holdings": [
-    "ACGL",
-    "BAB.L",
-    "BGEO.L",
-    "CAH",
-    "CNP",
-    "DG",
-    "FCX",
-    "FIX",
-    "FOXA",
-    "FRES.L",
-    "GAW.L",
-    "GILD",
-    "LITE",
-    "NXT.L",
-    "PRU.L",
-    "RR.L",
-    "SNDK",
-    "SSE.L",
-    "TPR",
-    "VTR"
-   ],
-   "coverage": {
-    "resid_mom": 489,
-    "sue": 382,
-    "accruals": 486
-   }
-  },
-  {
-   "date": "2026-03-02",
-   "scored": 489,
-   "qualified": 49,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 59.4,
-   "cost_pct": 0.162,
-   "return_pct": -5.12,
-   "benchmark_pct": -3.98,
-   "holdings": [
-    "AMAT",
-    "BATS.L",
-    "BE",
-    "BGEO.L",
-    "BNY",
-    "CAH",
-    "CVNA",
-    "DG",
-    "FIX",
-    "FRES.L",
-    "HCA",
-    "HWM",
-    "ILMN",
-    "NXT.L",
-    "PRU.L",
-    "SNDK",
-    "SSE.L",
-    "TPR",
-    "VOD.L",
-    "WELL"
-   ],
-   "coverage": {
-    "resid_mom": 489,
-    "sue": 384,
     "accruals": 486
    }
   },
   {
    "date": "2026-04-01",
    "scored": 489,
-   "qualified": 43,
+   "qualified": 40,
    "held": 20,
+   "kept": 12,
+   "glitches": 3,
    "invested_pct": 100.0,
-   "turnover_pct": 75.6,
-   "cost_pct": 0.235,
-   "return_pct": 5.63,
-   "benchmark_pct": 8.81,
+   "turnover_pct": 43.3,
+   "cost_pct": 0.135,
+   "return_pct": 17.52,
+   "benchmark_pct": 10.69,
    "holdings": [
-    "ABBV",
+    "AAF.L",
     "BBY.L",
     "BNY",
+    "BRBY.L",
     "CAH",
     "CASY",
     "CBOE",
-    "CL",
-    "ECHO",
-    "FE",
+    "DLTR",
     "FIX",
     "FRES.L",
+    "GAW.L",
     "HWM",
     "IBKR",
+    "IDXX",
     "LITE",
-    "RL",
-    "SNDK",
-    "TJX",
+    "MU",
     "TPR",
-    "VTR",
-    "VTRS"
+    "VLO",
+    "VTRS",
+    "WELL"
    ],
    "coverage": {
     "resid_mom": 489,
     "sue": 384,
     "accruals": 483
-   }
-  },
-  {
-   "date": "2026-05-01",
-   "scored": 489,
-   "qualified": 43,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 51.1,
-   "cost_pct": 0.107,
-   "return_pct": -0.82,
-   "benchmark_pct": 4.07,
-   "holdings": [
-    "AAL.L",
-    "AMAT",
-    "BBY.L",
-    "BE",
-    "BNY",
-    "BRBY.L",
-    "CASY",
-    "CBOE",
-    "CFG",
-    "DGX",
-    "FIX",
-    "FRES.L",
-    "GM",
-    "GOOGL",
-    "KR",
-    "SNDK",
-    "TPR",
-    "VOD.L",
-    "VTR",
-    "VTRS"
-   ],
-   "coverage": {
-    "resid_mom": 489,
-    "sue": 384,
-    "accruals": 483
-   }
-  },
-  {
-   "date": "2026-06-01",
-   "scored": 490,
-   "qualified": 43,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 36.9,
-   "cost_pct": 0.085,
-   "return_pct": 0.46,
-   "benchmark_pct": -1.07,
-   "holdings": [
-    "BBY.L",
-    "BE",
-    "CASY",
-    "CBOE",
-    "CNC",
-    "DGX",
-    "ECHO",
-    "FRES.L",
-    "GM",
-    "GOOGL",
-    "KR",
-    "L",
-    "RIO.L",
-    "ROST",
-    "SNDK",
-    "STT",
-    "TPR",
-    "VOD.L",
-    "VTR",
-    "VTRS"
-   ],
-   "coverage": {
-    "resid_mom": 490,
-    "sue": 384,
-    "accruals": 484
    }
   },
   {
    "date": "2026-07-01",
    "scored": 490,
-   "qualified": 38,
+   "qualified": 39,
    "held": 20,
+   "kept": 17,
+   "glitches": 4,
    "invested_pct": 100.0,
-   "turnover_pct": 36.4,
-   "cost_pct": 0.101,
-   "return_pct": 3.74,
-   "benchmark_pct": 2.16,
+   "turnover_pct": 22.0,
+   "cost_pct": 0.042,
+   "return_pct": -1.86,
+   "benchmark_pct": 1.91,
    "holdings": [
+    "AAF.L",
     "BBY.L",
-    "BE",
     "BNY",
+    "BRBY.L",
+    "CAH",
     "CASY",
     "CBOE",
     "CNC",
     "DDOG",
-    "DGX",
-    "ECHO",
     "FIX",
+    "FRES.L",
     "GAW.L",
-    "GM",
     "GOOGL",
-    "KHC",
-    "RIO.L",
-    "ROST",
-    "SNDK",
-    "STAN.L",
-    "VTR",
-    "VTRS"
+    "HWM",
+    "IBKR",
+    "MU",
+    "TPR",
+    "VLO",
+    "VTRS",
+    "WELL"
    ],
    "coverage": {
     "resid_mom": 490,
@@ -2610,193 +985,43 @@
    }
   },
   {
-   "date": "2026-08-03",
-   "scored": 490,
-   "qualified": 42,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 51.3,
-   "cost_pct": 0.12,
-   "return_pct": -1.56,
-   "benchmark_pct": 0.45,
-   "holdings": [
-    "AAL.L",
-    "BBY.L",
-    "BE",
-    "BMY",
-    "CASY",
-    "CL",
-    "CNC",
-    "DDOG",
-    "ECHO",
-    "GAW.L",
-    "GOOGL",
-    "JBHT",
-    "ROST",
-    "SNDK",
-    "STT",
-    "TPR",
-    "TRV",
-    "VLO",
-    "VTR",
-    "VTRS"
-   ],
-   "coverage": {
-    "resid_mom": 490,
-    "sue": 383,
-    "accruals": 484
-   }
-  },
-  {
-   "date": "2026-09-01",
-   "scored": 491,
-   "qualified": 42,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 21.7,
-   "cost_pct": 0.063,
-   "return_pct": -2.22,
-   "benchmark_pct": -0.83,
-   "holdings": [
-    "AAL.L",
-    "ADM",
-    "BBY.L",
-    "BMY",
-    "CASY",
-    "CL",
-    "CNC",
-    "EZJ.L",
-    "GAW.L",
-    "JBHT",
-    "MU",
-    "ROST",
-    "SSE.L",
-    "STT",
-    "TPR",
-    "TRV",
-    "VLO",
-    "VOD.L",
-    "VTR",
-    "VTRS"
-   ],
-   "coverage": {
-    "resid_mom": 491,
-    "sue": 385,
-    "accruals": 485
-   }
-  },
-  {
    "date": "2026-10-01",
    "scored": 491,
-   "qualified": 44,
+   "qualified": 42,
    "held": 20,
+   "kept": 19,
+   "glitches": 4,
    "invested_pct": 100.0,
-   "turnover_pct": 22.7,
-   "cost_pct": 0.066,
-   "return_pct": 1.22,
-   "benchmark_pct": -0.39,
+   "turnover_pct": 9.5,
+   "cost_pct": 0.03,
+   "return_pct": -0.91,
+   "benchmark_pct": -1.54,
    "holdings": [
-    "AAL.L",
-    "ADM",
-    "BMY",
-    "CCC.L",
-    "CL",
+    "AAF.L",
+    "BBY.L",
+    "BNY",
+    "BRBY.L",
+    "CAH",
+    "CASY",
+    "CBOE",
     "CNC",
-    "EXPD",
-    "EZJ.L",
+    "DDOG",
+    "FIX",
+    "FRES.L",
     "GAW.L",
-    "JBHT",
-    "LITE",
-    "ROST",
+    "GOOGL",
+    "HWM",
+    "IBKR",
+    "MU",
     "SSE.L",
-    "STT",
-    "TGT",
-    "TRV",
-    "VOD.L",
-    "VTR",
+    "VLO",
     "VTRS",
-    "VZ"
+    "WELL"
    ],
    "coverage": {
     "resid_mom": 491,
     "sue": 376,
     "accruals": 485
-   }
-  },
-  {
-   "date": "2026-11-02",
-   "scored": 491,
-   "qualified": 42,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 34.5,
-   "cost_pct": 0.1,
-   "return_pct": -0.31,
-   "benchmark_pct": -0.8,
-   "holdings": [
-    "AAL.L",
-    "ADM",
-    "BBY.L",
-    "BGEO.L",
-    "CBOE",
-    "CL",
-    "DPLM.L",
-    "EQIX",
-    "EZJ.L",
-    "GAW.L",
-    "LITE",
-    "OKTA",
-    "ROST",
-    "SN",
-    "SSE.L",
-    "TGT",
-    "TRV",
-    "VOD.L",
-    "VTR",
-    "VTRS"
-   ],
-   "coverage": {
-    "resid_mom": 491,
-    "sue": 376,
-    "accruals": 486
-   }
-  },
-  {
-   "date": "2026-12-01",
-   "scored": 491,
-   "qualified": 40,
-   "held": 20,
-   "invested_pct": 100.0,
-   "turnover_pct": 59.0,
-   "cost_pct": 0.192,
-   "return_pct": -0.63,
-   "benchmark_pct": -0.51,
-   "holdings": [
-    "AMGN",
-    "BNZL.L",
-    "BT-A.L",
-    "CBOE",
-    "CL",
-    "CSX",
-    "ECHO",
-    "EOG",
-    "EQIX",
-    "ETR",
-    "EZJ.L",
-    "KHC",
-    "LIN",
-    "LITE",
-    "MRNA",
-    "OKTA",
-    "SN",
-    "SSE.L",
-    "TRV",
-    "VTRS"
-   ],
-   "coverage": {
-    "resid_mom": 491,
-    "sue": 385,
-    "accruals": 486
    }
   }
  ],
@@ -2807,1231 +1032,1231 @@
   ],
   [
    "2021-01-11",
-   102.62
+   103.564
   ],
   [
    "2021-01-18",
-   101.704
+   102.073
   ],
   [
    "2021-01-25",
-   101.502
+   102.204
   ],
   [
    "2021-02-01",
-   100.411
+   100.815
   ],
   [
    "2021-02-08",
-   101.338
+   102.957
   ],
   [
    "2021-02-15",
-   103.546
+   104.518
   ],
   [
    "2021-02-22",
-   101.464
+   102.657
   ],
   [
    "2021-03-01",
-   100.847
+   101.235
   ],
   [
    "2021-03-08",
-   95.338
+   96.014
   ],
   [
    "2021-03-15",
-   98.79
+   101.026
   ],
   [
    "2021-03-22",
-   98.101
+   99.903
   ],
   [
    "2021-03-29",
-   98.626
+   98.775
   ],
   [
    "2021-04-06",
-   102.088
+   103.01
   ],
   [
    "2021-04-13",
-   103.359
+   106.155
   ],
   [
    "2021-04-20",
-   103.511
+   105.596
   ],
   [
    "2021-04-27",
-   104.781
+   107.749
   ],
   [
    "2021-05-04",
-   102.269
+   105.206
   ],
   [
    "2021-05-11",
-   102.503
+   104.363
   ],
   [
    "2021-05-18",
-   101.793
+   103.567
   ],
   [
    "2021-05-25",
-   103.071
+   106.028
   ],
   [
    "2021-06-02",
-   104.098
+   108.33
   ],
   [
    "2021-06-09",
-   104.009
+   107.961
   ],
   [
    "2021-06-16",
-   105.452
+   109.842
   ],
   [
    "2021-06-23",
-   105.067
+   110.472
   ],
   [
    "2021-06-30",
-   104.922
+   110.884
   ],
   [
    "2021-07-07",
-   106.676
+   112.434
   ],
   [
    "2021-07-14",
-   106.879
+   111.668
   ],
   [
    "2021-07-21",
-   106.536
+   110.634
   ],
   [
    "2021-07-28",
-   106.928
+   112.119
   ],
   [
    "2021-08-04",
-   108.097
+   112.776
   ],
   [
    "2021-08-11",
-   109.262
+   114.899
   ],
   [
    "2021-08-18",
-   109.531
+   113.966
   ],
   [
    "2021-08-25",
-   111.324
+   116.85
   ],
   [
    "2021-09-01",
-   112.214
+   118.031
   ],
   [
    "2021-09-08",
-   111.391
+   117.291
   ],
   [
    "2021-09-15",
-   110.38
+   117.005
   ],
   [
    "2021-09-22",
-   109.723
+   116.801
   ],
   [
    "2021-09-29",
-   105.609
+   113.826
   ],
   [
    "2021-10-06",
-   103.959
+   111.4
   ],
   [
    "2021-10-13",
-   105.429
+   112.984
   ],
   [
    "2021-10-20",
-   109.082
+   116.822
   ],
   [
    "2021-10-27",
-   109.549
+   115.752
   ],
   [
    "2021-11-03",
-   110.578
+   117.939
   ],
   [
    "2021-11-10",
-   111.107
+   119.173
   ],
   [
    "2021-11-17",
-   112.929
+   121.692
   ],
   [
    "2021-11-24",
-   113.764
+   120.35
   ],
   [
    "2021-12-01",
-   109.259
+   115.504
   ],
   [
    "2021-12-08",
-   112.562
+   119.418
   ],
   [
    "2021-12-15",
-   113.131
+   117.814
   ],
   [
    "2021-12-22",
-   114.133
+   119.648
   ],
   [
    "2021-12-29",
-   116.96
+   122.149
   ],
   [
    "2022-01-05",
-   113.338
+   118.388
   ],
   [
    "2022-01-12",
-   110.294
+   115.979
   ],
   [
    "2022-01-19",
-   106.384
+   111.671
   ],
   [
    "2022-01-26",
-   102.473
+   108.533
   ],
   [
    "2022-02-02",
-   107.15
+   114.691
   ],
   [
    "2022-02-09",
-   106.05
+   113.83
   ],
   [
    "2022-02-16",
-   102.669
+   109.531
   ],
   [
    "2022-02-23",
-   99.245
+   104.955
   ],
   [
    "2022-03-02",
-   102.735
+   107.316
   ],
   [
    "2022-03-09",
-   101.043
+   104.29
   ],
   [
    "2022-03-16",
-   102.928
+   108.226
   ],
   [
    "2022-03-23",
-   105.028
+   109.848
   ],
   [
    "2022-03-30",
-   109.286
+   112.456
   ],
   [
    "2022-04-06",
-   110.613
+   111.065
   ],
   [
    "2022-04-13",
-   110.282
+   110.587
   ],
   [
    "2022-04-21",
-   109.247
+   109.436
   ],
   [
    "2022-04-28",
-   106.613
+   105.847
   ],
   [
    "2022-05-05",
-   102.763
+   101.494
   ],
   [
    "2022-05-12",
-   98.539
+   97.345
   ],
   [
    "2022-05-19",
-   99.431
+   98.33
   ],
   [
    "2022-05-26",
-   102.667
+   102.157
   ],
   [
    "2022-06-02",
-   103.96
+   104.082
   ],
   [
    "2022-06-09",
-   101.422
+   101.421
   ],
   [
    "2022-06-16",
-   94.842
+   92.206
   ],
   [
    "2022-06-23",
-   96.484
+   95.443
   ],
   [
    "2022-06-30",
-   97.253
+   96.3
   ],
   [
    "2022-07-07",
-   99.007
+   98.41
   ],
   [
    "2022-07-14",
-   95.663
+   96.045
   ],
   [
    "2022-07-21",
-   99.996
+   100.338
   ],
   [
    "2022-07-28",
-   103.021
+   103.19
   ],
   [
    "2022-08-04",
-   104.247
+   103.388
   ],
   [
    "2022-08-11",
-   106.332
+   105.049
   ],
   [
    "2022-08-18",
-   108.942
+   107.198
   ],
   [
    "2022-08-25",
-   107.995
+   106.156
   ],
   [
    "2022-09-01",
-   103.623
+   100.047
   ],
   [
    "2022-09-08",
-   106.259
+   102.71
   ],
   [
    "2022-09-15",
-   105.349
+   99.851
   ],
   [
    "2022-09-22",
-   102.663
+   97.924
   ],
   [
    "2022-09-29",
-   99.975
+   94.395
   ],
   [
    "2022-10-06",
-   103.207
+   98.285
   ],
   [
    "2022-10-13",
-   101.84
+   97.485
   ],
   [
    "2022-10-20",
-   101.972
+   97.888
   ],
   [
    "2022-10-27",
-   107.859
+   103.604
   ],
   [
    "2022-11-03",
-   107.595
+   102.377
   ],
   [
    "2022-11-10",
-   110.217
+   106.217
   ],
   [
    "2022-11-17",
-   108.698
+   105.73
   ],
   [
    "2022-11-24",
-   112.327
+   109.52
   ],
   [
    "2022-12-01",
-   113.379
+   110.451
   ],
   [
    "2022-12-08",
-   111.155
+   109.794
   ],
   [
    "2022-12-15",
-   108.524
+   107.275
   ],
   [
    "2022-12-22",
-   108.035
+   107.55
   ],
   [
    "2022-12-30",
-   107.174
+   106.688
   ],
   [
    "2023-01-09",
-   109.349
+   109.312
   ],
   [
    "2023-01-16",
-   111.734
+   110.727
   ],
   [
    "2023-01-23",
-   110.168
+   109.911
   ],
   [
    "2023-01-30",
-   110.596
+   110.931
   ],
   [
    "2023-02-06",
-   110.617
+   112.79
   ],
   [
    "2023-02-13",
-   111.158
+   114.394
   ],
   [
    "2023-02-20",
-   110.494
+   114.851
   ],
   [
    "2023-02-27",
-   110.101
+   112.611
   ],
   [
    "2023-03-06",
-   110.666
+   113.045
   ],
   [
    "2023-03-13",
-   103.848
+   107.687
   ],
   [
    "2023-03-20",
-   105.024
+   108.53
   ],
   [
    "2023-03-27",
-   106.744
+   109.019
   ],
   [
    "2023-04-03",
-   110.423
+   112.725
   ],
   [
    "2023-04-11",
-   110.281
+   113.454
   ],
   [
    "2023-04-18",
-   112.335
+   115.729
   ],
   [
    "2023-04-25",
-   111.875
+   113.647
   ],
   [
    "2023-05-02",
-   112.085
+   113.694
   ],
   [
    "2023-05-09",
-   112.276
+   114.022
   ],
   [
    "2023-05-16",
-   112.765
+   114.031
   ],
   [
    "2023-05-23",
-   110.255
+   111.249
   ],
   [
    "2023-05-31",
-   110.053
+   108.484
   ],
   [
    "2023-06-07",
-   111.651
+   110.498
   ],
   [
    "2023-06-14",
-   113.525
+   112.121
   ],
   [
    "2023-06-21",
-   114.139
+   112.819
   ],
   [
    "2023-06-28",
-   114.294
+   114.757
   ],
   [
    "2023-07-05",
-   114.413
-  ],
-  [
-   "2023-07-12",
-   114.94
-  ],
-  [
-   "2023-07-19",
-   116.096
-  ],
-  [
-   "2023-07-26",
-   116.292
-  ],
-  [
-   "2023-08-02",
-   114.076
-  ],
-  [
-   "2023-08-09",
-   114.233
-  ],
-  [
-   "2023-08-16",
-   113.323
-  ],
-  [
-   "2023-08-23",
-   113.374
-  ],
-  [
-   "2023-08-30",
-   116.626
-  ],
-  [
-   "2023-09-06",
-   114.231
-  ],
-  [
-   "2023-09-13",
    114.766
   ],
   [
+   "2023-07-12",
+   116.709
+  ],
+  [
+   "2023-07-19",
+   118.039
+  ],
+  [
+   "2023-07-26",
+   118.091
+  ],
+  [
+   "2023-08-02",
+   116.775
+  ],
+  [
+   "2023-08-09",
+   114.621
+  ],
+  [
+   "2023-08-16",
+   113.254
+  ],
+  [
+   "2023-08-23",
+   112.876
+  ],
+  [
+   "2023-08-30",
+   115.28
+  ],
+  [
+   "2023-09-06",
+   114.225
+  ],
+  [
+   "2023-09-13",
+   114.388
+  ],
+  [
    "2023-09-20",
-   115.667
+   114.66
   ],
   [
    "2023-09-27",
-   112.536
+   109.631
   ],
   [
    "2023-10-04",
-   111.658
+   108.146
   ],
   [
    "2023-10-11",
-   114.453
+   110.71
   ],
   [
    "2023-10-18",
-   112.95
+   108.452
   ],
   [
    "2023-10-25",
-   110.315
+   106.153
   ],
   [
    "2023-11-01",
-   112.596
+   107.689
   ],
   [
    "2023-11-08",
-   115.906
+   111.753
   ],
   [
    "2023-11-15",
-   119.497
+   112.86
   ],
   [
    "2023-11-22",
-   120.947
+   113.937
   ],
   [
    "2023-11-29",
-   121.109
+   114.786
   ],
   [
    "2023-12-06",
-   122.045
+   115.787
   ],
   [
    "2023-12-13",
-   123.975
+   118.383
   ],
   [
    "2023-12-20",
-   122.453
+   118.393
   ],
   [
    "2023-12-28",
-   123.164
+   119.89
   ],
   [
    "2024-01-05",
-   122.51
+   118.906
   ],
   [
    "2024-01-12",
-   124.412
+   120.478
   ],
   [
    "2024-01-19",
-   124.158
+   120.25
   ],
   [
    "2024-01-26",
-   124.915
+   121.252
   ],
   [
    "2024-02-02",
-   124.332
+   122.555
   ],
   [
    "2024-02-09",
-   124.088
+   122.682
   ],
   [
    "2024-02-16",
-   126.2
+   124.299
   ],
   [
    "2024-02-23",
-   127.142
+   126.102
   ],
   [
    "2024-03-01",
-   127.249
+   127.959
   ],
   [
    "2024-03-08",
-   128.147
+   130.016
   ],
   [
    "2024-03-15",
-   128.001
+   130.111
   ],
   [
    "2024-03-22",
-   131.581
+   132.988
   ],
   [
    "2024-04-01",
-   131.793
+   134.089
   ],
   [
    "2024-04-08",
-   131.05
+   133.821
   ],
   [
    "2024-04-15",
-   128.83
+   130.194
   ],
   [
    "2024-04-22",
-   128.39
+   129.712
   ],
   [
    "2024-04-29",
-   130.454
+   132.713
   ],
   [
    "2024-05-06",
-   129.654
+   133.107
   ],
   [
    "2024-05-13",
-   131.308
+   136.96
   ],
   [
    "2024-05-20",
-   131.466
+   137.316
   ],
   [
    "2024-05-28",
-   129.894
+   137.633
   ],
   [
    "2024-06-04",
-   129.376
+   135.343
   ],
   [
    "2024-06-11",
-   131.734
+   137.349
   ],
   [
    "2024-06-18",
-   134.237
+   138.972
   ],
   [
    "2024-06-25",
-   134.217
+   140.389
   ],
   [
    "2024-07-02",
-   132.408
+   138.225
   ],
   [
    "2024-07-09",
-   133.252
+   139.374
   ],
   [
    "2024-07-16",
-   135.969
+   141.595
   ],
   [
    "2024-07-23",
-   132.278
+   137.735
   ],
   [
    "2024-07-30",
-   128.868
+   133.169
   ],
   [
    "2024-08-06",
-   126.949
+   130.613
   ],
   [
    "2024-08-13",
-   130.321
+   135.464
   ],
   [
    "2024-08-20",
-   133.506
+   138.655
   ],
   [
    "2024-08-27",
-   135.421
+   141.984
   ],
   [
    "2024-09-03",
-   134.939
+   138.735
   ],
   [
    "2024-09-10",
-   133.937
+   138.2
   ],
   [
    "2024-09-17",
-   136.807
+   147.361
   ],
   [
    "2024-09-24",
-   138.712
+   151.805
   ],
   [
    "2024-10-01",
-   138.259
+   151.664
   ],
   [
    "2024-10-08",
-   137.376
+   154.382
   ],
   [
    "2024-10-15",
-   140.218
+   157.473
   ],
   [
    "2024-10-22",
-   139.969
+   158.279
   ],
   [
    "2024-10-29",
-   137.156
+   157.052
   ],
   [
    "2024-11-05",
-   137.942
+   154.227
   ],
   [
    "2024-11-12",
-   142.346
+   161.203
   ],
   [
    "2024-11-19",
-   141.768
+   162.538
   ],
   [
    "2024-11-26",
-   147.001
+   168.652
   ],
   [
    "2024-12-03",
-   146.509
+   169.599
   ],
   [
    "2024-12-10",
-   143.052
+   165.426
   ],
   [
    "2024-12-17",
-   142.018
+   167.278
   ],
   [
    "2024-12-24",
-   140.594
+   165.181
   ],
   [
    "2025-01-02",
-   139.144
+   164.238
   ],
   [
    "2025-01-09",
-   141.847
+   166.017
   ],
   [
    "2025-01-16",
-   144.477
+   170.332
   ],
   [
    "2025-01-23",
-   147.668
+   176.051
   ],
   [
    "2025-01-30",
-   148.716
+   176.402
   ],
   [
    "2025-02-06",
-   152.933
+   179.614
   ],
   [
    "2025-02-13",
-   153.311
+   182.237
   ],
   [
    "2025-02-20",
-   150.733
+   178.154
   ],
   [
    "2025-02-27",
-   148.743
+   171.061
   ],
   [
    "2025-03-06",
-   145.968
+   166.725
   ],
   [
    "2025-03-13",
-   141.203
+   161.481
   ],
   [
    "2025-03-20",
-   146.477
+   167.399
   ],
   [
    "2025-03-27",
-   146.764
+   167.158
   ],
   [
    "2025-04-03",
-   145.042
+   163.062
   ],
   [
    "2025-04-10",
-   140.186
+   161.274
   ],
   [
    "2025-04-17",
-   143.278
+   167.242
   ],
   [
    "2025-04-25",
-   146.39
+   174.28
   ],
   [
    "2025-05-02",
-   150.853
+   178.525
   ],
   [
    "2025-05-09",
-   148.897
+   178.609
   ],
   [
    "2025-05-16",
-   148.853
+   184.894
   ],
   [
    "2025-05-23",
-   149.575
+   186.414
   ],
   [
    "2025-06-02",
-   153.399
+   191.917
   ],
   [
    "2025-06-09",
-   153.934
+   193.16
   ],
   [
    "2025-06-16",
-   154.71
+   194.684
   ],
   [
    "2025-06-23",
-   154.79
+   194.115
   ],
   [
    "2025-06-30",
-   158.045
+   201.862
   ],
   [
    "2025-07-07",
-   158.003
+   203.507
   ],
   [
    "2025-07-14",
-   157.937
+   204.517
   ],
   [
    "2025-07-21",
-   158.163
+   205.644
   ],
   [
    "2025-07-28",
-   158.902
+   204.807
   ],
   [
    "2025-08-04",
-   160.767
+   208.028
   ],
   [
    "2025-08-11",
-   159.955
+   211.126
   ],
   [
    "2025-08-18",
-   160.925
+   209.755
   ],
   [
    "2025-08-25",
-   161.471
+   207.689
   ],
   [
    "2025-09-01",
-   162.175
+   208.457
   ],
   [
    "2025-09-08",
-   162.308
+   211.651
   ],
   [
    "2025-09-15",
-   164.559
+   211.975
   ],
   [
    "2025-09-22",
-   166.104
+   213.703
   ],
   [
    "2025-09-29",
-   166.398
+   213.764
   ],
   [
    "2025-10-06",
-   164.103
+   212.285
   ],
   [
    "2025-10-13",
-   162.617
+   213.225
   ],
   [
    "2025-10-20",
-   164.84
+   216.451
   ],
   [
    "2025-10-27",
-   166.929
+   219.263
   ],
   [
    "2025-11-03",
-   168.94
+   222.689
   ],
   [
    "2025-11-10",
-   169.91
+   220.29
   ],
   [
    "2025-11-17",
-   166.671
+   216.46
   ],
   [
    "2025-11-24",
-   166.848
+   219.132
   ],
   [
    "2025-12-01",
-   170.271
+   225.703
   ],
   [
    "2025-12-08",
-   170.635
+   228.078
   ],
   [
    "2025-12-15",
-   172.291
+   232.612
   ],
   [
    "2025-12-22",
-   175.949
+   235.739
   ],
   [
    "2025-12-30",
-   176.089
+   235.891
   ],
   [
    "2026-01-07",
-   180.622
+   243.431
   ],
   [
    "2026-01-14",
-   184.52
+   247.269
   ],
   [
    "2026-01-21",
-   185.748
+   246.32
   ],
   [
    "2026-01-28",
-   187.786
+   243.058
   ],
   [
    "2026-02-04",
-   189.417
+   240.12
   ],
   [
    "2026-02-11",
-   193.494
+   246.61
   ],
   [
    "2026-02-18",
-   194.075
+   249.312
   ],
   [
    "2026-02-25",
-   199.407
+   252.225
   ],
   [
    "2026-03-04",
-   197.705
+   251.245
   ],
   [
    "2026-03-11",
-   193.15
+   244.598
   ],
   [
    "2026-03-18",
-   190.379
+   243.128
   ],
   [
    "2026-03-25",
-   188.919
+   240.041
   ],
   [
    "2026-04-01",
-   190.373
+   241.094
   ],
   [
    "2026-04-09",
-   198.234
+   253.078
   ],
   [
    "2026-04-16",
-   198.595
+   255.751
   ],
   [
    "2026-04-23",
-   197.475
+   256.514
   ],
   [
    "2026-04-30",
-   198.679
+   259.385
   ],
   [
    "2026-05-07",
-   203.692
+   271.723
   ],
   [
    "2026-05-14",
-   206.289
+   278.572
   ],
   [
    "2026-05-21",
-   203.581
+   271.26
   ],
   [
    "2026-05-29",
-   201.982
+   279.582
   ],
   [
    "2026-06-05",
-   198.467
+   270.471
   ],
   [
    "2026-06-12",
-   205.465
+   286.36
   ],
   [
    "2026-06-19",
-   199.489
+   286.07
   ],
   [
    "2026-06-26",
-   198.716
+   287.131
   ],
   [
    "2026-07-03",
-   200.3
+   283.933
   ],
   [
    "2026-07-10",
-   199.334
+   281.848
   ],
   [
    "2026-07-17",
-   201.625
+   282.734
   ],
   [
    "2026-07-24",
-   204.147
+   284.277
   ],
   [
    "2026-07-31",
-   206.544
+   286.965
   ],
   [
    "2026-08-07",
-   207.427
+   285.763
   ],
   [
    "2026-08-14",
-   208.235
+   289.563
   ],
   [
    "2026-08-21",
-   205.871
+   287.215
   ],
   [
    "2026-08-28",
-   205.11
+   285.228
   ],
   [
    "2026-09-04",
-   205.442
+   287.295
   ],
   [
    "2026-09-11",
-   202.546
+   278.939
   ],
   [
    "2026-09-18",
-   201.255
+   277.874
   ],
   [
    "2026-09-25",
-   200.686
+   276.906
   ],
   [
    "2026-10-02",
-   199.628
+   279.185
   ],
   [
    "2026-10-09",
-   197.709
+   281.323
   ],
   [
    "2026-10-16",
-   201.805
+   279.719
   ],
   [
    "2026-10-23",
-   199.163
+   270.814
   ],
   [
    "2026-10-30",
-   200.392
+   267.583
   ],
   [
    "2026-11-06",
-   199.862
+   266.506
   ],
   [
    "2026-11-13",
-   206.249
+   278.551
   ],
   [
    "2026-11-20",
-   195.082
+   258.543
   ],
   [
    "2026-11-27",
-   200.163
+   268.232
   ],
   [
    "2026-12-04",
-   204.072
+   275.293
   ],
   [
    "2026-12-11",
-   195.517
+   267.594
   ],
   [
    "2026-12-18",
-   197.712
+   272.756
   ]
  ],
  "benchmark_curve": [
@@ -4041,1235 +2266,1235 @@
   ],
   [
    "2021-01-11",
-   103.181
+   103.066
   ],
   [
    "2021-01-18",
-   102.154
+   102.089
   ],
   [
    "2021-01-25",
-   102.191
+   102.664
   ],
   [
    "2021-02-01",
-   99.627
+   100.182
   ],
   [
    "2021-02-08",
-   101.963
+   102.558
   ],
   [
    "2021-02-15",
-   104.071
+   104.648
   ],
   [
    "2021-02-22",
-   102.263
+   102.836
   ],
   [
    "2021-03-01",
-   102.514
+   103.097
   ],
   [
    "2021-03-08",
-   102.5
+   103.129
   ],
   [
    "2021-03-15",
-   104.383
+   104.978
   ],
   [
    "2021-03-22",
-   103.944
+   104.542
   ],
   [
    "2021-03-29",
-   104.475
+   105.068
   ],
   [
    "2021-04-06",
-   106.524
+   107.101
   ],
   [
    "2021-04-13",
-   108.058
+   108.596
   ],
   [
    "2021-04-20",
-   107.796
+   108.316
   ],
   [
    "2021-04-27",
-   109.191
+   109.718
   ],
   [
    "2021-05-04",
-   108.798
+   109.348
   ],
   [
    "2021-05-11",
-   108.767
+   109.33
   ],
   [
    "2021-05-18",
-   109.043
+   109.64
   ],
   [
    "2021-05-25",
-   110.048
+   110.626
   ],
   [
    "2021-06-02",
-   110.848
+   111.439
   ],
   [
    "2021-06-09",
-   110.871
+   111.451
   ],
   [
    "2021-06-16",
-   111.761
+   112.372
   ],
   [
    "2021-06-23",
-   110.726
+   111.279
   ],
   [
    "2021-06-30",
-   111.256
+   111.78
   ],
   [
    "2021-07-07",
-   113.175
+   113.611
   ],
   [
    "2021-07-14",
-   113.373
+   113.515
   ],
   [
    "2021-07-21",
-   112.729
+   112.642
   ],
   [
    "2021-07-28",
-   113.709
+   113.476
   ],
   [
    "2021-08-04",
-   114.071
+   114.185
   ],
   [
    "2021-08-11",
-   115.411
+   115.606
   ],
   [
    "2021-08-18",
-   114.377
+   114.708
   ],
   [
    "2021-08-25",
-   116.356
+   116.218
   ],
   [
    "2021-09-01",
-   116.972
+   116.718
   ],
   [
    "2021-09-08",
-   116.545
+   116.3
   ],
   [
    "2021-09-15",
-   115.548
+   115.313
   ],
   [
    "2021-09-22",
-   114.096
+   113.834
   ],
   [
    "2021-09-29",
-   113.685
+   113.407
   ],
   [
    "2021-10-06",
-   113.104
+   112.846
   ],
   [
    "2021-10-13",
-   114.093
+   113.823
   ],
   [
    "2021-10-20",
-   117.294
+   117.031
   ],
   [
    "2021-10-27",
-   117.731
+   117.467
   ],
   [
    "2021-11-03",
-   119.547
+   119.116
   ],
   [
    "2021-11-10",
-   119.798
+   119.516
   ],
   [
    "2021-11-17",
-   120.441
+   120.011
   ],
   [
    "2021-11-24",
-   120.705
+   120.253
   ],
   [
    "2021-12-01",
-   116.722
+   116.535
   ],
   [
    "2021-12-08",
-   120.781
+   120.555
   ],
   [
    "2021-12-15",
-   119.96
+   119.692
   ],
   [
    "2021-12-22",
-   120.457
+   120.22
   ],
   [
    "2021-12-29",
-   122.537
+   122.279
   ],
   [
    "2022-01-05",
-   121.876
+   122.036
   ],
   [
    "2022-01-12",
-   122.533
+   122.688
   ],
   [
    "2022-01-19",
-   119.927
+   120.615
   ],
   [
    "2022-01-26",
-   116.371
+   117.325
   ],
   [
    "2022-02-02",
-   120.792
+   121.322
   ],
   [
    "2022-02-09",
-   121.213
+   121.898
   ],
   [
    "2022-02-16",
-   119.115
+   120.118
   ],
   [
    "2022-02-23",
-   114.482
+   116.237
   ],
   [
    "2022-03-02",
-   116.842
+   117.893
   ],
   [
    "2022-03-09",
-   113.776
+   114.747
   ],
   [
    "2022-03-16",
-   115.82
+   116.78
   ],
   [
    "2022-03-23",
-   118.125
+   119.057
   ],
   [
    "2022-03-30",
-   121.246
+   122.037
   ],
   [
    "2022-04-06",
-   119.221
+   120.173
   ],
   [
    "2022-04-13",
-   118.581
+   119.553
   ],
   [
    "2022-04-21",
-   117.953
+   119.012
   ],
   [
    "2022-04-28",
-   115.488
+   116.559
   ],
   [
    "2022-05-05",
-   113.006
+   114.18
   ],
   [
    "2022-05-12",
-   107.575
+   108.894
   ],
   [
    "2022-05-19",
-   107.329
+   108.896
   ],
   [
    "2022-05-26",
-   111.549
+   113.109
   ],
   [
    "2022-06-02",
-   113.764
+   115.041
   ],
   [
    "2022-06-09",
-   110.476
+   111.901
   ],
   [
    "2022-06-16",
-   101.535
+   102.954
   ],
   [
    "2022-06-23",
-   103.862
+   105.093
   ],
   [
    "2022-06-30",
-   104.428
+   105.802
   ],
   [
    "2022-07-07",
-   107.094
+   108.223
   ],
   [
    "2022-07-14",
-   104.158
+   105.362
   ],
   [
    "2022-07-21",
-   109.616
+   110.611
   ],
   [
    "2022-07-28",
-   111.496
+   112.398
   ],
   [
    "2022-08-04",
-   113.629
+   114.525
   ],
   [
    "2022-08-11",
-   115.001
+   115.931
   ],
   [
    "2022-08-18",
-   116.962
+   117.928
   ],
   [
    "2022-08-25",
-   115.06
+   115.971
   ],
   [
    "2022-09-01",
-   109.09
+   109.917
   ],
   [
    "2022-09-08",
-   110.341
+   111.183
   ],
   [
    "2022-09-15",
-   107.959
+   108.801
   ],
   [
    "2022-09-22",
-   104.482
+   105.316
   ],
   [
    "2022-09-29",
-   101.12
+   101.92
   ],
   [
    "2022-10-06",
-   103.725
+   104.547
   ],
   [
    "2022-10-13",
-   101.694
+   102.502
   ],
   [
    "2022-10-20",
-   101.915
+   102.696
   ],
   [
    "2022-10-27",
-   105.379
+   106.232
   ],
   [
    "2022-11-03",
-   103.883
+   104.756
   ],
   [
    "2022-11-10",
-   109.608
+   110.489
   ],
   [
    "2022-11-17",
-   109.419
+   110.296
   ],
   [
    "2022-11-24",
-   111.591
+   112.48
   ],
   [
    "2022-12-01",
-   112.98
+   113.881
   ],
   [
    "2022-12-08",
-   110.175
+   111.199
   ],
   [
    "2022-12-15",
-   108.434
+   109.492
   ],
   [
    "2022-12-22",
-   106.874
+   108.138
   ],
   [
    "2022-12-30",
-   107.232
+   108.438
   ],
   [
    "2023-01-09",
-   109.102
+   110.559
   ],
   [
    "2023-01-16",
-   112.053
+   113.396
   ],
   [
    "2023-01-23",
-   112.579
+   113.666
   ],
   [
    "2023-01-30",
-   112.566
+   113.645
   ],
   [
    "2023-02-06",
-   115.08
+   115.895
   ],
   [
    "2023-02-13",
-   115.953
+   116.891
   ],
   [
    "2023-02-20",
-   114.496
+   115.837
   ],
   [
    "2023-02-27",
-   111.894
+   113.497
   ],
   [
    "2023-03-06",
-   113.492
+   115.063
   ],
   [
    "2023-03-13",
-   108.14
+   109.642
   ],
   [
    "2023-03-20",
-   110.219
+   111.418
   ],
   [
    "2023-03-27",
-   111.027
+   112.253
   ],
   [
    "2023-04-03",
-   114.941
+   116.144
   ],
   [
    "2023-04-11",
-   115.005
+   116.187
   ],
   [
    "2023-04-18",
-   116.421
+   117.61
   ],
   [
    "2023-04-25",
-   114.588
+   115.735
   ],
   [
    "2023-05-02",
-   115.276
+   116.474
   ],
   [
    "2023-05-09",
-   115.275
+   116.479
   ],
   [
    "2023-05-16",
-   115.127
+   116.319
   ],
   [
    "2023-05-23",
-   116.015
+   117.262
   ],
   [
    "2023-05-31",
-   115.572
+   117.166
   ],
   [
    "2023-06-07",
-   118.089
+   119.721
   ],
   [
    "2023-06-14",
-   120.351
+   122.059
   ],
   [
    "2023-06-21",
-   119.749
+   121.476
   ],
   [
    "2023-06-28",
-   119.895
+   121.641
   ],
   [
    "2023-07-05",
-   121.219
+   122.876
   ],
   [
    "2023-07-12",
-   121.793
+   123.322
   ],
   [
    "2023-07-19",
-   124.353
+   125.947
   ],
   [
    "2023-07-26",
-   124.686
+   126.441
   ],
   [
    "2023-08-02",
-   123.154
+   124.849
   ],
   [
    "2023-08-09",
-   122.398
+   124.183
   ],
   [
    "2023-08-16",
-   120.341
+   122.01
   ],
   [
    "2023-08-23",
-   120.941
+   122.544
   ],
   [
    "2023-08-30",
-   123.239
+   124.899
   ],
   [
    "2023-09-06",
-   122.225
+   123.74
   ],
   [
    "2023-09-13",
-   123.135
+   124.306
   ],
   [
    "2023-09-20",
-   123.297
+   123.659
   ],
   [
    "2023-09-27",
-   120.527
+   120.559
   ],
   [
    "2023-10-04",
-   118.986
+   119.369
   ],
   [
    "2023-10-11",
-   122.268
+   122.662
   ],
   [
    "2023-10-18",
-   121.067
+   121.452
   ],
   [
    "2023-10-25",
-   117.842
+   118.213
   ],
   [
    "2023-11-01",
-   118.28
+   118.663
   ],
   [
    "2023-11-08",
-   120.954
+   121.478
   ],
   [
    "2023-11-15",
-   123.543
+   124.159
   ],
   [
    "2023-11-22",
-   124.331
+   125.016
   ],
   [
    "2023-11-29",
-   123.977
+   124.683
   ],
   [
    "2023-12-06",
-   124.766
+   125.294
   ],
   [
    "2023-12-13",
-   127.109
+   128.258
   ],
   [
    "2023-12-20",
-   128.114
+   128.927
   ],
   [
    "2023-12-28",
-   129.159
+   130.372
   ],
   [
    "2024-01-05",
-   127.804
+   128.702
   ],
   [
    "2024-01-12",
-   127.937
+   129.446
   ],
   [
    "2024-01-19",
-   126.617
+   128.898
   ],
   [
    "2024-01-26",
-   129.07
+   131.073
   ],
   [
    "2024-02-02",
-   129.622
+   131.801
   ],
   [
    "2024-02-09",
-   130.098
+   132.318
   ],
   [
    "2024-02-16",
-   131.206
+   133.406
   ],
   [
    "2024-02-23",
-   132.348
+   134.593
   ],
   [
    "2024-03-01",
-   132.885
+   135.158
   ],
   [
    "2024-03-08",
-   132.754
+   135.046
   ],
   [
    "2024-03-15",
-   132.855
+   135.172
   ],
   [
    "2024-03-22",
-   136.089
+   138.498
   ],
   [
    "2024-04-01",
-   136.464
+   138.896
   ],
   [
    "2024-04-08",
-   135.775
+   138.295
   ],
   [
    "2024-04-15",
-   133.504
+   136.683
   ],
   [
    "2024-04-22",
-   133.076
+   136.635
   ],
   [
    "2024-04-29",
-   135.606
+   139.127
   ],
   [
    "2024-05-06",
-   137.073
+   140.628
   ],
   [
    "2024-05-13",
-   139.07
+   142.974
   ],
   [
    "2024-05-20",
-   140.781
+   144.477
   ],
   [
    "2024-05-28",
-   139.702
+   143.014
   ],
   [
    "2024-06-04",
-   139.406
+   142.611
   ],
   [
    "2024-06-11",
-   140.854
+   143.097
   ],
   [
    "2024-06-18",
-   142.951
+   144.079
   ],
   [
    "2024-06-25",
-   142.791
+   144.335
   ],
   [
    "2024-07-02",
-   143.085
+   143.96
   ],
   [
    "2024-07-09",
-   144.511
+   145.197
   ],
   [
    "2024-07-16",
-   146.38
+   146.8
   ],
   [
    "2024-07-23",
-   144.224
+   145.048
   ],
   [
    "2024-07-30",
-   142.443
+   143.988
   ],
   [
    "2024-08-06",
-   137.566
+   139.112
   ],
   [
    "2024-08-13",
-   142.377
+   143.9
   ],
   [
    "2024-08-20",
-   145.618
+   146.977
   ],
   [
    "2024-08-27",
-   146.562
+   147.965
   ],
   [
    "2024-09-03",
-   144.351
+   146.169
   ],
   [
    "2024-09-10",
-   143.385
+   145.033
   ],
   [
    "2024-09-17",
-   146.565
+   147.435
   ],
   [
    "2024-09-24",
-   148.665
+   148.804
   ],
   [
    "2024-10-01",
-   148.077
+   148.379
   ],
   [
    "2024-10-08",
-   148.918
+   148.881
   ],
   [
    "2024-10-15",
-   150.56
+   150.447
   ],
   [
    "2024-10-22",
-   151.502
+   151.413
   ],
   [
    "2024-10-29",
-   150.964
+   150.74
   ],
   [
    "2024-11-05",
-   149.793
+   149.554
   ],
   [
    "2024-11-12",
-   154.498
+   152.925
   ],
   [
    "2024-11-19",
-   153.006
+   151.98
   ],
   [
    "2024-11-26",
-   155.722
+   154.758
   ],
   [
    "2024-12-03",
-   156.731
+   155.885
   ],
   [
    "2024-12-10",
-   156.242
+   155.299
   ],
   [
    "2024-12-17",
-   156.146
+   154.96
   ],
   [
    "2024-12-24",
-   155.778
+   154.536
   ],
   [
    "2025-01-02",
-   152.519
+   151.837
   ],
   [
    "2025-01-09",
-   153.783
+   153.093
   ],
   [
    "2025-01-16",
-   154.465
+   153.882
   ],
   [
    "2025-01-23",
-   158.945
+   158.122
   ],
   [
    "2025-01-30",
-   158.171
+   157.76
   ],
   [
    "2025-02-06",
-   158.721
+   158.43
   ],
   [
    "2025-02-13",
-   159.605
+   159.311
   ],
   [
    "2025-02-20",
-   159.276
+   158.924
   ],
   [
    "2025-02-27",
-   154.948
+   154.876
   ],
   [
    "2025-03-06",
-   152.327
+   152.331
   ],
   [
    "2025-03-13",
-   147.158
+   147.549
   ],
   [
    "2025-03-20",
-   150.749
+   151.022
   ],
   [
    "2025-03-27",
-   151.377
+   151.456
   ],
   [
    "2025-04-03",
-   144.095
+   144.973
   ],
   [
    "2025-04-10",
-   139.812
+   139.622
   ],
   [
    "2025-04-17",
-   141.362
+   142.254
   ],
   [
    "2025-04-25",
-   147.143
+   147.336
   ],
   [
    "2025-05-02",
-   151.198
+   151.244
   ],
   [
    "2025-05-09",
-   150.592
+   150.649
   ],
   [
    "2025-05-16",
-   157.053
+   156.723
   ],
   [
    "2025-05-23",
-   154.295
+   154.291
   ],
   [
    "2025-06-02",
-   157.286
+   157.119
   ],
   [
    "2025-06-09",
-   158.984
+   158.749
   ],
   [
    "2025-06-16",
-   159.221
+   158.742
   ],
   [
    "2025-06-23",
-   158.651
+   158.011
   ],
   [
    "2025-06-30",
-   162.23
+   161.093
   ],
   [
    "2025-07-07",
-   163.017
+   161.847
   ],
   [
    "2025-07-14",
-   164.521
+   163.779
   ],
   [
    "2025-07-21",
-   165.416
+   164.517
   ],
   [
    "2025-07-28",
-   167.423
+   166.364
   ],
   [
    "2025-08-04",
-   166.146
+   165.662
   ],
   [
    "2025-08-11",
-   167.151
+   166.593
   ],
   [
    "2025-08-18",
-   168.858
+   168.227
   ],
   [
    "2025-08-25",
-   169.544
+   169.173
   ],
   [
    "2025-09-01",
-   169.438
+   168.84
   ],
   [
    "2025-09-08",
-   170.227
+   169.54
   ],
   [
    "2025-09-15",
-   172.607
+   171.575
   ],
   [
    "2025-09-22",
-   173.836
+   172.453
   ],
   [
    "2025-09-29",
-   173.575
+   172.436
   ],
   [
    "2025-10-06",
-   175.977
+   174.971
   ],
   [
    "2025-10-13",
-   174.276
+   173.396
   ],
   [
    "2025-10-20",
-   175.639
+   174.581
   ],
   [
    "2025-10-27",
-   179.566
+   178.544
   ],
   [
    "2025-11-03",
-   179.522
+   178.596
   ],
   [
    "2025-11-10",
-   179.858
+   178.936
   ],
   [
    "2025-11-17",
-   176.671
+   175.772
   ],
   [
    "2025-11-24",
-   176.139
+   175.234
   ],
   [
    "2025-12-01",
-   179.31
+   178.389
   ],
   [
    "2025-12-08",
-   179.634
+   178.618
   ],
   [
    "2025-12-15",
-   179.477
+   178.564
   ],
   [
    "2025-12-22",
-   181.135
+   180.219
   ],
   [
    "2025-12-30",
-   182.022
+   181.153
   ],
   [
    "2026-01-07",
-   183.075
+   182.252
   ],
   [
    "2026-01-14",
-   184.091
+   183.507
   ],
   [
    "2026-01-21",
-   183.055
+   182.559
   ],
   [
    "2026-01-28",
-   184.886
+   184.134
   ],
   [
    "2026-02-04",
-   185.122
+   184.839
   ],
   [
    "2026-02-11",
-   186.559
+   186.266
   ],
   [
    "2026-02-18",
-   187.4
+   187.27
   ],
   [
    "2026-02-25",
-   189.539
+   189.426
   ],
   [
    "2026-03-04",
-   186.486
+   186.363
   ],
   [
    "2026-03-11",
-   183.529
+   183.388
   ],
   [
    "2026-03-18",
-   181.116
+   181.036
   ],
   [
    "2026-03-25",
-   178.826
+   178.692
   ],
   [
    "2026-04-01",
-   180.801
+   180.753
   ],
   [
    "2026-04-09",
-   187.3
+   186.916
   ],
   [
    "2026-04-16",
-   192.57
+   191.39
   ],
   [
    "2026-04-23",
-   193.954
+   192.242
   ],
   [
    "2026-04-30",
-   196.259
+   193.99
   ],
   [
    "2026-05-07",
-   198.695
+   196.289
   ],
   [
    "2026-05-14",
-   202.679
+   200.211
   ],
   [
    "2026-05-21",
-   201.879
+   199.44
   ],
   [
    "2026-05-29",
-   204.652
+   202.153
   ],
   [
    "2026-06-05",
-   200.449
+   197.987
   ],
   [
    "2026-06-12",
-   201.789
+   199.31
   ],
   [
    "2026-06-19",
-   202.249
+   199.767
   ],
   [
    "2026-06-26",
-   199.174
+   196.726
   ],
   [
    "2026-07-03",
-   203.419
+   200.855
   ],
   [
    "2026-07-10",
-   204.613
+   202.126
   ],
   [
    "2026-07-17",
-   202.784
+   200.241
   ],
   [
    "2026-07-24",
-   202.601
+   200.002
   ],
   [
    "2026-07-31",
-   204.903
+   202.27
   ],
   [
    "2026-08-07",
-   210.652
+   207.793
   ],
   [
    "2026-08-14",
-   210.882
+   207.784
   ],
   [
    "2026-08-21",
-   208.826
+   206.079
   ],
   [
    "2026-08-28",
-   209.672
+   206.859
   ],
   [
    "2026-09-04",
-   209.702
+   207.057
   ],
   [
    "2026-09-11",
-   207.566
+   205.026
   ],
   [
    "2026-09-18",
-   206.909
+   204.446
   ],
   [
    "2026-09-25",
-   209.034
+   206.62
   ],
   [
    "2026-10-02",
-   207.464
+   205.16
   ],
   [
    "2026-10-09",
-   209.699
+   207.334
   ],
   [
    "2026-10-16",
-   208.239
+   206.449
   ],
   [
    "2026-10-23",
-   206.637
+   204.715
   ],
   [
    "2026-10-30",
-   205.915
+   204.09
   ],
   [
    "2026-11-06",
-   201.94
+   200.008
   ],
   [
    "2026-11-13",
-   207.001
+   205.056
   ],
   [
    "2026-11-20",
-   192.159
+   189.8
   ],
   [
    "2026-11-27",
-   201.208
+   199.056
   ],
   [
    "2026-12-04",
-   202.133
+   200.662
   ],
   [
    "2026-12-11",
-   196.474
+   195.32
   ],
   [
    "2026-12-18",
-   200.659
+   198.4
   ]
  ],
  "costs": "15 bps US / 60 bps London round trip per unit of turnover",
- "method": "purged monthly walk-forward: prices before each rebalance, regression window t-252..t-21, statements >= 90 days after fiscal year end, earnings after announcement",
+ "method": "purged quarterly walk-forward (hold buffer, equal 5% weights): prices before each rebalance, regression window t-252..t-21, statements >= 90 days after fiscal year end, earnings after announcement",
  "caveats": [
   "survivorship bias: today's index members, names delisted since 2021 are missing",
   "SUE in the backtest has no revision-breadth half (Yahoo keeps no revision history)",

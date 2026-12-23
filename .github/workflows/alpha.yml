@@ -2,7 +2,7 @@ name: Alpha engine
 
 # Institutional cross-sectional alpha engine, weekly (scanner/quant/alpha_model.py + portfolio_engine.py):
 # sector-neutral residual momentum, SUE and Sloan accrual z-scores over config/qvm_universe.yaml; the
-# 20-name inverse-variance portfolio is rebuilt once a calendar month. Writes data/alpha_portfolio.json +
+# 20-name equal-weight portfolio is rebalanced once a calendar quarter (hold buffer Alpha >= +0.40). Writes data/alpha_portfolio.json +
 # data/alpha_ledger.csv; never pushes to the phone (the 22:45 UTC digest mentions a rebalance once).
 # Then the ETF dual momentum macro core (scanner/quant/dual_momentum.py -> data/dual_momentum.json).
 # `backtest` reruns both walk-forwards (data/alpha_backtest.json 2021-2026, data/dual_momentum_backtest.json 2018-2026).
@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       rebalance:
-        description: Rebuild the portfolio now (otherwise once a calendar month)
+        description: Rebuild the portfolio now (otherwise once a calendar quarter)
         type: boolean
         default: false
       backtest:
@@ -63,7 +63,7 @@ jobs:
           set -- watch-dual-momentum --backtest
           if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
           python -m scanner "$@"
-      - name: 2021-2026 monthly walk-forward backtest
+      - name: 2021-2026 quarterly walk-forward backtest
         if: always() && inputs.backtest == true
         run: |
           set -- watch-alpha --backtest
