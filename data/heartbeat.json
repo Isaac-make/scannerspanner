@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-22T22:29+00:00",
+   "run_utc": "2026-12-23T00:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -181,14 +181,30 @@
   },
   "WIDENET": {
    "data_missing": 0,
-   "error": 6,
+   "error": 0,
    "hits": 1,
-   "near_misses": [],
-   "note": "27s; social 0, catalyst 12, filing 0, rvol 0",
-   "run_utc": "2026-12-22T22:16+00:00",
-   "tickers": 1,
-   "warn": 6
+   "near_misses": [
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Millrose Properties, Inc.): 'partners with' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "MRP"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (FINANCIAL INSTITUTIONS INC): 'expanding its commercial lending footpri' only (needs a 1.01 commercial agreeme",
+     "score": 0.47,
+     "ticker": "FISI"
+    },
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (HeartCore Enterprises, Inc.): 'distribution agreement' only (needs a 1.01 commercial agreement or raised guid",
+     "score": 0.47,
+     "ticker": "HTCR"
+    }
+   ],
+   "note": "28s; social 0, catalyst 7, filing 58, rvol 0, ownership 3; sources down: Arctic Shift unavailable: r/wallstreetbets, r/stocks, r/investing, r/BuyItForLife, r/gaming, r/SkincareAddiction",
+   "run_utc": "2026-12-23T00:16+00:00",
+   "tickers": 61,
+   "warn": 1
   }
  },
- "updated": "2026-12-22T23:27+00:00"
+ "updated": "2026-12-23T00:16+00:00"
 }
