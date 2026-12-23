@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-23T04:16+00:00",
+   "run_utc": "2026-12-23T06:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -182,13 +182,13 @@
   "WIDENET": {
    "data_missing": 0,
    "error": 0,
-   "hits": 1,
+   "hits": 0,
    "near_misses": [],
-   "note": "10s; social 0, catalyst 10, filing 0, rvol 0, ownership 3; sources down: Arctic Shift unavailable: r/wallstreetbets, r/stocks, r/investing, r/BuyItForLife, r/gaming, r/SkincareAddiction",
-   "run_utc": "2026-12-23T04:16+00:00",
-   "tickers": 2,
+   "note": "17s; social 0, catalyst 10, filing 0, rvol 0, ownership 0; sources down: Arctic Shift unavailable: r/wallstreetbets, r/stocks, r/investing, r/BuyItForLife, r/gaming, r/SkincareAddiction",
+   "run_utc": "2026-12-23T06:16+00:00",
+   "tickers": 0,
    "warn": 1
   }
  },
- "updated": "2026-12-23T04:16+00:00"
+ "updated": "2026-12-23T06:16+00:00"
 }

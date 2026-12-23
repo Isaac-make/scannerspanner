@@ -451,9 +451,7 @@
   "errors": [
    "Arctic Shift unavailable: r/wallstreetbets, r/stocks, r/investing, r/BuyItForLife, r/gaming, r/SkincareAddiction"
   ],
-  "hits": [
-   "WIDENET_13D:CVI"
-  ],
+  "hits": [],
   "modules": {
    "catalyst": {
     "candidates": 10,
@@ -466,9 +464,9 @@
     "hits": 0
    },
    "ownership": {
-    "candidates": 3,
+    "candidates": 0,
     "errors": [],
-    "hits": 1
+    "hits": 0
    },
    "rvol": {
     "candidates": 0,
@@ -483,13 +481,11 @@
     "hits": 0
    }
   },
-  "new": [
-   "WIDENET_13D:CVI"
-  ],
+  "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-23T04:16+00:00",
-  "runtime_sec": 10,
-  "tickers": 2
+  "run_utc": "2026-12-23T06:16+00:00",
+  "runtime_sec": 17,
+  "tickers": 0
  },
  "mentions": {
   "ACHR": {
