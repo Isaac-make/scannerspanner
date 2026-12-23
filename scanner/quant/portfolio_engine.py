@@ -202,7 +202,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, fo
     doc = {"run_utc": now.isoformat(timespec="minutes"), "rebalanced_utc": rebalanced_utc,
            "next_rebalance": next_quarter(today).isoformat(), "rebalance": "quarterly, hold buffer Alpha >= +0.40",
            "universe": len(tickers), "scored": len(rows), "qualified": sum(r["qualified"] for r in rows),
-           "alpha_min": am.ALPHA_MIN, "weights": {"resid_mom": am.W_MOM, "sue": am.W_SUE, "accruals": am.W_ACC},
+           "alpha_min": am.ALPHA_MIN, "alpha_min_no_sue": am.ALPHA_MIN_NO_SUE, "weights": {"resid_mom": am.W_MOM, "sue": am.W_SUE, "accruals": am.W_ACC},
            "limits": {"holdings": N_HOLDINGS, "max_per_sector": MAX_PER_SECTOR, "corr_max": CORR_MAX,
                       "weight_pct": W_EQ * 100, "hold_min": HOLD_MIN, "idio_vol_max_pct": am.IDIO_VOL_MAX * 100},
            "glitches": [r["ticker"] for r in rows if r.get("glitch")],

@@ -342,7 +342,7 @@ def test_heartbeat_records_each_engine_and_its_near_misses(tmp_path):
     assert [m["ticker"] for m in c["near_misses"]] == ["GIII", "COCO"]
     assert [m["score"] for m in c["near_misses"]] == [0.9, 0.3]
     d = insider.DEFAULTS
-    want = round(0.95 * max(180000 / d["min_total_usd"] * 0.5, 180000 / d["min_single_usd"]), 2)
+    want = round(0.95 * max(min(180000 / d["min_total_usd"], 1.0) * 0.5, 180000 / d["min_single_usd"]), 2)   # one buyer can't fill a cluster
     assert hb["engines"]["INSIDER"]["near_misses"][0]["score"] == want
     assert hb["engines"]["PEAD"]["near_misses"][0]["detail"] == "3/4 PEAD gates pass; failed high"
     # a dry run never writes the heartbeat
@@ -1023,9 +1023,9 @@ def test_dashboard_asks_only_for_files_the_pages_manifest_lists():
     for manifest in ("{% comment %}raw Liquid{% endcomment %}{\"files\": [{% for f in x %}]}",   # opened without Jekyll
                      {"files": ["pead_ledger.csv"]},                                            # no site.json: looks wrong
                      None):                                                                     # 404
-        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 8 ledgers, 6 states, heartbeat, marks, open trades, learnings, alpha + backtest, revisions, sizes, dual momentum + backtest
+        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 8 ledgers, 6 states, heartbeat, marks, open trades, learnings, alpha + backtest, revisions, sizes
         got = _js(expr, {"files": files})
-        assert len(got["asked"]) == 1 + 8 + 6 + 10 and got["files"] is None and got["rows"][2] == 1, manifest
+        assert len(got["asked"]) == 1 + 8 + 6 + 8 and got["files"] is None and got["rows"][2] == 1, manifest
     page = PAGE.read_text(encoding="utf-8")
     assert 'Catalysts.load("data/", fetch, "assets/data-files.json")' in page
 
@@ -2079,7 +2079,8 @@ def test_dashboard_quant_views_and_signal_sizes():
                     k: C.breakerView(D.s), bt: C.alphaBacktestView(D.b), r: C.revisionsView(D.r).hits })""",
               {"s": doc, "b": {"cagr_pct": 14.2, "excess_alpha_pct": 2.1, "information_ratio": 0.4, "benchmark": {"cagr_pct": 9.1}},
                "r": {"last_run": {"top": [{"ticker": "AAA", "breadth_pct": 80}]}}})
-    assert got["a"] == {"gbp": 500, "verdict": "TESTING", "basis": "b", "atr": 2.1} and got["b"] == 0 and got["n"] is None
+    assert got["a"] == {"gbp": 500, "verdict": "TESTING", "basis": "b", "atr": 2.1, "reason": None, "est": False}
+    assert got["b"] == 0 and got["n"] is None
     assert got["k"] == {"active": True, "dd": -5.2, "equity": 47400, "mult": 0.5}
     assert (got["bt"]["cagr"], got["bt"]["excess"], got["bt"]["ir"], got["bt"]["bench_cagr"]) == (14.2, 2.1, 0.4, 9.1)
     assert got["r"][0]["breadth"] == 80
@@ -2432,14 +2433,14 @@ def test_qvm_pairs_megatrend_are_pruned_and_the_alpha_engine_replaces_them():
     wfs = ROOT / ".github" / "workflows"
     assert not (wfs / "qvm.yml").exists()
     alpha = (wfs / "alpha.yml").read_text(encoding="utf-8")
-    assert "set -- watch-alpha" in alpha and "set -- watch-dual-momentum" in alpha and "\n  schedule:" not in alpha
+    assert "set -- watch-alpha" in alpha and "set -- watch-dual-momentum" not in alpha and "\n  schedule:" not in alpha   # retired (Task Z)
     clock = (wfs / "clock.yml").read_text(encoding="utf-8")
     assert '"alpha.yml"' in clock and "qvm.yml" not in clock
     sc = (wfs / "scorecard.yml").read_text(encoding="utf-8")
     assert "watch-alpha --mark-only" in sc and "watch-qvm" not in sc
     wd = (ROOT / "scanner" / "watchdog.py").read_text(encoding="utf-8")
     assert "qvm_portfolio.json" not in wd and "megatrend.json" not in wd and "pairs_signals.json" not in wd
-    assert "alpha_portfolio.json" in wd and "dual_momentum.json" in wd
+    assert "alpha_portfolio.json" in wd and "dual_momentum.json" not in wd
     html, js = (ROOT / "index.html").read_text(encoding="utf-8"), (ROOT / "assets" / "catalysts.js").read_text(encoding="utf-8")
     assert "03 · Institutional Cross-Sectional Alpha Engine" not in html   # title is set through panel("03", ...)
     import json as _j
@@ -2447,7 +2448,8 @@ def test_qvm_pairs_megatrend_are_pruned_and_the_alpha_engine_replaces_them():
              parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))   # browsers reject NaN / Infinity
     assert '"Institutional Cross-Sectional Alpha Engine (Residual Momentum · SUE · Sloan Accruals · Equal-Weight)"' in html
     assert "qvmBlock" not in html and "megatrendBlock" not in html and "pairsView" not in js and "qvm_portfolio.json" not in js
-    assert all(f in js for f in ("alpha_portfolio.json", "alpha_backtest.json", "dual_momentum.json", "dual_momentum_backtest.json"))
+    assert all(f in js for f in ("alpha_portfolio.json", "alpha_backtest.json")) and "dual_momentum" not in js
+    assert "dualMomentumBlock" not in html and "Dual momentum" not in html                 # Task Z: lagged SPY, not shown
     import json
     bt = json.loads((ROOT / "data" / "alpha_backtest.json").read_text(encoding="utf-8"))
     for k in ("cagr_pct", "excess_alpha_pct", "information_ratio", "sortino", "max_drawdown_pct", "monthly_turnover_pct"):
@@ -2559,6 +2561,76 @@ def test_quarterly_rebalance_with_hold_buffer_keeps_holdings_above_0_40():
     assert pe.due({"rebalanced_utc": "2026-10-01T18:00+00:00"}, date(2026, 12, 23)) is False      # same quarter
     assert pe.due({"rebalanced_utc": "2026-12-23T18:00+00:00"}, date(2027, 1, 3)) is True         # new quarter
     assert pe.next_quarter(date(2026, 12, 23)) == date(2027, 1, 1) and pe.next_quarter(date(2027, 2, 9)) == date(2027, 4, 1)
+
+
+
+# ---------------------------------------------------------------- Task Z: live page fixes
+def test_missing_sue_needs_alpha_at_least_1_05_to_qualify():
+    from scanner.quant import alpha_model as am
+    assert (am.ALPHA_MIN, am.ALPHA_MIN_NO_SUE) == (0.85, 1.05)
+    res = {t: {"ir": ir, "beta": 1.0, "idio_var": 0.04} for t, ir in
+           (("UK.L", 1.4), ("US", 1.0), ("A", 0.0), ("B", -1.0), ("C", 0.5), ("D", -0.5), ("E", 2.0), ("F", -2.0))}
+    sec = {t: "Industrials" for t in res}
+    sue = {t: 0.0 for t in res if t != "UK.L"} | {"US": 0.0}
+    rows = {r["ticker"]: r for r in am.factor_scores(res, sue, {}, sec)}
+    uk, us = rows["UK.L"], rows["US"]
+    assert uk["z_sue"] is None and us["z_sue"] is not None
+    assert 0.85 <= uk["alpha_score"] < 1.05 and not uk["qualified"]            # no SUE: the higher bar
+    assert us["alpha_score"] < 0.85 and not us["qualified"]
+    rows2 = {r["ticker"]: r for r in am.factor_scores({**res, "UK.L": {**res["UK.L"], "ir": 3.0}}, sue, {}, sec)}
+    assert rows2["UK.L"]["alpha_score"] >= 1.05 and rows2["UK.L"]["qualified"]
+    z = {"ticker": "X", "alpha_score": 0.95, "z_sue": 0.5, "resid_ir": 1.0}
+    assert (0.95 >= am.ALPHA_MIN) and not (0.95 >= am.ALPHA_MIN_NO_SUE)        # 0.95 qualifies only with an SUE score
+
+
+def test_pending_size_shows_expected_size_or_pending_close_and_zero_only_with_a_reason():
+    from scanner.quant import position_sizer as ps
+    t = ps.size({"verdict": "TESTING", "scored": 2}, None, 1.0, "BULL", "COMMERCE")
+    assert t["gbp"] == 250.0 and t["zero_reason"] is None                       # pending, no ATR yet: the band floor
+    assert ps.size({"verdict": "TESTING"}, None, 1.0, "BEAR", "COMMERCE")["zero_reason"] == "BEAR REGIME"
+    assert ps.size({"verdict": "NO EDGE"}, None, 1.0, "BULL", "INSIDER")["zero_reason"] == "NO EDGE"
+    assert ps.size({"verdict": "TESTING"}, None, 1.0, "BULL", "WIDENET")["zero_reason"] == "DISABLED"
+    got = _js("""({ pend: C.sizeFor(D.s, 'NEW', 'COMMERCE'), bear: C.sizeFor(D.s, 'SAM', 'COMMERCE'), vra: C.sizeFor(D.s, 'VRA', 'INSIDER'),
+                    none: C.sizeFor(null, 'X', 'PEAD'), old: C.zeroReason('BEAR regime (benchmark < 200d MA): only PROVEN EDGE'),
+                    q: C.zeroReason('QUARANTINED — watch-only'), real: C.zeroReason('TESTING: volatility size') })""",
+              {"s": {"signals": [{"ticker": "SAM", "engine": "COMMERCE", "gbp": 0, "basis": "BEAR regime (benchmark < 200d MA): x", "zero_reason": "BEAR REGIME"},
+                                 {"ticker": "VRA", "engine": "INSIDER", "gbp": 0, "basis": "NO EDGE: no position"}],
+                     "defaults": {"US": {"COMMERCE": 375.0}}, "default_reasons": {"US": {}}}})
+    assert got["pend"] == {"gbp": 375.0, "verdict": None, "basis": "engine default (not sized yet)", "atr": None, "reason": None, "est": True}
+    assert got["bear"]["gbp"] == 0 and got["bear"]["reason"] == "BEAR REGIME"
+    assert got["vra"]["reason"] == "NO EDGE"                                    # derived from the basis text
+    assert got["none"] is None and got["old"] == "BEAR REGIME" and got["q"] == "QUARANTINED" and got["real"] is None
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert "Pending close" in html and "const sizeCell" in html and "sizeHTML(t.ticker, t.engine, p)" in html
+
+
+def test_insider_near_miss_names_the_gate_or_real_reason_not_the_dollar_thresholds():
+    from scanner import heartbeat
+    from scanner.catalysts import NO_SIGNAL, HIT
+    res = [
+        {"ticker": "TRND", "type": "INSIDER_CLUSTER", "status": NO_SIGNAL, "total_usd": 371524, "insider_count": 5,
+         "reason": "5 insiders bought $371,524 in 30 days; trend gate: close 10.00 vs 50d avg 12.00, 30d -8.0%: buying into a downtrend (need ...)"},
+        {"ticker": "SQZ", "type": "INSIDER_SINGLE_LARGE", "status": NO_SIGNAL, "total_usd": 515000, "insider_count": 1,
+         "reason": "CEO bought $515,000; squeeze-tension tag: blocked (tagged insider buys -8.9% vs -2.9%)"},
+        {"ticker": "SQZ", "type": "INSIDER_CLUSTER", "status": NO_SIGNAL, "total_usd": 515000, "insider_count": 1,
+         "reason": "1 insider(s), $515,000 (need >= 2 and >= $100,000)"},
+        {"ticker": "JUNR", "type": "INSIDER_CLUSTER", "status": NO_SIGNAL, "total_usd": 192910, "insider_count": 3,
+         "reason": "3 insiders bought $192,910, but none a CEO / CFO / COO / President or Director"},
+        {"ticker": "NEAR", "type": "INSIDER_CLUSTER", "status": NO_SIGNAL, "total_usd": 80000, "insider_count": 2,
+         "reason": "2 insider(s), $80,000 (need >= 2 and >= $100,000)"},
+        {"ticker": "FIRED", "type": "INSIDER_SINGLE_LARGE", "status": HIT, "total_usd": 400000, "insider_count": 1, "reason": "x"},
+        {"ticker": "FIRED", "type": "INSIDER_CLUSTER", "status": NO_SIGNAL, "total_usd": 400000, "insider_count": 1, "reason": "1 insider(s)"},
+    ]
+    near = {m["ticker"]: m for m in heartbeat.insider_near(res)}
+    assert near["TRND"]["detail"].startswith("Blocked by Trend Gate") and "30d -8.0%" in near["TRND"]["detail"]
+    assert near["SQZ"]["detail"].startswith("Blocked by Squeeze-Tension tag") and "cluster needs" not in near["SQZ"]["detail"]
+    assert "none a CEO / CFO / COO / President or Director" in near["JUNR"]["detail"] and "cluster needs" not in near["JUNR"]["detail"]
+    assert "FIRED" not in near                                                  # the single-buyer engine already fired
+    assert "cluster needs 2+ and $100,000" in near["NEAR"]["detail"]            # a genuine $ shortfall keeps the threshold text
+    assert all("cluster needs" not in near[t]["detail"] for t in ("TRND", "SQZ", "JUNR"))
+    bbw = heartbeat.insider_near([{"ticker": "BBW", "type": "INSIDER_CLUSTER", "status": NO_SIGNAL, "total_usd": 243368,
+                                   "insider_count": 1, "reason": "1 insider(s), $243,368 (need >= 2 and >= $100,000)"}])[0]
+    assert bbw["score"] == round(0.95 * 243368 / 250000, 2) < 0.99              # 97% of the single-buyer bar, not 99%
 
 
 # ---------------------------------------------------------------- Task W: dual momentum macro core

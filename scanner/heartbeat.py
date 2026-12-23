@@ -147,6 +147,8 @@ def insider_near(results: list[dict], cfg: Optional[dict] = None) -> list[dict]:
     from .catalysts.insider import DEFAULTS
     c = {**DEFAULTS, **(cfg or {})}
     out = []
+    singles = {r["ticker"] for r in results or [] if r.get("type") == "INSIDER_SINGLE_LARGE" and r.get("ticker")
+               and (r.get("total_usd") or 0) >= c["min_single_usd"]}
     for r in results or []:
         if r.get("status") != NO_SIGNAL:
             continue
@@ -157,7 +159,13 @@ def insider_near(results: list[dict], cfg: Optional[dict] = None) -> list[dict]:
         if r.get("type") != "INSIDER_CLUSTER" or not _f(r.get("total_usd")):
             continue
         usd, n = _f(r["total_usd"]), int(r.get("insider_count") or 0)
-        cluster = usd / c["min_total_usd"] * (1 if n >= c["min_insiders"] else 0.5)
+        if n < c["min_insiders"] and r["ticker"] in singles:
+            continue   # one buyer over $250k: the INSIDER_SINGLE_LARGE row is the verdict (fired, or listed with its gate)
+        if n >= c["min_insiders"] and usd >= c["min_total_usd"]:   # met the cluster $ rule: say what actually held it
+            out.append({"ticker": r["ticker"], "score": 0.95,
+                        "detail": f"{n} insiders bought ${usd:,.0f} (passed the cluster $ rule); held: {r.get('reason') or 'no reason given'}"})
+            continue
+        cluster = min(usd / c["min_total_usd"], 1.0) * (1 if n >= c["min_insiders"] else 0.5)   # one buyer can't fill a cluster
         single = usd / c["min_single_usd"]
         out.append({"ticker": r["ticker"], "score": 0.95 * max(cluster, single),
                     "detail": f"{n} insider(s) bought ${usd:,.0f} in {c['window_days']}d "

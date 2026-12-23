@@ -249,16 +249,14 @@ tried as before, and a missing one is still just empty. */
       const rows = newestFirst(parseCSV(csv), s.date);
       return { ...s, rows, last_run: lastRun(state), ledger_found: csv != null };
     }));
-    const [heartbeat, marks, openTradesDoc, learningsDoc, alphaDoc, alphaBtDoc, revisionsDoc, sizesDoc, dmDoc, dmBtDoc] =
+    const [heartbeat, marks, openTradesDoc, learningsDoc, alphaDoc, alphaBtDoc, revisionsDoc, sizesDoc] =
       await Promise.all([get("heartbeat.json", "json"), get("scorecard_marks.json", "json"), get("open_trades.json", "json"),
         get("learnings.json", "json"), get("alpha_portfolio.json", "json"), get("alpha_backtest.json", "json"),
-        get("revisions_state.json", "json"), get("position_sizes.json", "json"),
-        get("dual_momentum.json", "json"), get("dual_momentum_backtest.json", "json")]);
+        get("revisions_state.json", "json"), get("position_sizes.json", "json")]);
     return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)),
              verdicts: scanners.map(s => verdict(s.key, s.rows)), heartbeat, marks: (marks && marks.marks) || [],
              openTrades: openTradesDoc || null, learnings: learningsDoc || null, alpha: alphaDoc || null,
              alphaBacktest: alphaBtDoc || null, revisions: revisionsDoc || null, sizes: sizesDoc || null,
-             dualMomentum: dmDoc || null, dualMomentumBacktest: dmBtDoc || null,
              data_files: present ? [...present].sort() : null };
   }
 
@@ -280,17 +278,6 @@ tried as before, and a missing one is still just empty. */
              bench_cagr: num((doc.benchmark || {}).cagr_pct), bench_mdd: num((doc.benchmark || {}).max_drawdown_pct),
              invested: num(doc.avg_invested_pct), held: num(doc.avg_held), ew_cagr: num((doc.equal_weight_universe || {}).cagr_pct),
              oos: { cagr: num(t.cagr_pct), excess: num(t.excess_alpha_pct), ir: num(t.information_ratio) } };
-  }
-  // ---- Dual momentum macro core: data/dual_momentum.json + dual_momentum_backtest.json (scanner/quant/dual_momentum.py) ----
-  function dualMomentumView(doc, bt) {
-    const al = doc && doc.allocation, sg = doc && doc.signal;
-    const w = x => Object.entries((x && x.weights_pct) || {}).map(([t, v]) => ({ ticker: t, weight: num(v) })).sort((p, q) => q.weight - p.weight);
-    const b = bt && bt.cagr_pct != null ? { start: bt.start || null, end: bt.end || null, cagr: num(bt.cagr_pct), mdd: num(bt.max_drawdown_pct),
-      sortino: num(bt.sortino), alpha: num(bt.alpha_vs_spy_pct), spy_cagr: num((bt.benchmark || {}).cagr_pct), spy_mdd: num((bt.benchmark || {}).max_drawdown_pct),
-      spy_sortino: num((bt.benchmark || {}).sortino), turnover: num(bt.monthly_turnover_pct), cash_months: num(bt.months_in_cash),
-      stress: bt.stress || {} } : null;
-    return { empty: !al, cash: (doc && doc.cash) || "SHV", held: al ? { as_of: al.as_of, gate: al.gate, weights: w(al) } : null,
-             signal: sg ? { as_of: sg.as_of, gate: sg.gate, weights: w(sg), ranking: (sg.ranking || []).slice(0, 5) } : null, backtest: b };
   }
   // ---- Primary alpha catalyst engines (scanner/quant/position_sizer.py PRIMARY_ENGINES): their live vs-benchmark alpha ----
   const PRIMARY = ["COMMERCE", "MATERIAL_8K"], DISABLED = ["WIDENET", "OPTIONS_SWEEP"];
@@ -321,9 +308,20 @@ tried as before, and a missing one is still just empty. */
     if (!doc || !ticker) return null;
     const eng = ENGINE_NAME[engine] || engine;
     const r = (doc.signals || []).find(x => x.ticker === ticker && x.engine === eng) || (doc.by_ticker || {})[ticker];
-    if (r) return { gbp: num(r.gbp), verdict: r.verdict, basis: r.basis || "", atr: num(r.atr_pct) };
-    const d = ((doc.defaults || {})[/\.L$/i.test(ticker) ? "UK" : "US"] || {})[eng];
-    return d == null ? null : { gbp: num(d), verdict: ((doc.engines || {})[eng] || {}).verdict || null, basis: "engine default", atr: null };
+    if (r) return { gbp: num(r.gbp), verdict: r.verdict, basis: r.basis || "", atr: num(r.atr_pct), reason: r.zero_reason || zeroReason(r.basis), est: false };
+    const m = /\.L$/i.test(ticker) ? "UK" : "US", d = ((doc.defaults || {})[m] || {})[eng];
+    return d == null ? null : { gbp: num(d), verdict: ((doc.engines || {})[eng] || {}).verdict || null, basis: "engine default (not sized yet)",
+      atr: null, reason: ((doc.default_reasons || {})[m] || {})[eng] || null, est: true };
+  }
+  // why a size is £0, from the sizer's basis text when the file predates zero_reason
+  function zeroReason(basis) {
+    const b = String(basis || "");
+    if (/^DISABLED/.test(b)) return "DISABLED";
+    if (/^QUARANTINED/.test(b)) return "QUARANTINED";
+    if (/^NO EDGE/.test(b)) return "NO EDGE";
+    const g = b.match(/^(BEAR|CAUTION) regime/);
+    if (g) return `${g[1]} REGIME`;
+    return /Kelly <= 0/.test(b) ? "KELLY <= 0" : null;
   }
   function breakerView(doc) {
     const b = doc && doc.breaker;
@@ -536,7 +534,7 @@ tried as before, and a missing one is still just empty. */
                 catalystSummary, signalFeed, healthSummary, newestUtc,
                 sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl, pendingText, openTrades,
                 learningCards, tradeRows, cohort, cohortLine, ADAPTED_ON, alphaView, alphaBacktestView,
-                dualMomentumView, benchAlphaView, primaryView, isPrimary, isDisabled, PRIMARY, revisionsView, sizeFor, breakerView };
+                benchAlphaView, primaryView, zeroReason, isPrimary, isDisabled, PRIMARY, revisionsView, sizeFor, breakerView };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);

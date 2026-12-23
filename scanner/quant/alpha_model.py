@@ -25,7 +25,8 @@ Alpha_Score = 0.40 Z_resid_mom + 0.35 Z_sue + 0.25 Z_accruals, re-normalised ove
 actually has: a missing SUE (no quarterly estimates, common in London) or accruals score (Yahoo's annual
 statements reach back ~4 years) drops out of both the sum and the weights instead of counting as a 0
 penalty, e.g. momentum + accruals only = (0.40 Z_mom + 0.25 Z_acc) / 0.65. A stock qualifies at
-Alpha_Score >= +0.85 (and needs a residual momentum score). A stock with annualised idiosyncratic
+Alpha_Score >= +0.85, or >= +1.05 when Z_sue is missing, so a stock without earnings-surprise data (many
+London names) never enters on a lower bar than one that has it (and needs a residual momentum score). A stock with annualised idiosyncratic
 volatility above 80% is a price / split glitch: never scored or held. Portfolio construction and weights:
 scanner/quant/portfolio_engine.py.
 
@@ -52,6 +53,7 @@ log = logging.getLogger(__name__)
 
 W_MOM, W_SUE, W_ACC = 0.40, 0.35, 0.25
 ALPHA_MIN = 0.85
+ALPHA_MIN_NO_SUE = 1.05                # no earnings-surprise score: a higher bar (no easier entry for London names)
 IDIO_VOL_MAX = 0.80                    # annualised idiosyncratic vol above this = a bad tick
 REBALANCE_MONTHS = (1, 4, 7, 10)
 WIN, SKIP = 252, 21                   # regression window t-252 .. t-21
@@ -222,7 +224,8 @@ def factor_scores(res: dict, sue_raw: dict, acc_raw: dict, sectors: dict, rev_ra
                      "alpha_score": combine(z_mom[t], z_s[t], z_acc[t])})
     for r in rows:
         r["glitch"] = r["ticker"] in glitch
-        r["qualified"] = r["alpha_score"] >= ALPHA_MIN and r["resid_ir"] is not None and not r["glitch"]
+        bar = ALPHA_MIN_NO_SUE if r["z_sue"] is None else ALPHA_MIN
+        r["qualified"] = r["alpha_score"] >= bar and r["resid_ir"] is not None and not r["glitch"]
     return sorted(rows, key=lambda r: (-r["alpha_score"], r["ticker"]))
 
 

@@ -1,5 +1,8 @@
 """Dual momentum macro core: `python -m scanner watch-dual-momentum [--backtest] [--dry-run]`.
 
+RETIRED from the schedule and the dashboard (Task Z, 2026-12-23): the 2018-2026 backtest returned 7.69% a
+year vs SPY's 13.51% (-5.82 pp), so only engines with positive excess alpha are shown. Kept for manual reruns.
+
 Antonacci-style dual momentum with Clenow-style volatility parity, on liquid ETFs only (low turnover,
 no single-stock risk). Evaluated once a month, on the first session, from closes before it:
 

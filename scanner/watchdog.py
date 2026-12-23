@@ -2,7 +2,7 @@
 
 Silent auto-repair, every run:
   1. JSON health   data/heartbeat.json, open_trades.json, learnings.json, alpha_portfolio.json,
-                   alpha_backtest.json, dual_momentum(_backtest).json, position_sizes.json, regime.json and every data/*_state.json
+                   alpha_backtest.json, position_sizes.json, regime.json and every data/*_state.json
                    are parsed; a malformed (or, for heartbeat / open_trades, missing) file is rebuilt:
                    a *_state.json from its own ledger (alert stamps of the last 45 days, so dedupe
                    still holds), learnings from the ledgers, the rest reset to a clean empty document
@@ -38,7 +38,7 @@ log = logging.getLogger(__name__)
 FROZEN = ("paper_ledger.csv", "insider_ledger.csv", "uk_rns_ledger.csv", "options_ledger.csv", "pead_ledger.csv",
           "confluence_ledger.csv")
 CORE_JSON = ("heartbeat.json", "open_trades.json", "learnings.json", "alpha_portfolio.json", "alpha_backtest.json",
-             "dual_momentum.json", "dual_momentum_backtest.json", "position_sizes.json", "regime.json")
+             "position_sizes.json", "regime.json")
 MUST_EXIST = ("heartbeat.json", "open_trades.json")
 WEEKDAY_ENGINES = ("COMMERCE", "INSIDER", "UK_RNS", "OPTIONS_SWEEP", "PEAD", "MATERIAL_8K", "WIDENET")
 RECOVERY = {"COMMERCE": "scan", "INSIDER": "catalysts", "PEAD": "catalysts", "MATERIAL_8K": "catalysts",

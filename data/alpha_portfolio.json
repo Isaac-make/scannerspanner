@@ -1,12 +1,13 @@
 {
- "run_utc": "2026-12-23T10:37+00:00",
- "rebalanced_utc": "2026-12-23T10:37+00:00",
+ "run_utc": "2026-12-23T12:28+00:00",
+ "rebalanced_utc": "2026-12-23T12:28+00:00",
  "next_rebalance": "2027-01-01",
  "rebalance": "quarterly, hold buffer Alpha >= +0.40",
  "universe": 494,
- "scored": 490,
- "qualified": 51,
+ "scored": 491,
+ "qualified": 47,
  "alpha_min": 0.85,
+ "alpha_min_no_sue": 1.05,
  "weights": {
   "resid_mom": 0.4,
   "sue": 0.35,
@@ -29,10 +30,10 @@
  "invested_pct": 100.0,
  "account_gbp": 50000.0,
  "coverage": {
-  "resid_mom": 490,
-  "sue": 384,
-  "accruals": 485,
-  "revisions": 489
+  "resid_mom": 491,
+  "sue": 385,
+  "accruals": 486,
+  "revisions": 415
  },
  "holdings": [
   {
@@ -97,7 +98,7 @@
    "entry_date": "2026-12-23",
    "entry_price": 29.51005615234375,
    "return_pct": 0.0,
-   "last_price": 29.52,
+   "last_price": 29.48,
    "index": "FTSE 100",
    "catalysts": []
   },
@@ -295,7 +296,7 @@
    "entry_date": "2026-12-23",
    "entry_price": 6.964400024414062,
    "return_pct": 0.0,
-   "last_price": 6.965999755859375,
+   "last_price": 6.967999877929688,
    "index": "FTSE 100",
    "catalysts": []
   },
@@ -317,7 +318,7 @@
    "entry_date": "2026-12-23",
    "entry_price": 4.235039978027344,
    "return_pct": 0.0,
-   "last_price": 4.238999938964843,
+   "last_price": 4.247000122070313,
    "index": "FTSE 100",
    "catalysts": []
   },
@@ -361,30 +362,8 @@
    "entry_date": "2026-12-23",
    "entry_price": 26.68,
    "return_pct": 0.0,
-   "last_price": 26.68,
+   "last_price": 26.81,
    "index": "FTSE 100",
-   "catalysts": []
-  },
-  {
-   "ticker": "LIN",
-   "sector": "Materials",
-   "alpha_score": 1.0622,
-   "z_resid_mom": 1.342,
-   "z_sue": 1.934,
-   "z_accruals": -0.606,
-   "resid_ir": 1.2037,
-   "beta": 0.164,
-   "idio_vol_pct": 18.77,
-   "sue": 3.6148,
-   "revision_breadth": 2.0,
-   "accruals": 0.039762,
-   "weight_pct": 5.0,
-   "gbp": 2500.0,
-   "entry_date": "2026-12-21",
-   "entry_price": 500.5,
-   "return_pct": 0.0,
-   "last_price": 500.5,
-   "index": "S&P 500",
    "catalysts": []
   },
   {
@@ -450,6 +429,28 @@
    "entry_price": 470.1300048828125,
    "return_pct": 0.0,
    "last_price": 470.1300048828125,
+   "index": "S&P 500",
+   "catalysts": []
+  },
+  {
+   "ticker": "LIN",
+   "sector": "Materials",
+   "alpha_score": 0.9913,
+   "z_resid_mom": 1.332,
+   "z_sue": 1.699,
+   "z_accruals": -0.545,
+   "resid_ir": 1.2037,
+   "beta": 0.164,
+   "idio_vol_pct": 18.77,
+   "sue": 3.6148,
+   "revision_breadth": 2.0,
+   "accruals": 0.039762,
+   "weight_pct": 5.0,
+   "gbp": 2500.0,
+   "entry_date": "2026-12-21",
+   "entry_price": 500.5,
+   "return_pct": 0.0,
+   "last_price": 500.5,
    "index": "S&P 500",
    "catalysts": []
   },

@@ -119,19 +119,19 @@ def size(verdict: Optional[dict], atr: Optional[float], breaker_mult: float = 1.
            "quarter_kelly_gbp": qk, "breaker_mult": breaker_mult, "regime": regime, "quarantined": False}
     from ..scorecard import SILENT_ENGINES
     if engine in SILENT_ENGINES:
-        return {**out, "gbp": 0.0, "quarantined": True,
+        return {**out, "gbp": 0.0, "quarantined": True, "zero_reason": "DISABLED",
                 "basis": "DISABLED — 0 allocation (no standalone virtual trades; Wide-Net votes in CONFLUENCE only)"}
     if quarantined(verdict):
-        return {**out, "gbp": 0.0, "quarantined": True,
+        return {**out, "gbp": 0.0, "quarantined": True, "zero_reason": "QUARANTINED",
                 "basis": f"QUARANTINED — watch-only ({verdict.get('scored')} scored, expectancy {verdict.get('expectancy_pct'):+.2f}%)"}
     if badge == NO_EDGE:
-        return {**out, "gbp": 0.0, "basis": "NO EDGE: no position"}
+        return {**out, "gbp": 0.0, "zero_reason": "NO EDGE", "basis": "NO EDGE: no position"}
     rmult, block = rg.gate(regime, badge, engine, sources, above_own_200d)
     if block:
-        return {**out, "gbp": 0.0, "regime_mult": 0.0, "basis": block}
+        return {**out, "gbp": 0.0, "regime_mult": 0.0, "zero_reason": f"{regime} REGIME", "basis": block}
     high = badge == PROVEN or engine == "CONFLUENCE"
     if badge == PROVEN and k is not None and k <= 0:
-        return {**out, "gbp": 0.0, "basis": "PROVEN EDGE but Kelly <= 0 (win rate too low for its payoff): no position"}
+        return {**out, "gbp": 0.0, "zero_reason": "KELLY <= 0", "basis": "PROVEN EDGE but Kelly <= 0 (win rate too low for its payoff): no position"}
     if high:   # concentrated: quarter-Kelly inside 8-12% of capital, cut when a 2-ATR stop would risk > 1%
         lo, hi = HIGH_CONVICTION_GBP
         g = min(max(qk if qk is not None else lo, lo), hi)
@@ -149,7 +149,7 @@ def size(verdict: Optional[dict], atr: Optional[float], breaker_mult: float = 1.
         basis += f" x {rmult:g} ({regime} regime)"
     if breaker_mult != 1.0:
         basis += f" x {breaker_mult:g} (drawdown breaker)"
-    return {**out, "gbp": round(g * rmult * breaker_mult, 2), "regime_mult": rmult, "basis": basis}
+    return {**out, "gbp": round(g * rmult * breaker_mult, 2), "regime_mult": rmult, "zero_reason": None, "basis": basis}
 
 
 def breaker(curve: list[float], bankroll: float = BANKROLL_GBP) -> dict:
@@ -259,8 +259,10 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, ba
         b = bars.get(s["ticker"]) or []
         rows.append({**s, **size(vs.get(s["engine"]), atr_pct(b), br["multiplier"], rg.for_ticker(regime_doc, s["ticker"]),
                                  s["engine"], s.get("sources", 1), above_200d(b)), "primary": s["engine"] in PRIMARY_ENGINES})
-    defaults = {m: {e: size(v, None, br["multiplier"], (regime_doc.get(m) or {}).get("regime"), e)["gbp"]
-                    for e, v in vs.items()} for m in ("US", "UK")}   # the dashboard's size for a row not listed here
+    dsz = {m: {e: size(v, None, br["multiplier"], (regime_doc.get(m) or {}).get("regime"), e)
+               for e, v in vs.items()} for m in ("US", "UK")}
+    defaults = {m: {e: x["gbp"] for e, x in dsz[m].items()} for m in dsz}   # the dashboard's size for a row not listed here
+    default_reasons = {m: {e: x["zero_reason"] for e, x in dsz[m].items() if x["zero_reason"]} for m in dsz}
     by_ticker = {}
     for r in rows:  # one card per ticker: the largest recommended size across its engines
         cur = by_ticker.get(r["ticker"])
@@ -272,7 +274,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, ba
            "engines": {e: {"verdict": v["verdict"], "kelly": kelly(v), "quarantined": quarantined(v)} for e, v in vs.items()},
            "quarantined": sorted(set(e for e, v in vs.items() if quarantined(v)) | set(scorecard.SILENT_ENGINES)),
            "primary_engines": list(PRIMARY_ENGINES), "disabled_engines": list(scorecard.SILENT_ENGINES),
-           "defaults": defaults, "signals": rows, "by_ticker": by_ticker}
+           "defaults": defaults, "default_reasons": default_reasons, "signals": rows, "by_ticker": by_ticker}
     written = []
     if not dry_run:
         atomic_write_text(d / FILE, json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
@@ -285,6 +287,8 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None, ba
                 r = next((x for x in rows if x["ticker"] == t.get("ticker") and x["engine"] == eng), None)
                 t["size_gbp"] = r["gbp"] if r else defaults["UK" if str(t.get("ticker", "")).endswith(".L") else "US"].get(eng)
                 t["size_basis"] = r["basis"] if r else "engine default"
+                mk = "UK" if str(t.get("ticker", "")).endswith(".L") else "US"
+                t["size_reason"] = r.get("zero_reason") if r else default_reasons[mk].get(eng)   # why £0 (None: a real size)
             atomic_write_text(ot_path, json.dumps(ot, indent=1, ensure_ascii=False) + "\n")
             written.append(scorecard.OPEN_TRADES)
     return {"doc": doc, "written": written}

@@ -4,8 +4,9 @@ name: Alpha engine
 # sector-neutral residual momentum, SUE and Sloan accrual z-scores over config/qvm_universe.yaml; the
 # 20-name equal-weight portfolio is rebalanced once a calendar quarter (hold buffer Alpha >= +0.40). Writes data/alpha_portfolio.json +
 # data/alpha_ledger.csv; never pushes to the phone (the 22:45 UTC digest mentions a rebalance once).
-# Then the ETF dual momentum macro core (scanner/quant/dual_momentum.py -> data/dual_momentum.json).
-# `backtest` reruns both walk-forwards (data/alpha_backtest.json 2021-2026, data/dual_momentum_backtest.json 2018-2026).
+# `backtest` reruns the 2021-2026 walk-forward (data/alpha_backtest.json). The ETF dual momentum core
+# (scanner/quant/dual_momentum.py) is no longer run or shown: it lagged SPY by 5.8 pp a year (manual:
+# python -m scanner watch-dual-momentum [--backtest]).
 # Started only by clock.yml, never by a `schedule:` trigger:
 #   18:00 UTC Sunday: markets shut, so it never slows the weekday scanners
 on:
@@ -50,18 +51,6 @@ jobs:
           set -- watch-alpha
           if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
           if [ "$REBALANCE" = "true" ]; then set -- "$@" --rebalance; fi
-          python -m scanner "$@"
-      - name: Dual momentum macro core (ETF allocation held this month + today's signal)
-        if: always()
-        run: |
-          set -- watch-dual-momentum
-          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
-          python -m scanner "$@"
-      - name: 2018-2026 dual momentum backtest
-        if: always() && inputs.backtest == true
-        run: |
-          set -- watch-dual-momentum --backtest
-          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
           python -m scanner "$@"
       - name: 2021-2026 quarterly walk-forward backtest
         if: always() && inputs.backtest == true

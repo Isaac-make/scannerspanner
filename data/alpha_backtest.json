@@ -1,5 +1,5 @@
 {
- "run_utc": "2026-12-23T10:37+00:00",
+ "run_utc": "2026-12-23T12:28+00:00",
  "universe": 494,
  "priced": 494,
  "with_statements": 494,
@@ -67,7 +67,7 @@
   {
    "date": "2021-01-04",
    "scored": 472,
-   "qualified": 72,
+   "qualified": 66,
    "held": 20,
    "kept": 0,
    "glitches": 11,
@@ -107,7 +107,7 @@
   {
    "date": "2021-04-01",
    "scored": 472,
-   "qualified": 67,
+   "qualified": 63,
    "held": 20,
    "kept": 14,
    "glitches": 4,
@@ -147,7 +147,7 @@
   {
    "date": "2021-07-01",
    "scored": 473,
-   "qualified": 72,
+   "qualified": 66,
    "held": 20,
    "kept": 14,
    "glitches": 3,
@@ -187,7 +187,7 @@
   {
    "date": "2021-10-01",
    "scored": 476,
-   "qualified": 66,
+   "qualified": 58,
    "held": 20,
    "kept": 17,
    "glitches": 2,
@@ -227,7 +227,7 @@
   {
    "date": "2022-01-03",
    "scored": 477,
-   "qualified": 72,
+   "qualified": 68,
    "held": 20,
    "kept": 10,
    "glitches": 1,
@@ -267,7 +267,7 @@
   {
    "date": "2022-04-01",
    "scored": 479,
-   "qualified": 74,
+   "qualified": 70,
    "held": 20,
    "kept": 14,
    "glitches": 0,
@@ -307,7 +307,7 @@
   {
    "date": "2022-07-01",
    "scored": 480,
-   "qualified": 68,
+   "qualified": 67,
    "held": 20,
    "kept": 12,
    "glitches": 2,
@@ -347,7 +347,7 @@
   {
    "date": "2022-10-03",
    "scored": 480,
-   "qualified": 70,
+   "qualified": 64,
    "held": 20,
    "kept": 14,
    "glitches": 1,
@@ -387,7 +387,7 @@
   {
    "date": "2023-01-03",
    "scored": 481,
-   "qualified": 74,
+   "qualified": 72,
    "held": 20,
    "kept": 17,
    "glitches": 2,
@@ -427,7 +427,7 @@
   {
    "date": "2023-04-03",
    "scored": 481,
-   "qualified": 43,
+   "qualified": 41,
    "held": 20,
    "kept": 12,
    "glitches": 2,
@@ -467,7 +467,7 @@
   {
    "date": "2023-07-03",
    "scored": 482,
-   "qualified": 51,
+   "qualified": 45,
    "held": 20,
    "kept": 12,
    "glitches": 2,
@@ -507,7 +507,7 @@
   {
    "date": "2023-10-02",
    "scored": 484,
-   "qualified": 41,
+   "qualified": 36,
    "held": 20,
    "kept": 15,
    "glitches": 2,
@@ -547,7 +547,7 @@
   {
    "date": "2024-01-02",
    "scored": 484,
-   "qualified": 55,
+   "qualified": 48,
    "held": 20,
    "kept": 16,
    "glitches": 2,
@@ -587,7 +587,7 @@
   {
    "date": "2024-04-01",
    "scored": 484,
-   "qualified": 45,
+   "qualified": 31,
    "held": 20,
    "kept": 14,
    "glitches": 1,
@@ -627,7 +627,7 @@
   {
    "date": "2024-07-01",
    "scored": 485,
-   "qualified": 48,
+   "qualified": 41,
    "held": 20,
    "kept": 15,
    "glitches": 1,
@@ -667,7 +667,7 @@
   {
    "date": "2024-10-01",
    "scored": 486,
-   "qualified": 43,
+   "qualified": 36,
    "held": 20,
    "kept": 16,
    "glitches": 0,
@@ -707,7 +707,7 @@
   {
    "date": "2025-01-02",
    "scored": 486,
-   "qualified": 45,
+   "qualified": 40,
    "held": 20,
    "kept": 18,
    "glitches": 1,
@@ -747,7 +747,7 @@
   {
    "date": "2025-04-01",
    "scored": 488,
-   "qualified": 42,
+   "qualified": 37,
    "held": 20,
    "kept": 14,
    "glitches": 1,
@@ -787,7 +787,7 @@
   {
    "date": "2025-07-01",
    "scored": 488,
-   "qualified": 44,
+   "qualified": 38,
    "held": 20,
    "kept": 17,
    "glitches": 2,
@@ -827,7 +827,7 @@
   {
    "date": "2025-10-01",
    "scored": 488,
-   "qualified": 46,
+   "qualified": 42,
    "held": 20,
    "kept": 13,
    "glitches": 4,
@@ -867,7 +867,7 @@
   {
    "date": "2026-01-02",
    "scored": 489,
-   "qualified": 49,
+   "qualified": 44,
    "held": 20,
    "kept": 14,
    "glitches": 3,
@@ -907,7 +907,7 @@
   {
    "date": "2026-04-01",
    "scored": 489,
-   "qualified": 40,
+   "qualified": 35,
    "held": 20,
    "kept": 12,
    "glitches": 3,
@@ -947,7 +947,7 @@
   {
    "date": "2026-07-01",
    "scored": 490,
-   "qualified": 39,
+   "qualified": 34,
    "held": 20,
    "kept": 17,
    "glitches": 4,
@@ -987,7 +987,7 @@
   {
    "date": "2026-10-01",
    "scored": 491,
-   "qualified": 42,
+   "qualified": 41,
    "held": 20,
    "kept": 19,
    "glitches": 4,
