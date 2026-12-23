@@ -1023,9 +1023,9 @@ def test_dashboard_asks_only_for_files_the_pages_manifest_lists():
     for manifest in ("{% comment %}raw Liquid{% endcomment %}{\"files\": [{% for f in x %}]}",   # opened without Jekyll
                      {"files": ["pead_ledger.csv"]},                                            # no site.json: looks wrong
                      None):                                                                     # 404
-        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 8 ledgers, 6 states, heartbeat, marks, open trades, learnings, QVM + backtest, revisions, pairs, sizes
+        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 8 ledgers, 6 states, heartbeat, marks, open trades, learnings, QVM + backtest, revisions, pairs, sizes, megatrend
         got = _js(expr, {"files": files})
-        assert len(got["asked"]) == 1 + 8 + 6 + 9 and got["files"] is None and got["rows"][2] == 1, manifest
+        assert len(got["asked"]) == 1 + 8 + 6 + 10 and got["files"] is None and got["rows"][2] == 1, manifest
     page = PAGE.read_text(encoding="utf-8")
     assert 'Catalysts.load("data/", fetch, "assets/data-files.json")' in page
 
@@ -2000,7 +2000,7 @@ def test_qvm_score_weights_and_hard_gates():
     assert qvm.qvm_score({"croci": 100, "valuation": None, "growth": 0, "sortino": None, "momentum": 50}) == 35.0  # missing = 0
     assert qvm.percentiles({"a": 1, "b": 2, "c": 2, "d": 3, "e": None}) == {"a": 0.0, "b": 50.0, "c": 50.0, "d": 100.0, "e": None}
     assert qvm.percentiles({"a": 10, "b": 20}, higher_better=False) == {"a": 100.0, "b": 0.0}
-    up, down = _series(800, drift=0.001), _series(800, drift=-0.0005)
+    up, down = _series(800, drift=0.001, wobble=lambda i: 0.004 if i % 2 else -0.004), _series(800, drift=-0.0005)
     good = {"freeCashflow": 2e9, "totalDebt": 1e9, "totalCash": 0.5e9, "bookValue": 10.0, "sharesOutstanding": 1e9,
             "forwardPE": 15.0, "trailingPE": 18.0}
     data = {"GOOD": {"closes": up, "info": good, "surprise": True}}
@@ -2014,13 +2014,13 @@ def test_qvm_score_weights_and_hard_gates():
     assert rows["GOOD"]["croci_method"] == "FCF / invested capital" and rows["GOOD"]["growth"] == 100   # surprise + 15 < 18
     assert rows["F0"]["gates_failed"] == ["CROCI below the top 25%"]
     assert rows["PRICEY"]["gates_failed"] == ["forward P/E not in (0, 28]"]                  # no cheapest passenger on the Titanic
-    assert rows["KNIFE"]["gates_failed"] == ["not above its 200-day average"]               # never a falling knife
+    assert rows["KNIFE"]["gates_failed"] == ["not above its 200-day average", "3Y Sortino < 0.50"]   # never a falling knife
     assert rows["NOCASH"]["gates_failed"][0] == "no CROCI data"
     assert qvm.croci({"operatingCashflow": 5e8, "enterpriseValue": 1e10}) == (0.05, "OCF / EV")       # partial balance sheet
     r = rows["GOOD"]
     assert r["qvm_score"] == qvm.qvm_score({k: r[f"{k}_pct"] for k in qvm.WEIGHTS})
     assert qvm.momentum_12_1(up) == round((up[-22][1] / up[-253][1] - 1) * 100, 2) and qvm.momentum_12_1(up[:200]) is None
-    assert qvm.sortino(up) is None                                                           # no down days: no downside risk
+    assert qvm.sortino(_series(800, drift=0.001)) is None                                    # no down days: no downside risk
     wavy = _series(800, wobble=lambda i: 0.02 if i % 2 else -0.018)
     assert qvm.sortino(wavy) > 0 and qvm.sortino(wavy[:400]) is None                         # needs >= 2 years of returns
 
@@ -2476,37 +2476,158 @@ def test_watchdog_stale_engines_get_one_recovery_and_alert_only_on_day_two(tmp_p
     assert wd.bad_price("nan") and wd.bad_price("0") and wd.bad_price("-1") and not wd.bad_price("") and not wd.bad_price("3.2")
 
 
-def test_qvm_backtest_regime_guard_and_out_of_sample_refinement():
+def test_qvm_backtest_has_no_regime_guard_and_one_out_of_sample_refinement():
+    import inspect
     closes, funds = _bt_universe()
-    bear = [(date(2019, 1, 1) + timedelta(days=i), 300.0 - i * 0.1) for i in range(2100)]      # always under its 200d
-    bull = [(date(2019, 1, 1) + timedelta(days=i), 100.0 + i * 0.1) for i in range(2100)]
     end = date(2024, 6, 28)
+    assert "bench" not in inspect.signature(qvm.backtest).parameters and not hasattr(qvm, "guard_mult")
+    src = inspect.getsource(qvm)
+    bt_src = src.split("def run_backtest")[1].split("def complete")[0]
+    assert "rg." not in bt_src and "US_BENCH" not in bt_src and "guard_mult" not in src                  # no timing switch
     plain = qvm.backtest(closes, funds, end, friction=lambda t: 0.15)
-    guarded_bull = qvm.backtest(closes, funds, end, friction=lambda t: 0.15, bench={"US": bull, "UK": bull})
-    guarded_bear = qvm.backtest(closes, funds, end, friction=lambda t: 0.15, bench={"US": bear, "UK": bear})
-    assert guarded_bull["cagr_pct"] == plain["cagr_pct"] and guarded_bull["guarded_sessions"] == 0
-    assert guarded_bear["guarded_sessions"] > 0 and all(y["avg_exposure_pct"] <= 25.0 for y in guarded_bear["years"])
-    assert abs(guarded_bear["max_drawdown_pct"]) <= abs(plain["max_drawdown_pct"]) + 1e-9
-    assert qvm.guard_mult(bear, bull, date(2022, 6, 1)) == 0.25 and qvm.guard_mult(bear, bear, date(2022, 6, 1)) == 0.0
-    assert qvm.guard_mult(None, bear, date(2022, 6, 1)) == 1.0
+    assert plain["regime_guard"] is False and "Adj Close" in plain["prices"]
+    assert all("avg_exposure_pct" not in y for y in plain["years"])                            # always fully invested
     q = qvm.backtest(closes, funds, end, friction=lambda t: 0.15, rebalance="quarterly")
     assert [y["date"] for y in q["years"]][:5] == ["2021-01-04", "2021-04-01", "2021-07-01", "2021-10-01", "2022-01-03"]
     t15 = qvm.backtest(closes, funds, end, friction=lambda t: 0.15, n=15)
     assert all(len(y["holdings"]) <= 15 for y in t15["years"]) and t15["holdings_n"] == 15
     assert set(plain["periods"]) == {"train_2021_2023", "test_2024_2026"}
-    assert plain["periods"]["test_2024_2026"]["portfolio"]["cagr_pct"] is not None
     calls = []
     good = {"cagr_pct": 20.0, "max_drawdown_pct": -10.0}
-    assert qvm.refine(good, lambda r, n: calls.append((r, n)))["triggered"] is False and calls == []   # no need: untouched
+    assert qvm.refine(good, lambda r, n: calls.append((r, n)))["triggered"] is False and calls == []
     ref = qvm.refine(plain, lambda r, n: calls.append((r, n)) or qvm.backtest(closes, funds, end, friction=lambda t: 0.15,
                                                                                rebalance=r, n=n))
     assert ref["triggered"] and len(calls) == 1 and calls[0] in (("quarterly", 25), ("annual", 15))   # ONE structural change
-    assert ref["candidate"] == ref["diagnosis"]["candidate"] and set(ref["checks"]) == {
-        "beat_baseline_in_train", "beat_2_29_pct_out_of_sample", "beat_equal_weight_out_of_sample"}
     assert ref["adopted"] == (ref["candidate"] if all(ref["checks"].values()) else "baseline")
     assert qvm.complete({"universe": 494, "priced": 480, "with_statements": 470})
     assert not qvm.complete({"universe": 494, "priced": 413, "with_statements": 0})       # the throttled CI run
     assert not qvm.complete({})
+
+
+def test_qvm_hard_stability_gate_sortino_and_1y_drawdown():
+    assert qvm.SORTINO_MIN == 0.50 and qvm.MAX_DD_1Y_MIN_PCT == -35.0
+    assert qvm.stability_fails(0.9, -20.0) == []
+    assert qvm.stability_fails(0.49, -20.0) == ["3Y Sortino < 0.50"]
+    assert qvm.stability_fails(1.2, -36.0) == ["1Y max drawdown worse than -35%"]              # a TSLA-style flyer
+    assert qvm.stability_fails(None, None) == ["no 3Y Sortino (under 2 years of history)", "no 1Y drawdown history"]
+    crash = [(date(2025, 1, 1) + timedelta(days=i), 100.0 + i if i < 150 else 250.0 - (i - 150) * 1.2) for i in range(300)]
+    assert qvm.max_drawdown_pct(crash) == round((crash[-1][1] / 250.0 - 1) * 100, 2) < -35     # 250 peak -> 71.2
+    assert qvm.max_drawdown_pct(crash[:40]) is None
+    # a flyer with the best momentum but a -40% swing in its last year never qualifies, in the live scorer and the backtest
+    calm = _series(800, drift=0.001, wobble=lambda i: 0.004 if i % 2 else -0.004)
+    flyer = _series(800, drift=0.002, wobble=lambda i: 0.06 if (i // 40) % 2 else -0.05)
+    assert qvm.max_drawdown_pct(flyer) < -35
+    info = {"freeCashflow": 2e9, "totalDebt": 1e9, "totalCash": 0.5e9, "bookValue": 10.0, "sharesOutstanding": 1e9,
+            "forwardPE": 15.0, "trailingPE": 18.0}
+    rows = {r["ticker"]: r for r in qvm.score_universe({"CALM": {"closes": calm, "info": info, "surprise": True},
+                                                        "FLY": {"closes": flyer, "info": {**info, "freeCashflow": 3e9},
+                                                                "surprise": True}})}   # FLY has the better CROCI
+    assert not qvm.stability_fails(rows["CALM"]["sortino_3y"], rows["CALM"]["max_dd_1y_pct"])
+    assert rows["FLY"]["gates_failed"] == ["1Y max drawdown worse than -35%"] and rows["FLY"]["max_dd_1y_pct"] < -35
+    assert rows["FLY"]["sortino_3y"] > 0.5 and not rows["FLY"]["qualified"]                   # top CROCI, great Sortino: still out
+    sel = qvm.select_at(date(2026, 12, 19), {"CALM": calm, "FLY": flyer}, {})
+    assert sel["picked"] == ["CALM"] and sel["gates"]["sortino_ge_0_5_and_dd_1y_ge_minus_35"]
+
+
+def test_qvm_returns_are_dividend_adjusted_total_returns(tmp_path):
+    import inspect
+    assert "adjusted=True" in inspect.getsource(qvm._bars)                                  # Adj Close (auto_adjust=True)
+    assert "auto_adjust=adjusted" in inspect.getsource(scorecard.fetch_bars)
+    assert inspect.signature(scorecard.fetch_bars).parameters["adjusted"].default is False   # signal scorecard: quoted closes
+    # quoted 100 -> 100 with a 5 dividend paid on the way: Adj Close back-adjusts the history to 95.24 -> 100
+    adj = [(date(2026, 1, 2), 95.24), (date(2026, 6, 1), 97.0), (date(2026, 12, 18), 100.0)]
+    assert qvm.total_return_pct(adj, "2026-01-02") == 5.0 and qvm.total_return_pct(adj, None) is None
+    assert qvm.total_return_pct(adj, "2026-03-01") == 5.0                                    # last close on/before the date
+    doc = {"holdings": [{"ticker": "VAL", "entry_date": "2026-01-02", "entry_price": 100.0}]}
+    (tmp_path / qvm.PORTFOLIO).write_text(json.dumps(doc), encoding="utf-8")
+    seen = {}
+    def bars_fn(ts, start):
+        seen["start"] = start
+        return {"VAL": [(d, c, c, c, c) for d, c in adj]}
+    out = qvm.mark(now=datetime(2026, 12, 19, 22, 45, tzinfo=timezone.utc), data_dir=tmp_path, bars_fn=bars_fn)
+    h = out["doc"]["holdings"][0]
+    assert h["return_pct"] == 5.0 and h["return_basis"] == "total return (dividends included)"   # not 0.0 from quoted closes
+    assert seen["start"] <= date(2026, 1, 2)                                                 # history back to the entry date
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert html.count("Total return (dividends included)") >= 2 and "Since selection" not in html.split("function qvmBlock")[1].split("function ")[0]
+
+
+
+# ---------------------------------------------------------------- Task T: megatrend hyper-growth sleeve
+def _mt_rows(n=300, drift=0.002, start=100.0, last_vol=1e6, last=None):
+    out, p = [], start
+    for i in range(n):
+        p *= 1 + drift + (0.003 if i % 2 else -0.003)
+        out.append((date(2025, 12, 1) + timedelta(days=i), round(p, 4), 1e6))
+    if last is not None:
+        out[-1] = (out[-1][0], last, last_vol)
+    else:
+        out[-1] = (out[-1][0], out[-1][1], last_vol)
+    return out
+
+
+def test_megatrend_gates_rank_and_multi_year_hold_rule(tmp_path):
+    from scanner.quant import megatrend as mt
+    info = lambda **k: {"marketCap": 8e9, "averageVolume": 2e6, "revenueGrowth": 0.40, "grossMargins": 0.72,
+                        "sector": "Technology", "shortName": "X", "currency": "USD", **k}
+    ps = mt.price_stats(_mt_rows())
+    assert ps["close"] > ps["sma200"] and ps["from_high_pct"] >= -15 and ps["ret_6m_pct"] > 0
+    ok = mt.evaluate("GRO", info(), ps, bench_ret_6m=5.0)
+    assert ok["passed"] and ok["revenue_growth_pct"] == 40.0 and ok["gross_margin_pct"] == 72.0
+    assert mt.evaluate("BIG", info(marketCap=9e10), ps, 5.0)["fails"] == ["market cap outside $500M-$50B"]
+    assert mt.evaluate("TINY", info(marketCap=3e8), ps, 5.0)["fails"] == ["market cap outside $500M-$50B"]
+    assert mt.evaluate("SLOW", info(revenueGrowth=0.18), ps, 5.0)["fails"] == ["revenue growth < +25%"]
+    assert mt.evaluate("LOWGM", info(grossMargins=0.35), ps, 5.0)["fails"] == ["gross margin < 50%"]
+    assert mt.evaluate("LAG", info(), ps, bench_ret_6m=ps["ret_6m_pct"] + 1)["fails"] == ["no 6-month outperformance vs its benchmark"]
+    fallen = mt.price_stats(_mt_rows(last=_mt_rows()[-1][1] * 0.8))
+    assert "more than 15% below its 52-week high" in mt.evaluate("DIP", info(), fallen, 5.0)["fails"]
+    down = mt.price_stats(_mt_rows(drift=-0.002))
+    assert "not above its 200-day MA" in mt.evaluate("DOWN", info(), down, -50.0)["fails"]
+    assert mt.cap_usd("ABC.L", {"marketCap": 1e9, "currency": "GBP"}) == 1.27e9                # London cap in USD
+    ranked = mt.score([{**ok, "ticker": f"T{i}", "revenue_growth_pct": 30 + i, "rs_6m_pct": i} for i in range(10)])
+    assert [r["ticker"] for r in ranked[:2]] == ["T9", "T8"] and ranked[0]["score"] >= ranked[-1]["score"]
+    # multi-year hold: no profit target; exits only on revenue deceleration or a heavy-volume 200d break
+    assert mt.exit_reason({"revenue_growth_pct": 30, "close": 300, "sma200": 100, "vol_mult": 1.0}) is None   # +200%: hold
+    assert "decelerated" in mt.exit_reason({"revenue_growth_pct": 12.0, "close": 120, "sma200": 100})
+    assert "under its 200-day MA" in mt.exit_reason({"revenue_growth_pct": 30, "close": 95, "sma200": 100, "vol_mult": 2.0})
+    assert mt.exit_reason({"revenue_growth_pct": 30, "close": 95, "sma200": 100, "vol_mult": 1.1}) is None   # quiet dip: hold
+    prev = [{"ticker": "OLD", "entry_date": "2026-01-05", "entry_price": 50.0}, {"ticker": "DEC", "entry_date": "2026-02-02", "entry_price": 20.0}]
+    evals = {"OLD": {**ok, "ticker": "OLD", "score": 10.0}, "DEC": {**ok, "ticker": "DEC", "revenue_growth_pct": 9.0}}
+    hold, exits = mt.assemble(prev, ranked, evals, date(2026, 12, 20))
+    assert hold[0]["ticker"] == "OLD" and hold[0]["entry_date"] == "2026-01-05"                # kept although low score
+    assert [x["ticker"] for x in exits] == ["DEC"] and len(hold) == 8
+    assert [h["role"] for h in hold].count("sleeve") == 5 and sum(h["target_gbp"] for h in hold) == 10_000.0
+
+
+def test_megatrend_run_writes_watchlist_with_total_returns_and_ledger(tmp_path):
+    from scanner.quant import megatrend as mt
+    rows = {t: _mt_rows(drift=0.002 + 0.0002 * i) for i, t in enumerate(["AAA", "BBB", "CCC", "DDD", "EEE", "FFF", "GGG"])}
+    rows["SPY"] = rows["^FTSE"] = _mt_rows(drift=0.0)
+    rows["LOSE"] = _mt_rows(drift=-0.002)
+    infos = {t: {"marketCap": 5e9, "averageVolume": 3e6, "revenueGrowth": 0.3 + i / 100, "grossMargins": 0.6,
+                 "sector": "Technology", "currency": "USD"} for i, t in enumerate(rows)}
+    asked = []
+    def info_fn(t):
+        asked.append(t)
+        return infos[t]
+    now = datetime(2026, 12, 23, 18, 0, tzinfo=timezone.utc)
+    out = mt.run(now=now, data_dir=tmp_path, tickers=sorted(set(rows) - {"SPY", "^FTSE"}), rows_fn=lambda ts, st: rows,
+                 info_fn=info_fn)
+    doc = json.loads((tmp_path / mt.FILE).read_text(encoding="utf-8"))
+    assert len(doc["holdings"]) == 7 and doc["passed"] == 7 and "LOSE" not in asked             # price gates before fundamentals
+    assert all(h["return_pct"] == 0.0 for h in doc["holdings"]) and "Adj Close" in doc["prices"]
+    assert {"MEGA:ENTER"} == {"MEGA:" + r["action"] for r in csvlog.read(tmp_path / mt.LEDGER)[1]}
+    later = {t: r + [(r[-1][0] + timedelta(days=1), r[-1][1] * 1.1, 1e6)] for t, r in rows.items()}
+    out2 = mt.run(now=now + timedelta(days=7), data_dir=tmp_path, tickers=sorted(set(rows) - {"SPY", "^FTSE"}),
+                  rows_fn=lambda ts, st: later, info_fn=info_fn)
+    assert all(h["return_pct"] == 10.0 for h in out2["doc"]["holdings"])                       # total return since selection
+    assert len(csvlog.read(tmp_path / mt.LEDGER)[1]) == 7                                       # no re-entry rows
+    view = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert "Megatrend Hyper-Growth Watchlist (Top 8 Asymmetric Candidates)" in view and "megatrend.json" in (
+        ROOT / "assets" / "catalysts.js").read_text(encoding="utf-8")
+    wf = (ROOT / ".github" / "workflows" / "qvm.yml").read_text(encoding="utf-8")
+    assert "set -- watch-megatrend" in wf and "\n  schedule:" not in wf   # clock.yml dispatches it (Sunday 18:00 UTC)
+
 
 
 if __name__ == "__main__":

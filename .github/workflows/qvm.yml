@@ -34,7 +34,7 @@ concurrency:
 jobs:
   qvm:
     runs-on: ubuntu-latest
-    timeout-minutes: 60   # QVM rebuild + pairs + three walk-forward backtests (baseline, one candidate, the unguarded diagnostic)
+    timeout-minutes: 60   # QVM rebuild + pairs + megatrend sleeve + two walk-forward backtests (baseline, one candidate)
     env:
       DRY: ${{ inputs.dry_run }}
       REBALANCE: ${{ inputs.rebalance }}
@@ -56,6 +56,13 @@ jobs:
         if: always()
         run: |
           set -- watch-pairs
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          python -m scanner "$@"
+      - name: Megatrend hyper-growth sleeve (watch-only, multi-year hold)
+        if: always()
+        continue-on-error: true
+        run: |
+          set -- watch-megatrend
           if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
           python -m scanner "$@"
       - name: 2021-2026 walk-forward backtest

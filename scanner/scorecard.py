@@ -593,14 +593,16 @@ def _currency(ticker: str) -> Optional[str]:
         return None
 
 
-def fetch_bars(tickers: list[str], start: date) -> dict[str, list[tuple]]:
+def fetch_bars(tickers: list[str], start: date, adjusted: bool = False) -> dict[str, list[tuple]]:
     """One batched daily download; {ticker: [(date, open, high, low, close)]}, UK in GBP.
+    adjusted: dividend- and split-adjusted OHLC (yfinance auto_adjust=True, i.e. Adj Close) for total
+    returns (the QVM core portfolio); the signal scorecard keeps the quoted closes.
     Never raises: a ticker that fails is simply absent."""
     if not tickers:
         return {}
     import yfinance as yf
     try:
-        df = yf.download(tickers, start=start.isoformat(), interval="1d", auto_adjust=False, group_by="ticker",
+        df = yf.download(tickers, start=start.isoformat(), interval="1d", auto_adjust=adjusted, group_by="ticker",
                          progress=False, threads=True)
     except Exception as exc:
         log.warning("yfinance download failed: %s", type(exc).__name__)

@@ -1,0 +1,174 @@
+{
+ "run_utc": "2026-12-23T09:27+00:00",
+ "universe": 741,
+ "priced": 741,
+ "price_gate_passed": 306,
+ "passed": 2,
+ "benchmark_6m_pct": {
+  "US": 0.29,
+  "UK": 3.39
+ },
+ "rules": {
+  "market_cap_usd": [
+   500000000.0,
+   50000000000.0
+  ],
+  "revenue_growth_min_pct": 25.0,
+  "gross_margin_min_pct": 50.0,
+  "near_high_pct": 15.0,
+  "rs_days": 126,
+  "exit": "revenue growth < +15% or a close > 3% under the 200-day MA on >= 1.5x volume; no profit target",
+  "sleeve": "top 5 x £2,000 = £10,000 (20% of £50k); places 6-8 are the bench"
+ },
+ "prices": "total return (Adj Close: dividends and splits adjusted)",
+ "holdings": [
+  {
+   "ticker": "FIGS",
+   "name": "FIGS, Inc.",
+   "sector": "Consumer Cyclical",
+   "market_cap_usd": 3748096256,
+   "revenue_growth_pct": 25.7,
+   "gross_margin_pct": 67.73,
+   "from_high_pct": -3.12,
+   "rs_6m_pct": 105.24,
+   "ret_6m_pct": 105.53,
+   "close": 22.670000076293945,
+   "close_date": "2026-12-21",
+   "sma200": 15.1376,
+   "vol_mult": 0.65,
+   "fails": [],
+   "passed": true,
+   "score": 60.0,
+   "entry_date": "2026-12-21",
+   "entry_price": 22.670000076293945,
+   "role": "sleeve",
+   "target_gbp": 2000.0,
+   "return_pct": 0.0,
+   "last_price": 22.670000076293945,
+   "last_date": "2026-12-21"
+  },
+  {
+   "ticker": "GPN",
+   "name": "Global Payments Inc.",
+   "sector": "Industrials",
+   "market_cap_usd": 23539353600,
+   "revenue_growth_pct": 63.7,
+   "gross_margin_pct": 61.58,
+   "from_high_pct": -13.29,
+   "rs_6m_pct": 37.14,
+   "ret_6m_pct": 37.43,
+   "close": 87.8499984741211,
+   "close_date": "2026-12-21",
+   "sma200": 79.562,
+   "vol_mult": 0.54,
+   "fails": [],
+   "passed": true,
+   "score": 40.0,
+   "entry_date": "2026-12-21",
+   "entry_price": 87.8499984741211,
+   "role": "sleeve",
+   "target_gbp": 2000.0,
+   "return_pct": 0.0,
+   "last_price": 87.8499984741211,
+   "last_date": "2026-12-21"
+  }
+ ],
+ "exits": [],
+ "near_misses": [
+  {
+   "ticker": "KDP",
+   "name": "Keurig Dr Pepper Inc.",
+   "sector": "Consumer Defensive",
+   "market_cap_usd": 46840049664,
+   "revenue_growth_pct": 70.6,
+   "gross_margin_pct": 49.59,
+   "from_high_pct": -14.72,
+   "rs_6m_pct": 6.9,
+   "ret_6m_pct": 7.19,
+   "close": 32.619998931884766,
+   "close_date": "2026-12-21",
+   "sma200": 30.858,
+   "vol_mult": 0.55,
+   "fails": [
+    "gross margin < 50%"
+   ],
+   "passed": false
+  },
+  {
+   "ticker": "ANET",
+   "name": "Arista Networks, Inc.",
+   "sector": "Technology",
+   "market_cap_usd": 285907943424,
+   "revenue_growth_pct": 58.5,
+   "gross_margin_pct": 62.88,
+   "from_high_pct": 0.0,
+   "rs_6m_pct": 41.92,
+   "ret_6m_pct": 42.21,
+   "close": 230.6699981689453,
+   "close_date": "2026-12-21",
+   "sma200": 174.4336,
+   "vol_mult": 1.01,
+   "fails": [
+    "market cap outside $500M-$50B"
+   ],
+   "passed": false
+  },
+  {
+   "ticker": "EOG",
+   "name": "EOG Resources, Inc.",
+   "sector": "Energy",
+   "market_cap_usd": 75895726080,
+   "revenue_growth_pct": 42.7,
+   "gross_margin_pct": 62.98,
+   "from_high_pct": -13.27,
+   "rs_6m_pct": 7.65,
+   "ret_6m_pct": 7.94,
+   "close": 143.57000732421875,
+   "close_date": "2026-12-21",
+   "sma200": 141.282,
+   "vol_mult": 0.82,
+   "fails": [
+    "market cap outside $500M-$50B"
+   ],
+   "passed": false
+  },
+  {
+   "ticker": "EXPD",
+   "name": "Expeditors International of Was",
+   "sector": "Industrials",
+   "market_cap_usd": 25900892160,
+   "revenue_growth_pct": 41.9,
+   "gross_margin_pct": 13.51,
+   "from_high_pct": -4.17,
+   "rs_6m_pct": 23.72,
+   "ret_6m_pct": 24.01,
+   "close": 199.27000427246094,
+   "close_date": "2026-12-21",
+   "sma200": 173.5448,
+   "vol_mult": 0.69,
+   "fails": [
+    "gross margin < 50%"
+   ],
+   "passed": false
+  },
+  {
+   "ticker": "BP.L",
+   "name": "BP PLC $0.25",
+   "sector": "Energy",
+   "market_cap_usd": 1100285565,
+   "revenue_growth_pct": 41.4,
+   "gross_margin_pct": 29.56,
+   "from_high_pct": -12.19,
+   "rs_6m_pct": 15.23,
+   "ret_6m_pct": 18.62,
+   "close": 560.5999755859375,
+   "close_date": "2026-12-23",
+   "sma200": 550.222,
+   "vol_mult": 0.03,
+   "fails": [
+    "gross margin < 50%"
+   ],
+   "passed": false
+  }
+ ]
+}

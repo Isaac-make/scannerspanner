@@ -294,7 +294,7 @@ def main(argv: list[str] | None = None) -> int:
                             "catalysts", "prepare-reporters", "watch-earnings", "watch-insiders",
                             "merge-catalyst-state", "confluence", "watch-rns", "watch-options", "scorecard",
                             "watch-widenet", "watch-rns-fast", "watch-qvm",
-                            "watch-revisions", "watch-pairs", "size-positions", "watchdog", "regime"])
+                            "watch-revisions", "watch-pairs", "size-positions", "watchdog", "regime", "watch-megatrend"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
     p.add_argument("--samples", action="store_true", help="run the pre-loaded sample backtests")
@@ -381,6 +381,10 @@ def main(argv: list[str] | None = None) -> int:
         from .quant import pairs
         out = pairs.run(dry_run=args.dry_run)
         print(pairs.report(out))
+        return 0
+    if args.command == "watch-megatrend":  # Megatrend hyper-growth sleeve: weekly with qvm.yml (Sunday 18:00 UTC)
+        from .quant import megatrend
+        print(megatrend.report(megatrend.run(dry_run=args.dry_run)))
         return 0
     if args.command == "watchdog":  # self-healing maintenance: end of the 22:45 UTC scorecard, silent unless broken
         from . import watchdog

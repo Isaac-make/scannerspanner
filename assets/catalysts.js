@@ -249,14 +249,16 @@ tried as before, and a missing one is still just empty. */
       const rows = newestFirst(parseCSV(csv), s.date);
       return { ...s, rows, last_run: lastRun(state), ledger_found: csv != null };
     }));
-    const [heartbeat, marks, openTradesDoc, learningsDoc, qvmDoc, backtestDoc, revisionsDoc, pairsDoc, sizesDoc] =
+    const [heartbeat, marks, openTradesDoc, learningsDoc, qvmDoc, backtestDoc, revisionsDoc, pairsDoc, sizesDoc, megaDoc] =
       await Promise.all([get("heartbeat.json", "json"), get("scorecard_marks.json", "json"), get("open_trades.json", "json"),
         get("learnings.json", "json"), get("qvm_portfolio.json", "json"), get("qvm_backtest.json", "json"),
-        get("revisions_state.json", "json"), get("pairs_signals.json", "json"), get("position_sizes.json", "json")]);
+        get("revisions_state.json", "json"), get("pairs_signals.json", "json"), get("position_sizes.json", "json"),
+        get("megatrend.json", "json")]);
     return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)),
              verdicts: scanners.map(s => verdict(s.key, s.rows)), heartbeat, marks: (marks && marks.marks) || [],
              openTrades: openTradesDoc || null, learnings: learningsDoc || null, qvm: qvmDoc || null,
              backtest: backtestDoc || null, revisions: revisionsDoc || null, pairs: pairsDoc || null, sizes: sizesDoc || null,
+             megatrend: megaDoc || null,
              data_files: present ? [...present].sort() : null };
   }
 
@@ -283,6 +285,15 @@ tried as before, and a missing one is still just empty. */
              sortino: num(doc.sortino), vs: num(doc.vs_equal_weight_pct), bench_cagr: num((doc.benchmark || {}).cagr_pct),
              total: num(doc.total_return_pct), years: (doc.years || []).map(y => ({ date: y.date, held: (y.holdings || []).length,
                ret: num(y.return_pct), bench: num(y.benchmark_pct) })) };
+  }
+  // ---- Megatrend hyper-growth sleeve: data/megatrend.json (scanner/quant/megatrend.py, weekly) ----
+  function megatrendView(doc) {
+    if (!doc || !Array.isArray(doc.holdings)) return { empty: true, holdings: [], exits: [] };
+    return { empty: !doc.holdings.length, run_utc: doc.run_utc || null, passed: num(doc.passed), universe: num(doc.universe),
+             exits: (doc.exits || []).map(x => ({ ticker: x.ticker, reason: x.reason || "" })),
+             holdings: doc.holdings.map(h => ({ ticker: h.ticker, name: h.name || "", sector: h.sector || null, role: h.role || "sleeve",
+               rev: num(h.revenue_growth_pct), gm: num(h.gross_margin_pct), from_high: num(h.from_high_pct), rs: num(h.rs_6m_pct),
+               score: num(h.score), ret: num(h.return_pct), since: h.entry_date || null, gbp: num(h.target_gbp) })) };
   }
   function revisionsView(doc) {
     const s = (doc && doc.last_run) || null;
@@ -514,7 +525,7 @@ tried as before, and a missing one is still just empty. */
                 windowDay, lastRun, newestFirst, engineStatus, heartbeatRows, nearMisses, dataFiles, load,
                 catalystSummary, signalFeed, healthSummary, newestUtc,
                 sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl, pendingText, openTrades,
-                learningCards, tradeRows, cohort, cohortLine, ADAPTED_ON, qvmView,
+                learningCards, tradeRows, cohort, cohortLine, ADAPTED_ON, qvmView, megatrendView,
                 backtestView, revisionsView, pairsView, sizeFor, breakerView };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
