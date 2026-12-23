@@ -1,6 +1,6 @@
 # 30-day paper ledger scorecard
 
-As of 2026-12-22 · test window 2026-12-07 → 2027-01-06 (day 15 of 30)
+As of 2026-12-23 · test window 2026-12-07 → 2027-01-06 (day 16 of 30)
 
 ## Scoreboard Verdict
 
@@ -8,14 +8,14 @@ Virtual £1,000 per alert, bought at the entry-session close; returns net of a r
 
 | Engine | Alerts | Scored / Open | Hit +5d | Hit +20d | Avg win | Avg loss | Expectancy | £1,000/alert P&L | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| COMMERCE | 4 | 3 / 1 | 66.7% | — | +4.85% | -1.00% | +2.90% | +£87.10 | **TESTING** |
+| COMMERCE | 5 | 3 / 2 | 66.7% | — | +4.85% | -1.00% | +2.90% | +£87.10 | **TESTING** |
 | INSIDER | 8 | 7 / 1 | 28.6% | — | +5.67% | -8.72% | -4.61% | -£322.50 | **NO EDGE** |
 | PEAD | 1 | 1 / 0 | 0.0% | — | — | -12.68% | -12.68% | -£126.80 | **TESTING** |
 | UK_RNS | 2 | 1 / 1 | 0.0% | — | — | -0.24% | -0.24% | -£2.40 | **TESTING** |
 | OPTIONS_SWEEP | 17 | 17 / 0 | 17.6% | — | +5.20% | -7.58% | -5.33% | -£905.90 | **NO EDGE** |
 | MATERIAL_8K | 2 | 2 / 0 | 100.0% | — | +3.02% | — | +3.02% | +£60.40 | **TESTING** |
-| WIDENET | 26 | 23 / 3 | 4.3% | — | +6.89% | -5.65% | -5.11% | -£1,175.10 | **NO EDGE** |
-| CONFLUENCE | 0 | 0 / 0 | — | — | — | — | — | +£0.00 | **TESTING** |
+| WIDENET | 27 | 23 / 4 | 4.3% | — | +6.89% | -5.65% | -5.11% | -£1,175.10 | **NO EDGE** |
+| CONFLUENCE | 5 | 0 / 5 | — | — | — | — | — | +£0.00 | **TESTING** |
 
 All engines: 10/54 winning trades, simulated P&L -£2,385.20.
 
@@ -49,7 +49,7 @@ Why each engine wins or loses, from its scored trades (net of friction): hold-ti
 
 Top Learning: OPTIONS_SWEEP Wins -2.6% avg when no squeeze tag vs. -17.9% when squeeze-tension tag (n=14/3) -> Down-weight squeeze-tension alerts (crowded shorts underperform here). Adapt filter — do not discard engine.
 
-Post-Adaptation Cohort (Alerts After 2026-12-16): 0/0 scored trades won (—) · simulated £1,000/alert P&L +£0.00 · 6 open of 6 alerts
+Post-Adaptation Cohort (Alerts After 2026-12-16): 0/0 scored trades won (—) · simulated £1,000/alert P&L +£0.00 · 8 open of 8 alerts
 
 ## Forward returns
 
@@ -57,11 +57,11 @@ Return = close of the alert's entry session → close N trading sessions later (
 
 | Scanner | Alerts | Scored +5d | Win rate | Avg +5d | Avg +10d | Avg +20d | Best | Worst |
 |---|---:|---:|---:|---:|---:|---:|---|---|
-| COMMERCE | 4 | 3 | 66.7% | +3.20% | +0.95% | — | OXM +7.04% (10d) | SAM -3.24% (10d) |
+| COMMERCE | 5 | 3 | 66.7% | +3.20% | +0.95% | — | OXM +7.04% (10d) | SAM -3.24% (10d) |
 | INSIDER | 9 | 8 | 25.0% | -5.65% | +6.52% | — | OFRM +22.14% (10d) | DDS -14.00% (5d) |
 | PEAD | 1 | 1 | 0.0% | -12.53% | -11.64% | — | AOUT -11.64% (10d) | AOUT -11.64% (10d) |
 | UK_RNS | 2 | 1 | 100.0% | +0.36% | +2.80% | — | PFD.L +2.80% (10d) | MARS.L +0.98% (1d) |
 | OPTIONS | 17 | 17 | 17.6% | -5.18% | -7.51% | — | PTON +14.04% (5d) | LOVE -49.83% (5d) |
 | MATERIAL_8K | 2 | 2 | 100.0% | +3.17% | +6.73% | — | USNA +6.73% (10d) | NUS +0.19% (5d) |
-| WIDENET | 48 | 35 | 22.9% | -2.78% | +0.14% | — | XPON +62.00% (1d) | ELRY -22.34% (5d) |
-| CONFLUENCE | 0 | 0 | — | — | — | — | — | — |
+| WIDENET | 54 | 35 | 22.9% | -2.78% | +0.14% | — | XPON +62.00% (1d) | ELRY -22.34% (5d) |
+| CONFLUENCE | 5 | 0 | — | — | — | — | — | — |

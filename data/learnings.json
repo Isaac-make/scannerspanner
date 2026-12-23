@@ -1,11 +1,11 @@
 {
- "as_of": "2026-12-22",
+ "as_of": "2026-12-23",
  "min_scored": 5,
  "min_bucket": 2,
  "engines": [
   {
    "engine": "COMMERCE",
-   "alerts": 4,
+   "alerts": 5,
    "scored": 3,
    "dimensions": {
     "hold": {
@@ -443,7 +443,7 @@
   },
   {
    "engine": "WIDENET",
-   "alerts": 26,
+   "alerts": 27,
    "scored": 23,
    "dimensions": {
     "hold": {
@@ -516,7 +516,7 @@
   },
   {
    "engine": "CONFLUENCE",
-   "alerts": 0,
+   "alerts": 5,
    "scored": 0,
    "dimensions": {
     "hold": {
