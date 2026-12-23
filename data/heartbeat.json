@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-23T02:17+00:00",
+   "run_utc": "2026-12-23T04:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -182,29 +182,13 @@
   "WIDENET": {
    "data_missing": 0,
    "error": 0,
-   "hits": 0,
-   "near_misses": [
-    {
-     "detail": "WIDENET_FILING: 8-K Item 1.01/7.01 (East West Ave Acquisition Corp.): 'expanding its commercial footprint' only (needs a 1.01 commercial agr",
-     "score": 0.47,
-     "ticker": "EWAV"
-    },
-    {
-     "detail": "WIDENET_FILING: 8-K Item 1.01/7.01 (AAR CORP): 'expanded heavy maintenance footprint' only (needs a 1.01 commercial agreement or raised guid",
-     "score": 0.47,
-     "ticker": "AIR"
-    },
-    {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (NEIGHBORHOOD INTELLIGENCE, INC.): 'record revenue' only (needs a 1.01 commercial agreement or raised guidance",
-     "score": 0.47,
-     "ticker": "NXH"
-    }
-   ],
-   "note": "13s; social 0, catalyst 8, filing 9, rvol 0, ownership 6; sources down: Arctic Shift unavailable: r/wallstreetbets, r/stocks, r/investing, r/BuyItForLife, r/gaming, r/SkincareAddiction",
-   "run_utc": "2026-12-23T02:16+00:00",
-   "tickers": 15,
+   "hits": 1,
+   "near_misses": [],
+   "note": "10s; social 0, catalyst 10, filing 0, rvol 0, ownership 3; sources down: Arctic Shift unavailable: r/wallstreetbets, r/stocks, r/investing, r/BuyItForLife, r/gaming, r/SkincareAddiction",
+   "run_utc": "2026-12-23T04:16+00:00",
+   "tickers": 2,
    "warn": 1
   }
  },
- "updated": "2026-12-23T02:17+00:00"
+ "updated": "2026-12-23T04:16+00:00"
 }
