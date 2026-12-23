@@ -135,6 +135,59 @@ MIN_SCORED, EDGE_PCT = 5, 0.5
 PROVEN, TESTING, NO_EDGE = "PROVEN EDGE", "TESTING", "NO EDGE"
 ENGINE_NAME = {"OPTIONS": "OPTIONS_SWEEP"}  # scoreboard label of a LEDGERS name (others unchanged)
 DATE_COL = {name: col for name, _, col in LEDGERS}
+# Disabled as standalone virtual trades (0 allocation, never in open_trades.json): their rows are still
+# scored for the record and Wide-Net still votes in CONFLUENCE, silently.
+SILENT_ENGINES = ("WIDENET", "OPTIONS_SWEEP")
+CATALYST_ENGINES = ("COMMERCE", "MATERIAL_8K", "PEAD", "INSIDER", "UK_RNS", "CONFLUENCE")
+US_BENCH, UK_BENCH = "SPY", "^FTSE"
+
+
+def bench_for(ticker: str) -> str:
+    return UK_BENCH if is_uk(ticker) else US_BENCH
+
+
+def bench_ret_pct(bench_bars: list[tuple], d0, d1) -> Optional[float]:
+    """Pure: the benchmark's close-to-close % from the last close on/before d0 to the last on/before d1."""
+    d0, d1 = str(d0)[:10], str(d1)[:10]
+    c0 = c1 = None
+    for b in bench_bars or []:
+        ds = str(b[0])[:10]
+        if ds <= d0:
+            c0 = b[4]
+        if ds <= d1:
+            c1 = b[4]
+    return None if not c0 or not c1 else round((c1 / c0 - 1) * 100, 3)
+
+
+def alpha_pct(net_pct: Optional[float], bench_pct: Optional[float]) -> Optional[float]:
+    """Pure: alpha = net trade return - benchmark return over identical dates."""
+    return None if net_pct is None or bench_pct is None else round(net_pct - bench_pct, 2)
+
+
+def scored_alpha(row: dict, date_col: str, bars: list[tuple], bench_bars: list[tuple]) -> Optional[dict]:
+    """Pure: a scored trade's {net_pct, bench_pct, alpha_pct} over its own entry -> +20d (else +5d) dates."""
+    n = 20 if net_ret(row, 20) is not None else 5 if net_ret(row, 5) is not None else None
+    i0 = entry_index(row, date_col, bars) if n else None
+    if i0 is None or i0 + n >= len(bars):
+        return None
+    b = bench_ret_pct(bench_bars, bars[i0][0], bars[i0 + n][0])
+    net = trade_ret(row)
+    return None if b is None else {"net_pct": round(net, 2), "bench_pct": b, "alpha_pct": alpha_pct(net, b)}
+
+
+def alpha_board(items: list[dict]) -> dict:
+    """Pure: {engine: {trades, net_pct, bench_pct, alpha_pct, beat_pct}} averaged over items
+    [{engine, net_pct, bench_pct, alpha_pct}], plus "ALL"."""
+    def agg(xs):
+        if not xs:
+            return {"trades": 0, "net_pct": None, "bench_pct": None, "alpha_pct": None, "beat_pct": None}
+        return {"trades": len(xs), "net_pct": round(sum(x["net_pct"] for x in xs) / len(xs), 2),
+                "bench_pct": round(sum(x["bench_pct"] for x in xs) / len(xs), 2),
+                "alpha_pct": round(sum(x["alpha_pct"] for x in xs) / len(xs), 2),
+                "beat_pct": round(100 * sum(x["alpha_pct"] > 0 for x in xs) / len(xs), 1)}
+    out = {e: agg([x for x in items if x["engine"] == e]) for e in sorted({x["engine"] for x in items})}
+    out["ALL"] = agg(items)
+    return out
 WATCH = "WATCH"  # trade_mode of a row that is logged and scored but is not a virtual trade
 
 
@@ -638,8 +691,10 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
     dates = [_date(r.get(col)) for _, col, _, rows in ledgers.values() for r in rows]
     dates = [x for x in dates if x]
     tickers = sorted({r["ticker"] for _, _, _, rows in ledgers.values() for r in rows if r.get("ticker")})
-    bars = fetch(tickers, min(dates) - timedelta(days=HISTORY_DAYS)) if tickers and dates else {}
+    bars = fetch(tickers + [US_BENCH, UK_BENCH], min(dates) - timedelta(days=HISTORY_DAYS)) if tickers and dates else {}
+    bench = {k: completed(bars.pop(k, []), "" if k == US_BENCH else "X.L", now) for k in (US_BENCH, UK_BENCH)}
     filled, changed_files, lines, vs, marks, opens, cbars, managed = 0, [], [], [], [], [], {}, []
+    graded = []   # vs-benchmark alpha of every scored catalyst trade
     from .quant.regime import for_ticker as rg_for, load as rg_load
     regime_doc = rg_load(d)   # yesterday's data/regime.json (the sizer refreshes it after this run)
     for name, (fname, col, header, rows) in ledgers.items():
@@ -655,7 +710,17 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
             m = mark_row(r, col, b)
             if m:
                 marks.append({"engine": ENGINE_NAME.get(name, name), **m})
+            eng = ENGINE_NAME.get(name, name)
+            if eng in SILENT_ENGINES:   # scored above, never a standalone virtual trade
+                continue
+            bb = bench.get(bench_for(r.get("ticker") or "")) or []
+            sa = scored_alpha(r, col, b, bb) if eng in CATALYST_ENGINES else None
+            if sa:
+                graded.append({"engine": eng, **sa})
             o = open_trade(r, col, b, now, rg_for(regime_doc, r.get("ticker") or ""))
+            if o and o.get("entry_date"):
+                bp = bench_ret_pct(bb, o["entry_date"], o["latest_date"])
+                o = {**o, "benchmark": bench_for(o["ticker"]), "bench_ret_pct": bp, "alpha_pct": alpha_pct(o["current_ret_pct"], bp)}
             if o:
                 opens.append({"engine": ENGINE_NAME.get(name, name), **o})
             elif name != "CONFLUENCE":   # its trades repeat its sources'
@@ -691,7 +756,12 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
     if write and (not mp.exists() or mp.read_text(encoding="utf-8") != mtext):
         atomic_write_text(mp, mtext)
         changed_files.append(MARKS)
-    odoc = {**open_trades_doc(opens), "exit_engine": exit_summary(managed)}
+    live = [{"engine": o["engine"], "net_pct": o["current_ret_pct"], "bench_pct": o["bench_ret_pct"], "alpha_pct": o["alpha_pct"]}
+            for o in opens if o.get("alpha_pct") is not None]
+    odoc = {**open_trades_doc(opens), "exit_engine": exit_summary(managed), "silent_engines": list(SILENT_ENGINES),
+            "alpha_vs_benchmark": {"benchmarks": {"US": US_BENCH, "UK": UK_BENCH},
+                                   "rule": "alpha = net trade return - benchmark return over identical dates",
+                                   "scored": alpha_board(graded), "open": alpha_board(live)}}
     otext, op = json.dumps(odoc, indent=1, ensure_ascii=False) + "\n", d / OPEN_TRADES
     if not dry_run and (not op.exists() or op.read_text(encoding="utf-8") != otext):
         atomic_write_text(op, otext)

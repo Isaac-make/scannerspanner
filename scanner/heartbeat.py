@@ -437,13 +437,13 @@ def digest(now: Optional[datetime] = None, data_dir=None, hb: Optional[dict] = N
             lines.append(q)
     except Exception as exc:
         log.warning("[WARN] revisions unavailable: %s", type(exc).__name__)
-    try:  # the QVM core portfolio: one line, only on the first digest after a rebalance
-        from .quant import qvm_portfolio
-        q = qvm_portfolio.digest_line(qvm_portfolio.load(data_dir), now)
+    try:  # the alpha portfolio: one line, only on the evening of a monthly rebalance
+        from .quant import portfolio_engine
+        q = portfolio_engine.digest_line(portfolio_engine.load(data_dir), now)
         if q:
             lines.append(q)
     except Exception as exc:
-        log.warning("[WARN] QVM portfolio unavailable: %s", type(exc).__name__)
+        log.warning("[WARN] alpha portfolio unavailable: %s", type(exc).__name__)
     return title, "\n".join(lines)
 
 

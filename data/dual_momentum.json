@@ -1,0 +1,172 @@
+{
+ "run_utc": "2026-12-23T09:51+00:00",
+ "cash": "SHV",
+ "allocation": {
+  "as_of": "2026-12-01",
+  "gate": "RISK_ON",
+  "held": [
+   "XLV",
+   "XLP",
+   "XLY"
+  ],
+  "scale": 0.561,
+  "est_vol_pct": 12.0,
+  "weights_pct": {
+   "XLV": 19.5,
+   "XLP": 22.8,
+   "XLY": 13.7,
+   "SHV": 43.9
+  },
+  "ranking": [
+   {
+    "ticker": "XLV",
+    "score": 0.233908,
+    "excess_6m": 0.190258,
+    "r1m": -0.85,
+    "r3m": 6.39,
+    "r6m": 20.78
+   },
+   {
+    "ticker": "XLP",
+    "score": 0.172036,
+    "excess_6m": 0.090353,
+    "r1m": 2.0,
+    "r3m": 7.34,
+    "r6m": 10.79
+   },
+   {
+    "ticker": "XLY",
+    "score": 0.11446,
+    "excess_6m": 0.034081,
+    "r1m": 4.26,
+    "r3m": 4.96,
+    "r6m": 5.17
+   },
+   {
+    "ticker": "XLF",
+    "score": 0.061862,
+    "excess_6m": 0.07746,
+    "r1m": 0.64,
+    "r3m": -1.02,
+    "r6m": 9.51
+   },
+   {
+    "ticker": "ISF.L",
+    "score": -0.013449,
+    "excess_6m": 0.006939,
+    "r1m": 0.1,
+    "r3m": -0.96,
+    "r6m": 2.45
+   },
+   {
+    "ticker": "EWU",
+    "score": -0.066985,
+    "excess_6m": 0.002419,
+    "r1m": -2.49,
+    "r3m": -3.28,
+    "r6m": 2.0
+   },
+   {
+    "ticker": "XLE",
+    "score": -0.086167,
+    "excess_6m": 0.075545,
+    "r1m": -11.14,
+    "r3m": -3.86,
+    "r6m": 9.31
+   },
+   {
+    "ticker": "XLI",
+    "score": -0.099751,
+    "excess_6m": -0.05416,
+    "r1m": -0.27,
+    "r3m": -3.11,
+    "r6m": -3.66
+   }
+  ]
+ },
+ "signal": {
+  "as_of": "2026-12-23",
+  "gate": "RISK_ON",
+  "held": [
+   "XLV",
+   "XLE",
+   "XLP"
+  ],
+  "scale": 0.8771,
+  "est_vol_pct": 12.0,
+  "weights_pct": {
+   "XLV": 32.9,
+   "XLE": 18.3,
+   "XLP": 36.6,
+   "SHV": 12.3
+  },
+  "ranking": [
+   {
+    "ticker": "XLV",
+    "score": 0.116404,
+    "excess_6m": 0.113389,
+    "r1m": -3.22,
+    "r3m": 4.73,
+    "r6m": 13.11
+   },
+   {
+    "ticker": "XLE",
+    "score": 0.115503,
+    "excess_6m": 0.136799,
+    "r1m": 0.83,
+    "r3m": -1.75,
+    "r6m": 15.45
+   },
+   {
+    "ticker": "XLP",
+    "score": 0.071589,
+    "excess_6m": 0.050308,
+    "r1m": -4.07,
+    "r3m": 7.41,
+    "r6m": 6.8
+   },
+   {
+    "ticker": "ISF.L",
+    "score": 0.052549,
+    "excess_6m": 0.016037,
+    "r1m": 3.33,
+    "r3m": 1.54,
+    "r6m": 3.38
+   },
+   {
+    "ticker": "XLY",
+    "score": 0.043287,
+    "excess_6m": -0.010964,
+    "r1m": 0.08,
+    "r3m": 6.56,
+    "r6m": 0.68
+   },
+   {
+    "ticker": "XLF",
+    "score": -0.008168,
+    "excess_6m": 0.014913,
+    "r1m": -1.69,
+    "r3m": 0.59,
+    "r6m": 3.26
+   },
+   {
+    "ticker": "EWU",
+    "score": -0.067633,
+    "excess_6m": -0.024002,
+    "r1m": -0.04,
+    "r3m": -3.11,
+    "r6m": -0.63
+   },
+   {
+    "ticker": "SPY",
+    "score": -0.072296,
+    "excess_6m": -0.032557,
+    "r1m": 2.1,
+    "r3m": -4.86,
+    "r6m": -1.48
+   }
+  ]
+ },
+ "rebalance": "first session of each month",
+ "target_vol_pct": 12.0
+}

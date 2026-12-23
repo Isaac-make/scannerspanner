@@ -594,52 +594,57 @@ function feedHTML() {
     "signals-feed");
 }
 
-// 03 · Institutional quant suite (scanner/quant/): QVM core portfolio + backtest, revision momentum, pair
-// divergences, and the drawdown breaker behind the Size column of the live signals / open trades
+// 03 · Institutional cross-sectional alpha engine (scanner/quant/alpha_model.py + portfolio_engine.py), the dual
+// momentum macro core (scanner/quant/dual_momentum.py), the catalyst engines' vs-benchmark alpha, revisions and sizing
 function quantPanel() {
-  const f = (v, d = 1, s = "") => v == null ? dash : `${v.toFixed(d)}${s}`, sg = (v, d = 1) => v == null ? dash : `<span class="${pcls(v)}">${v > 0 ? "+" : ""}${v.toFixed(d)}%</span>`;
-  const B = Catalysts.backtestView(CAT.backtest), R = Catalysts.revisionsView(CAT.revisions), P = Catalysts.pairsView(CAT.pairs),
+  const f = (v, d = 1, s = "") => v == null ? dash : `${v.toFixed(d)}${s}`, sg = (v, d = 1) => v == null ? dash : `<span class="${pcls(v)}">${v > 0 ? "+" : ""}${v.toFixed(d)}%</span>`,
+    pp = v => v == null ? dash : `<span class="${pcls(v)}">${v > 0 ? "+" : ""}${v.toFixed(2)} pp</span>`, z = v => v == null ? dash : `<span class="${pcls(v)}">${v > 0 ? "+" : ""}${v.toFixed(2)}</span>`;
+  const A = Catalysts.alphaView(CAT.alpha), B = Catalysts.alphaBacktestView(CAT.alphaBacktest), R = Catalysts.revisionsView(CAT.revisions),
     K = Catalysts.breakerView(CAT.sizes);
-  const bt = B ? `<div class="ot-head"><h3>QVM backtest ${esc((B.start || "").slice(0, 4))}–${esc((B.end || "").slice(0, 4))}</h3><span class="dim">annual walk-forward, point-in-time data only · total return (dividends included) · fully invested, no regime timing</span></div>
-    <p class="qs-bt">CAGR <b>${sg(B.cagr)}</b> · Max drawdown <b>${sg(B.mdd)}</b> · Sortino <b>${f(B.sortino, 2)}</b> · vs equal weight <b>${B.vs == null ? dash : `${B.vs > 0 ? "+" : ""}${B.vs.toFixed(1)} pp`}</b> <span class="dim">(benchmark CAGR ${f(B.bench_cagr, 1, "%")})</span></p>`
-    : `<p class="hint">Backtest not run yet (<code>python -m scanner watch-qvm --backtest</code>).</p>`;
+  const bt = B ? `<div class="ot-head"><h3>Purged walk-forward ${esc((B.start || "").slice(0, 4))}–${esc((B.end || "").slice(0, 4))}</h3><span class="dim">monthly rebalance · strictly point-in-time · 15 bps US / 60 bps UK round trip · total return vs SPY / ISF.L</span></div>
+    <p class="qs-bt">Information Ratio <b>${f(B.ir, 2)}</b> · Excess alpha <b>${pp(B.excess)}</b>/yr · CAGR <b>${sg(B.cagr, 2)}</b> <span class="dim">(benchmark ${f(B.bench_cagr, 2, "%")})</span> · Sortino <b>${f(B.sortino, 2)}</b> · Max drawdown <b>${sg(B.mdd)}</b> <span class="dim">(benchmark ${f(B.bench_mdd, 1, "%")})</span> · Turnover <b>${f(B.turnover, 1, "%")}</b>/month</p>
+    <p class="hint">Out of sample 2024–26: CAGR ${sg(B.oos.cagr, 2)} · excess ${pp(B.oos.excess)} · IR ${f(B.oos.ir, 2)}. Avg ${f(B.held, 1)} names, ${f(B.invested, 0, "%")} invested: few names clear +${f(A.alpha_min || 1.25, 2)} and each is capped at 7.5%, so the rest sits in cash.</p>`
+    : `<p class="hint">Backtest not run yet (<code>python -m scanner watch-alpha --backtest</code>).</p>`;
+  const head = `<div class="ot-head"><h3>Alpha portfolio (top 20 · ≤ 3 per sector · residual corr &lt; 0.45)</h3><span class="dim">Alpha = 0.40 Z<sub>resid mom</sub> + 0.35 Z<sub>SUE</sub> + 0.25 Z<sub>accruals</sub> · sector-neutral, winsorised ±3 · weights ∝ 1 / idiosyncratic variance, 2.0–7.5% (£1,000–£3,750)</span></div>`;
+  const row = h => `<tr>${td("Ticker", `<b class="mono">${esc(h.ticker)}</b>${h.sector ? ` <span class="dim">${esc(h.sector)}</span>` : ""}${h.catalysts.map(c => ` <span class="tag">${esc(c)}</span>`).join("")}`, "lead")}
+    ${td("Alpha", `<b>${f(h.alpha, 2)}</b>`, "num")}${td("Z resid mom", z(h.zm), "num")}${td("Z SUE", z(h.zs), "num")}${td("Z accruals", z(h.za), "num")}
+    ${td("Idio vol", f(h.idio, 1, "%"), "num")}${td("Weight", `${f(h.weight, 2, "%")} <span class="dim">· £${Math.round(h.gbp || 0).toLocaleString("en-GB")}</span>`, "num")}
+    ${td("Since selection (total return)", h.ret == null ? dash : `${sg(h.ret)} <span class="dim">${esc(h.since || "")}</span>`, "num")}</tr>`;
+  const tbl = A.empty ? `<div class="empty slim"><b>No holdings yet</b>Built by the weekly alpha run (Sunday 18:00 UTC), rebuilt once a month, or <code>python -m scanner watch-alpha --rebalance</code>.</div>`
+    : `<table class="rt"><tr class="h"><th>Ticker</th><th class="num">Alpha</th><th class="num">Z resid mom</th><th class="num">Z SUE</th><th class="num">Z accruals</th><th class="num">Idio vol</th><th class="num">Weight · GBP</th><th class="num" title="Adj Close: dividends and splits included">Since selection (total return)</th></tr>${A.holdings.map(row).join("")}</table>
+      <p class="hint" style="margin:12px 0 0">${A.qualified ?? "?"} of ${A.scored ?? "?"} scored clear Alpha ≥ +${f(A.alpha_min, 2)} · ${f(A.invested, 1, "%")} of £${Math.round(A.account || 50000).toLocaleString("en-GB")} invested, the rest cash. Residual momentum: OLS of daily total returns on SPY (US) / ISF.L (London) over t−252…t−21, scored as residual IR. SUE: latest EPS surprise ÷ stdev of 8 quarters' surprises, blended with 30-day revision breadth. Accruals: (operating cash flow − net income) ÷ total assets. Rebalanced ${esc((A.rebalanced || "").slice(0, 10))}, next ${esc(A.next || "—")}. Paper portfolio, no orders placed.</p>`;
+  const meta = A.empty ? "" : `${A.holdings.length} held · ${f(A.invested, 0, "%")} invested${B ? ` · IR ${f(B.ir, 2)}` : ""}`;
   const rev = `<div class="ot-head"><h3>Earnings revision momentum</h3><span class="dim">breadth ≥ 75% · ≥ 3 up / ≤ 1 down in 30d · above the 50-day · run-up ≤ +15% · held for the digest${R.run_utc ? ` · ${esc(utcShort(R.run_utc))}` : ""}</span></div>` +
     (R.hits.length ? `<table class="rt"><tr class="h"><th>Ticker</th><th class="num">Breadth</th><th class="num">Up / down (30d)</th><th class="num">30d run-up</th><th class="num">Size</th></tr>${R.hits.slice(0, 8).map(h => `<tr>${td("Ticker", `<b class="mono">${esc(h.ticker)}</b>`, "lead")}${td("Breadth", f(h.breadth, 0, "%"), "num")}${td("Up / down (30d)", `${h.up ?? "?"} / ${h.down ?? "?"}`, "num")}${td("30d run-up", sg(h.runup), "num")}${td("Size", sizeHTML(h.ticker, "REVISIONS"), "num")}</tr>`).join("")}</table>`
       : `<div class="empty slim"><b>No revision hits</b>Checked in the 21:30 UTC catalyst sweep.</div>`);
-  const pr = `<div class="ot-head"><h3>Pair divergences (|Z| ≥ 2.2)</h3><span class="dim">60-day log-spread Z-score, return correlation ≥ 0.70 · watch-only${P.run_utc ? ` · ${esc(utcShort(P.run_utc))}` : ""}</span></div>` +
-    (P.divergences.length ? `<table class="rt"><tr class="h"><th>Pair</th><th class="num">Z-score</th><th class="num">Corr</th><th>Long leg</th><th>Short leg</th><th class="num">Since</th></tr>${P.divergences.map(d => `<tr>${td("Pair", `<b class="mono">${esc(d.pair)}</b>`, "lead")}${td("Z-score", f(d.z, 2), "num")}${td("Corr", f(d.corr, 2), "num")}${td("Long leg", `<span class="pos">${esc(d.long)}</span>`)}${td("Short leg", `<span class="neg">${esc(d.short)}</span>`)}${td("Since", esc(d.since || "—"), "num")}</tr>`).join("")}</table>`
-      : `<div class="empty slim"><b>No active divergences</b>${P.count ? `All ${P.count} pairs inside ±2.2σ (or under 0.70 correlation).` : "Built by the weekly run (Sunday 18:00 UTC)."}</div>`);
-  const kb = K ? `<p class="hint" style="margin:12px 0 0">Sizing: NO EDGE and QUARANTINED engines (≥ 8 scored, negative expectancy) £0; TESTING £250–£500 by 20-day ATR; PROVEN EDGE / CONFLUENCE 0.25× Kelly in £4,000–£6,000; × the SPY / ^FTSE regime (BULL 1×, CAUTION 0.5×, BEAR 0.25× leaders only). The QVM core is never market-timed. Drawdown breaker <b class="${K.active ? "neg" : "pos"}">${K.active ? "ON · sizes halved" : "off"}</b> (equity £${Math.round(K.equity || 0).toLocaleString("en-GB")}, ${f(K.dd, 2, "%")} from peak; halves at −5.0%, resets above −2.5%).</p>` : "";
-  const Q = qvmBlock(), MT = megatrendBlock(f, sg);
-  return panel("03", "Institutional Quant Suite (QVM Core · Revisions · Pairs · Kelly Sizing)",
-    "Slow, rules-based engines: a 25-stock QVM core portfolio, analyst revision momentum, pair divergences and position sizing", Q.meta,
-    bt + Q.body + MT + rev + pr + kb, "quant");
+  const kb = K ? `<p class="hint" style="margin:12px 0 0">Sizing: WIDENET and OPTIONS_SWEEP are disabled (£0, no standalone trades; Wide-Net still votes silently in CONFLUENCE). NO EDGE and QUARANTINED engines £0; TESTING £250–£500 by 20-day ATR; PROVEN EDGE / CONFLUENCE 0.25× Kelly in £4,000–£6,000; × the SPY / ^FTSE regime (BULL 1×, CAUTION 0.5×, BEAR 0.25× leaders only). Drawdown breaker <b class="${K.active ? "neg" : "pos"}">${K.active ? "ON · sizes halved" : "off"}</b> (equity £${Math.round(K.equity || 0).toLocaleString("en-GB")}, ${f(K.dd, 2, "%")} from peak; halves at −5.0%, resets above −2.5%).</p>` : "";
+  return panel("03", "Institutional Cross-Sectional Alpha Engine (Residual Momentum · SUE · Sloan Accruals · Inverse-Variance)",
+    "Sector-neutral factor portfolio, a dual momentum macro core, and every catalyst trade graded against SPY / ^FTSE", meta,
+    bt + head + tbl + dualMomentumBlock(f, sg, pp) + benchAlphaBlock(f, sg, pp) + rev + kb, "quant");
 }
-// Megatrend hyper-growth sleeve (scanner/quant/megatrend.py, weekly): top 5 funded at £2,000, places 6-8 the bench
-function megatrendBlock(f, sg) {
-  const M = Catalysts.megatrendView(CAT.megatrend);
-  const head = `<div class="ot-head"><h3>Megatrend Hyper-Growth Watchlist (Top 8 Asymmetric Candidates)</h3><span class="dim">revenue ≥ +25% YoY · gross margin ≥ 50% · $500M–$50B · above the 200-day · within 15% of the 52w high · beating SPY / ^FTSE over 6m${M.run_utc ? ` · ${esc(utcShort(M.run_utc))}` : ""}</span></div>`;
-  if (M.empty) return head + `<div class="empty slim"><b>No candidates yet</b>Screened weekly with the QVM run (Sunday 18:00 UTC) or <code>python -m scanner watch-megatrend</code>.</div>`;
-  const row = h => `<tr>${td("Ticker", `<b class="mono">${esc(h.ticker)}</b>${h.role === "bench" ? ` <span class="tag dim">bench</span>` : ""}`, "lead")}${td("Sector", esc(h.sector || "—"))}
-    ${td("Revenue YoY", sg(h.rev), "num")}${td("Gross margin", f(h.gm, 1, "%"), "num")}${td("From 52w high", sg(h.from_high), "num")}
-    ${td("Since selection (total return)", h.ret == null ? dash : `${sg(h.ret)} <span class="dim">${esc(h.since || "")}</span>`, "num")}</tr>`;
-  const tbl = `<table class="rt"><tr class="h"><th>Ticker</th><th>Sector</th><th class="num">Revenue YoY</th><th class="num">Gross margin</th><th class="num">From 52w high</th><th class="num" title="Adj Close: dividends and splits included">Since selection (total return)</th></tr>${M.holdings.map(row).join("")}</table>`;
-  const note = `<p class="hint" style="margin:12px 0 0">Moonshot sleeve, separate from the QVM value core: top 5 at £2,000 each (£10,000 = 20% of £50,000), places 6–8 on the bench. Multi-year hold: exits only if revenue growth falls below +15% YoY or the stock closes &gt; 3% under its 200-day average on ≥ 1.5× volume, never on a quick profit. ${M.passed ?? "?"} of ${M.universe ?? "?"} pass today${M.exits.length ? ` · exited: ${esc(M.exits.map(x => x.ticker).join(", "))}` : ""}. Paper portfolio, no orders placed.</p>`;
-  return head + tbl + note;
+// Dual momentum macro core (scanner/quant/dual_momentum.py): ETF allocation held this month, today's signal, 2018-2026 backtest
+function dualMomentumBlock(f, sg, pp) {
+  const D = Catalysts.dualMomentumView(CAT.dualMomentum, CAT.dualMomentumBacktest), T = D.backtest;
+  const head = `<div class="ot-head"><h3>Dual momentum macro core</h3><span class="dim">ETFs · 1m + 3m + 6m return over ${esc(D.cash)} · top 3 must beat cash over 6m, else cash · weights ∝ 1 / 20-day vol, ≤ 12% portfolio vol · monthly</span></div>`;
+  const chips = ws => ws.map(w => `<span class="tag${w.ticker === D.cash ? " dim" : ""}">${esc(w.ticker)} ${w.weight.toFixed(1)}%</span>`).join(" ");
+  const live = D.empty ? `<div class="empty slim"><b>No allocation yet</b>Run weekly with the alpha engine or <code>python -m scanner watch-dual-momentum</code>.</div>`
+    : `<p class="qs-bt">Held since ${esc(D.held.as_of)} <b>${esc(D.held.gate)}</b> ${chips(D.held.weights)}</p>` +
+      (D.signal ? `<p class="hint">Signal ${esc(D.signal.as_of)} (applies on the next month's first session): <b>${esc(D.signal.gate)}</b> ${chips(D.signal.weights)} · ranks ${D.signal.ranking.map(r => `${esc(r.ticker)} ${(r.score * 100).toFixed(1)}`).join(", ")}</p>` : "");
+  const bt = T ? `<p class="qs-bt">Backtest ${esc((T.start || "").slice(0, 4))}–${esc((T.end || "").slice(0, 4))}: CAGR <b>${sg(T.cagr, 2)}</b> <span class="dim">(SPY ${f(T.spy_cagr, 2, "%")})</span> · vs S&amp;P 500 alpha <b>${pp(T.alpha)}</b> · Max drawdown <b>${sg(T.mdd)}</b> <span class="dim">(SPY ${f(T.spy_mdd, 1, "%")})</span> · Sortino <b>${f(T.sortino, 2)}</b> <span class="dim">(SPY ${f(T.spy_sortino, 2)})</span>${T.stress.covid_2020 ? ` · COVID crash ${sg(T.stress.covid_2020.portfolio_pct)} vs ${sg(T.stress.covid_2020.spy_pct)}` : ""}${T.stress.bear_2022 ? ` · 2022 bear ${sg(T.stress.bear_2022.portfolio_pct)} vs ${sg(T.stress.bear_2022.spy_pct)}` : ""}</p>`
+    : `<p class="hint">Backtest not run yet (<code>python -m scanner watch-dual-momentum --backtest</code>).</p>`;
+  return head + live + bt;
 }
-function qvmBlock() {
-  const Q = Catalysts.qvmView(CAT.qvm), f = (v, d = 1, s = "") => v == null ? dash : `${v.toFixed(d)}${s}`;
-  const head = `<div class="ot-head"><h3>QVM Core Portfolio (25 Uncorrelated Holdings)</h3><span class="dim">4.0% each · £2,000 on £50,000</span></div>`;
-  if (Q.empty) return { meta: "", body: head + `<div class="empty slim"><b>No portfolio yet</b>Built by the weekly QVM run (Sunday 18:00 UTC) or <code>python -m scanner watch-qvm</code>.</div>` };
-  const row = h => `<tr>${td("Ticker", `<b class="mono">${esc(h.ticker)}</b>${h.sector ? ` <span class="dim">${esc(h.sector)}</span>` : ""}${h.flags.length ? ` <span class="tag dim" title="${esc(h.flags.join(" · "))}">${esc(h.flags[0].split(":")[0])}</span>` : ""}`, "lead")}
-    ${td("QVM Score", f(h.qvm), "num")}${td("CROCI %", f(h.croci, 1, "%"), "num")}${td("Fwd P/E", f(h.fpe), "num")}
-    ${td("3Y Sortino", f(h.sortino, 2), "num")}${td("Max corr", f(h.corr, 2), "num")}
-    ${td("Target", `${f(h.weight, 1, "%")} <span class="dim">· £${(h.gbp || 0).toLocaleString("en-GB")}</span>`, "num")}
-    ${td("Total return (dividends included)", h.ret == null ? dash : `<span class="${pcls(h.ret)}">${h.ret > 0 ? "+" : ""}${h.ret.toFixed(1)}%</span> <span class="dim">${esc(h.since || "")}</span>`, "num")}</tr>`;
-  const tbl = `<table class="rt"><tr class="h"><th>Ticker</th><th class="num">QVM Score</th><th class="num">CROCI %</th><th class="num">Fwd P/E</th><th class="num">3Y Sortino</th><th class="num">Max corr</th><th class="num">Target weight</th><th class="num" title="Adj Close since selection: dividends reinvested">Total return (dividends included)</th></tr>${Q.holdings.map(row).join("")}</table>`;
-  const meta = `${Q.holdings.length}/${Q.target} held${Q.sectors ? ` · ${Q.sectors} sectors` : ""} · ${Q.qualified ?? "?"} of ${Q.universe ?? "?"} pass the gates${Q.avg_ret != null ? ` · avg <span class="${pcls(Q.avg_ret)}">${Q.avg_ret > 0 ? "+" : ""}${Q.avg_ret.toFixed(1)}%</span>` : ""}`;
-  const note = `<p class="hint" style="margin:12px 0 0">Score = 20% CROCI + 20% valuation + 15% growth + 15% 3Y Sortino + 30% 12-1m momentum. Gates: CROCI top 25%, 0 &lt; forward P/E ≤ 28, close above its 200-day average, 3Y Sortino ≥ 0.50 and 1Y max drawdown no worse than −35%; a stock joins only if its 252-day correlation with every holding is &lt; ${f(Q.corr_limit, 2)}${Q.sector_cap ? ` and its sector holds fewer than ${Q.sector_cap}` : ""}. ${f(Q.weight, 1, "%")} each (£${(Q.position || 0).toLocaleString("en-GB")} on £${(Q.account || 0).toLocaleString("en-GB")})${Q.cash ? `, ${f(Q.cash, 0, "%")} cash` : ""}. Rebalanced ${esc((Q.rebalanced || "").slice(0, 10))}, next ${esc(Q.next || "—")}${Q.trim.length ? ` · trim: ${esc(Q.trim.join(", "))}` : ""}${Q.replace.length ? ` · replace: ${esc(Q.replace.join(", "))}` : ""}. Prices as of ${Q.marked ? esc(utcShort(Q.marked)) : "—"}. Paper portfolio, no orders placed.</p>`;
-  return { meta, body: head + tbl + note };
+// vs-benchmark alpha of every catalyst trade: net return minus SPY (US) / ^FTSE (UK) over identical dates
+function benchAlphaBlock(f, sg, pp) {
+  const V = Catalysts.benchAlphaView(CAT.openTrades);
+  const head = `<div class="ot-head"><h3>Catalyst engines vs SPY / ^FTSE</h3><span class="dim">alpha = net trade return (after friction) − benchmark return over identical dates · scored trades: entry → +20d (else +5d)</span></div>`;
+  if (!V || !V.scored.length) return head + `<div class="empty slim"><b>No graded trades yet</b>Graded by the 22:45 UTC scorecard.</div>`;
+  const op = Object.fromEntries(V.open.map(r => [r.engine, r]));
+  const row = r => `<tr>${td("Engine", `<span class="tag">${esc(r.engine)}</span>`, "lead")}${td("Scored", r.trades, "num")}${td("Avg net", sg(r.net, 2), "num")}
+    ${td("Avg benchmark", sg(r.bench, 2), "num")}${td("Avg alpha", `<b>${pp(r.alpha)}</b>`, "num")}${td("Beat benchmark", f(r.beat, 0, "%"), "num")}
+    ${td("Open alpha", op[r.engine] ? `${pp(op[r.engine].alpha)} <span class="dim">(${op[r.engine].trades})</span>` : dash, "num")}</tr>`;
+  const all = V.all ? `<p class="hint">All catalyst trades: ${V.all.trades} scored, avg alpha ${pp(V.all.alpha_pct)} (net ${sg(V.all.net_pct, 2)} vs benchmark ${sg(V.all.bench_pct, 2)}), ${f(V.all.beat_pct, 0, "%")} beat it${V.all_open && V.all_open.trades ? ` · ${V.all_open.trades} open, avg alpha ${pp(V.all_open.alpha_pct)}` : ""}.${V.silent.length ? ` ${esc(V.silent.join(" and "))} are disabled as standalone trades (scored for the record only).` : ""}</p>` : "";
+  return head + `<table class="rt"><tr class="h"><th>Engine</th><th class="num">Scored</th><th class="num">Avg net</th><th class="num">Avg benchmark</th><th class="num">Avg alpha</th><th class="num">Beat benchmark</th><th class="num">Open alpha</th></tr>${V.scored.map(row).join("")}</table>` + all;
 }
 
 // 04 · Top near-misses (heartbeat.json near_misses, closest to firing first)

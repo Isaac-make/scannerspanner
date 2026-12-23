@@ -150,7 +150,7 @@ def test_run_scores_all_six_ledgers_keeping_their_columns(tmp_path):
     seed(tmp_path)
     calls = []
     out = scorecard.run(now=NOW, data_dir=tmp_path, fetch=fake_fetch(calls))
-    assert calls == [(("AAA", "BBB", "CCC.L"), date(2026, 9, 18))]                  # once, all tickers, from 45 days before the first alert
+    assert calls == [(("AAA", "BBB", "CCC.L", "SPY", "^FTSE"), date(2026, 9, 18))]   # once, all tickers + the two benchmarks, from 45 days before the first alert
     assert sorted(out["written"]) == sorted(list(LEDGER_ROWS) + ["learnings.json", "scorecard_summary.md", "scorecard_marks.json", "open_trades.json"])
     for name, lines in LEDGER_ROWS.items():
         header, rows = csvlog.read(tmp_path / name)

@@ -112,6 +112,10 @@ def size(verdict: Optional[dict], atr: Optional[float], breaker_mult: float = 1.
     qk = None if k is None else round(max(k, 0) * KELLY_FRACTION * BANKROLL_GBP, 2)
     out = {"verdict": badge, "atr_pct": None if atr is None else round(atr * 100, 2), "vol_gbp": vg, "kelly": k,
            "quarter_kelly_gbp": qk, "breaker_mult": breaker_mult, "regime": regime, "quarantined": False}
+    from ..scorecard import SILENT_ENGINES
+    if engine in SILENT_ENGINES:
+        return {**out, "gbp": 0.0, "quarantined": True,
+                "basis": "DISABLED — 0 allocation (no standalone virtual trades; Wide-Net votes in CONFLUENCE only)"}
     if quarantined(verdict):
         return {**out, "gbp": 0.0, "quarantined": True,
                 "basis": f"QUARANTINED — watch-only ({verdict.get('scored')} scored, expectancy {verdict.get('expectancy_pct'):+.2f}%)"}

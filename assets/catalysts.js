@@ -249,61 +249,62 @@ tried as before, and a missing one is still just empty. */
       const rows = newestFirst(parseCSV(csv), s.date);
       return { ...s, rows, last_run: lastRun(state), ledger_found: csv != null };
     }));
-    const [heartbeat, marks, openTradesDoc, learningsDoc, qvmDoc, backtestDoc, revisionsDoc, pairsDoc, sizesDoc, megaDoc] =
+    const [heartbeat, marks, openTradesDoc, learningsDoc, alphaDoc, alphaBtDoc, revisionsDoc, sizesDoc, dmDoc, dmBtDoc] =
       await Promise.all([get("heartbeat.json", "json"), get("scorecard_marks.json", "json"), get("open_trades.json", "json"),
-        get("learnings.json", "json"), get("qvm_portfolio.json", "json"), get("qvm_backtest.json", "json"),
-        get("revisions_state.json", "json"), get("pairs_signals.json", "json"), get("position_sizes.json", "json"),
-        get("megatrend.json", "json")]);
+        get("learnings.json", "json"), get("alpha_portfolio.json", "json"), get("alpha_backtest.json", "json"),
+        get("revisions_state.json", "json"), get("position_sizes.json", "json"),
+        get("dual_momentum.json", "json"), get("dual_momentum_backtest.json", "json")]);
     return { scanners, summary: scanners.map(s => summarize(s.key, s.rows)),
              verdicts: scanners.map(s => verdict(s.key, s.rows)), heartbeat, marks: (marks && marks.marks) || [],
-             openTrades: openTradesDoc || null, learnings: learningsDoc || null, qvm: qvmDoc || null,
-             backtest: backtestDoc || null, revisions: revisionsDoc || null, pairs: pairsDoc || null, sizes: sizesDoc || null,
-             megatrend: megaDoc || null,
+             openTrades: openTradesDoc || null, learnings: learningsDoc || null, alpha: alphaDoc || null,
+             alphaBacktest: alphaBtDoc || null, revisions: revisionsDoc || null, sizes: sizesDoc || null,
+             dualMomentum: dmDoc || null, dualMomentumBacktest: dmBtDoc || null,
              data_files: present ? [...present].sort() : null };
   }
 
-  // ---- QVM core portfolio: data/qvm_portfolio.json (scanner/qvm_portfolio.py, weekly + marked each weekday) ----
-  function qvmView(doc) {
-    if (!doc || !(doc.holdings || []).length) return { holdings: [], empty: true };
-    const hs = doc.holdings.map(h => ({ ticker: h.ticker, sector: h.sector || null, qvm: num(h.qvm_score), croci: num(h.croci_pct), fpe: num(h.forward_pe),
-      sortino: num(h.sortino_3y), corr: num(h.max_corr), weight: num(h.target_weight_pct), gbp: num(h.target_gbp),
-      ret: num(h.return_pct), since: h.entry_date || null, flags: h.flags || [] }));
-    const rets = hs.map(h => h.ret).filter(v => v != null);
-    return { holdings: hs, empty: false, target: doc.target_holdings || 25, weight: num(doc.target_weight_pct),
-             position: num(doc.position_gbp), account: num(doc.account_gbp), cash: num(doc.cash_pct),
-             qualified: doc.qualified, universe: doc.universe, corr_limit: num(doc.corr_limit_used),
-             sector_cap: doc.max_per_sector || null, sectors: Object.keys(doc.sector_counts || {}).length,
-             rebalanced: doc.rebalanced_utc || null, next: doc.next_rebalance || null, marked: doc.marked_utc || doc.run_utc || null,
-             avg_ret: rets.length ? round(fsum(rets) / rets.length, 2) : null,
-             trim: (doc.flags && doc.flags.trim) || [], replace: (doc.flags && doc.flags.replace) || [] };
+  // ---- Cross-sectional alpha engine: data/alpha_portfolio.json + alpha_backtest.json (scanner/quant/alpha_model.py, portfolio_engine.py) ----
+  function alphaView(doc) {
+    if (!doc || !Array.isArray(doc.holdings)) return { empty: true, holdings: [] };
+    return { empty: !doc.holdings.length, run_utc: doc.run_utc || null, rebalanced: doc.rebalanced_utc || null, next: doc.next_rebalance || null,
+             scored: num(doc.scored), qualified: num(doc.qualified), universe: num(doc.universe), invested: num(doc.invested_pct),
+             account: num(doc.account_gbp), alpha_min: num(doc.alpha_min), coverage: doc.coverage || {}, marked: doc.marked_utc || doc.run_utc || null,
+             holdings: doc.holdings.map(h => ({ ticker: h.ticker, sector: h.sector || null, alpha: num(h.alpha_score), zm: num(h.z_resid_mom),
+               zs: num(h.z_sue), za: num(h.z_accruals), weight: num(h.weight_pct), gbp: num(h.gbp), idio: num(h.idio_vol_pct),
+               ret: num(h.return_pct), since: h.entry_date || null, index: h.index || null, catalysts: h.catalysts || [] })) };
   }
-
-  // ---- Institutional quant suite (scanner/quant/): backtest, revisions, pairs, position sizes ----
-  function backtestView(doc) {
+  function alphaBacktestView(doc) {
     if (!doc || doc.cagr_pct == null) return null;
-    return { start: doc.start || null, end: doc.end || null, cagr: num(doc.cagr_pct), mdd: num(doc.max_drawdown_pct),
-             sortino: num(doc.sortino), vs: num(doc.vs_equal_weight_pct), bench_cagr: num((doc.benchmark || {}).cagr_pct),
-             total: num(doc.total_return_pct), years: (doc.years || []).map(y => ({ date: y.date, held: (y.holdings || []).length,
-               ret: num(y.return_pct), bench: num(y.benchmark_pct) })) };
+    const t = (doc.periods || {}).test_2024_2026 || {};
+    return { start: doc.start || null, end: doc.end || null, cagr: num(doc.cagr_pct), excess: num(doc.excess_alpha_pct),
+             ir: num(doc.information_ratio), sortino: num(doc.sortino), mdd: num(doc.max_drawdown_pct), turnover: num(doc.monthly_turnover_pct),
+             bench_cagr: num((doc.benchmark || {}).cagr_pct), bench_mdd: num((doc.benchmark || {}).max_drawdown_pct),
+             invested: num(doc.avg_invested_pct), held: num(doc.avg_held),
+             oos: { cagr: num(t.cagr_pct), excess: num(t.excess_alpha_pct), ir: num(t.information_ratio) } };
   }
-  // ---- Megatrend hyper-growth sleeve: data/megatrend.json (scanner/quant/megatrend.py, weekly) ----
-  function megatrendView(doc) {
-    if (!doc || !Array.isArray(doc.holdings)) return { empty: true, holdings: [], exits: [] };
-    return { empty: !doc.holdings.length, run_utc: doc.run_utc || null, passed: num(doc.passed), universe: num(doc.universe),
-             exits: (doc.exits || []).map(x => ({ ticker: x.ticker, reason: x.reason || "" })),
-             holdings: doc.holdings.map(h => ({ ticker: h.ticker, name: h.name || "", sector: h.sector || null, role: h.role || "sleeve",
-               rev: num(h.revenue_growth_pct), gm: num(h.gross_margin_pct), from_high: num(h.from_high_pct), rs: num(h.rs_6m_pct),
-               score: num(h.score), ret: num(h.return_pct), since: h.entry_date || null, gbp: num(h.target_gbp) })) };
+  // ---- Dual momentum macro core: data/dual_momentum.json + dual_momentum_backtest.json (scanner/quant/dual_momentum.py) ----
+  function dualMomentumView(doc, bt) {
+    const al = doc && doc.allocation, sg = doc && doc.signal;
+    const w = x => Object.entries((x && x.weights_pct) || {}).map(([t, v]) => ({ ticker: t, weight: num(v) })).sort((p, q) => q.weight - p.weight);
+    const b = bt && bt.cagr_pct != null ? { start: bt.start || null, end: bt.end || null, cagr: num(bt.cagr_pct), mdd: num(bt.max_drawdown_pct),
+      sortino: num(bt.sortino), alpha: num(bt.alpha_vs_spy_pct), spy_cagr: num((bt.benchmark || {}).cagr_pct), spy_mdd: num((bt.benchmark || {}).max_drawdown_pct),
+      spy_sortino: num((bt.benchmark || {}).sortino), turnover: num(bt.monthly_turnover_pct), cash_months: num(bt.months_in_cash),
+      stress: bt.stress || {} } : null;
+    return { empty: !al, cash: (doc && doc.cash) || "SHV", held: al ? { as_of: al.as_of, gate: al.gate, weights: w(al) } : null,
+             signal: sg ? { as_of: sg.as_of, gate: sg.gate, weights: w(sg), ranking: (sg.ranking || []).slice(0, 5) } : null, backtest: b };
+  }
+  // ---- vs-benchmark alpha of the catalyst engines: data/open_trades.json alpha_vs_benchmark (scanner/scorecard.py) ----
+  function benchAlphaView(doc) {
+    const a = doc && doc.alpha_vs_benchmark;
+    if (!a) return null;
+    const rows = k => Object.entries(a[k] || {}).filter(([e]) => e !== "ALL").map(([e, v]) => ({ engine: e, trades: v.trades, net: num(v.net_pct),
+      bench: num(v.bench_pct), alpha: num(v.alpha_pct), beat: num(v.beat_pct) }));
+    return { scored: rows("scored"), open: rows("open"), all: (a.scored || {}).ALL || null, all_open: (a.open || {}).ALL || null,
+             silent: doc.silent_engines || [] };
   }
   function revisionsView(doc) {
     const s = (doc && doc.last_run) || null;
     return { hits: ((s && s.top) || []).map(h => ({ ticker: h.ticker, breadth: num(h.breadth_pct), up: num(h.up_30d),
       down: num(h.down_30d), runup: num(h.runup_30d_pct) })), run_utc: (s && s.run_utc) || null };
-  }
-  function pairsView(doc) {
-    const rows = (doc && doc.pairs) || [];
-    return { divergences: rows.filter(r => r.divergence).map(r => ({ pair: r.pair, z: num(r.z), corr: num(r.corr),
-      long: r.long, short: r.short, since: r.first_flagged || null })), count: rows.length, run_utc: (doc && doc.run_utc) || null };
   }
   // the recommended size of one signal (data/position_sizes.json): its engine's row, else the ticker's
   // largest, else the engine's default for that market (a row too old to be listed still shows a £ size)
@@ -525,8 +526,8 @@ tried as before, and a missing one is still just empty. */
                 windowDay, lastRun, newestFirst, engineStatus, heartbeatRows, nearMisses, dataFiles, load,
                 catalystSummary, signalFeed, healthSummary, newestUtc,
                 sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl, pendingText, openTrades,
-                learningCards, tradeRows, cohort, cohortLine, ADAPTED_ON, qvmView, megatrendView,
-                backtestView, revisionsView, pairsView, sizeFor, breakerView };
+                learningCards, tradeRows, cohort, cohortLine, ADAPTED_ON, alphaView, alphaBacktestView,
+                dualMomentumView, benchAlphaView, revisionsView, sizeFor, breakerView };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);

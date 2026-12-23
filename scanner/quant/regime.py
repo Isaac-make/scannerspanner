@@ -11,7 +11,7 @@ listings against the FTSE 100 (^FTSE, ISF.L as the fallback). From the benchmark
                                                        stock closes above its 200-day MA (relative-
                                                        strength leaders); everything else 0.0x. Open
                                                        trades' hard stop tightens from -6.5% to -5.0%.
-  Market-neutral pairs (pairs.py) are 1.0x in every regime: a spread has no market direction.
+  Market-neutral (PAIRS) signals would be 1.0x in every regime: a spread has no market direction.
 
 The regime gates *capital*, not logging: every engine still logs and scores its signals (they are
 the evidence the scoreboard learns from), but position_sizer.py gives a blocked signal £0 with the

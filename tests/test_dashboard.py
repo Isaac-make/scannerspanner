@@ -330,8 +330,8 @@ def test_no_workflow_runs_a_separate_legacy_marker_scan():
     """daily-scan.yml runs the one combined scan command once; the other routed workflows are the
     standalone catalyst scanners and the intraday catalyst watcher (all started by clock.yml)."""
     routed = sorted({wf for _, _, wf, _ in _clock()["ROUTES"]})
-    assert routed == ["catalyst-scan.yml", "daily-scan.yml", "fast-catalyst-watch.yml", "options-watch.yml",
-                      "qvm.yml", "rns-fast-watch.yml", "scorecard.yml", "uk-rns-watch.yml", "widenet.yml"]
+    assert routed == ["alpha.yml", "catalyst-scan.yml", "daily-scan.yml", "fast-catalyst-watch.yml", "options-watch.yml",
+                      "rns-fast-watch.yml", "scorecard.yml", "uk-rns-watch.yml", "widenet.yml"]
     times = lambda name: [at for at, _, wf, _ in _clock()["ROUTES"] if wf == name]
     assert times("uk-rns-watch.yml") == ["16:45"]   # batch safety net after the live window
     assert times("rns-fast-watch.yml") == ["07:00", "11:45"]   # 3-minute warm loop, 07:00-16:35 UTC
@@ -341,7 +341,7 @@ def test_no_workflow_runs_a_separate_legacy_marker_scan():
     assert sc["concurrency"] == {"group": "scanner-scorecard", "cancel-in-progress": False}
     steps = sc["jobs"]["scorecard"]["steps"]
     assert [s["run"].split("\n")[0] for s in steps if "python -m scanner" in s.get("run", "")] == \
-        ["set -- scorecard", "set -- watch-qvm --mark-only", "set -- size-positions", "set -- watchdog"]   # then QVM marks, sizes, watchdog
+        ["set -- scorecard", "set -- watch-alpha --mark-only", "set -- size-positions", "set -- watchdog"]   # then alpha marks, sizes, watchdog
     assert steps[-1]["uses"] == "./.github/actions/commit-data" and steps[-1]["if"] == "inputs.dry_run != true"
     for f, cmd in (("options-watch.yml", "watch-options"), ("uk-rns-watch.yml", "watch-rns")):
         w = yaml.safe_load((ROOT / ".github/workflows" / f).read_text(encoding="utf-8"))
@@ -445,7 +445,7 @@ CLOCK_SPEC = [
     ("19:45", WD, "options-watch.yml", LIVE),
     ("21:30", WD, "catalyst-scan.yml", LIVE),
     ("22:45", WD, "scorecard.yml", LIVE),
-    ("18:00", {6}, "qvm.yml", LIVE),                                       # QVM core portfolio, Sunday only
+    ("18:00", {6}, "alpha.yml", LIVE),                                     # alpha engine + dual momentum, Sunday only
 ] + [(f"{h:02d}:15", ALL, "widenet.yml", LIVE) for h in range(0, 24, 2)]  # Wide-Net, every 2 h, every day
 
 
@@ -558,7 +558,7 @@ def test_clock_is_the_sole_dispatcher():
         if name != "clock.yml":
             assert "gh workflow run" not in text and "/dispatches" not in text, name
     assert routed == {"daily-scan.yml", "uk-rns-watch.yml", "options-watch.yml", "catalyst-scan.yml",
-                      "fast-catalyst-watch.yml", "scorecard.yml", "widenet.yml", "rns-fast-watch.yml", "qvm.yml"}
+                      "fast-catalyst-watch.yml", "scorecard.yml", "widenet.yml", "rns-fast-watch.yml", "alpha.yml"}
 
 
 def test_fast_watch_jobs_follow_the_mode_and_window_the_clock_passes():
