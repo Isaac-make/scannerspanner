@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-23T11:43+00:00",
+   "run_utc": "2026-12-23T12:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -183,12 +183,18 @@
    "data_missing": 0,
    "error": 0,
    "hits": 0,
-   "near_misses": [],
-   "note": "10s; social 0, catalyst 16, filing 0, rvol 0, ownership 0; sources down: Arctic Shift unavailable: r/wallstreetbets, r/stocks, r/investing, r/BuyItForLife, r/gaming, r/SkincareAddiction",
-   "run_utc": "2026-12-23T10:16+00:00",
-   "tickers": 0,
+   "near_misses": [
+    {
+     "detail": "WIDENET_FILING: 8-K Item 7.01 (Ivanhoe Electric Inc.): 'Collaboration Agreement' only (needs a 1.01 commercial agreement or raised guidance)",
+     "score": 0.47,
+     "ticker": "IE"
+    }
+   ],
+   "note": "25s; social 0, catalyst 16, filing 7, rvol 0, ownership 1; sources down: Arctic Shift unavailable: r/wallstreetbets, r/stocks, r/investing, r/BuyItForLife, r/gaming, r/SkincareAddiction",
+   "run_utc": "2026-12-23T12:16+00:00",
+   "tickers": 8,
    "warn": 1
   }
  },
- "updated": "2026-12-23T11:43+00:00"
+ "updated": "2026-12-23T12:16+00:00"
 }
