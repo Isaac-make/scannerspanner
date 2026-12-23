@@ -262,18 +262,6 @@
     "usd": 167400.0
    }
   ],
-  "ARLO": [
-   {
-    "date": "2026-11-09",
-    "director": true,
-    "owner": "Faison Ralph E",
-    "owner_cik": "0001189819",
-    "price": 12.1699,
-    "role": "Director",
-    "shares": 8250.0,
-    "usd": 100401.68
-   }
-  ],
   "BBW": [
    {
     "date": "2026-12-08",
@@ -284,51 +272,6 @@
     "role": "Chief Executive Officer",
     "shares": 12000.0,
     "usd": 243368.4
-   }
-  ],
-  "BGS": [
-   {
-    "date": "2026-11-18",
-    "director": true,
-    "owner": "Mills Robert D",
-    "owner_cik": "0001601974",
-    "price": 3.5959,
-    "role": "President & CEO",
-    "shares": 69444.0,
-    "usd": 249713.68
-   },
-   {
-    "date": "2026-11-18",
-    "owner": "Mills Robert D",
-    "owner_cik": "0001601974",
-    "price": 3.5959,
-    "role": "President & CEO",
-    "shares": 69444.0,
-    "usd": 249713.68
-   }
-  ],
-  "BLMN": [
-   {
-    "date": "2026-11-11",
-    "director": true,
-    "owner": "Spanos Mike",
-    "owner_cik": "0001719998",
-    "price": 10.04,
-    "role": "CEO",
-    "shares": 50000.0,
-    "usd": 502000.0
-   }
-  ],
-  "BOOT": [
-   {
-    "date": "2026-11-12",
-    "director": false,
-    "owner": "Watkins James M",
-    "owner_cik": "0001562356",
-    "price": 135.37,
-    "role": "CFO & SECRETARY",
-    "shares": 2000.0,
-    "usd": 270740.0
    }
   ],
   "CAL": [
@@ -403,6 +346,16 @@
     "role": "Director",
     "shares": 1000.0,
     "usd": 36200.0
+   },
+   {
+    "date": "2026-12-22",
+    "director": true,
+    "owner": "JENKINS MARGARET L",
+    "owner_cik": "0001229332",
+    "price": 36.3,
+    "role": "Director",
+    "shares": 1000.0,
+    "usd": 36300.0
    }
   ],
   "DDS": [
@@ -501,6 +454,16 @@
     "role": "Chief Executive Officer",
     "shares": 1700.0,
     "usd": 10166.0
+   },
+   {
+    "date": "2026-12-23",
+    "director": true,
+    "owner": "Boehme Alan",
+    "owner_cik": "0002084751",
+    "price": 6.16,
+    "role": "Director",
+    "shares": 4000.0,
+    "usd": 24640.0
    }
   ],
   "MAMA": [
@@ -523,99 +486,6 @@
     "role": "Director",
     "shares": 1000.0,
     "usd": 8880.0
-   }
-  ],
-  "NOMD": [
-   {
-    "date": "2026-11-09",
-    "director": true,
-    "owner": "BALDEW RUBEN",
-    "owner_cik": "0002111999",
-    "price": 11.9538,
-    "role": "Chief Financial Officer",
-    "shares": 8379.0,
-    "usd": 100160.89
-   },
-   {
-    "date": "2026-11-09",
-    "owner": "BALDEW RUBEN",
-    "owner_cik": "0002111999",
-    "price": 11.9538,
-    "role": "Chief Financial Officer",
-    "shares": 8379.0,
-    "usd": 100160.89
-   }
-  ],
-  "OFRM": [
-   {
-    "date": "2026-11-16",
-    "director": false,
-    "owner": "Foraker John M.",
-    "owner_cik": "0001545600",
-    "price": 10.43,
-    "role": "See Remarks",
-    "shares": 10000.0,
-    "usd": 104300.0
-   },
-   {
-    "date": "2026-11-16",
-    "director": true,
-    "owner": "PEIROS LARRY",
-    "owner_cik": "0001184042",
-    "price": 10.9,
-    "role": "Director",
-    "shares": 27624.0,
-    "usd": 301101.6
-   },
-   {
-    "date": "2026-11-16",
-    "director": true,
-    "owner": "ROBB WALTER E IV",
-    "owner_cik": "0001202538",
-    "price": 10.72,
-    "role": "Director",
-    "shares": 4664.0,
-    "usd": 49998.08
-   },
-   {
-    "date": "2026-11-17",
-    "director": true,
-    "owner": "Morris Scott James",
-    "owner_cik": "0001623963",
-    "price": 11.81,
-    "role": "Director",
-    "shares": 8500.0,
-    "usd": 100385.0
-   },
-   {
-    "date": "2026-11-18",
-    "director": true,
-    "owner": "Garner Jennifer Anne",
-    "owner_cik": "0002083657",
-    "price": 11.698,
-    "role": "Director",
-    "shares": 8000.0,
-    "usd": 93584.0
-   },
-   {
-    "date": "2026-11-18",
-    "director": true,
-    "owner": "Morris Scott James",
-    "owner_cik": "0001623963",
-    "price": 11.81,
-    "role": "Director",
-    "shares": 12000.0,
-    "usd": 141720.0
-   },
-   {
-    "date": "2026-11-19",
-    "director": true,
-    "owner": "Garner Jennifer Anne",
-    "owner_cik": "0002083657",
-    "price": 12.2136,
-    "role": "Director",
-    "shares": 2000.0,
-    "usd": 24427.2
    }
   ],
   "OXM": [
@@ -648,46 +518,6 @@
     "role": "CEO and President",
     "shares": 2500.0,
     "usd": 60425.0
-   }
-  ],
-  "SONO": [
-   {
-    "date": "2026-11-12",
-    "director": true,
-    "owner": "Kennedy Joseph Jude",
-    "owner_cik": "0001806159",
-    "price": 18.77,
-    "role": "Director",
-    "shares": 89810.0,
-    "usd": 1685733.7
-   },
-   {
-    "date": "2026-11-12",
-    "owner": "Kennedy Joseph Jude",
-    "owner_cik": "0001806159",
-    "price": 18.77,
-    "role": "Director",
-    "shares": 89810.0,
-    "usd": 1685733.7
-   },
-   {
-    "date": "2026-11-13",
-    "director": true,
-    "owner": "Kennedy Joseph Jude",
-    "owner_cik": "0001806159",
-    "price": 18.23,
-    "role": "Director",
-    "shares": 10190.0,
-    "usd": 185763.7
-   },
-   {
-    "date": "2026-11-13",
-    "owner": "Kennedy Joseph Jude",
-    "owner_cik": "0001806159",
-    "price": 18.23,
-    "role": "Director",
-    "shares": 10190.0,
-    "usd": 185763.7
    }
   ],
   "VRA": [
@@ -742,27 +572,6 @@
     "usd": 43683.03
    }
   ],
-  "WEST": [
-   {
-    "date": "2026-11-19",
-    "director": false,
-    "owner": "Pledger Thomas Christopher",
-    "owner_cik": "0001933995",
-    "price": 7.43,
-    "role": "CHIEF FINANCIAL OFFICER",
-    "shares": 3300.0,
-    "usd": 24519.0
-   },
-   {
-    "date": "2026-11-19",
-    "owner": "Pledger Thomas Christopher",
-    "owner_cik": "0001933995",
-    "price": 7.43,
-    "role": "CHIEF FINANCIAL OFFICER",
-    "shares": 3300.0,
-    "usd": 24519.0
-   }
-  ],
   "ZVIA": [
    {
     "date": "2026-11-09",
@@ -779,7 +588,7 @@
   "data_missing": 49,
   "hits": 0,
   "new_signals": [],
-  "run_utc": "2026-12-22T21:31+00:00",
+  "run_utc": "2026-12-23T21:31+00:00",
   "tickers": 260
  },
  "seen": {}

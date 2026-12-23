@@ -39,10 +39,10 @@
   "CONFLUENCE": {
    "data_missing": 0,
    "error": 0,
-   "hits": 0,
+   "hits": 5,
    "near_misses": [],
-   "note": "0 overlaps in 45d",
-   "run_utc": "2026-12-23T20:16+00:00",
+   "note": "5 overlaps in 45d",
+   "run_utc": "2026-12-23T21:36+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -52,33 +52,33 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "5 insider(s) bought $371,524 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 5.32 vs 50d avg 6.11, 30d -1.9%); passed the insider $ rule",
      "score": 0.99,
-     "ticker": "CTRN"
+     "ticker": "VRA"
     },
     {
-     "detail": "2 insider(s) bought $327,896 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 24.40 vs 50d avg 26.32, 30d -8.4%); passed the insider $ rule",
      "score": 0.99,
      "ticker": "OXM"
     },
     {
-     "detail": "1 insider(s) bought $515,000 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
-     "score": 0.99,
-     "ticker": "DDS"
-    },
-    {
-     "detail": "3 insider(s) bought $192,910 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 13.59 vs 50d avg 17.15, 30d -9.3%); passed the insider $ rule",
      "score": 0.99,
      "ticker": "ETD"
     },
     {
-     "detail": "1 insider(s) bought $243,368 in 30d (cluster needs 2+ and $100,000; one buyer $250,000)",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 35.94 vs 50d avg 43.13, 30d -13.2%); passed the insider $ rule",
      "score": 0.99,
-     "ticker": "BBW"
+     "ticker": "CTRN"
+    },
+    {
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 452.31 vs 50d avg 586.84, 30d -19.0%); passed the insider $ rule",
+     "score": 0.99,
+     "ticker": "DDS"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-22T21:31+00:00",
+   "run_utc": "2026-12-23T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -88,28 +88,33 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "8-K Item 1.01,7.01 +1.7% on 1.0x volume: move +1.7% < +5%",
-     "score": 0.41,
-     "ticker": "DNUT"
+     "detail": "8-K Item 1.01,7.01 +9.4% on 1.1x volume: volume 1.1x < 2x 30-session average",
+     "score": 0.75,
+     "ticker": "FLO"
     },
     {
-     "detail": "8-K Item 7.01 +2.1% on 0.7x volume: move +2.1% < +5%",
-     "score": 0.37,
-     "ticker": "GCO"
-    },
-    {
-     "detail": "8-K Item 7.01 -0.3% on 1.4x volume: move -0.3% < +5%",
-     "score": 0.31,
+     "detail": "8-K Item 7.01 +2.4% on 0.8x volume: move +2.4% < +5%",
+     "score": 0.43,
      "ticker": "THO"
     },
     {
-     "detail": "8-K Item 1.01 -1.7% on 0.6x volume: move -1.7% < +5%",
-     "score": 0.13,
+     "detail": "8-K Item 7.01 +2.5% on 0.8x volume: move +2.5% < +5%",
+     "score": 0.43,
+     "ticker": "GCO"
+    },
+    {
+     "detail": "8-K Item 1.01,7.01 +2.4% on 0.7x volume: move +2.4% < +5%",
+     "score": 0.4,
+     "ticker": "DNUT"
+    },
+    {
+     "detail": "8-K Item 1.01 -2.7% on 0.7x volume: move -2.7% < +5%",
+     "score": 0.15,
      "ticker": "GO"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-22T21:31+00:00",
+   "run_utc": "2026-12-23T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -155,7 +160,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "",
-   "run_utc": "2026-12-22T21:31+00:00",
+   "run_utc": "2026-12-23T21:31+00:00",
    "tickers": 260,
    "warn": 9
   },
@@ -190,5 +195,5 @@
    "warn": 1
   }
  },
- "updated": "2026-12-23T20:16+00:00"
+ "updated": "2026-12-23T21:36+00:00"
 }
