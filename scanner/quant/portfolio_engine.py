@@ -1,12 +1,13 @@
 """Inverse-variance, sector-neutral alpha portfolio (scanner/quant/alpha_model.py scores it).
 
-Selection: the highest Alpha_Score names with Alpha_Score >= +1.25, best first, at most 20, at most 3
+Selection: the highest Alpha_Score names with Alpha_Score >= +0.85, best first, at most 20, at most 3
 per GICS sector (15% of 20), and a pairwise correlation of daily regression residuals < 0.45 with
 every name already picked (two stocks with the same idiosyncratic driver count once).
 
 Weights: w_i proportional to 1 / var(residual_i) (idiosyncratic variance), then clipped to
-[2.0%, 7.5%] of the £50,000 account (£1,000-£3,750): the low-noise alpha leaders carry the most capital.
-With fewer than 14 names the 7.5% cap binds and the rest stays in cash (never levered up).
+[2.0%, 12.5%] of the £50,000 account (£1,000-£6,250), normalised so the qualified basket is fully
+deployed: the low-noise alpha leaders carry the most capital. Only with fewer than 8 names does the 12.5%
+cap leave cash over (never levered up).
 
 Overlays (shown, not traded on): index membership (S&P 500 / FTSE 100, config/qvm_universe.yaml)
 and any open catalyst trade on the same ticker from COMMERCE, MATERIAL_8K, PEAD, INSIDER or UK_RNS
@@ -33,7 +34,7 @@ from ..config import DATA_DIR
 log = logging.getLogger(__name__)
 
 N_HOLDINGS, MAX_PER_SECTOR, CORR_MAX = 20, 3, 0.45
-W_MIN, W_MAX = 0.020, 0.075
+W_MIN, W_MAX = 0.020, 0.125
 ACCOUNT_GBP = 50_000.0
 CATALYST_ENGINES = ("COMMERCE", "MATERIAL_8K", "PEAD", "INSIDER", "UK_RNS")
 PORTFOLIO, LEDGER = "alpha_portfolio.json", "alpha_ledger.csv"
@@ -71,9 +72,10 @@ def select(rows: list[dict], resid: dict, sectors: dict, n: int = N_HOLDINGS, ma
 
 
 def inverse_variance_weights(var: dict, lo: float = W_MIN, hi: float = W_MAX) -> dict:
-    """Pure: {ticker: weight} proportional to 1 / var, each clipped to [lo, hi]. Clipped names are
-    fixed and the rest re-scaled to the remaining budget until nothing moves; when every name sits at
-    `hi` the total is below 1 and the remainder is cash."""
+    """Pure: {ticker: weight} proportional to 1 / var, each clipped to [lo, hi], summing to 1 (fully
+    deployed). Names over `hi` are fixed there first and the rest re-scaled to the remaining budget; only
+    once nothing exceeds `hi` are names under `lo` lifted to it (and the rest re-scaled down), repeated until
+    nothing moves. When every name sits at `hi` (fewer than 1 / hi names) the remainder is cash."""
     inv = {t: 1.0 / v for t, v in var.items() if v and v > 0 and math.isfinite(v)}
     if not inv:
         return {}
@@ -85,13 +87,13 @@ def inverse_variance_weights(var: dict, lo: float = W_MIN, hi: float = W_MAX) ->
         budget = 1.0 - sum(fixed.values())
         tot = sum(free.values())
         w = {t: budget * x / tot for t, x in free.items()} if tot else {}
-        moved = False
-        for t, x in w.items():
-            if x > hi:
-                fixed[t], moved = hi, True
-            elif x < lo:
-                fixed[t], moved = lo, True
-        if not moved:
+        over = [t for t, x in w.items() if x > hi + 1e-12]
+        under = [] if over else [t for t, x in w.items() if x < lo - 1e-12]
+        for t in over:
+            fixed[t] = hi
+        for t in under:
+            fixed[t] = lo
+        if not over and not under:
             return {**fixed, **w}
     return {**fixed, **w}
 

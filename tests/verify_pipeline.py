@@ -2345,7 +2345,7 @@ def test_sector_z_scores_are_neutral_winsorised_and_portfolio_holds_max_3_per_se
     z = am.sector_z(vals, sec)
     assert z["OUT"] == 3.0 and min(z.values()) >= -3.0                           # winsorised at +-3
     assert am.sector_z({"A": None, "B": 1.0, "C": 2.0}, {})["A"] is None
-    assert am.combine(2.0, 1.0, -1.0) == round(0.40 * 2 + 0.35 * 1 - 0.25, 4) and am.combine(None, 2.0, None) == 0.7
+    assert am.combine(2.0, 1.0, -1.0) == round(0.40 * 2 + 0.35 * 1 - 0.25, 4) and am.combine(None, 2.0, None) == 2.0
     rows = [{"ticker": f"F{i}", "qualified": True, "alpha_score": 3 - i * 0.1} for i in range(6)]
     rows += [{"ticker": f"H{i}", "qualified": True, "alpha_score": 2 - i * 0.1} for i in range(2)] + [{"ticker": "NQ", "qualified": False}]
     secs = {r["ticker"]: ("Financials" if r["ticker"].startswith("F") else "Health Care") for r in rows}
@@ -2385,8 +2385,8 @@ def test_inverse_idiosyncratic_variance_weights_capped_2_to_7_5_pct():
     assert w["LOW"] == pe.W_MAX and w["HIGH"] == pe.W_MIN and w["LOW"] > w["MID"] > w["HIGH"]
     assert abs(w["MID"] / w["X0"] - 0.05 / 0.04) < 1e-9                         # proportional to 1 / variance between the caps
     few = pe.inverse_variance_weights({"A": 0.01, "B": 0.09})
-    assert few == {"A": 0.075, "B": 0.075}                                       # never levered up: the rest is cash
-    assert round(pe.W_MIN * pe.ACCOUNT_GBP) == 1000 and round(pe.W_MAX * pe.ACCOUNT_GBP) == 3750
+    assert few == {"A": 0.125, "B": 0.125}                                       # never levered up: the rest is cash
+    assert round(pe.W_MIN * pe.ACCOUNT_GBP) == 1000 and round(pe.W_MAX * pe.ACCOUNT_GBP) == 6250
     assert pe.inverse_variance_weights({"Z": 0.0}) == {}
 
 
@@ -2486,8 +2486,7 @@ def test_alpha_backtest_is_point_in_time_monthly_with_costs():
         er[f"S{k}"] = [{"date": d0, "estimate": 1.0, "actual": 1.0 + surprise(q)} for q, d0 in enumerate(qtrs)]
         st[f"S{k}"] = [{"fy_end": date(y, 12, 31), "ocf": 120.0 if k < 3 else 100.0 - k, "net_income": 100.0, "total_assets": 1000.0}
                        for y in (2018, 2019, 2020, 2021)]
-    # residual momentum alone tops out at 0.40 x 3 = 1.2 < 1.25: a stock qualifies only with SUE / accruals support
-    assert am.combine(3.0, None, None) < am.ALPHA_MIN
+    assert am.combine(3.0, None, None) == 3.0                                     # a lone factor is re-weighted to 100%
     out = am.backtest(closes, bench, st, er, sectors, date(2022, 6, 30), start=date(2021, 1, 1))
     assert [m["date"][:7] for m in out["months"]][:3] == ["2021-01", "2021-02", "2021-03"]
     assert all(set(m["holdings"]) <= {f"S{k}" for k in range(30)} for m in out["months"])
@@ -2500,6 +2499,40 @@ def test_alpha_backtest_is_point_in_time_monthly_with_costs():
     future = {t: c + [(date(2022, 7, 1) + timedelta(days=i), c[-1][1] * 10) for i in range(5)] for t, c in closes.items()}
     again = am.backtest(future, bench, st, er, sectors, date(2022, 6, 30), start=date(2021, 1, 1))
     assert again["cagr_pct"] == out["cagr_pct"]                                   # data after the end date is never seen
+
+
+
+# ---------------------------------------------------------------- Task X: no cash drag
+def test_alpha_score_renormalises_weights_over_available_factors_and_qualifies_at_0_85():
+    from scanner.quant import alpha_model as am
+    assert am.ALPHA_MIN == 0.85
+    assert am.combine(1.0, 1.0, 1.0) == 1.0                                     # all three: 0.40 + 0.35 + 0.25
+    assert am.combine(1.2, None, 0.4) == round((0.40 * 1.2 + 0.25 * 0.4) / 0.65, 4)   # no SUE (London, no estimates)
+    assert am.combine(1.2, 0.6, None) == round((0.40 * 1.2 + 0.35 * 0.6) / 0.75, 4)   # no accruals (pre-2023 history)
+    assert am.combine(None, None, None) == 0.0
+    assert am.combine(1.0, None, None) > am.combine(1.0, 0.0, 0.0)              # missing is not a 0 penalty
+    res = {t: {"ir": ir, "beta": 1.0, "idio_var": 0.04} for t, ir in (("UK1.L", 3.0), ("US1", 3.0), ("US2", 0.0), ("US3", -3.0),
+                                                                        ("US4", 1.0), ("US5", -1.0))}
+    sec = {t: "Industrials" for t in res}
+    rows = {r["ticker"]: r for r in am.factor_scores(res, {"US1": 1.0, "US2": 0.0, "US3": -1.0, "US4": 0.5, "US5": -0.5},
+                                                     {}, sec)}                    # no accruals history at all
+    assert rows["UK1.L"]["z_sue"] is None and rows["UK1.L"]["qualified"]         # London name without SUE still qualifies
+    assert abs(rows["UK1.L"]["alpha_score"] - rows["UK1.L"]["z_resid_mom"]) < 1e-3    # momentum alone carries 100% of the weight
+    assert all(r["qualified"] == (r["alpha_score"] >= 0.85) for r in rows.values())
+
+
+def test_inverse_variance_weights_cap_12_5_pct_and_fully_deploy_the_basket():
+    from scanner.quant import portfolio_engine as pe
+    assert pe.W_MAX == 0.125 and round(pe.W_MAX * pe.ACCOUNT_GBP) == 6250
+    for n in (8, 12, 20):
+        var = {f"T{i}": 0.02 * (1 + i) for i in range(n)}
+        w = pe.inverse_variance_weights(var)
+        assert abs(sum(w.values()) - 1.0) < 1e-9                                 # 100% deployed, no idle cash
+        assert max(w.values()) <= 0.125 + 1e-12 and min(w.values()) >= 0.02 - 1e-12
+        assert w["T0"] >= w["T1"] >= w[f"T{n - 1}"]                              # lower idiosyncratic variance, more capital
+    w = pe.inverse_variance_weights({"A": 0.001} | {f"X{i}": 0.05 for i in range(11)})
+    assert w["A"] == 0.125 and abs(sum(w.values()) - 1) < 1e-9                    # the cap binds, the rest re-scaled up
+    assert abs(sum(pe.inverse_variance_weights({f"T{i}": 0.04 for i in range(7)}).values()) - 0.875) < 1e-9   # < 8 names: cap leaves cash
 
 
 # ---------------------------------------------------------------- Task W: dual momentum macro core

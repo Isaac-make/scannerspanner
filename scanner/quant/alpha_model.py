@@ -21,8 +21,11 @@ winsorised at [-3, +3]:
                      of the latest annual report published >= 90 days earlier. Cash-backed earnings
                      score high, accrual-heavy earnings low.
 
-Alpha_Score = 0.40 Z_resid_mom + 0.35 Z_sue + 0.25 Z_accruals (a missing factor counts 0, neutral, never
-re-weighted up). A stock qualifies at Alpha_Score >= +1.25. Portfolio construction and weights:
+Alpha_Score = 0.40 Z_resid_mom + 0.35 Z_sue + 0.25 Z_accruals, re-normalised over the factors a stock
+actually has: a missing SUE (no quarterly estimates, common in London) or accruals score (Yahoo's annual
+statements reach back ~4 years) drops out of both the sum and the weights instead of counting as a 0
+penalty, e.g. momentum + accruals only = (0.40 Z_mom + 0.25 Z_acc) / 0.65. A stock qualifies at
+Alpha_Score >= +0.85 (and needs a residual momentum score). Portfolio construction and weights:
 scanner/quant/portfolio_engine.py.
 
 --backtest: a purged walk-forward 2021-2026, monthly rebalance on the first session of each month,
@@ -46,7 +49,7 @@ from ..config import DATA_DIR
 log = logging.getLogger(__name__)
 
 W_MOM, W_SUE, W_ACC = 0.40, 0.35, 0.25
-ALPHA_MIN = 1.25
+ALPHA_MIN = 0.85
 WIN, SKIP = 252, 21                   # regression window t-252 .. t-21
 MIN_OBS = 180
 Z_CLIP = 3.0
@@ -107,8 +110,10 @@ def sector_z(values: dict, sectors: dict, clip: float = Z_CLIP) -> dict:
 
 
 def combine(z_mom: Optional[float], z_sue: Optional[float], z_acc: Optional[float]) -> float:
-    """Pure: Alpha_Score, a missing factor counting 0."""
-    return round(W_MOM * (z_mom or 0.0) + W_SUE * (z_sue or 0.0) + W_ACC * (z_acc or 0.0), 4)
+    """Pure: Alpha_Score, the 40 / 35 / 25 weights re-normalised over the non-missing factors (0.0 with none)."""
+    live = [(w, z) for w, z in ((W_MOM, z_mom), (W_SUE, z_sue), (W_ACC, z_acc)) if z is not None]
+    tot = sum(w for w, _ in live)
+    return round(sum(w * z for w, z in live) / tot, 4) if tot else 0.0
 
 
 def sue_at(rows: list[dict], d: date) -> Optional[float]:
