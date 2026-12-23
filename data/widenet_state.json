@@ -445,7 +445,7 @@
  "form4_seen": {},
  "last_run": {
   "capped": [],
-  "data_missing": 1,
+  "data_missing": 2,
   "dry_run": false,
   "duplicates_suppressed": [],
   "errors": [
@@ -464,7 +464,7 @@
     "hits": 0
    },
    "rvol": {
-    "candidates": 6,
+    "candidates": 7,
     "errors": [],
     "hits": 0
    },
@@ -478,9 +478,9 @@
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-23T16:16+00:00",
-  "runtime_sec": 8,
-  "tickers": 6
+  "run_utc": "2026-12-23T18:16+00:00",
+  "runtime_sec": 10,
+  "tickers": 7
  },
  "mentions": {
   "ACHR": {
