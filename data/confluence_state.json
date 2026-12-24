@@ -6,6 +6,7 @@
   "PFD.L:UK_RNS+REVISIONS": "2026-12-23",
   "PTON:OPTIONS_SWEEP+REVISIONS": "2026-12-23"
  },
+ "form4_seen": {},
  "last_run": {
   "dry_run": false,
   "duplicates_suppressed": [],
@@ -26,5 +27,6 @@
   "pushes_sent": 0,
   "run_utc": "2026-12-23T21:36+00:00",
   "window_days": 45
- }
+ },
+ "seen": {}
 }
