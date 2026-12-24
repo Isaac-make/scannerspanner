@@ -1,7 +1,5 @@
 {
  "alerted": {
-  "OPTIONS_SWEEP:ASO": "2026-12-10",
-  "OPTIONS_SWEEP:BBWI": "2026-12-10",
   "OPTIONS_SWEEP:CAG": "2026-12-11",
   "OPTIONS_SWEEP:CELH": "2026-12-14",
   "OPTIONS_SWEEP:COLM": "2026-12-11",
@@ -20,7 +18,7 @@
   "hits": [],
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-23T19:46+00:00",
+  "run_utc": "2026-12-24T19:46+00:00",
   "tickers": 212
  }
 }
