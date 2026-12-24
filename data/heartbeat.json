@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "5 overlaps in 45d",
-   "run_utc": "2026-12-24T02:16+00:00",
+   "run_utc": "2026-12-24T04:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -188,18 +188,12 @@
    "data_missing": 0,
    "error": 0,
    "hits": 0,
-   "near_misses": [
-    {
-     "detail": "WIDENET_FILING: 8-K Item 7.01 (Tamboran Resources Corp): 'partnered with' only (needs a 1.01 commercial agreement or raised guidance)",
-     "score": 0.47,
-     "ticker": "TBN"
-    }
-   ],
-   "note": "24s; social 0, catalyst 6, filing 13, rvol 0, ownership 6; sources down: Arctic Shift unavailable: r/wallstreetbets, r/stocks, r/investing, r/BuyItForLife, r/gaming, r/SkincareAddiction",
-   "run_utc": "2026-12-24T02:16+00:00",
-   "tickers": 19,
+   "near_misses": [],
+   "note": "5s; social 0, catalyst 9, filing 0, rvol 0, ownership 2; sources down: Arctic Shift unavailable: r/wallstreetbets, r/stocks, r/investing, r/BuyItForLife, r/gaming, r/SkincareAddiction",
+   "run_utc": "2026-12-24T04:16+00:00",
+   "tickers": 2,
    "warn": 1
   }
  },
- "updated": "2026-12-24T02:16+00:00"
+ "updated": "2026-12-24T04:16+00:00"
 }
