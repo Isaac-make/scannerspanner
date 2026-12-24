@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-23",
+ "as_of": "2026-12-24",
  "rows": [
   {
    "entry_date": "2026-12-07",
@@ -142,8 +142,8 @@
    "squeeze": "DATA_MISSING",
    "alert_utc": "2026-12-22T11:01+00:00",
    "price_0d": "0.2575",
-   "price_1d": "",
-   "ret_1d_pct": "",
+   "price_1d": "0.2575",
+   "ret_1d_pct": "0.0",
    "price_5d": "",
    "ret_5d_pct": "",
    "price_10d": "",
@@ -180,7 +180,7 @@
    "quote_currency": "USD",
    "squeeze": "[SQUEEZE_TENSION: 23% short | 7.3d cover]",
    "alert_utc": "2026-12-23T11:01+00:00",
-   "price_0d": "",
+   "price_0d": "212.69",
    "price_1d": "",
    "ret_1d_pct": "",
    "price_5d": "",
