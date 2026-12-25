@@ -278,24 +278,8 @@
     "ticker": "AOUT"
    }
   ],
-  "new": [
-   "ANF",
-   "BIIB",
-   "DASH",
-   "GRMN",
-   "HNST",
-   "HSY",
-   "MRNA",
-   "MTD",
-   "PYPL",
-   "REAL",
-   "TPR",
-   "KKR",
-   "ITW",
-   "ES",
-   "ED"
-  ],
-  "run_utc": "2026-12-24T21:33+00:00",
+  "new": [],
+  "run_utc": "2026-12-25T21:33+00:00",
   "top": [
    {
     "breadth_pct": 100.0,
