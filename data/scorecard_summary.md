@@ -1,6 +1,6 @@
 # 30-day paper ledger scorecard
 
-As of 2026-12-24 · test window 2026-12-07 → 2027-01-06 (day 17 of 30)
+As of 2026-12-25 · test window 2026-12-07 → 2027-01-06 (day 18 of 30)
 
 ## Scoreboard Verdict
 
@@ -8,7 +8,7 @@ Virtual £1,000 per alert, bought at the entry-session close; returns net of a r
 
 | Engine | Alerts | Scored / Open | Hit +5d | Hit +20d | Avg win | Avg loss | Expectancy | £1,000/alert P&L | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| COMMERCE | 5 | 3 / 2 | 66.7% | — | +4.85% | -1.00% | +2.90% | +£87.10 | **TESTING** |
+| COMMERCE | 6 | 3 / 3 | 66.7% | — | +4.85% | -1.00% | +2.90% | +£87.10 | **TESTING** |
 | INSIDER | 8 | 7 / 1 | 28.6% | — | +5.67% | -8.72% | -4.61% | -£322.50 | **NO EDGE** |
 | PEAD | 1 | 1 / 0 | 0.0% | — | — | -12.68% | -12.68% | -£126.80 | **TESTING** |
 | UK_RNS | 2 | 1 / 1 | 0.0% | — | — | -0.24% | -0.24% | -£2.40 | **TESTING** |
@@ -49,7 +49,7 @@ Why each engine wins or loses, from its scored trades (net of friction): hold-ti
 
 Top Learning: OPTIONS_SWEEP Wins -2.6% avg when no squeeze tag vs. -17.9% when squeeze-tension tag (n=14/3) -> Down-weight squeeze-tension alerts (crowded shorts underperform here). Adapt filter — do not discard engine.
 
-Post-Adaptation Cohort (Alerts After 2026-12-16): 1/1 scored trades won (100.0%) · simulated £1,000/alert P&L +£33.30 · 7 open of 8 alerts
+Post-Adaptation Cohort (Alerts After 2026-12-16): 1/1 scored trades won (100.0%) · simulated £1,000/alert P&L +£33.30 · 8 open of 9 alerts
 
 ## Forward returns
 
@@ -57,7 +57,7 @@ Return = close of the alert's entry session → close N trading sessions later (
 
 | Scanner | Alerts | Scored +5d | Win rate | Avg +5d | Avg +10d | Avg +20d | Best | Worst |
 |---|---:|---:|---:|---:|---:|---:|---|---|
-| COMMERCE | 5 | 3 | 66.7% | +3.20% | +0.95% | — | OXM +7.04% (10d) | SAM -3.24% (10d) |
+| COMMERCE | 6 | 3 | 66.7% | +3.20% | +0.95% | — | OXM +7.04% (10d) | SAM -3.24% (10d) |
 | INSIDER | 9 | 8 | 25.0% | -5.65% | -1.27% | — | OFRM +22.14% (10d) | DDS -14.11% (10d) |
 | PEAD | 1 | 1 | 0.0% | -12.53% | -11.64% | — | AOUT -11.64% (10d) | AOUT -11.64% (10d) |
 | UK_RNS | 2 | 1 | 100.0% | +0.36% | +2.80% | — | PFD.L +2.80% (10d) | MARS.L +0.98% (1d) |
