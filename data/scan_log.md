@@ -1,5 +1,345 @@
 # Scan log (newest first)
 
+## 2026-12-25 18:30 UTC — commerce ladder + buying-intent markers
+
+## Commerce ladder (DTC stockouts → free demand sources, ≥ 2 of 3 → lag / revenue → WATCH)
+
+Sources answered: 137 · WATCH: 5 · new alerts: 0 · pruned stale WATCH: none · SerpApi 67 calls in 2026-12 · GBPUSD 1.2791650295257568 (GBPUSD=X) · Trends enrichment (WATCH only): GIII WEAK, COCO WEAK, GOOS SKIPPED, RCKY SKIPPED, W7L.L SKIPPED
+
+| Ticker | Channel | Layer A (DTC) | Layer B (search) | Layer C (social) | Discovery | Outcome |
+|---|---|---|---|---|---|---|
+| FNKO | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (4+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| JAKK | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| COCO | SHOPIFY | OK (17 products) | — | UNCONFIRMED (0+/0-) | DTC_STOCKOUT | WATCH |
+| LWAY | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| VITL | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BRCC | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| MAMA | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (autocomplete); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (1/3 free sources (autocomplete); needs 2) |
+| HELE | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| HNST | SHOPIFY | OK (203 products) | — | — | — | NO_STOCKOUT |
+| LOVE | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| COOK | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SONO | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| TBCH | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CRSR | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BBW | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FIGS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ODD | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (autocomplete); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (autocomplete); needs 2) |
+| CLAR | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FOSL | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| VRA | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SOWG | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| NATR | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BYND | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CROX | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ELF | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (autocomplete); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (1/3 free sources (autocomplete); needs 2) |
+| LULU | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| YETI | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FEVR.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| DOCS.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CARD.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| W7L.L | SHOPIFY | OK (94 products) | — | UNCONFIRMED (0+/0-) | DTC_STOCKOUT | WATCH |
+| WINE.L | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CPRI | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| MOV | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| COLM | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CRI | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| GIII | SHOPIFY | OK (1548 products) | — | UNCONFIRMED (0+/0-) | DTC_STOCKOUT | WATCH |
+| GOOS | SHOPIFY | OK (18 products) | — | UNCONFIRMED (0+/0-) | DTC_STOCKOUT | WATCH |
+| JILL | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| KTB | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| LE | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (4+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| OXM | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| RVLV | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SHOO | SHOPIFY | OK (2451 products) | — | — | — | NO_STOCKOUT |
+| WWW | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| IPAR | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| NUS | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (autocomplete); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (autocomplete); needs 2) |
+| FIZZ | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| CASK | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| OTLY | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/1-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SAM | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| WEST | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| WRBY | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| GOLF | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| PTON | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| BIRK | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (2+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| RCKY | SHOPIFY | OK (603 products) | — | UNCONFIRMED (4+/0-) | DTC_STOCKOUT | WATCH |
+| WEYS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ARHS | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ENR | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| ETD | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| HBB | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| LCUT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| LZB | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SMG | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| SPB | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| WDFC | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (1+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| AOUT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| FOXF | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| JOUT | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| EPC | WHOLESALE_ONLY | — | WEAK: 0/3 free sources (none); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (0/3 free sources (none); needs 2) |
+| PBH | WHOLESALE_ONLY | — | WEAK: 1/3 free sources (autocomplete); needs 2 | UNCONFIRMED (0+/0-) | — | SEARCH WEAK (1/3 free sources (autocomplete); needs 2) |
+| CENT | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| FRPT | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BGS | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BRBR | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DNUT | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| FLO | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| JBSS | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| JJSF | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| NOMD | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SMPL | SHOPIFY | — | — | — | — | NOT_CHECKED (time budget) |
+| MAT | SHOPIFY | — | — | — | — | NOT_CHECKED (time budget) |
+| HLF | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| USNA | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| ASC.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BRBY.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DEBS.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| THG.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BAG.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| NICL.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| MCB.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| MOON.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| PZC.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| PFD.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| GAW.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SN | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DECK | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| ANF | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CELH | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| ONON | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CAVA | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SG | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BROS | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| WING | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SHAK | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BOOT | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| FIVE | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| ULTA | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| GRMN | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| LOGI | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| PLNT | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SFM | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CHWY | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| WSM | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| RH | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| ETSY | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| HIMS | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| UAA | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| PVH | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| URBN | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| AEO | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BKE | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| VSXY | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| REF | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CAL | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| GCO | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| ZUMZ | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SFIX | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DBI | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| LEVI | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| VFC | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| GAP | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| COTY | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SBH | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BBWI | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| PTLO | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| KRUS | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| FWRG | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| PZZA | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| WEN | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CBRL | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DPZ | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| JACK | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| LOCO | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CAKE | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BJRI | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| TXRH | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| TR | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| PRMB | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| OFRM | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| WOOF | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| XPOF | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| LTH | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CALY | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SGI | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| HVT | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BOBS | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| FND | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| W | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| OLLI | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SIG | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| EYE | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SVV | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| REAL | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| ASO | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| GO | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| NGVC | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BRCB | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| JMKE | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DKS | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BURL | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| HAS | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| HOG | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| PII | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BC | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| THO | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| WGO | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| MBUU | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| MCFT | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CWH | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| GRG.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DNLM.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| JD.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| FRAS.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| NXT.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CURY.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DOM.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| MAB.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| GNC.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| PETS.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| HFD.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| WOSG.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BME.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| AO.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SMWH.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| JDW.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| WIX.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| TBTG.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| APN.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| EVPL.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| FDEV.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BOWL.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| GIL | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| ZGN | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CTRN | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SHOE | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| TAP | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| M | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| KSS | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| PSMT | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| WHR | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| FLXS | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| ACI | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| WMK | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| IMKTA | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| VLGEA | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| YSWY | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| NWL | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| ACU | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| LUXE | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CPB | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CAG | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| POST | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| MZTI | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DOO | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BLMN | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DIN | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| WINA | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| QVCG | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| TPB | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DMC | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| RL | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| TPR | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| AS | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BBY | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| GME | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DDS | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BJ | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SJM | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| BF-B | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| EAT | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| PLAY | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| CRCT | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| ARLO | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| HZO | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| HRL | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| MKC | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| STZ | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| RRGB | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| KGF.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| MKS.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| OCDO.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| SSPG.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| FSTA.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| DFS.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| YNGA.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| MARS.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| RFX.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+| TRN.L | WHOLESALE_ONLY | — | — | — | — | NOT_CHECKED (time budget) |
+
+### Commerce source status
+
+| Source | Layer | Status | Checked | Answered | Hits | Note |
+|---|---|---|---|---|---|---|
+| Shopify DTC | A | SIGNAL | 9 | 7 | 5 | — |
+| Google Autocomplete | B (free) | SIGNAL | 65 | 65 | 5 | — |
+| Google News RSS | B (free) | DATA_MISSING | 65 | 0 | 0 | — |
+| Bluesky / Reddit / YouTube | B (free) + C | OK | 70 | 70 | 0 | Bluesky answered 70/70, Reddit fallback 0/0, YouTube 10/10 (YouTube only after another source hit) |
+| SerpApi Google Trends | enrichment | OK | 2 | 2 | 0 | enrichment on WATCH finalists only; never blocks; 3 not enriched (serpapi: run cap of 2 reached (18:00 UTC run)) |
+| yfinance Earnings | finalists | PARTIAL | 5 | 4 | 0 | DATA_MISSING: missing |
+
+**[PRE-JUMP | COMMERCE] WATCH GIII: DTC_STOCKOUT** — social UNCONFIRMED: watching, not pushed
+
+- G-III Apparel Group (GIII) · layer DTC_STOCKOUT
+- Signal: FULL_PRODUCT DKNY LOGO TEE out 40 runs at 39.0
+- Revenue impact: DATA_MISSING (DATA_MISSING)
+- Next earnings: 2027-03-11T13:00Z, T-48h exit 2027-03-09T13:00Z
+- Target size: 48 shares @ 26.24 USD · £1,000 = $1,279 at 1.2792 (GBPUSD=X)
+- Social: UNCONFIRMED · lag gate DATA_MISSING
+- Trends (enrichment): WEAK x0.96 ('DKNY', 7 days)
+
+**[PRE-JUMP | COMMERCE] WATCH COCO: DTC_STOCKOUT** — social UNCONFIRMED: watching, not pushed
+
+- The Vita Coco Company (COCO) · layer DTC_STOCKOUT
+- Signal: FULL_PRODUCT Coconut Nursing Bra out 43 runs at 5.0
+- Revenue impact: DATA_MISSING (DATA_MISSING)
+- Next earnings: 2027-02-17T13:00Z, T-48h exit 2027-02-15T13:00Z
+- Target size: 22 shares @ 56.49 USD · £1,000 = $1,279 at 1.2792 (GBPUSD=X)
+- Social: UNCONFIRMED · lag gate DATA_MISSING
+- Trends (enrichment): WEAK x0.54 ('Vita Coco', 7 days)
+
+**[PRE-JUMP | COMMERCE] WATCH GOOS: DTC_STOCKOUT** — social UNCONFIRMED: watching, not pushed
+
+- Canada Goose Holdings (GOOS) · layer DTC_STOCKOUT
+- Signal: FULL_PRODUCT Puffer Tote out 42 runs at 595.0
+- Revenue impact: DATA_MISSING (DATA_MISSING)
+- Next earnings: 2027-02-04T13:00Z, T-48h exit 2027-02-02T13:00Z
+- Target size: 187 shares @ 6.81 USD · £1,000 = $1,279 at 1.2792 (GBPUSD=X)
+- Social: UNCONFIRMED · lag gate DATA_MISSING
+- Trends (enrichment): SKIPPED (serpapi: run cap of 2 reached (18:00 UTC run))
+
+**[PRE-JUMP | COMMERCE] WATCH RCKY: DTC_STOCKOUT** — social UNCONFIRMED: watching, not pushed
+
+- Rocky Brands (RCKY) · layer DTC_STOCKOUT
+- Signal: FULL_PRODUCT Men's Fleece Lined Ankle Deck Boot out 42 runs at 125.0
+- Revenue impact: DATA_MISSING (DATA_MISSING)
+- Next earnings: 2027-02-23T21:00Z, T-48h exit 2027-02-19T21:00Z (rolled back from weekend)
+- Target size: 28 shares @ 45.03 USD · £1,000 = $1,279 at 1.2792 (GBPUSD=X)
+- Social: UNCONFIRMED · lag gate DATA_MISSING
+- Trends (enrichment): SKIPPED (serpapi: run cap of 2 reached (18:00 UTC run))
+
+**[PRE-JUMP | COMMERCE] WATCH W7L.L: DTC_STOCKOUT** — social UNCONFIRMED: watching, not pushed
+
+- Warpaint London (W7L.L) · layer DTC_STOCKOUT
+- Signal: FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 43 runs at 60.0
+- Revenue impact: HIGH (CONFIG_ESTIMATE, $123M TTM)
+- Next earnings: DATA_MISSING (missing)
+- Target size: 611 shares @ 1.636 GBP (quoted GBp) · £1,000
+- Social: UNCONFIRMED · lag gate DATA_MISSING
+- Trends (enrichment): SKIPPED (serpapi: run cap of 2 reached (18:00 UTC run))
+
+_No medium- or high-confidence marker hits on this run._
+
+Marker pass: 0 marker posts, 0 repeated phrases, 0 low-confidence matches dropped, 0 new paper-ledger row(s).
+
+Marker pass sources: arctic_shift NOT_CHECKED · google_news NOT_CHECKED · serpapi_reddit NOT_CHECKED
+
+[full detail](runs/2026-12-25T1830.json)
+
+---
+
 ## 2026-12-25 11:06 UTC — commerce ladder + buying-intent markers
 
 ## Commerce ladder (DTC stockouts → free demand sources, ≥ 2 of 3 → lag / revenue → WATCH)

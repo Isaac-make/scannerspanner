@@ -1,10 +1,10 @@
 {
  "runs": {
   "dry_run": false,
-  "last": "2026-12-25T11:02:03+00:00"
+  "last": "2026-12-25T18:01:43+00:00"
  },
  "serpapi": {
-  "calls": 65,
+  "calls": 67,
   "days": {
    "2026-12-07": {
     "18": 2
@@ -78,11 +78,20 @@
     "18": 2
    },
    "2026-12-25": {
-    "11": 1
+    "11": 1,
+    "18": 2
    }
   },
   "month": "2026-12",
   "recent": [
+   {
+    "at": "2026-12-25T18:30:20+00:00",
+    "purpose": "trends:GIII:DKNY"
+   },
+   {
+    "at": "2026-12-25T18:30:19+00:00",
+    "purpose": "trends:COCO:Vita Coco"
+   },
    {
     "at": "2026-12-25T11:04:56+00:00",
     "purpose": "trends:DOCS.L:Dr Martens boots"
@@ -234,14 +243,6 @@
    {
     "at": "2026-12-12T18:04:34+00:00",
     "purpose": "trends:RCKY:XTRATUF"
-   },
-   {
-    "at": "2026-12-12T18:04:33+00:00",
-    "purpose": "trends:DEBS.L:boohoo"
-   },
-   {
-    "at": "2026-12-12T11:04:42+00:00",
-    "purpose": "trends:W7L.L:W7 makeup"
    }
   ]
  },
@@ -251,13 +252,13 @@
     "agua-de-coco-baseball-cap": {
      "first_out": "2026-12-06",
      "price": 29.99,
-     "runs": 42,
+     "runs": 43,
      "title": "Agua de Coco Baseball Cap"
     },
     "vita-coco-x-fruit-of-the-loom-bra": {
      "first_out": "2026-12-06",
      "price": 5.0,
-     "runs": 42,
+     "runs": 43,
      "title": "Coconut Nursing Bra"
     }
    },
@@ -268,13 +269,13 @@
     "95001c000": {
      "first_out": "2026-12-20",
      "price": 80.0,
-     "runs": 11,
+     "runs": 12,
      "title": "BE DELICIOUS EDP 50 ML"
     },
     "dj7t7652-whb": {
      "first_out": "2026-12-06",
      "price": 39.0,
-     "runs": 39,
+     "runs": 40,
      "title": "DKNY LOGO TEE"
     }
    },
@@ -285,7 +286,7 @@
     "puffer-tote-8402u": {
      "first_out": "2026-12-06",
      "price": 595.0,
-     "runs": 41,
+     "runs": 42,
      "title": "Puffer Tote"
     }
    },
@@ -15305,122 +15306,129 @@
     "22613": {
      "first_out": "2026-12-22",
      "price": 195.0,
-     "runs": 6,
+     "runs": 7,
      "title": "Men's 15\" Insulated Elite Legacy Boot"
     },
     "adsw302": {
      "first_out": "2026-12-19",
      "price": 140.0,
-     "runs": 13,
+     "runs": 14,
      "title": "Women's Ankle Deck Boot Sport"
     },
     "the-poncho-x-xtratuf-t-shirt": {
      "first_out": "2026-12-15",
      "price": 29.95,
-     "runs": 21,
+     "runs": 22,
      "title": "Poncho x XTRATUF T-Shirt"
     },
     "xadsm902": {
      "first_out": "2026-12-06",
      "price": 140.0,
-     "runs": 41,
+     "runs": 42,
      "title": "Men's Ankle Deck Boot Sport"
     },
     "xadswdc4": {
      "first_out": "2026-12-16",
      "price": 140.0,
-     "runs": 18,
+     "runs": 19,
      "title": "Women's Ankle Deck Boot Sport"
     },
     "xcdcam": {
      "first_out": "2026-12-06",
      "price": 20.0,
-     "runs": 41,
+     "runs": 42,
      "title": "Coozie"
     },
     "xcs2cmo": {
      "first_out": "2026-12-12",
      "price": 20.0,
-     "runs": 27,
+     "runs": 28,
      "title": "Slim Coozie"
     },
     "xcs900": {
      "first_out": "2026-12-06",
      "price": 20.0,
-     "runs": 41,
+     "runs": 42,
      "title": "Skinny Coozie"
     },
     "xcsmob": {
      "first_out": "2026-12-06",
      "price": 20.0,
-     "runs": 41,
+     "runs": 42,
      "title": "Skinny Coozie"
     },
     "xkabdc30": {
      "first_out": "2026-12-06",
      "price": 68.0,
-     "runs": 41,
+     "runs": 42,
      "title": "Kids' Ankle Deck Boot"
     },
     "xkabi100": {
      "first_out": "2026-12-16",
      "price": 75.0,
-     "runs": 18,
+     "runs": 19,
      "title": "Kids' Ice Fleece Lined Ankle Deck Boot"
     },
     "xkabrt90": {
      "first_out": "2026-12-25",
      "price": 68.0,
-     "runs": 1,
+     "runs": 2,
      "title": "Kids' Ankle Deck Boot"
     },
     "xkads000": {
      "first_out": "2026-12-15",
      "price": 75.0,
-     "runs": 21,
+     "runs": 22,
      "title": "Kids' Ankle Deck Boot Sport"
     },
     "xkads100": {
      "first_out": "2026-12-10",
      "price": 75.0,
-     "runs": 31,
+     "runs": 32,
      "title": "Kids' Ankle Deck Boot Sport"
     },
     "xkads300": {
      "first_out": "2026-12-16",
      "price": 75.0,
-     "runs": 18,
+     "runs": 19,
      "title": "Kids' Ankle Deck Boot Sport"
     },
     "xkadsdcm": {
      "first_out": "2026-12-24",
      "price": 75.0,
-     "runs": 2,
+     "runs": 3,
      "title": "Kids' Ankle Deck Boot Sport"
     },
     "xmab305": {
      "first_out": "2026-12-06",
      "price": 125.0,
-     "runs": 41,
+     "runs": 42,
      "title": "Men's Fleece Lined Ankle Deck Boot"
     },
     "xmabdc20": {
      "first_out": "2026-12-12",
      "price": 125.0,
-     "runs": 27,
+     "runs": 28,
      "title": "Men's Ankle Deck Boot"
     },
     "xwl900ko": {
      "first_out": "2026-12-24",
      "price": 165.0,
-     "runs": 2,
+     "runs": 3,
      "title": "Women's Salmon Sisters 15\" Legacy Boot"
     }
    },
    "variants": {}
   },
   "SHOO": {
-   "products": {},
+   "products": {
+    "pescado-brown-gold": {
+     "first_out": "2026-12-25",
+     "price": 139.95,
+     "runs": 1,
+     "title": "PESCADO BROWN/GOLD"
+    }
+   },
    "variants": {}
   },
   "SMPL": {
@@ -15451,289 +15459,289 @@
     "banana-dreams-loose-powder-2-pack": {
      "first_out": "2026-12-06",
      "price": 7.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Banana Dreams Loose Powder 2 Pack Set"
     },
     "beauty-blast-advent-calendar-2026": {
      "first_out": "2026-12-16",
      "price": 32.0,
-     "runs": 18,
+     "runs": 19,
      "title": "Beauty Blast Advent Calendar 2026"
     },
     "berry-clean-makeup-remover-and-cleansing-balm": {
      "first_out": "2026-12-06",
      "price": 7.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Berry Clean Makeup Remover and Cleansing Balm"
     },
     "blueberry-burst-face-cleansing-gel": {
      "first_out": "2026-12-06",
      "price": 6.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Blueberry Burst Face Cleansing Gel"
     },
     "brighten-up-skincare-gift-set": {
      "first_out": "2026-12-06",
      "price": 14.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Brighten Up Skincare Gift Set"
     },
     "brow-king-ultimate-eye-and-brow-palette": {
      "first_out": "2026-12-06",
      "price": 16.5,
-     "runs": 42,
+     "runs": 43,
      "title": "Brow King Ultimate Eye and Brow Palette"
     },
     "cheeky-dip-liquid-blusher": {
      "first_out": "2026-12-06",
      "price": 7.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Cheeky Dip Liquid Blusher"
     },
     "cheeky-dip-liquid-bronzer-contour": {
      "first_out": "2026-12-06",
      "price": 7.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Cheeky Dip Liquid Bronzer"
     },
     "cool-down-pressed-pigment-palette": {
      "first_out": "2026-12-06",
      "price": 9.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Cool Down Pressed Pigment Palette"
     },
     "dew-over-hydrating-face-mist": {
      "first_out": "2026-12-06",
      "price": 6.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Dew Over! Hydrating Face Mist"
     },
     "fresh-grip-soothing-setting-spray": {
      "first_out": "2026-12-06",
      "price": 9.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Fresh Grip Soothing Setting Spray 100ml"
     },
     "gloss-away-lip-balm": {
      "first_out": "2026-12-06",
      "price": 9.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Gloss Away Lip Balm - 2 Pack"
     },
     "gloss-away-lip-balm-trio": {
      "first_out": "2026-12-06",
      "price": 14.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Gloss Away Lip Balm Trio"
     },
     "holiday-haul-full-size-advent-calendar-2026": {
      "first_out": "2026-12-06",
      "price": 60.0,
-     "runs": 42,
+     "runs": 43,
      "title": "Holiday Haul Full-Size Advent Calendar 2026"
     },
     "hollywood-blush-and-glow-gift-set": {
      "first_out": "2026-12-06",
      "price": 10.0,
-     "runs": 42,
+     "runs": 43,
      "title": "Hollywood Blush and Glow Gift Set"
     },
     "hollywood-bronze-glow-duo-compact": {
      "first_out": "2026-12-06",
      "price": 6.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Hollywood Bronze & Glow Duo Compact"
     },
     "hot-shot-lip-plumping-gloss-clear": {
      "first_out": "2026-12-06",
      "price": 4.5,
-     "runs": 42,
+     "runs": 43,
      "title": "Hot Shot Lip Plumping Gloss - Clear"
     },
     "hydrate-revive-skincare-set": {
      "first_out": "2026-12-06",
      "price": 16.99,
-     "runs": 42,
+     "runs": 43,
      "title": "Hydrate & Revive Skincare Set"
     },
     "its-glow-prime-radiant-primer": {
      "first_out": "2026-12-06",
      "price": 5.95,
-     "runs": 42,
+     "runs": 43,
      "title": "It's Glow Prime Radiant Primer"
     },
     "just-mattes-eyeshadow-palette": {
      "first_out": "2026-12-06",
      "price": 14.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Just Mattes Eyeshadow Palette"
     },
     "legend-foundation": {
      "first_out": "2026-12-06",
      "price": 6.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Legend Foundation"
     },
     "lip-twister-lip-liner": {
      "first_out": "2026-12-06",
      "price": 5.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Lip Twister Lip Liner - 2 Pack"
     },
     "loose-face-powder-trio": {
      "first_out": "2026-12-06",
      "price": 14.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Loose Face Powder Trio"
     },
     "love-fest-pressed-pigment-palette": {
      "first_out": "2026-12-06",
      "price": 9.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Love Fest Pressed Pigment Palette"
     },
     "luminous-skin-vitamin-c-serum": {
      "first_out": "2026-12-06",
      "price": 7.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Luminous Skin Vitamin C Serum"
     },
     "makeup-remover-cookie": {
      "first_out": "2026-12-06",
      "price": 5.0,
-     "runs": 42,
+     "runs": 43,
      "title": "Makeup Remover Cookie"
     },
     "mardi-gras-pressed-pigment-palette": {
      "first_out": "2026-12-06",
      "price": 14.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Mardi Gras Pressed Pigment Palette"
     },
     "matte-dreamer-loose-powder": {
      "first_out": "2026-12-06",
      "price": 5.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Matte Dreamer Loose Powder"
     },
     "mini-sweet-dreams-overnight-lip-mask-gift-set": {
      "first_out": "2026-12-06",
      "price": 9.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Mini Sweet Dreams Overnight Lip Mask Gift Set"
     },
     "moisturising-foot-mask": {
      "first_out": "2026-12-06",
      "price": 9.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Moisturising Foot Mask 2 Pack"
     },
     "moisturising-hand-mask": {
      "first_out": "2026-12-06",
      "price": 9.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Moisturising Hand Mask 2 Pack"
     },
     "nudification-pressed-pigment-palette": {
      "first_out": "2026-12-06",
      "price": 9.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Nudification Pressed Pigment Palette"
     },
     "oh-so-sensitive-mascara-2-pack-set": {
      "first_out": "2026-12-06",
      "price": 7.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Oh So Sensitive Mascara 2 Pack Set"
     },
     "peachy-clean-makeup-remover-and-cleansing-balm": {
      "first_out": "2026-12-06",
      "price": 6.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Peachy Clean Makeup Remover and Cleansing Balm"
     },
     "princess-potion-primer-drops": {
      "first_out": "2026-12-06",
      "price": 6.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Princess Potion Face Primer Drops"
     },
     "set-it-up-special-fx-setting-powder": {
      "first_out": "2026-12-06",
      "price": 5.5,
-     "runs": 42,
+     "runs": 43,
      "title": "Set It Up! Special FX Finishing Powder"
     },
     "skin-quench-cuties": {
      "first_out": "2026-12-13",
      "price": 9.0,
-     "runs": 25,
+     "runs": 26,
      "title": "Skin Quench Cuties"
     },
     "skin-refresh-essential-skincare-gift-set": {
      "first_out": "2026-12-06",
      "price": 19.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Skin Refresh Essential Skincare Gift Set"
     },
     "sweet-dreams-lip-care-trio-blueberry": {
      "first_out": "2026-12-06",
      "price": 9.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Sweet Dreams Lip Care Trio - Blueberry"
     },
     "sweet-dreams-overnight-lip-mask-watermelon-swirl": {
      "first_out": "2026-12-06",
      "price": 6.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Sweet Dreams Overnight Lip Mask - Watermelon Swirl"
     },
     "tea-tree-concealer-cover-stick": {
      "first_out": "2026-12-06",
      "price": 6.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Tea Tree Concealer Cover Stick"
     },
     "the-perfect-tamer-eyebrow-gel": {
      "first_out": "2026-12-06",
      "price": 5.95,
-     "runs": 42,
+     "runs": 43,
      "title": "The Perfect Tamer Eyebrow Gel"
     },
     "ultra-plush-mascara": {
      "first_out": "2026-12-06",
      "price": 5.0,
-     "runs": 42,
+     "runs": 43,
      "title": "Ultra Plush Mascara"
     },
     "ultra-plush-mascara-2-pack-set": {
      "first_out": "2026-12-06",
      "price": 8.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Ultra Plush Mascara - 2 Pack Set"
     },
     "w7-mystery-box": {
      "first_out": "2026-12-06",
      "price": 24.95,
-     "runs": 42,
+     "runs": 43,
      "title": "The W7 Mystery Box"
     },
     "warm-up-pressed-pigment-palette": {
      "first_out": "2026-12-06",
      "price": 9.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Warm Up Pressed Pigment Palette"
     },
     "watermelon-wave-hydro-glow-moisturizer": {
      "first_out": "2026-12-06",
      "price": 6.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Watermelon Wave Hydro-Glow Moisturizer"
     },
     "way-of-life-body-gift-set": {
      "first_out": "2026-12-06",
      "price": 19.95,
-     "runs": 42,
+     "runs": 43,
      "title": "Way of Life Body Gift Set"
     }
    },
@@ -15744,8 +15752,10 @@
   "BBW": "2026-12-06",
   "BRCC": "2026-12-06",
   "CARD.L": "2026-12-06",
+  "COCO": "2026-12-25",
   "DEBS.L": "2026-12-24",
   "DOCS.L": "2026-12-25",
+  "GIII": "2026-12-25",
   "OXM": "2026-12-09",
   "RCKY": "2026-12-24",
   "SAM": "2026-12-24",
@@ -15753,6 +15763,13 @@
   "W7L.L": "2026-12-12"
  },
  "watch": {
+  "COCO": {
+   "alerted_at": null,
+   "detail": "FULL_PRODUCT Coconut Nursing Bra out 43 runs at 5.0",
+   "first_seen": "2026-12-25",
+   "last_seen": "2026-12-25",
+   "layer": "DTC_STOCKOUT"
+  },
   "DEBS.L": {
    "alerted_at": "2026-12-22",
    "detail": "'boohoo' GB 6 news outlets: The PrettyLittleThing x Saweetie Collection Just Launched & It\u2019s Almost Sold Out - Bustle \u00b7 13 independent buyers on social",
@@ -15767,9 +15784,23 @@
    "last_seen": "2026-12-25",
    "layer": "SPILLOVER"
   },
+  "GIII": {
+   "alerted_at": null,
+   "detail": "FULL_PRODUCT DKNY LOGO TEE out 40 runs at 39.0",
+   "first_seen": "2026-12-25",
+   "last_seen": "2026-12-25",
+   "layer": "DTC_STOCKOUT"
+  },
+  "GOOS": {
+   "alerted_at": null,
+   "detail": "FULL_PRODUCT Puffer Tote out 42 runs at 595.0",
+   "first_seen": "2026-12-25",
+   "last_seen": "2026-12-25",
+   "layer": "DTC_STOCKOUT"
+  },
   "RCKY": {
    "alerted_at": null,
-   "detail": "FULL_PRODUCT Men's Fleece Lined Ankle Deck Boot out 41 runs at 125.0",
+   "detail": "FULL_PRODUCT Men's Fleece Lined Ankle Deck Boot out 42 runs at 125.0",
    "first_seen": "2026-12-22",
    "last_seen": "2026-12-25",
    "layer": "DTC_STOCKOUT"
@@ -15780,6 +15811,13 @@
    "first_seen": "2026-12-23",
    "last_seen": "2026-12-25",
    "layer": "SPILLOVER"
+  },
+  "W7L.L": {
+   "alerted_at": null,
+   "detail": "FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 43 runs at 60.0",
+   "first_seen": "2026-12-25",
+   "last_seen": "2026-12-25",
+   "layer": "DTC_STOCKOUT"
   }
  }
 }
