@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T18:05:46.205683+00:00",
+ "generated": "2026-12-25T11:06:16.625048+00:00",
  "rules": {
   "cap_min": 150000000,
   "cap_max": 7500000000,
@@ -128,8 +128,8 @@
   }
  },
  "commerce": {
-  "date": "2026-12-24",
-  "timestamp": "2026-12-24T18:05:45.208053+00:00",
+  "date": "2026-12-25",
+  "timestamp": "2026-12-25T11:06:15.827137+00:00",
   "dry_run": false,
   "cards": [
    {
@@ -150,7 +150,7 @@
      "status": "SKIPPED",
      "term": "boohoo",
      "ratio": null,
-     "reason": "serpapi: run cap of 2 reached (18:00 UTC run)",
+     "reason": "serpapi: run cap of 1 reached (11:00 UTC run)",
      "spent": false
     },
     "discovery": "SPILLOVER",
@@ -165,7 +165,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "2/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'boohoo' GB: autocomplete WEAK \u00b7 news SIGNAL (6 outlets) \u00b7 social SIGNAL \u00b7 Trends enrichment SKIPPED (serpapi: run cap of 2 reached (18:00 UTC run))"
+      "summary": "2/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'boohoo' GB: autocomplete WEAK \u00b7 news SIGNAL (6 outlets) \u00b7 social SIGNAL \u00b7 Trends enrichment SKIPPED (serpapi: run cap of 1 reached (11:00 UTC run))"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -175,7 +175,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "PASS",
-      "summary": "0 mainstream stories; $1,158M TTM \u2192 LOW (CONFIG_ESTIMATE)"
+      "summary": "0 mainstream stories; $1,157M TTM \u2192 LOW (CONFIG_ESTIMATE)"
      },
      {
       "name": "Earnings countdown",
@@ -191,7 +191,7 @@
      "source": "CONFIG_ESTIMATE",
      "value": 904200000.0,
      "currency": "GBP",
-     "value_usd": 1157687161.0879898,
+     "value_usd": 1156621019.6971893,
      "basis": "config"
     },
     "earnings": {
@@ -217,6 +217,89 @@
     "alert_skip": "already alerted (active WATCH)"
    },
    {
+    "ticker": "DOCS.L",
+    "name": "Dr. Martens",
+    "market": "UK",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "GBp",
+    "verdict": "WATCH",
+    "reject_reason": null,
+    "credit_saved": false,
+    "free_sources": [
+     "news",
+     "news_quiet_wall_street"
+    ],
+    "trends": {
+     "status": "WEAK",
+     "term": "Dr Martens boots",
+     "ratio": 0.68,
+     "reason": null,
+     "spent": true
+    },
+    "discovery": "SPILLOVER",
+    "detail": "'Dr Martens boots' GB 5 news outlets: Dr. Martens\u2019 viral Dunnet Flower sandals are finally back in stock, but not for long - MassLive",
+    "outcome": "WATCH",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "PASS",
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Dr Martens boots' GB: autocomplete WEAK \u00b7 news SIGNAL (5 outlets) \u00b7 social WEAK \u00b7 Trends enrichment WEAK \u00d70.68"
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "WATCH",
+      "summary": "Only 0 independent buyers so far: watched, not pushed."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "PASS",
+      "summary": "1 mainstream stories; $938M TTM \u2192 MEDIUM (CONFIG_ESTIMATE)"
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "PASS",
+      "summary": "Earnings 2027-05-20T10:00Z \u00b7 T-48h exit 2027-05-18T10:00Z."
+     }
+    ],
+    "first_issue": "Layer C \u00b7 Social / recall",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": {
+     "band": "MEDIUM",
+     "source": "CONFIG_ESTIMATE",
+     "value": 733300000.0,
+     "currency": "GBP",
+     "value_usd": 938011716.1512375,
+     "basis": "config"
+    },
+    "earnings": {
+     "status": "OK",
+     "earnings_utc": "2027-05-20T10:00:00+00:00",
+     "t48_exit_utc": "2027-05-18T10:00:00+00:00",
+     "reason": null,
+     "rolled_from_weekend": false
+    },
+    "sizing": {
+     "status": "OK",
+     "shares": 2427,
+     "price": 0.412,
+     "currency": "GBP",
+     "quoted_in": "GBp",
+     "budget": 1000.0,
+     "cost": 999.92,
+     "note": "\u00a31,000",
+     "fx_source": null,
+     "reason": null
+    },
+    "alert": true,
+    "alert_skip": null
+   },
+   {
     "ticker": "RCKY",
     "name": "Rocky Brands",
     "market": "US",
@@ -227,30 +310,30 @@
     "credit_saved": false,
     "free_sources": null,
     "trends": {
-     "status": "WEAK",
+     "status": "SKIPPED",
      "term": "XTRATUF",
-     "ratio": 0.97,
-     "reason": null,
-     "spent": true
+     "ratio": null,
+     "reason": "serpapi: run cap of 1 reached (11:00 UTC run)",
+     "spent": false
     },
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Men's Fleece Lined Ankle Deck Boot out 40 runs at 125.0",
+    "detail": "FULL_PRODUCT Men's Fleece Lined Ankle Deck Boot out 41 runs at 125.0",
     "outcome": "WATCH",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Men's Fleece Lined Ankle Deck Boot out 40 runs at 125.0"
+      "summary": "Stockout: FULL_PRODUCT Men's Fleece Lined Ankle Deck Boot out 41 runs at 125.0"
      },
      {
       "name": "Layer B \u00b7 Search",
       "status": "NOT_RUN",
-      "summary": "Not needed: found by Layer A. \u00b7 Trends enrichment WEAK \u00d70.97"
+      "summary": "Not needed: found by Layer A. \u00b7 Trends enrichment SKIPPED (serpapi: run cap of 1 reached (11:00 UTC run))"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
+      "summary": "Only 4 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -287,9 +370,9 @@
      "price": 45.03,
      "currency": "USD",
      "quoted_in": "USD",
-     "budget": 1280.34,
+     "budget": 1279.17,
      "cost": 1260.84,
-     "note": "\u00a31,000 = $1,280 at 1.2803 (GBPUSD=X)",
+     "note": "\u00a31,000 = $1,279 at 1.2792 (GBPUSD=X)",
      "fx_source": "GBPUSD=X",
      "reason": null
     },
@@ -310,11 +393,11 @@
      "news_quiet_wall_street"
     ],
     "trends": {
-     "status": "WEAK",
+     "status": "SKIPPED",
      "term": "Truly hard seltzer",
-     "ratio": "new",
-     "reason": null,
-     "spent": true
+     "ratio": null,
+     "reason": "serpapi: run cap of 1 reached (11:00 UTC run)",
+     "spent": false
     },
     "discovery": "SPILLOVER",
     "detail": "'Truly hard seltzer' US 7 news outlets: Samuel Adams Drops Experimental Collection -- And It Sold Out in 2 Hours - Yahoo",
@@ -328,7 +411,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Truly hard seltzer' US: autocomplete WEAK \u00b7 news SIGNAL (7 outlets) \u00b7 social WEAK \u00b7 Trends enrichment WEAK \u00d7new"
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Truly hard seltzer' US: autocomplete WEAK \u00b7 news SIGNAL (7 outlets) \u00b7 social WEAK \u00b7 Trends enrichment SKIPPED (serpapi: run cap of 1 reached (11:00 UTC run))"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -367,12 +450,12 @@
     "sizing": {
      "status": "OK",
      "shares": 6,
-     "price": 210.44,
+     "price": 210.4,
      "currency": "USD",
      "quoted_in": "USD",
-     "budget": 1280.34,
-     "cost": 1262.64,
-     "note": "\u00a31,000 = $1,280 at 1.2803 (GBPUSD=X)",
+     "budget": 1279.17,
+     "cost": 1262.4,
+     "note": "\u00a31,000 = $1,279 at 1.2792 (GBPUSD=X)",
      "fx_source": "GBPUSD=X",
      "reason": null
     },
@@ -394,7 +477,7 @@
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Boost energy drink' GB 4 news outlets: This Aberdeenshire fish and chip shop is famous for its viral 'Irn-Bru batter' - Daily Record",
+    "detail": "'Boost energy drink' GB 5 news outlets: This Aberdeenshire fish and chip shop is famous for its viral 'Irn-Bru batter' - Daily Record",
     "outcome": "REJECTED_LAG: 5 mainstream finance stories in 30d",
     "gates": [
      {
@@ -405,7 +488,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Boost energy drink' GB: autocomplete WEAK \u00b7 news SIGNAL (4 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Boost energy drink' GB: autocomplete WEAK \u00b7 news SIGNAL (5 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -416,112 +499,6 @@
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
       "summary": "Wall Street already moving: 5 mainstream finance stories in 30d."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Layer C \u00b7 Social / recall",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
-    "ticker": "CURY.L",
-    "name": "Currys",
-    "market": "UK",
-    "channel": "WHOLESALE_ONLY",
-    "currency": "GBp",
-    "verdict": "REJECTED",
-    "reject_reason": "Volume already spiking",
-    "credit_saved": false,
-    "free_sources": [
-     "news",
-     "news_quiet_wall_street"
-    ],
-    "trends": null,
-    "discovery": "SPILLOVER",
-    "detail": "'Currys' GB 3 news outlets: Currys misses out on Grand Theft Auto sales frenzy amid global shortage of games consoles - This is Money",
-    "outcome": "REJECTED_LAG: 9 mainstream finance stories in 30d",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "NOT_RUN",
-      "summary": "Wholesale only: no storefront to poll, straight to search."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Currys' GB: autocomplete WEAK \u00b7 news SIGNAL (3 outlets) \u00b7 social WEAK"
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "WATCH",
-      "summary": "Only 2 independent buyers so far: watched, not pushed."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "FAIL",
-      "summary": "Wall Street already moving: 9 mainstream finance stories in 30d."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Layer C \u00b7 Social / recall",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
-    "ticker": "DOCS.L",
-    "name": "Dr. Martens",
-    "market": "UK",
-    "channel": "WHOLESALE_ONLY",
-    "currency": "GBp",
-    "verdict": "REJECTED",
-    "reject_reason": "Volume already spiking",
-    "credit_saved": false,
-    "free_sources": [
-     "news",
-     "news_quiet_wall_street"
-    ],
-    "trends": null,
-    "discovery": "SPILLOVER",
-    "detail": "'Dr Martens boots' GB 5 news outlets: Dr. Martens\u2019 viral Dunnet Flower sandals are finally back in stock, but not for long - MassLive",
-    "outcome": "REJECTED_LAG: 3 mainstream finance stories in 30d",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "NOT_RUN",
-      "summary": "Wholesale only: no storefront to poll, straight to search."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Dr Martens boots' GB: autocomplete WEAK \u00b7 news SIGNAL (5 outlets) \u00b7 social WEAK"
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "FAIL",
-      "summary": "Wall Street already moving: 3 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -554,7 +531,7 @@
     "trends": null,
     "discovery": "SEARCH_SURGE",
     "detail": "'Warhammer 40k' GB autocomplete: warhammer 40k total war release date; warhammer 40k dark heresy release date \u00b7 2 news outlets: Warhammer 40,000: Leviathan is already sold out online, customers told to buy local - Polygon.com",
-    "outcome": "REJECTED_LAG: 15 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 17 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -574,7 +551,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 15 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 17 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -660,7 +637,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Surcare' GB 4 news outlets: Fintan O\u2019Toole and Sam McBride Irish unity discussion in Derry sold out - Derry Journal",
-    "outcome": "REJECTED_LAG: 7 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 5 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -680,7 +657,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 7 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 5 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -712,8 +689,8 @@
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Marks & Spencer' GB 16 news outlets: The \u00a335 M&S Cargo Trousers That Sold Out Last Year Are Finally Back \u2013 And In Flattering New Colours - Grazia Daily UK",
-    "outcome": "REJECTED_LAG: 18 mainstream finance stories in 30d",
+    "detail": "'Marks & Spencer' GB 17 news outlets: The \u00a335 M&S Cargo Trousers That Sold Out Last Year Are Finally Back \u2013 And In Flattering New Colours - Grazia Daily UK",
+    "outcome": "REJECTED_LAG: 15 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -723,17 +700,17 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Marks & Spencer' GB: autocomplete WEAK \u00b7 news SIGNAL (16 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Marks & Spencer' GB: autocomplete WEAK \u00b7 news SIGNAL (17 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 3 independent buyers so far: watched, not pushed."
+      "summary": "Only 4 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 18 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 15 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -765,8 +742,8 @@
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Lipsy' GB 31 news outlets: Starlight Returns to the Great Pyramids of Giza Next Year \u2013 Early-Bird Tickets Sold Out Almost a Year in Advance - EXIT Festival",
-    "outcome": "REJECTED_LAG: 48 mainstream finance stories in 30d",
+    "detail": "'Lipsy' GB 28 news outlets: Starlight Returns to the Great Pyramids of Giza Next Year \u2013 Early-Bird Tickets Sold Out Almost a Year in Advance - EXIT Festival",
+    "outcome": "REJECTED_LAG: 47 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -776,7 +753,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Lipsy' GB: autocomplete WEAK \u00b7 news SIGNAL (31 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Lipsy' GB: autocomplete WEAK \u00b7 news SIGNAL (28 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -786,7 +763,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 48 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 47 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -819,7 +796,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'LOOKFANTASTIC' GB 6 news outlets: LookFantastic has dropped its first ever K-Beauty advent calendar, and it's already selling out - Glamour UK",
-    "outcome": "REJECTED_LAG: 17 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 18 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -839,7 +816,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 17 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 18 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -868,13 +845,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 41 runs at 60.0",
-    "outcome": "REJECTED_LAG: 3 mainstream finance stories in 30d",
+    "detail": "FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 42 runs at 60.0",
+    "outcome": "REJECTED_LAG: 2 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 41 runs at 60.0"
+      "summary": "Stockout: FULL_PRODUCT Holiday Haul Full-Size Advent Calendar 2026 out 42 runs at 60.0"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -889,7 +866,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 3 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 2 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -921,7 +898,7 @@
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Aerie' US 22 news outlets: Obsessed With Off Campus? Get the Viral American Eagle Official Show Merch Before It Sells Out - E! News",
+    "detail": "'Aerie' US 21 news outlets: Obsessed With Off Campus? Get the Viral American Eagle Official Show Merch Before It Sells Out - E! News",
     "outcome": "REJECTED_LAG: 29 mainstream finance stories in 30d",
     "gates": [
      {
@@ -932,12 +909,12 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Aerie' US: autocomplete WEAK \u00b7 news SIGNAL (22 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Aerie' US: autocomplete WEAK \u00b7 news SIGNAL (21 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 0 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -970,13 +947,12 @@
     "credit_saved": false,
     "free_sources": [
      "news",
-     "social",
      "news_quiet_wall_street"
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Abercrombie & Fitch' US 10 news outlets: Abercrombie\u2019s trending Black Friday deal: Shop 50% off this sweater with over 1,800 purchases - MLive.com \u00b7 8 independent buyers on social",
-    "outcome": "REJECTED_LAG: 37 mainstream finance stories in 30d",
+    "detail": "'Abercrombie & Fitch' US 10 news outlets: Abercrombie\u2019s trending Black Friday deal: Shop 50% off this sweater with over 1,800 purchases - MLive.com",
+    "outcome": "REJECTED_LAG: 35 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -986,67 +962,17 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "2/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Abercrombie & Fitch' US: autocomplete WEAK \u00b7 news SIGNAL (10 outlets) \u00b7 social SIGNAL"
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "PASS",
-      "summary": "8 independent buyers / restock posts, 0 negative."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "FAIL",
-      "summary": "Wall Street already moving: 37 mainstream finance stories in 30d."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Wall Street lag & revenue scale",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
-    "ticker": "ASO",
-    "name": "Academy Sports and Outdoors",
-    "market": "US",
-    "channel": "WHOLESALE_ONLY",
-    "currency": "USD",
-    "verdict": "REJECTED",
-    "reject_reason": "Recall / delay chatter",
-    "credit_saved": false,
-    "free_sources": [],
-    "trends": null,
-    "discovery": null,
-    "detail": null,
-    "outcome": "REJECTED_SOCIAL: recall / delay / discontinued chatter in news",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "NOT_RUN",
-      "summary": "Wholesale only: no storefront to poll, straight to search."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "FAIL",
-      "summary": "Recall / delay chatter. 'Academy Sports' US: autocomplete WEAK \u00b7 news NEGATIVE (2 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Abercrombie & Fitch' US: autocomplete WEAK \u00b7 news SIGNAL (10 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
+      "summary": "Only 3 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
-      "status": "NOT_RUN",
-      "summary": "Runs only for names a layer discovered."
+      "status": "FAIL",
+      "summary": "Wall Street already moving: 35 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -1054,7 +980,7 @@
       "summary": "Checked only for finalists."
      }
     ],
-    "first_issue": "Layer B \u00b7 Search",
+    "first_issue": "Layer C \u00b7 Social / recall",
     "price": null,
     "move_30d_pct": null,
     "revenue": null,
@@ -1074,12 +1000,12 @@
     "credit_saved": false,
     "free_sources": [
      "news",
-     "news_quiet_wall_street"
+     "social"
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Best Buy' US 3 news outlets: Zelda 40th Anniversary Switch 2 Keeps Selling Out, But Best Buy Has Limited Invites - IMDb",
-    "outcome": "REJECTED_LAG: 59 mainstream finance stories in 30d",
+    "detail": "'Best Buy' US 2 news outlets: Zelda Switch 2 restock: Live restock updates at Walmart, Target, and Best Buy (Dec. 18) - Yahoo Tech \u00b7 8 independent buyers on social",
+    "outcome": "REJECTED_LAG: 56 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1089,17 +1015,17 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Best Buy' US: autocomplete WEAK \u00b7 news SIGNAL (3 outlets) \u00b7 social WEAK"
+      "summary": "2/3 free sources agree. 'Best Buy' US: autocomplete WEAK \u00b7 news SIGNAL (2 outlets) \u00b7 social SIGNAL"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
-      "status": "WATCH",
-      "summary": "Only 2 independent buyers so far: watched, not pushed."
+      "status": "PASS",
+      "summary": "8 independent buyers / restock posts, 0 negative."
      },
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 59 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 56 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -1107,7 +1033,7 @@
       "summary": "Checked only for finalists."
      }
     ],
-    "first_issue": "Layer C \u00b7 Social / recall",
+    "first_issue": "Wall Street lag & revenue scale",
     "price": null,
     "move_30d_pct": null,
     "revenue": null,
@@ -1131,8 +1057,8 @@
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Woodford Reserve' US 4 news outlets: ASU signature Woodford Reserve Hornet Blends sells out in 72 hours. - Alabama State University Athletics",
-    "outcome": "REJECTED_LAG: 27 mainstream finance stories in 30d",
+    "detail": "'Woodford Reserve' US 5 news outlets: ASU signature Woodford Reserve Hornet Blends sells out in 72 hours. - Alabama State University Athletics",
+    "outcome": "REJECTED_LAG: 25 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1142,7 +1068,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Woodford Reserve' US: autocomplete WEAK \u00b7 news SIGNAL (4 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Woodford Reserve' US: autocomplete WEAK \u00b7 news SIGNAL (5 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -1152,7 +1078,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 27 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 25 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -1285,7 +1211,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'North Italia' US 4 news outlets: Woman from viral Cheesecake Factory video speaks out - The Houston Defender",
-    "outcome": "REJECTED_LAG: 6 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 9 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1305,7 +1231,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 6 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 9 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -1338,7 +1264,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Alani Nu' US 4 news outlets: We Tried Alani Nu\u2019s Sold-Out New Flavor, Here\u2019s Our Review - Sporked",
-    "outcome": "REJECTED_LAG: price already ran up +20.6% in 30d",
+    "outcome": "REJECTED_LAG: price already ran up +18.4% in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1358,7 +1284,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: price already ran up +20.6% in 30d."
+      "summary": "Wall Street already moving: price already ran up +18.4% in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -1387,13 +1313,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Coconut Nursing Bra out 41 runs at 5.0",
+    "detail": "FULL_PRODUCT Coconut Nursing Bra out 42 runs at 5.0",
     "outcome": "REJECTED_LAG: 10 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Coconut Nursing Bra out 41 runs at 5.0"
+      "summary": "Stockout: FULL_PRODUCT Coconut Nursing Bra out 42 runs at 5.0"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -1451,12 +1377,12 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "Recall / delay chatter. 'Goldfish' US: autocomplete WEAK \u00b7 news SIGNAL (7 outlets) \u00b7 social NEGATIVE"
+      "summary": "Recall / delay chatter. 'Goldfish' US: autocomplete WEAK \u00b7 news SIGNAL (6 outlets) \u00b7 social NEGATIVE"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "FAIL",
-      "summary": "Recall / shipping-delay / discontinued chatter (8 of 12 authors)."
+      "summary": "Recall / shipping-delay / discontinued chatter (3 of 6 authors)."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -1494,7 +1420,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Jimmy Choo' US 12 news outlets: Glassons shoppers rush to buy viral Capri pants that sold out five times - 7NEWS",
-    "outcome": "REJECTED_LAG: 6 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 7 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1509,12 +1435,12 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 2 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 6 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 7 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -1600,7 +1526,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'IHOP' US 13 news outlets: Chipotle, Taco Bell and IHOP Are Turning Viral TikToks Into Real Menu Items - Entrepreneur",
-    "outcome": "REJECTED_LAG: 10 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 11 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -1615,12 +1541,12 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 2 independent buyers so far: watched, not pushed."
+      "summary": "Only 3 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 10 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 11 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -1718,7 +1644,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 2 independent buyers so far: watched, not pushed."
+      "summary": "Only 0 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -1763,7 +1689,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "Recall / delay chatter. 'Banana Boat' US: autocomplete WEAK \u00b7 news NEGATIVE (3 outlets) \u00b7 social WEAK"
+      "summary": "Recall / delay chatter. 'Banana Boat' US: autocomplete WEAK \u00b7 news NEGATIVE (2 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -1818,7 +1744,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "FAIL",
-      "summary": "Recall / shipping-delay / discontinued chatter (11 of 11 authors)."
+      "summary": "Recall / shipping-delay / discontinued chatter (10 of 10 authors)."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -1856,7 +1782,7 @@
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Athleta' US 3 news outlets: My Favorite Summer Dress Costs $35 at Old Navy, and It's Finally Back in Stock - Popsugar \u00b7 14 independent buyers on social",
+    "detail": "'Athleta' US 3 news outlets: My Favorite Summer Dress Costs $35 at Old Navy, and It's Finally Back in Stock - Popsugar \u00b7 9 independent buyers on social",
     "outcome": "REJECTED_LAG: 15 mainstream finance stories in 30d",
     "gates": [
      {
@@ -1872,7 +1798,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "PASS",
-      "summary": "14 independent buyers / restock posts, 1 negative."
+      "summary": "9 independent buyers / restock posts, 0 negative."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -1906,13 +1832,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT DKNY LOGO TEE out 38 runs at 39.0",
-    "outcome": "REJECTED_LAG: 16 mainstream finance stories in 30d",
+    "detail": "FULL_PRODUCT DKNY LOGO TEE out 39 runs at 39.0",
+    "outcome": "REJECTED_LAG: 15 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT DKNY LOGO TEE out 38 runs at 39.0"
+      "summary": "Stockout: FULL_PRODUCT DKNY LOGO TEE out 39 runs at 39.0"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -1927,7 +1853,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 16 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 15 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -1936,56 +1862,6 @@
      }
     ],
     "first_issue": "Wall Street lag & revenue scale",
-    "price": null,
-    "move_30d_pct": null,
-    "revenue": null,
-    "earnings": null,
-    "sizing": null,
-    "alert": null,
-    "alert_skip": null
-   },
-   {
-    "ticker": "GIL",
-    "name": "Gildan Activewear",
-    "market": "US",
-    "channel": "WHOLESALE_ONLY",
-    "currency": "USD",
-    "verdict": "REJECTED",
-    "reject_reason": "Recall / delay chatter",
-    "credit_saved": false,
-    "free_sources": [],
-    "trends": null,
-    "discovery": null,
-    "detail": null,
-    "outcome": "REJECTED_SOCIAL: recall / delay / discontinued chatter in news",
-    "gates": [
-     {
-      "name": "Layer A \u00b7 Shopify / DTC",
-      "status": "NOT_RUN",
-      "summary": "Wholesale only: no storefront to poll, straight to search."
-     },
-     {
-      "name": "Layer B \u00b7 Search",
-      "status": "FAIL",
-      "summary": "Recall / delay chatter. 'Hanes underwear' US: autocomplete WEAK \u00b7 news NEGATIVE (0 outlets) \u00b7 social WEAK"
-     },
-     {
-      "name": "Layer C \u00b7 Social / recall",
-      "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
-     },
-     {
-      "name": "Wall Street lag & revenue scale",
-      "status": "NOT_RUN",
-      "summary": "Runs only for names a layer discovered."
-     },
-     {
-      "name": "Earnings countdown",
-      "status": "NOT_RUN",
-      "summary": "Checked only for finalists."
-     }
-    ],
-    "first_issue": "Layer B \u00b7 Search",
     "price": null,
     "move_30d_pct": null,
     "revenue": null,
@@ -2006,13 +1882,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Puffer Tote out 40 runs at 595.0",
+    "detail": "FULL_PRODUCT Puffer Tote out 41 runs at 595.0",
     "outcome": "REJECTED_LAG: 7 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Puffer Tote out 40 runs at 595.0"
+      "summary": "Stockout: FULL_PRODUCT Puffer Tote out 41 runs at 595.0"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -2060,7 +1936,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Nerf' US 14 news outlets: Where to buy the Dunkin' Play-Doh collection? Three items in stores; $24.99 online set sold out - Nacionale",
-    "outcome": "REJECTED_LAG: 38 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 34 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2075,12 +1951,12 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 2 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 38 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 34 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -2113,7 +1989,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'OXO' US 8 news outlets: Role Model's Exclusive Limited-Edition Hydro Flask Collection Is Almost Sold Out \u2014 Here's What's Left - Billboard",
-    "outcome": "REJECTED_LAG: 6 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 7 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2133,7 +2009,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 6 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 7 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -2166,7 +2042,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Skippy' US 8 news outlets: SPAM Pumpkin Spice sells out in seven hours - National Hog Farmer",
-    "outcome": "REJECTED_LAG: 27 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 29 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2181,12 +2057,12 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 3 independent buyers so far: watched, not pushed."
+      "summary": "Only 0 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 27 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 29 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -2269,7 +2145,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Lee jeans' US 25 news outlets: Jeep Wrangler Whitecap Edition Priced At Rs 73.55 Lakh, Sold Out - CarAndBike",
-    "outcome": "REJECTED_LAG: 9 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 11 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2289,7 +2165,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 9 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 11 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -2371,13 +2247,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Kpop demon Hunters-Coffret Mira Pyjama Glamour out 3 runs at 0.01",
-    "outcome": "REJECTED_LAG: 20 mainstream finance stories in 30d",
+    "detail": "FULL_PRODUCT Kpop demon Hunters-Coffret Mira Pyjama Glamour out 4 runs at 0.01",
+    "outcome": "REJECTED_LAG: 19 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Kpop demon Hunters-Coffret Mira Pyjama Glamour out 3 runs at 0.01"
+      "summary": "Stockout: FULL_PRODUCT Kpop demon Hunters-Coffret Mira Pyjama Glamour out 4 runs at 0.01"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -2392,7 +2268,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 20 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 19 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -2474,8 +2350,8 @@
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Frank's RedHot' US 3 news outlets: Old Bay hot sauce sold out: McCormick launched new way to season wings ahead of Super Bowl - USA Today",
-    "outcome": "REJECTED_LAG: 21 mainstream finance stories in 30d",
+    "detail": "'Frank's RedHot' US 4 news outlets: Old Bay hot sauce sold out: McCormick launched new way to season wings ahead of Super Bowl - USA Today",
+    "outcome": "REJECTED_LAG: 18 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2485,17 +2361,17 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Frank's RedHot' US: autocomplete WEAK \u00b7 news SIGNAL (3 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Frank's RedHot' US: autocomplete WEAK \u00b7 news SIGNAL (4 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
+      "summary": "Only 1 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 21 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 18 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -2528,7 +2404,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'New York Bakery' US 3 news outlets: New York bakery selling single loaf for $60 goes viral - SILive.com",
-    "outcome": "REJECTED_LAG: 4 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 5 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2548,7 +2424,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 4 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 5 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -2682,7 +2558,7 @@
     "trends": null,
     "discovery": "SEARCH_SURGE",
     "detail": "'IL MAKIAGE' US autocomplete: il makiage where to buy \u00b7 7 news outlets: We Tested the Viral Il Makiage Foundation, and Yep, the Ads Are Legit - Cosmopolitan",
-    "outcome": "REJECTED_LAG: 3 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 4 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2702,7 +2578,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 3 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 4 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -2785,7 +2661,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'On Cloud shoes' US 5 news outlets: On Cloud sneakers slashed up to 70% off at REI, already selling out - NJ.com",
-    "outcome": "REJECTED_LAG: 16 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 15 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2805,7 +2681,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 16 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 15 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -2837,8 +2713,8 @@
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Tommy Bahama' US 10 news outlets: What Brands Can Learn From Lilly Pulitzer and Target\u2019s Sold-Out Collaboration - www.entrepreneur.com",
-    "outcome": "REJECTED_LAG: volume 1.83x its prior 60-day average",
+    "detail": "'Tommy Bahama' US 11 news outlets: What Brands Can Learn From Lilly Pulitzer and Target\u2019s Sold-Out Collaboration - www.entrepreneur.com",
+    "outcome": "REJECTED_LAG: volume 1.89x its prior 60-day average",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -2848,7 +2724,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Tommy Bahama' US: autocomplete WEAK \u00b7 news SIGNAL (10 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Tommy Bahama' US: autocomplete WEAK \u00b7 news SIGNAL (11 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -2858,7 +2734,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: volume 1.83x its prior 60-day average."
+      "summary": "Wall Street already moving: volume 1.89x its prior 60-day average."
      },
      {
       "name": "Earnings countdown",
@@ -2958,7 +2834,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
+      "summary": "Only 1 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -2996,7 +2872,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Fruity Pebbles' US 22 news outlets: Sold-out ugly sweater 5K with beer makes everyone happy in the Strip District - Pittsburgh Post-Gazette",
-    "outcome": "REJECTED_LAG: 52 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 54 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3016,7 +2892,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 52 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 54 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -3148,8 +3024,8 @@
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Zales' US 3 news outlets: Olivia Rodrigo Sells Out Entire World Tour Instantly, Including 25 Extra Shows Due to Demand - Just Jared",
-    "outcome": "REJECTED_LAG: 17 mainstream finance stories in 30d",
+    "detail": "'Zales' US 3 news outlets: Viral 'Toyota Tacoma' Singer Cara Paige Lands Grammy Nomination for Her Independently Released Album - Just Jared",
+    "outcome": "REJECTED_LAG: 18 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3169,7 +3045,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 17 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 18 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -3201,8 +3077,8 @@
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Jif' US 16 news outlets: Uncrustables Shortage Looms Amid Record Sales: Here's Why - DailyVoice.com",
-    "outcome": "REJECTED_LAG: 13 mainstream finance stories in 30d",
+    "detail": "'Jif' US 14 news outlets: Uncrustables Shortage Looms Amid Record Sales: Here's Why - NewsBreak: Local News & Alerts",
+    "outcome": "REJECTED_LAG: 14 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3212,7 +3088,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Jif' US: autocomplete WEAK \u00b7 news SIGNAL (16 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Jif' US: autocomplete WEAK \u00b7 news SIGNAL (14 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -3222,7 +3098,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 13 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 14 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -3255,7 +3131,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Miracle-Gro' US 6 news outlets: Lightning Lane Christmas Week Roundup: What\u2019s Sold Out & Still Available - BlogMickey.com",
-    "outcome": "REJECTED_LAG: 13 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 14 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3275,7 +3151,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 13 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 14 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -3304,13 +3180,13 @@
     "free_sources": null,
     "trends": null,
     "discovery": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Uncured Pepperoni Pizza out 40 runs at 69.89",
-    "outcome": "REJECTED_LAG: 4 mainstream finance stories in 30d",
+    "detail": "FULL_PRODUCT Uncured Pepperoni Pizza out 41 runs at 69.89",
+    "outcome": "REJECTED_LAG: 3 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "PASS",
-      "summary": "Stockout: FULL_PRODUCT Uncured Pepperoni Pizza out 40 runs at 69.89"
+      "summary": "Stockout: FULL_PRODUCT Uncured Pepperoni Pizza out 41 runs at 69.89"
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -3325,7 +3201,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 4 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 3 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -3358,7 +3234,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Shark FlexStyle' US 11 news outlets: SharkNinja: Viral by Design - Quartr",
-    "outcome": "REJECTED_LAG: volume 1.91x its prior 60-day average",
+    "outcome": "REJECTED_LAG: volume 1.94x its prior 60-day average",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3378,7 +3254,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: volume 1.91x its prior 60-day average."
+      "summary": "Wall Street already moving: volume 1.94x its prior 60-day average."
      },
      {
       "name": "Earnings countdown",
@@ -3476,7 +3352,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 2 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -3505,7 +3381,7 @@
     "channel": "WHOLESALE_ONLY",
     "currency": "USD",
     "verdict": "REJECTED",
-    "reject_reason": "Price already ran up",
+    "reject_reason": "Volume already spiking",
     "credit_saved": false,
     "free_sources": [
      "autocomplete",
@@ -3515,7 +3391,7 @@
     "trends": null,
     "discovery": "SEARCH_SURGE",
     "detail": "'Stoker's' US autocomplete: stoker's tobacco where to buy online; stoker's tub where to buy online \u00b7 3 news outlets: Rihanna Debuted Zig-Zag Braids to Celebrate Her Sold-Out Fenty Fragrance - Allure",
-    "outcome": "REJECTED_LAG: price already ran up +17.9% in 30d",
+    "outcome": "REJECTED_LAG: 16 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3535,7 +3411,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: price already ran up +17.9% in 30d."
+      "summary": "Wall Street already moving: 16 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -3567,8 +3443,8 @@
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Kate Spade' US 19 news outlets: Bayeux Tapestry \u2014 How To Get Tickets To Sold-Out British Museum Show - Forbes",
-    "outcome": "REJECTED_LAG: 11 mainstream finance stories in 30d",
+    "detail": "'Kate Spade' US 20 news outlets: Bayeux Tapestry \u2014 How To Get Tickets To Sold-Out British Museum Show - Forbes",
+    "outcome": "REJECTED_LAG: 10 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3578,17 +3454,17 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Kate Spade' US: autocomplete WEAK \u00b7 news SIGNAL (19 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Kate Spade' US: autocomplete WEAK \u00b7 news SIGNAL (20 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
+      "summary": "Only 2 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 11 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 10 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -3635,7 +3511,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
+      "summary": "Only 2 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -3673,7 +3549,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Anthropologie' US 23 news outlets: Urban Outfitters has adorable sold-out Ugg Goldenstar Evelina Clogs in stock - Cleveland.com",
-    "outcome": "REJECTED_LAG: 24 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 17 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3688,12 +3564,12 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 4 independent buyers so far: watched, not pushed."
+      "summary": "Only 3 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 24 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 17 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -3726,7 +3602,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Victoria's Secret PINK' US 4 news outlets: The Most Expensive Victoria's Secret x Balmain Item Already Sold Out - Teen Vogue",
-    "outcome": "REJECTED_LAG: 30 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 31 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3746,7 +3622,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 30 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 31 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -3841,7 +3717,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 2 independent buyers so far: watched, not pushed."
+      "summary": "Only 3 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -3878,8 +3754,8 @@
     ],
     "trends": null,
     "discovery": "SPILLOVER",
-    "detail": "'Pottery Barn' US 12 news outlets: Dollar Tree Christmas Decorations Are Trending This Week: $1.50 Dupes of Ralph Lauren, Pottery Barn and More - Woman's World",
-    "outcome": "REJECTED_LAG: 19 mainstream finance stories in 30d",
+    "detail": "'Pottery Barn' US 11 news outlets: Dollar Tree Christmas Decorations Are Trending This Week: $1.50 Dupes of Ralph Lauren, Pottery Barn and More - Woman's World",
+    "outcome": "REJECTED_LAG: 18 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3889,17 +3765,17 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "PASS",
-      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Pottery Barn' US: autocomplete WEAK \u00b7 news SIGNAL (12 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources agree. Consumer / trade buzz with a quiet Wall Street counts twice. 'Pottery Barn' US: autocomplete WEAK \u00b7 news SIGNAL (11 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 2 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 19 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 18 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -3932,7 +3808,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Saucony' US 4 news outlets: Saucony Love Run Philadelphia Hosts 14,500 Runners at 11th-Consecutive Sold-Out Event - Endurance Sportswire",
-    "outcome": "REJECTED_LAG: 14 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 16 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -3952,7 +3828,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 14 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 16 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -3985,7 +3861,7 @@
     "trends": null,
     "discovery": "SPILLOVER",
     "detail": "'Thom Browne' US 6 news outlets: PM Modi wore calf leather shoes, claims Rahul Gandhi: What are these viral Zegna shoes, how much do they c - The Economic Times",
-    "outcome": "REJECTED_LAG: 7 mainstream finance stories in 30d",
+    "outcome": "REJECTED_LAG: 8 mainstream finance stories in 30d",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -4005,7 +3881,7 @@
      {
       "name": "Wall Street lag & revenue scale",
       "status": "FAIL",
-      "summary": "Wall Street already moving: 7 mainstream finance stories in 30d."
+      "summary": "Wall Street already moving: 8 mainstream finance stories in 30d."
      },
      {
       "name": "Earnings countdown",
@@ -4181,11 +4057,13 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [],
+    "free_sources": [
+     "news"
+    ],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+    "outcome": "SEARCH WEAK (1/3 free sources (news); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -4195,7 +4073,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'B&M Bargains' GB: autocomplete WEAK \u00b7 news WEAK (1 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources (needs 2). 'B&M Bargains' GB: autocomplete WEAK \u00b7 news SIGNAL (2 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -4353,6 +4231,56 @@
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
       "summary": "Only 0 independent buyers so far: watched, not pushed."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "CURY.L",
+    "name": "Currys",
+    "market": "UK",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "GBp",
+    "verdict": "NO_SIGNAL",
+    "reject_reason": null,
+    "credit_saved": false,
+    "free_sources": [],
+    "trends": null,
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "0/3 free sources (needs 2). 'Currys' GB: autocomplete WEAK \u00b7 news WEAK (1 outlets) \u00b7 social WEAK"
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "WATCH",
+      "summary": "Only 2 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -5908,7 +5836,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
+      "summary": "Only 1 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -6156,6 +6084,58 @@
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
       "summary": "0/3 free sources (needs 2). 'Arc'teryx' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "WATCH",
+      "summary": "Only 0 independent buyers so far: watched, not pushed."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "ASO",
+    "name": "Academy Sports and Outdoors",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "reject_reason": null,
+    "credit_saved": false,
+    "free_sources": [
+     "news"
+    ],
+    "trends": null,
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK (1/3 free sources (news); needs 2)",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "1/3 free sources (needs 2). 'Academy Sports' US: autocomplete WEAK \u00b7 news SIGNAL (2 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -6862,7 +6842,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 2 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -6914,7 +6894,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
+      "summary": "Only 1 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -6959,7 +6939,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'Beyond Meat' US: autocomplete WEAK \u00b7 news DATA_MISSING (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Beyond Meat' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -7195,11 +7175,13 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [],
+    "free_sources": [
+     "news"
+    ],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+    "outcome": "SEARCH WEAK (1/3 free sources (news); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -7209,7 +7191,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'Cracker Barrel' US: autocomplete WEAK \u00b7 news WEAK (1 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources (needs 2). 'Cracker Barrel' US: autocomplete WEAK \u00b7 news SIGNAL (2 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -7666,7 +7648,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
+      "summary": "Only 1 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -7716,7 +7698,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 2 independent buyers so far: watched, not pushed."
+      "summary": "Only 0 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -7966,7 +7948,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 2 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -8318,7 +8300,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 2 independent buyers so far: watched, not pushed."
+      "summary": "Only 3 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -8468,7 +8450,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 4 independent buyers so far: watched, not pushed."
+      "summary": "Only 3 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -8649,11 +8631,13 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [],
+    "free_sources": [
+     "social"
+    ],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+    "outcome": "SEARCH WEAK (1/3 free sources (social); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -8663,12 +8647,12 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "0/3 free sources (needs 2). 'Funko Pop' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "1/3 free sources (needs 2). 'Funko Pop' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social SIGNAL"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
-      "status": "WATCH",
-      "summary": "Only 3 independent buyers so far: watched, not pushed."
+      "status": "PASS",
+      "summary": "5 independent buyers / restock posts, 0 negative."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -8718,7 +8702,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 2 independent buyers so far: watched, not pushed."
+      "summary": "Only 1 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -8914,6 +8898,56 @@
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
       "summary": "0/3 free sources (needs 2). 'Johnston & Murphy' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+     },
+     {
+      "name": "Layer C \u00b7 Social / recall",
+      "status": "WATCH",
+      "summary": "Only 0 independent buyers so far: watched, not pushed."
+     },
+     {
+      "name": "Wall Street lag & revenue scale",
+      "status": "NOT_RUN",
+      "summary": "Runs only for names a layer discovered."
+     },
+     {
+      "name": "Earnings countdown",
+      "status": "NOT_RUN",
+      "summary": "Checked only for finalists."
+     }
+    ],
+    "first_issue": "Layer B \u00b7 Search",
+    "price": null,
+    "move_30d_pct": null,
+    "revenue": null,
+    "earnings": null,
+    "sizing": null,
+    "alert": null,
+    "alert_skip": null
+   },
+   {
+    "ticker": "GIL",
+    "name": "Gildan Activewear",
+    "market": "US",
+    "channel": "WHOLESALE_ONLY",
+    "currency": "USD",
+    "verdict": "NO_SIGNAL",
+    "reject_reason": null,
+    "credit_saved": false,
+    "free_sources": [],
+    "trends": null,
+    "discovery": null,
+    "detail": null,
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
+    "gates": [
+     {
+      "name": "Layer A \u00b7 Shopify / DTC",
+      "status": "NOT_RUN",
+      "summary": "Wholesale only: no storefront to poll, straight to search."
+     },
+     {
+      "name": "Layer B \u00b7 Search",
+      "status": "FAIL",
+      "summary": "0/3 free sources (needs 2). 'Hanes underwear' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -9518,7 +9552,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 0 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -9968,7 +10002,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
+      "summary": "Only 1 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -11880,7 +11914,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 0 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -11970,7 +12004,7 @@
      {
       "name": "Layer A \u00b7 Shopify / DTC",
       "status": "FAIL",
-      "summary": "2468 products read; nothing sold out for 2+ runs at a firm price."
+      "summary": "2454 products read; nothing sold out for 2+ runs at a firm price."
      },
      {
       "name": "Layer B \u00b7 Search",
@@ -12332,7 +12366,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 2 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -12532,7 +12566,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 1 independent buyers so far: watched, not pushed."
+      "summary": "Only 0 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -12834,7 +12868,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
+      "summary": "Only 1 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -13034,7 +13068,7 @@
      {
       "name": "Layer C \u00b7 Social / recall",
       "status": "WATCH",
-      "summary": "Only 0 independent buyers so far: watched, not pushed."
+      "summary": "Only 1 independent buyers so far: watched, not pushed."
      },
      {
       "name": "Wall Street lag & revenue scale",
@@ -13315,13 +13349,11 @@
     "verdict": "NO_SIGNAL",
     "reject_reason": null,
     "credit_saved": false,
-    "free_sources": [
-     "autocomplete"
-    ],
+    "free_sources": [],
     "trends": null,
     "discovery": null,
     "detail": null,
-    "outcome": "SEARCH WEAK (1/3 free sources (autocomplete); needs 2)",
+    "outcome": "SEARCH WEAK (0/3 free sources (none); needs 2)",
     "gates": [
      {
       "name": "Layer A \u00b7 Shopify / DTC",
@@ -13331,7 +13363,7 @@
      {
       "name": "Layer B \u00b7 Search",
       "status": "FAIL",
-      "summary": "1/3 free sources (needs 2). 'Allsup's' US: autocomplete SIGNAL (allsup's burritos where to buy) \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
+      "summary": "0/3 free sources (needs 2). 'Allsup's' US: autocomplete WEAK \u00b7 news WEAK (0 outlets) \u00b7 social WEAK"
      },
      {
       "name": "Layer C \u00b7 Social / recall",
@@ -13410,15 +13442,15 @@
    }
   ],
   "counts": {
-   "WATCH": 3,
+   "WATCH": 4,
    "RETRY": 0,
    "INVENTORY_UNAVAILABLE": 0,
    "DATA_MISSING": 0,
-   "REJECTED": 70,
-   "NO_SIGNAL": 187,
+   "REJECTED": 66,
+   "NO_SIGNAL": 190,
    "NOT_CHECKED": 0
   },
-  "sources_ok": 761,
+  "sources_ok": 762,
   "source_status": [
    {
     "source": "Shopify DTC",
@@ -13435,7 +13467,7 @@
     "status": "SIGNAL",
     "checked": 251,
     "answered": 251,
-    "hits": 11,
+    "hits": 10,
     "note": ""
    },
    {
@@ -13443,9 +13475,9 @@
     "layer": "B (free)",
     "status": "SIGNAL",
     "checked": 251,
-    "answered": 250,
-    "hits": 57,
-    "note": "17 with recall / delay headlines"
+    "answered": 251,
+    "hits": 59,
+    "note": "15 with recall / delay headlines"
    },
    {
     "source": "Bluesky / Reddit / YouTube",
@@ -13453,36 +13485,40 @@
     "status": "SIGNAL",
     "checked": 252,
     "answered": 252,
-    "hits": 5,
-    "note": "Bluesky answered 252/252, Reddit fallback 0/0, YouTube 33/66 (YouTube only after another source hit)"
+    "hits": 6,
+    "note": "Bluesky answered 252/252, Reddit fallback 0/0, YouTube 67/67 (YouTube only after another source hit)"
    },
    {
     "source": "SerpApi Google Trends",
     "layer": "enrichment",
     "status": "OK",
-    "checked": 2,
-    "answered": 2,
+    "checked": 1,
+    "answered": 1,
     "hits": 0,
-    "note": "enrichment on WATCH finalists only; never blocks; 1 not enriched (serpapi: run cap of 2 reached (18:00 UTC run))"
+    "note": "enrichment on WATCH finalists only; never blocks; 3 not enriched (serpapi: run cap of 1 reached (11:00 UTC run))"
    },
    {
     "source": "yfinance Earnings",
     "layer": "finalists",
     "status": "OK",
-    "checked": 3,
-    "answered": 3,
+    "checked": 4,
+    "answered": 4,
     "hits": 0,
     "note": ""
    }
   ],
-  "alerts": [],
-  "pruned": [],
+  "alerts": [
+   "DOCS.L"
+  ],
+  "pruned": [
+   "SMPL"
+  ],
   "fx": {
-   "gbpusd": 1.2803441286087036,
+   "gbpusd": 1.2791650295257568,
    "source": "GBPUSD=X"
   },
   "serpapi_month": {
-   "calls": 64,
+   "calls": 65,
    "days": {
     "2026-12-07": {
      "18": 2
@@ -13554,10 +13590,17 @@
     "2026-12-24": {
      "11": 1,
      "18": 2
+    },
+    "2026-12-25": {
+     "11": 1
     }
    },
    "month": "2026-12",
    "recent": [
+    {
+     "at": "2026-12-25T11:04:56+00:00",
+     "purpose": "trends:DOCS.L:Dr Martens boots"
+    },
     {
      "at": "2026-12-24T18:04:31+00:00",
      "purpose": "trends:SAM:Truly hard seltzer"
@@ -13713,10 +13756,6 @@
     {
      "at": "2026-12-12T11:04:42+00:00",
      "purpose": "trends:W7L.L:W7 makeup"
-    },
-    {
-     "at": "2026-12-11T18:04:56+00:00",
-     "purpose": "trends:SMPL:Quest protein bar"
     }
    ]
   },
@@ -13724,38 +13763,38 @@
    {
     "ticker": "DEBS.L",
     "first_seen": "2026-12-22",
-    "last_seen": "2026-12-24",
+    "last_seen": "2026-12-25",
     "layer": "SPILLOVER",
     "detail": "'boohoo' GB 6 news outlets: The PrettyLittleThing x Saweetie Collection Just Launched & It\u2019s Almost Sold Out - Bustle \u00b7 13 independent buyers on social",
     "alerted_at": "2026-12-22",
     "expires": "2027-01-05"
    },
    {
+    "ticker": "DOCS.L",
+    "first_seen": "2026-12-25",
+    "last_seen": "2026-12-25",
+    "layer": "SPILLOVER",
+    "detail": "'Dr Martens boots' GB 5 news outlets: Dr. Martens\u2019 viral Dunnet Flower sandals are finally back in stock, but not for long - MassLive",
+    "alerted_at": "2026-12-25",
+    "expires": "2027-01-08"
+   },
+   {
     "ticker": "RCKY",
     "first_seen": "2026-12-22",
-    "last_seen": "2026-12-24",
+    "last_seen": "2026-12-25",
     "layer": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Men's Fleece Lined Ankle Deck Boot out 40 runs at 125.0",
+    "detail": "FULL_PRODUCT Men's Fleece Lined Ankle Deck Boot out 41 runs at 125.0",
     "alerted_at": null,
     "expires": "2027-01-05"
    },
    {
     "ticker": "SAM",
     "first_seen": "2026-12-23",
-    "last_seen": "2026-12-24",
+    "last_seen": "2026-12-25",
     "layer": "SPILLOVER",
     "detail": "'Truly hard seltzer' US 7 news outlets: Samuel Adams Drops Experimental Collection -- And It Sold Out in 2 Hours - Yahoo",
     "alerted_at": "2026-12-23",
     "expires": "2027-01-06"
-   },
-   {
-    "ticker": "SMPL",
-    "first_seen": "2026-12-10",
-    "last_seen": "2026-12-18",
-    "layer": "DTC_STOCKOUT",
-    "detail": "FULL_PRODUCT Vanilla Latte Iced Coffee out 28 runs at 13.49",
-    "alerted_at": null,
-    "expires": "2026-12-24"
    }
   ],
   "universe": {
@@ -13822,7 +13861,7 @@
  },
  "serpapi": {
   "month": "2026-12",
-  "calls": 64,
+  "calls": 65,
   "monthly_cap": 100
  },
  "universe": {
@@ -13834,16 +13873,16 @@
   }
  },
  "latest": {
-  "date": "2026-12-24",
-  "run": "2026-12-24T1805",
-  "timestamp": "2026-12-24T18:05:45.208053+00:00",
+  "date": "2026-12-25",
+  "run": "2026-12-25T1106",
+  "timestamp": "2026-12-25T11:06:15.827137+00:00",
   "mode": "markers",
   "meta": {
-   "runtime_sec": 253,
+   "runtime_sec": 252,
    "soft_budget_minutes": 22,
    "dry_run": false,
-   "serpapi_credits_this_run": 2,
-   "serpapi_credits_this_month": 64,
+   "serpapi_credits_this_run": 1,
+   "serpapi_credits_this_month": 65,
    "ledger_summary": {
     "30d": {
      "n": 0,
@@ -13861,7 +13900,7 @@
      "hit_rate_pct": null
     }
    },
-   "commerce_sources_ok": 761,
+   "commerce_sources_ok": 762,
    "marker_sources_ok": 1,
    "source_status": {
     "arctic_shift": {
@@ -13873,7 +13912,7 @@
     "google_news": {
      "status": "SIGNAL",
      "docs": 296,
-     "marker_docs": 76,
+     "marker_docs": 67,
      "reason": null
     },
     "serpapi_reddit": {
@@ -13883,8 +13922,8 @@
      "reason": "candidate has not passed the priority gates"
     }
    },
-   "docs_with_markers": 37,
-   "repeated_phrases": 7,
+   "docs_with_markers": 33,
+   "repeated_phrases": 8,
    "ledger_rows_added": 0
   },
   "evaluations": [],
@@ -13892,23 +13931,19 @@
   "dropped_low": [],
   "unmatched_top": [
    {
+    "phrase": "live",
+    "posts": 4
+   },
+   {
     "phrase": "ps5",
     "posts": 4
    },
    {
-    "phrase": "zelda",
-    "posts": 4
+    "phrase": "xbox series",
+    "posts": 3
    },
    {
     "phrase": "actually",
-    "posts": 3
-   },
-   {
-    "phrase": "live",
-    "posts": 3
-   },
-   {
-    "phrase": "never",
     "posts": 3
    },
    {
@@ -13916,7 +13951,15 @@
     "posts": 3
    },
    {
-    "phrase": "viral",
+    "phrase": "series",
+    "posts": 3
+   },
+   {
+    "phrase": "xbox",
+    "posts": 3
+   },
+   {
+    "phrase": "zelda",
     "posts": 3
    }
   ],
@@ -13924,6 +13967,24 @@
   "exit_events": []
  },
  "history": [
+  {
+   "date": "2026-12-25",
+   "run": "2026-12-25T1106",
+   "timestamp": "2026-12-25T11:06:15.827137+00:00",
+   "mode": "markers",
+   "candidates": 0,
+   "top_score": null,
+   "alerts": 0,
+   "late": 0,
+   "retry": 2,
+   "commerce_found": 52,
+   "commerce_watch": 4,
+   "commerce_retry": 0,
+   "commerce_saved": 0,
+   "commerce_alerts": 1,
+   "exit_events": 0,
+   "runtime_sec": 252
+  },
   {
    "date": "2026-12-24",
    "run": "2026-12-24T1805",
@@ -14463,42 +14524,6 @@
    "commerce_alerts": 0,
    "exit_events": 0,
    "runtime_sec": 544
-  },
-  {
-   "date": "2026-12-09",
-   "run": "2026-12-09T1808",
-   "timestamp": "2026-12-09T18:08:41.118628+00:00",
-   "mode": "markers",
-   "candidates": 0,
-   "top_score": null,
-   "alerts": 0,
-   "late": 0,
-   "retry": 1,
-   "commerce_found": 52,
-   "commerce_watch": 5,
-   "commerce_retry": 0,
-   "commerce_saved": 0,
-   "commerce_alerts": 0,
-   "exit_events": 0,
-   "runtime_sec": 429
-  },
-  {
-   "date": "2026-12-09",
-   "run": "2026-12-09T1107",
-   "timestamp": "2026-12-09T11:07:40.730733+00:00",
-   "mode": "markers",
-   "candidates": 0,
-   "top_score": null,
-   "alerts": 0,
-   "late": 0,
-   "retry": 1,
-   "commerce_found": 52,
-   "commerce_watch": 4,
-   "commerce_retry": 0,
-   "commerce_saved": 0,
-   "commerce_alerts": 0,
-   "exit_events": 0,
-   "runtime_sec": 377
   }
  ],
  "signals": [],
@@ -14910,6 +14935,45 @@
  "ledger": {
   "rows": [
    {
+    "entry_date": "2026-12-25",
+    "ticker": "DOCS.L",
+    "phrase": "SPILLOVER: 'Dr Martens boots' GB 5 news outlets: Dr. Martens\u2019 viral Dunnet Flower sandals are finally back in stock, but not for long - MassLive",
+    "confidence": "UNCONFIRMED",
+    "matched_alias": "Dr. Martens",
+    "posts": "",
+    "communities": "0",
+    "markers": "",
+    "sources": "SPILLOVER",
+    "entry_price": "",
+    "move_30d_pct": "",
+    "flags": "",
+    "alerted": "yes",
+    "layer": "SPILLOVER",
+    "revenue_band": "MEDIUM",
+    "revenue_source": "CONFIG_ESTIMATE",
+    "next_earnings": "2027-05-20T10:00:00+00:00",
+    "t48_exit": "2027-05-18T10:00:00+00:00",
+    "target_shares": "2427",
+    "quote_currency": "GBp",
+    "squeeze": "DATA_MISSING",
+    "alert_utc": "2026-12-25T11:02+00:00",
+    "price_0d": "",
+    "price_1d": "",
+    "ret_1d_pct": "",
+    "price_5d": "",
+    "ret_5d_pct": "",
+    "price_10d": "",
+    "ret_10d_pct": "",
+    "price_20d": "",
+    "ret_20d_pct": "",
+    "max_gain_20d_pct": "",
+    "forward": {
+     "30d": null,
+     "60d": null,
+     "90d": null
+    }
+   },
+   {
     "entry_date": "2026-12-23",
     "ticker": "SAM",
     "phrase": "SPILLOVER: 'Truly hard seltzer' US 6 news outlets: Samuel Adams Drops Experimental Collection -- And It Sold Out in 2 Hours - Yahoo",
@@ -14933,8 +14997,8 @@
     "squeeze": "[SQUEEZE_TENSION: 23% short | 7.3d cover]",
     "alert_utc": "2026-12-23T11:01+00:00",
     "price_0d": "212.69",
-    "price_1d": "",
-    "ret_1d_pct": "",
+    "price_1d": "210.4",
+    "ret_1d_pct": "-1.08",
     "price_5d": "",
     "ret_5d_pct": "",
     "price_10d": "",
@@ -15122,7 +15186,7 @@
     "hit_rate_pct": null
    }
   },
-  "as_of": "2026-12-24",
-  "total": 5
+  "as_of": "2026-12-25",
+  "total": 6
  }
 }
