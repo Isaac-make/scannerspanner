@@ -1,13 +1,9 @@
 {
  "alerted": {
-  "OPTIONS_SWEEP:CAG": "2026-12-11",
   "OPTIONS_SWEEP:CELH": "2026-12-14",
-  "OPTIONS_SWEEP:COLM": "2026-12-11",
-  "OPTIONS_SWEEP:DOO": "2026-12-11",
   "OPTIONS_SWEEP:M": "2026-12-14",
   "OPTIONS_SWEEP:OLLI": "2026-12-14",
   "OPTIONS_SWEEP:PTON": "2026-12-14",
-  "OPTIONS_SWEEP:RVLV": "2026-12-11",
   "OPTIONS_SWEEP:VFC": "2026-12-14"
  },
  "last_run": {
@@ -18,7 +14,7 @@
   "hits": [],
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-24T19:46+00:00",
+  "run_utc": "2026-12-25T19:46+00:00",
   "tickers": 212
  }
 }
