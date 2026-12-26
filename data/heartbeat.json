@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "6 overlaps in 45d",
-   "run_utc": "2026-12-25T22:16+00:00",
+   "run_utc": "2026-12-26T00:16+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -178,18 +178,12 @@
    "data_missing": 0,
    "error": 0,
    "hits": 0,
-   "near_misses": [
-    {
-     "detail": "WIDENET_CATALYST: App Store top grossing: GoPro Quik outside the chart -> #85 (+116), by GoPro, Inc.; price $0.71 < $1.00",
-     "score": 0.66,
-     "ticker": "GPRO"
-    }
-   ],
-   "note": "11s; social 0, catalyst 19, filing 0, rvol 0; sources down: Arctic Shift unavailable: r/wallstreetbets, r/stocks, r/investing, r/BuyItForLife, r/gaming, r/SkincareAddiction",
-   "run_utc": "2026-12-25T22:16+00:00",
-   "tickers": 1,
+   "near_misses": [],
+   "note": "16s; social 0, catalyst 8, filing 0, rvol 0, ownership 0; sources down: Arctic Shift unavailable: r/wallstreetbets, r/stocks, r/investing, r/BuyItForLife, r/gaming, r/SkincareAddiction",
+   "run_utc": "2026-12-26T00:16+00:00",
+   "tickers": 0,
    "warn": 1
   }
  },
- "updated": "2026-12-25T22:46+00:00"
+ "updated": "2026-12-26T00:16+00:00"
 }
