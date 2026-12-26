@@ -11,7 +11,7 @@
      "ticker": "COCO"
     },
     {
-     "detail": "demand confirmed; Wall Street lag: 8 mainstream finance stories in 30d",
+     "detail": "demand confirmed; Wall Street lag: 7 mainstream finance stories in 30d",
      "score": 0.9,
      "ticker": "HELE"
     },
@@ -31,10 +31,10 @@
      "ticker": "DOCS.L"
     }
    ],
-   "note": "253s; 762 commerce sources answered",
-   "run_utc": "2026-12-26T11:05+00:00",
+   "note": "244s; 762 commerce sources answered",
+   "run_utc": "2026-12-26T18:05+00:00",
    "tickers": 260,
-   "warn": 20
+   "warn": 19
   },
   "CONFLUENCE": {
    "data_missing": 0,
@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "6 overlaps in 45d",
-   "run_utc": "2026-12-26T16:16+00:00",
+   "run_utc": "2026-12-26T18:05+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -185,5 +185,5 @@
    "warn": 1
   }
  },
- "updated": "2026-12-26T16:16+00:00"
+ "updated": "2026-12-26T18:05+00:00"
 }
