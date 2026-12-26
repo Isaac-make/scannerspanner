@@ -1,40 +1,40 @@
 {
  "engines": {
   "COMMERCE": {
-   "data_missing": 188,
+   "data_missing": 0,
    "error": 0,
-   "hits": 5,
+   "hits": 4,
    "near_misses": [
     {
-     "detail": "1/2 free demand sources agree (autocomplete)",
-     "score": 0.3,
-     "ticker": "MAMA"
+     "detail": "demand confirmed; Wall Street lag: 12 mainstream finance stories in 30d",
+     "score": 0.9,
+     "ticker": "COCO"
     },
     {
-     "detail": "1/2 free demand sources agree (autocomplete)",
-     "score": 0.3,
+     "detail": "demand confirmed; Wall Street lag: 8 mainstream finance stories in 30d",
+     "score": 0.9,
+     "ticker": "HELE"
+    },
+    {
+     "detail": "demand confirmed; Wall Street lag: 17 mainstream finance stories in 30d",
+     "score": 0.9,
+     "ticker": "CRSR"
+    },
+    {
+     "detail": "demand confirmed; Wall Street lag: 4 mainstream finance stories in 30d",
+     "score": 0.9,
      "ticker": "ODD"
     },
     {
-     "detail": "1/2 free demand sources agree (autocomplete)",
-     "score": 0.3,
-     "ticker": "ELF"
-    },
-    {
-     "detail": "1/2 free demand sources agree (autocomplete)",
-     "score": 0.3,
-     "ticker": "NUS"
-    },
-    {
-     "detail": "1/2 free demand sources agree (autocomplete)",
-     "score": 0.3,
-     "ticker": "PBH"
+     "detail": "demand confirmed; Wall Street lag: 3 mainstream finance stories in 30d",
+     "score": 0.9,
+     "ticker": "DOCS.L"
     }
    ],
-   "note": "1719s; 137 commerce sources answered",
-   "run_utc": "2026-12-25T18:30+00:00",
+   "note": "253s; 762 commerce sources answered",
+   "run_utc": "2026-12-26T11:05+00:00",
    "tickers": 260,
-   "warn": 70
+   "warn": 20
   },
   "CONFLUENCE": {
    "data_missing": 0,
@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "6 overlaps in 45d",
-   "run_utc": "2026-12-26T10:16+00:00",
+   "run_utc": "2026-12-26T11:05+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -185,5 +185,5 @@
    "warn": 1
   }
  },
- "updated": "2026-12-26T10:16+00:00"
+ "updated": "2026-12-26T11:05+00:00"
 }
