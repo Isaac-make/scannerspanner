@@ -2,6 +2,7 @@
  "alerted": {
   "REVISION_MOMENTUM:ADP": "2026-12-23",
   "REVISION_MOMENTUM:ALL": "2026-12-23",
+  "REVISION_MOMENTUM:AMD": "2026-12-28",
   "REVISION_MOMENTUM:AME": "2026-12-23",
   "REVISION_MOMENTUM:AMGN": "2026-12-23",
   "REVISION_MOMENTUM:ANF": "2026-12-24",
@@ -20,6 +21,7 @@
   "REVISION_MOMENTUM:CDW": "2026-12-23",
   "REVISION_MOMENTUM:CEG": "2026-12-23",
   "REVISION_MOMENTUM:CMS": "2026-12-23",
+  "REVISION_MOMENTUM:COHR": "2026-12-28",
   "REVISION_MOMENTUM:CPAY": "2026-12-23",
   "REVISION_MOMENTUM:CTAS": "2026-12-23",
   "REVISION_MOMENTUM:D": "2026-12-23",
@@ -34,6 +36,7 @@
   "REVISION_MOMENTUM:DRI": "2026-12-23",
   "REVISION_MOMENTUM:DUK": "2026-12-23",
   "REVISION_MOMENTUM:EAT": "2026-12-23",
+  "REVISION_MOMENTUM:ECHO": "2026-12-28",
   "REVISION_MOMENTUM:ED": "2026-12-24",
   "REVISION_MOMENTUM:EME": "2026-12-23",
   "REVISION_MOMENTUM:EQIX": "2026-12-23",
@@ -96,6 +99,7 @@
   "REVISION_MOMENTUM:RTX": "2026-12-23",
   "REVISION_MOMENTUM:SBAC": "2026-12-23",
   "REVISION_MOMENTUM:SHEL.L": "2026-12-23",
+  "REVISION_MOMENTUM:SJM": "2026-12-28",
   "REVISION_MOMENTUM:SN": "2026-12-23",
   "REVISION_MOMENTUM:SO": "2026-12-23",
   "REVISION_MOMENTUM:SPX.L": "2026-12-23",
@@ -124,6 +128,7 @@
    "AME",
    "AMGN",
    "ANF",
+   "ARLO",
    "BGEO.L",
    "BIIB",
    "BNZL.L",
@@ -132,6 +137,7 @@
    "CBOE",
    "CDW",
    "CMS",
+   "COHR",
    "CPAY",
    "CTAS",
    "D",
@@ -142,6 +148,7 @@
    "DRI",
    "DUK",
    "EAT",
+   "ECHO",
    "EME",
    "EQIX",
    "EXPD",
@@ -153,9 +160,9 @@
    "GRMN",
    "GWW",
    "HELE",
-   "HNST",
    "HONA",
    "HSY",
+   "HWM",
    "IDXX",
    "ILMN",
    "IR",
@@ -166,24 +173,24 @@
    "MCK",
    "MMM",
    "MO",
+   "MPWR",
    "MRNA",
    "MSI",
-   "MTD",
    "NOC",
    "NUE",
    "O",
+   "OKTA",
    "OLLI",
    "ON",
    "PETS.L",
    "PFD.L",
    "PH",
    "PSON.L",
-   "PWR",
-   "PYPL",
    "REAL",
    "REGN",
    "RTX",
    "SBAC",
+   "SJM",
    "SN",
    "SO",
    "STE",
@@ -193,15 +200,14 @@
    "TXN",
    "URI",
    "VLTO",
-   "VTRS",
    "WWW",
    "ZTS",
+   "AMD",
    "HUM",
    "DLTR",
    "WAT",
    "KKR",
    "DGX",
-   "CEG",
    "DG",
    "DPLM.L",
    "PTON",
@@ -269,7 +275,7 @@
    },
    {
     "breadth_pct": 100.0,
-    "detail": "30-day run-up +39.1% > +15%",
+    "detail": "30-day run-up +34.3% > +15%",
     "ticker": "ANET"
    },
    {
@@ -278,55 +284,67 @@
     "ticker": "AOUT"
    }
   ],
-  "new": [],
-  "run_utc": "2026-12-25T21:33+00:00",
+  "new": [
+   "COHR",
+   "ECHO",
+   "SJM",
+   "AMD"
+  ],
+  "run_utc": "2026-12-28T21:33+00:00",
   "top": [
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 2.19,
+    "runup_30d_pct": -0.06,
     "ticker": "ADP",
     "up_30d": 18
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": -2.26,
+    "runup_30d_pct": -3.22,
     "ticker": "ALL",
     "up_30d": 21
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 6.14,
+    "runup_30d_pct": 5.2,
     "ticker": "AME",
     "up_30d": 19
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 0.53,
+    "runup_30d_pct": 0.16,
     "ticker": "AMGN",
     "up_30d": 30
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 10.88,
+    "runup_30d_pct": 4.67,
     "ticker": "ANF",
     "up_30d": 7
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 14.78,
+    "runup_30d_pct": 13.58,
+    "ticker": "ARLO",
+    "up_30d": 6
+   },
+   {
+    "breadth_pct": 100.0,
+    "down_30d": 0,
+    "runup_30d_pct": 13.46,
     "ticker": "BGEO.L",
     "up_30d": 3
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 13.12,
+    "runup_30d_pct": 14.92,
     "ticker": "BIIB",
     "up_30d": 4
    },
@@ -340,51 +358,44 @@
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": -0.29,
+    "runup_30d_pct": -1.09,
     "ticker": "CAH",
     "up_30d": 16
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 2.7,
+    "runup_30d_pct": 5.74,
     "ticker": "CALY",
     "up_30d": 8
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 2.99,
+    "runup_30d_pct": 6.94,
     "ticker": "CBOE",
     "up_30d": 14
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 14.56,
+    "runup_30d_pct": 5.35,
     "ticker": "CDW",
     "up_30d": 10
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": -0.08,
+    "runup_30d_pct": -1.13,
     "ticker": "CMS",
     "up_30d": 5
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 5.12,
-    "ticker": "CPAY",
-    "up_30d": 14
-   },
-   {
-    "breadth_pct": 100.0,
-    "down_30d": 0,
-    "runup_30d_pct": 1.13,
-    "ticker": "CTAS",
-    "up_30d": 14
+    "runup_30d_pct": 12.61,
+    "ticker": "COHR",
+    "up_30d": 22
    }
   ],
   "universe": 741,
