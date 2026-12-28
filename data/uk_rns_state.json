@@ -1,7 +1,8 @@
 {
  "alerted": {
   "UK_PDMR_BUY:MARS.L": "2026-12-21",
-  "UK_PDMR_BUY:PFD.L": "2026-12-08"
+  "UK_PDMR_BUY:PFD.L": "2026-12-08",
+  "UK_RNS_COMMERCIAL:AO.L": "2026-12-28"
  },
  "fast_last_id": {
   "date": "2026-12-08",
@@ -9,7 +10,7 @@
  },
  "form4_seen": {},
  "last_run": {
-  "announcements_today": 20,
+  "announcements_today": 19,
   "data_missing": [],
   "dry_run": false,
   "duplicates_suppressed": [],
@@ -17,10 +18,14 @@
    "AO.L",
    "JD.L"
   ],
-  "hits": [],
-  "new": [],
+  "hits": [
+   "UK_RNS_COMMERCIAL:AO.L"
+  ],
+  "new": [
+   "UK_RNS_COMMERCIAL:AO.L"
+  ],
   "pushes_sent": 0,
-  "run_utc": "2026-12-25T16:46+00:00",
+  "run_utc": "2026-12-28T16:46+00:00",
   "tickers": 48
  },
  "seen": {}
