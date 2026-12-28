@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "6 overlaps in 45d",
-   "run_utc": "2026-12-28T18:16+00:00",
+   "run_utc": "2026-12-28T19:46+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -114,33 +114,33 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "calls 12.56x open interest (needs 3x), call/put 4.52",
+     "detail": "calls 3.66x open interest (needs 3x), call/put 5.12",
      "score": 0.95,
      "ticker": "HBB"
     },
     {
-     "detail": "calls 1.87x open interest (needs 3x), call/put 31.57",
+     "detail": "calls 27.14x open interest (needs 3x), call/put 1038.0",
+     "score": 0.95,
+     "ticker": "REF"
+    },
+    {
+     "detail": "calls 1.86x open interest (needs 3x), call/put 31.57",
      "score": 0.72,
      "ticker": "LWAY"
     },
     {
-     "detail": "calls 1.05x open interest (needs 3x), call/put 5.41",
-     "score": 0.56,
-     "ticker": "LE"
+     "detail": "calls 1.25x open interest (needs 3x), call/put 38.33",
+     "score": 0.6,
+     "ticker": "MZTI"
     },
     {
-     "detail": "calls 0.93x open interest (needs 3x), call/put 13.18",
+     "detail": "calls 0.96x open interest (needs 3x), call/put 5.41",
      "score": 0.54,
-     "ticker": "BC"
-    },
-    {
-     "detail": "calls 0.87x open interest (needs 3x), call/put 3.09",
-     "score": 0.52,
-     "ticker": "WEST"
+     "ticker": "LE"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-25T19:46+00:00",
+   "run_utc": "2026-12-28T19:46+00:00",
    "tickers": 212,
    "warn": 0
   },
@@ -185,5 +185,5 @@
    "warn": 1
   }
  },
- "updated": "2026-12-28T18:16+00:00"
+ "updated": "2026-12-28T19:46+00:00"
 }
