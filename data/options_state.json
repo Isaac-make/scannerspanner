@@ -1,16 +1,14 @@
 {
  "alerted": {},
  "last_run": {
-  "adapt_blocked": [
-   "MZTI: squeeze-tension tag: watch only (tagged sweeps -26.6% vs -5.8%, learnings 2026-12-16)"
-  ],
+  "adapt_blocked": [],
   "data_missing": 16,
   "dry_run": false,
   "duplicates_suppressed": [],
   "hits": [],
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-28T19:46+00:00",
+  "run_utc": "2026-12-29T19:46+00:00",
   "tickers": 212
  }
 }
