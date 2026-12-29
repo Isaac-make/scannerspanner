@@ -8,12 +8,14 @@
   "REVISION_MOMENTUM:ANF": "2026-12-24",
   "REVISION_MOMENTUM:ARLO": "2026-12-23",
   "REVISION_MOMENTUM:AV.L": "2026-12-23",
+  "REVISION_MOMENTUM:BAB.L": "2026-12-29",
   "REVISION_MOMENTUM:BATS.L": "2026-12-23",
   "REVISION_MOMENTUM:BGEO.L": "2026-12-23",
   "REVISION_MOMENTUM:BIIB": "2026-12-24",
   "REVISION_MOMENTUM:BLMN": "2026-12-23",
   "REVISION_MOMENTUM:BME.L": "2026-12-23",
   "REVISION_MOMENTUM:BNZL.L": "2026-12-23",
+  "REVISION_MOMENTUM:BP.L": "2026-12-29",
   "REVISION_MOMENTUM:BR": "2026-12-23",
   "REVISION_MOMENTUM:CAH": "2026-12-23",
   "REVISION_MOMENTUM:CALY": "2026-12-23",
@@ -85,6 +87,7 @@
   "REVISION_MOMENTUM:OKTA": "2026-12-23",
   "REVISION_MOMENTUM:OLLI": "2026-12-23",
   "REVISION_MOMENTUM:ON": "2026-12-23",
+  "REVISION_MOMENTUM:ORLY": "2026-12-29",
   "REVISION_MOMENTUM:PETS.L": "2026-12-23",
   "REVISION_MOMENTUM:PFD.L": "2026-12-23",
   "REVISION_MOMENTUM:PH": "2026-12-23",
@@ -104,6 +107,7 @@
   "REVISION_MOMENTUM:SO": "2026-12-23",
   "REVISION_MOMENTUM:SPX.L": "2026-12-23",
   "REVISION_MOMENTUM:STE": "2026-12-23",
+  "REVISION_MOMENTUM:STLD": "2026-12-29",
   "REVISION_MOMENTUM:TDY": "2026-12-23",
   "REVISION_MOMENTUM:TEL": "2026-12-23",
   "REVISION_MOMENTUM:TPR": "2026-12-24",
@@ -130,7 +134,6 @@
    "ANF",
    "ARLO",
    "BGEO.L",
-   "BIIB",
    "BNZL.L",
    "CAH",
    "CALY",
@@ -167,7 +170,6 @@
    "ILMN",
    "IR",
    "ISRG",
-   "JCI",
    "JDW.L",
    "LSEG.L",
    "MCK",
@@ -179,18 +181,16 @@
    "NOC",
    "NUE",
    "O",
-   "OKTA",
    "OLLI",
-   "ON",
+   "ORLY",
    "PETS.L",
    "PFD.L",
    "PH",
    "PSON.L",
-   "REAL",
    "REGN",
+   "RR.L",
    "RTX",
    "SBAC",
-   "SJM",
    "SN",
    "SO",
    "STE",
@@ -200,13 +200,12 @@
    "TXN",
    "URI",
    "VLTO",
-   "WWW",
    "ZTS",
-   "AMD",
    "HUM",
    "DLTR",
    "WAT",
-   "KKR",
+   "HPE",
+   "BP.L",
    "DGX",
    "DG",
    "DPLM.L",
@@ -219,13 +218,17 @@
    "XEL",
    "LHX",
    "OKE",
+   "BLMN",
    "ITW",
+   "BAB.L",
    "FIX",
    "BR",
    "AV.L",
    "ES",
    "PTC",
    "SHEL.L",
+   "STLD",
+   "BATS.L",
    "ED",
    "NOMD",
    "NSC",
@@ -275,7 +278,7 @@
    },
    {
     "breadth_pct": 100.0,
-    "detail": "30-day run-up +34.3% > +15%",
+    "detail": "30-day run-up +33.2% > +15%",
     "ticker": "ANET"
    },
    {
@@ -285,117 +288,117 @@
    }
   ],
   "new": [
-   "COHR",
-   "ECHO",
-   "SJM",
-   "AMD"
+   "ORLY",
+   "BP.L",
+   "BAB.L",
+   "STLD"
   ],
-  "run_utc": "2026-12-28T21:33+00:00",
+  "run_utc": "2026-12-29T21:33+00:00",
   "top": [
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": -0.06,
+    "runup_30d_pct": 0.6,
     "ticker": "ADP",
     "up_30d": 18
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": -3.22,
+    "runup_30d_pct": -2.85,
     "ticker": "ALL",
     "up_30d": 21
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 5.2,
+    "runup_30d_pct": 4.87,
     "ticker": "AME",
     "up_30d": 19
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 0.16,
+    "runup_30d_pct": 0.53,
     "ticker": "AMGN",
     "up_30d": 30
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 4.67,
+    "runup_30d_pct": 2.73,
     "ticker": "ANF",
     "up_30d": 7
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 13.58,
+    "runup_30d_pct": 13.81,
     "ticker": "ARLO",
     "up_30d": 6
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 13.46,
+    "runup_30d_pct": 13.79,
     "ticker": "BGEO.L",
     "up_30d": 3
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 14.92,
-    "ticker": "BIIB",
-    "up_30d": 4
-   },
-   {
-    "breadth_pct": 100.0,
-    "down_30d": 0,
-    "runup_30d_pct": 2.08,
+    "runup_30d_pct": 0.14,
     "ticker": "BNZL.L",
     "up_30d": 4
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": -1.09,
+    "runup_30d_pct": -0.27,
     "ticker": "CAH",
     "up_30d": 16
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 5.74,
+    "runup_30d_pct": 5.92,
     "ticker": "CALY",
     "up_30d": 8
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 6.94,
+    "runup_30d_pct": 8.19,
     "ticker": "CBOE",
     "up_30d": 14
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 5.35,
+    "runup_30d_pct": 5.25,
     "ticker": "CDW",
     "up_30d": 10
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": -1.13,
+    "runup_30d_pct": -1.55,
     "ticker": "CMS",
     "up_30d": 5
    },
    {
     "breadth_pct": 100.0,
     "down_30d": 0,
-    "runup_30d_pct": 12.61,
+    "runup_30d_pct": 10.91,
     "ticker": "COHR",
     "up_30d": 22
+   },
+   {
+    "breadth_pct": 100.0,
+    "down_30d": 0,
+    "runup_30d_pct": 2.32,
+    "ticker": "CPAY",
+    "up_30d": 14
    }
   ],
   "universe": 741,
