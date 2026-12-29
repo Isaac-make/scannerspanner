@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-28",
+ "as_of": "2026-12-29",
  "rows": [
   {
    "entry_date": "2026-12-07",
@@ -258,7 +258,7 @@
    "quote_currency": "USD",
    "squeeze": "NO_TENSION",
    "alert_utc": "2026-12-28T18:01+00:00",
-   "price_0d": "",
+   "price_0d": "44.79",
    "price_1d": "",
    "ret_1d_pct": "",
    "price_5d": "",
