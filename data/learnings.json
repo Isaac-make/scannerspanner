@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-28",
+ "as_of": "2026-12-29",
  "min_scored": 5,
  "min_bucket": 2,
  "engines": [
@@ -444,14 +444,14 @@
   {
    "engine": "WIDENET",
    "alerts": 28,
-   "scored": 25,
+   "scored": 26,
    "dimensions": {
     "hold": {
      "avg_1d": -0.74,
-     "avg_5d": -4.73,
+     "avg_5d": -4.5,
      "avg_20d": null,
-     "n_1d": 25,
-     "n_5d": 25,
+     "n_1d": 26,
+     "n_5d": 26,
      "n_20d": 0,
      "shape": null,
      "strength": 0.0,
@@ -472,14 +472,14 @@
     },
     "liquidity": {
      "a_label": "mid/large cap",
-     "a_avg": -5.08,
-     "a_n": 11,
+     "a_avg": -4.55,
+     "a_n": 12,
      "b_label": "thin (< $500M / < £400M or London .L)",
      "b_avg": null,
      "b_n": 0,
      "winner": null,
      "spread": 0.0,
-     "finding": "needs 2+ trades each side (11 / 0)",
+     "finding": "needs 2+ trades each side (12 / 0)",
      "adjustment": null
     },
     "squeeze": {
@@ -487,11 +487,11 @@
      "a_avg": -6.11,
      "a_n": 2,
      "b_label": "no squeeze tag",
-     "b_avg": -4.61,
-     "b_n": 23,
+     "b_avg": -4.37,
+     "b_n": 24,
      "winner": "b",
-     "spread": 1.5,
-     "finding": "Wins -4.6% avg when no squeeze tag vs. -6.1% when squeeze-tension tag (n=23/2)",
+     "spread": 1.74,
+     "finding": "Wins -4.4% avg when no squeeze tag vs. -6.1% when squeeze-tension tag (n=24/2)",
      "adjustment": "Down-weight squeeze-tension alerts (crowded shorts underperform here)"
     },
     "confluence": {
@@ -499,19 +499,19 @@
      "a_avg": null,
      "a_n": 0,
      "b_label": "solo",
-     "b_avg": -4.73,
-     "b_n": 25,
+     "b_avg": -4.5,
+     "b_n": 26,
      "winner": null,
      "spread": 0.0,
-     "finding": "needs 2+ trades each side (0 / 25)",
+     "finding": "needs 2+ trades each side (0 / 26)",
      "adjustment": null
     }
    },
    "status": "adapt",
    "message": null,
-   "top_subfilter": "Wins -4.6% avg when no squeeze tag vs. -6.1% when squeeze-tension tag (n=23/2)",
+   "top_subfilter": "Wins -4.4% avg when no squeeze tag vs. -6.1% when squeeze-tension tag (n=24/2)",
    "top_adjustment": "Down-weight squeeze-tension alerts (crowded shorts underperform here)",
-   "strength": 1.5,
+   "strength": 1.74,
    "note": "Adapt filter — do not discard engine."
   },
   {

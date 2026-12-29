@@ -1,6 +1,6 @@
 # 30-day paper ledger scorecard
 
-As of 2026-12-28 · test window 2026-12-07 → 2027-01-06 (day 21 of 30)
+As of 2026-12-29 · test window 2026-12-07 → 2027-01-06 (day 22 of 30)
 
 ## Scoreboard Verdict
 
@@ -14,10 +14,10 @@ Virtual £1,000 per alert, bought at the entry-session close; returns net of a r
 | UK_RNS | 3 | 1 / 2 | 0.0% | — | — | -0.24% | -0.24% | -£2.40 | **TESTING** |
 | OPTIONS_SWEEP | 17 | 17 / 0 | 17.6% | — | +5.20% | -7.58% | -5.33% | -£905.90 | **NO EDGE** |
 | MATERIAL_8K | 2 | 2 / 0 | 100.0% | — | +3.02% | — | +3.02% | +£60.40 | **TESTING** |
-| WIDENET | 28 | 25 / 3 | 8.0% | — | +5.11% | -5.59% | -4.73% | -£1,182.80 | **NO EDGE** |
+| WIDENET | 28 | 26 / 2 | 11.5% | — | +3.81% | -5.59% | -4.50% | -£1,170.60 | **NO EDGE** |
 | CONFLUENCE | 7 | 0 / 7 | — | — | — | — | — | +£0.00 | **TESTING** |
 
-All engines: 11/56 winning trades, simulated P&L -£2,392.90.
+All engines: 12/57 winning trades, simulated P&L -£2,380.70.
 
 ## Engine Learnings & Recommended Adaptations
 
@@ -39,17 +39,17 @@ Why each engine wins or loses, from its scored trades (net of friction): hold-ti
   - squeeze: Wins -2.6% avg when no squeeze tag vs. -17.9% when squeeze-tension tag (n=14/3)
   - confluence: needs 2+ trades each side (1 / 16)
 - **MATERIAL_8K**: Collecting sample (2/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
-- **WIDENET** (25 scored): #1 winning sub-filter: Wins -4.6% avg when no squeeze tag vs. -6.1% when squeeze-tension tag (n=23/2) · #1 parameter adjustment: Down-weight squeeze-tension alerts (crowded shorts underperform here) **Adapt filter — do not discard engine.**
+- **WIDENET** (26 scored): #1 winning sub-filter: Wins -4.4% avg when no squeeze tag vs. -6.1% when squeeze-tension tag (n=24/2) · #1 parameter adjustment: Down-weight squeeze-tension alerts (crowded shorts underperform here) **Adapt filter — do not discard engine.**
   - hold: +20d not in yet (0/2 trades)
   - run up: Wins -4.2% avg when 30d prior run > +8% vs. -4.9% when < +5% (n=2/22)
-  - liquidity: needs 2+ trades each side (11 / 0)
-  - squeeze: Wins -4.6% avg when no squeeze tag vs. -6.1% when squeeze-tension tag (n=23/2)
-  - confluence: needs 2+ trades each side (0 / 25)
+  - liquidity: needs 2+ trades each side (12 / 0)
+  - squeeze: Wins -4.4% avg when no squeeze tag vs. -6.1% when squeeze-tension tag (n=24/2)
+  - confluence: needs 2+ trades each side (0 / 26)
 - **CONFLUENCE**: Collecting sample (0/5 scored) — tracking hold-time decay, prior run-up & liquidity splits.
 
 Top Learning: OPTIONS_SWEEP Wins -2.6% avg when no squeeze tag vs. -17.9% when squeeze-tension tag (n=14/3) -> Down-weight squeeze-tension alerts (crowded shorts underperform here). Adapt filter — do not discard engine.
 
-Post-Adaptation Cohort (Alerts After 2026-12-16): 1/2 scored trades won (50.0%) · simulated £1,000/alert P&L -£7.70 · 11 open of 13 alerts
+Post-Adaptation Cohort (Alerts After 2026-12-16): 2/3 scored trades won (66.7%) · simulated £1,000/alert P&L +£4.50 · 10 open of 13 alerts
 
 ## Forward returns
 
@@ -61,7 +61,7 @@ Return = close of the alert's entry session → close N trading sessions later (
 | INSIDER | 9 | 8 | 25.0% | -5.65% | -1.27% | — | OFRM +22.14% (10d) | DDS -14.11% (10d) |
 | PEAD | 1 | 1 | 0.0% | -12.53% | -11.64% | — | AOUT -11.64% (10d) | AOUT -11.64% (10d) |
 | UK_RNS | 3 | 1 | 100.0% | +0.36% | +2.80% | — | PFD.L +2.80% (10d) | MARS.L +0.98% (1d) |
-| OPTIONS | 17 | 17 | 17.6% | -5.18% | -9.35% | — | PTON +14.04% (5d) | LOVE -47.18% (10d) |
+| OPTIONS | 17 | 17 | 17.6% | -5.18% | -6.28% | — | PTON +9.23% (10d) | LOVE -47.18% (10d) |
 | MATERIAL_8K | 2 | 2 | 100.0% | +3.17% | +3.76% | — | USNA +6.73% (10d) | NUS +0.78% (10d) |
-| WIDENET | 58 | 44 | 34.1% | -1.35% | -1.72% | — | XPON +62.00% (1d) | ELRY -28.93% (10d) |
-| CONFLUENCE | 7 | 0 | — | — | — | — | OLLI +3.10% (1d) | BLMN -0.87% (1d) |
+| WIDENET | 61 | 47 | 36.2% | -1.16% | +1.54% | — | XPON +62.00% (1d) | ELRY -28.93% (10d) |
+| CONFLUENCE | 7 | 0 | — | — | — | — | OLLI +3.10% (1d) | PTON -2.07% (1d) |
