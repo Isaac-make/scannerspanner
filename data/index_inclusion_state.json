@@ -121,9 +121,7 @@
  "last_run": {
   "backfill_days": 0,
   "backfilled": 0,
-  "data_missing": [
-   "sp"
-  ],
+  "data_missing": [],
   "documents": 0,
   "dry_run": false,
   "duplicates_suppressed": 0,
@@ -131,10 +129,10 @@
   "live": 0,
   "pushes_sent": 0,
   "rejected": 0,
-  "run_utc": "2026-12-30T17:56+00:00",
+  "run_utc": "2026-12-30T18:56+00:00",
   "sources": {
    "rns": "OK (0 new)",
-   "sp": "DATA_MISSING: HTTP 403",
+   "sp": "OK (0 new)",
    "stoxx": "OK (0 new)"
   },
   "tickers": 0,
