@@ -293,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
                    choices=["scan", "lookup", "monitor", "track", "backtest", "universe", "notify-test", "site",
                             "catalysts", "prepare-reporters", "watch-earnings", "watch-insiders",
                             "merge-catalyst-state", "confluence", "watch-rns", "watch-options", "scorecard",
-                            "watch-widenet", "watch-rns-fast",
+                            "watch-widenet", "watch-rns-fast", "watch-index-inclusion",
                             "watch-revisions", "watch-alpha", "watch-dual-momentum", "size-positions", "watchdog", "regime"])
     p.add_argument("arg", nargs="?", help="product (lookup) or add/remove (track)")
     p.add_argument("--backtest", action="store_true", help="historical point-in-time mode")
@@ -324,6 +324,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="watch-earnings / watch-insiders: seconds between polls (default 15 / 30)")
     p.add_argument("--max-iterations", dest="max_iterations", type=int,
                    help="watch-*: stop after this many polls (--dry-run forces 1)")
+    p.add_argument("--backfill-days", dest="backfill_days", type=int, default=0,
+                   help="watch-index-inclusion: also read this many days of past notices (logged as BACKFILL)")
     p.add_argument("--until-utc", dest="until_utc", help="watch-*: hard stop at HH:MM UTC today")
     p.add_argument("--no-discovery", action="store_true", help="curated universe.yaml products only")
     p.add_argument("--refresh-universe", action="store_true", help="rebuild the full-market universe now")
@@ -423,6 +425,24 @@ def main(argv: list[str] | None = None) -> int:
         out = uk_rns.fast_watch(dry_run=args.dry_run, confluence_fn=lambda: confluence.run(dry_run=False), **kw)
         print(json.dumps(out, sort_keys=True, default=str))
         return 0
+    if args.command == "watch-index-inclusion":  # index additions every 5 min, 16:00-23:00 UTC (index-inclusion-watch.yml)
+        from . import heartbeat
+        from .catalysts import index_inclusion
+        kw = {k: v for k, v in (("duration_minutes", args.duration_minutes), ("interval_seconds", args.interval_seconds),
+                                ("max_iterations", args.max_iterations), ("until_utc", args.until_utc)) if v is not None}
+        out = index_inclusion.watch(dry_run=args.dry_run, backfill_days=args.backfill_days, **kw)
+        print(index_inclusion.report(out))
+        c, down = heartbeat.counts("INDEX_INCLUSION"), [k for k, v in out["sources"].items() if v.startswith("DATA_MISSING")]
+        heartbeat.record("INDEX_INCLUSION", heartbeat.entry(
+            out["run_utc"], out["documents"], [r for r in out["rows"] if r["trade_mode"] != "BACKFILL"], down,
+            index_inclusion.near_misses(out["rejected"]), c["warn"], c["error"] + (out["failed"] > 0),
+            note=f"{out['iterations']} passes; {len(out['sources']) - len(down)}/{len(out['sources'])} sources answered"
+                 + (f"; down: {', '.join(down)}" if down else "")), dry_run=args.dry_run)
+        gh = os.environ.get("GITHUB_OUTPUT")
+        if gh:
+            with open(gh, "a", encoding="utf-8") as f:
+                f.write(f"additions={'true' if out['rows'] or out['updates'] else 'false'}\n")
+        return 0 if len(down) < len(out["sources"]) or not out["sources"] else 3
     if args.command == "watch-rns":  # UK RNS wire checker: the 16:45 UTC safety net (uk-rns-watch.yml)
         from . import heartbeat
         from .catalysts import uk_rns

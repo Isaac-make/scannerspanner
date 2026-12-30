@@ -30,6 +30,8 @@ tried as before, and a missing one is still just empty. */
       state: "material_8k_state.json", workflow: "fast-catalyst-watch.yml" },
     { key: "WIDENET", name: "Wide-Net discovery", ledger: "widenet_ledger.csv", date: "date",
       state: "widenet_state.json", workflow: "widenet.yml" },
+    { key: "INDEX_INCLUSION", name: "Index inclusion", ledger: "index_inclusion_ledger.csv", date: "date",
+      state: "index_inclusion_state.json", workflow: "index-inclusion-watch.yml" },
     { key: "CONFLUENCE", name: "Confluence", ledger: "confluence_ledger.csv", date: "date" },
   ];
   const WINDOW_END = "2027-01-06"; // = scanner/scorecard.py WINDOW_END
@@ -93,7 +95,11 @@ tried as before, and a missing one is still just empty. */
   }
 
   // = scorecard.summarize: one scanner's scorecard line; best / worst = [ret, horizon, ticker]
+  const modeOf = r => String(r.trade_mode || "").trim().toUpperCase();
+  // index-inclusion rows found after the fact (BACKFILL) and date-change notes are records, not alerts
+  const isRecord = r => modeOf(r) === "BACKFILL" || String(r.type || "").endsWith("_UPDATE");
   function summarize(name, rows) {
+    rows = rows.filter(r => !isRecord(r));
     const vals = n => rows.map(r => num(r[`ret_${n}d_pct`])).filter(v => v != null);
     const avg = n => { const xs = vals(n); return xs.length ? round(fsum(xs) / xs.length, 2) : null; };
     const r5 = vals(5);
@@ -112,7 +118,8 @@ tried as before, and a missing one is still just empty. */
   const ENGINE_NAME = { OPTIONS: "OPTIONS_SWEEP" };
   const friction = t => FRICTION_PCT[String(t || "").toUpperCase().endsWith(".L") ? "UK" : "US"];
   function netRet(r, n) { const v = num(r[`ret_${n}d_pct`]); return v == null ? null : v - friction(r.ticker); }
-  function tradeRet(r) { const v = netRet(r, 20); return v != null ? v : netRet(r, 5); }
+  const isInclusion = r => r.type === "INDEX_INCLUSION";  // exits at its effective-date close (scorecard.score_inclusion)
+  function tradeRet(r) { if (isInclusion(r)) return num(r.net_inclusion_pct); const v = netRet(r, 20); return v != null ? v : netRet(r, 5); }
   function verdictBadge(scored, exp) {
     if (scored < MIN_SCORED || exp == null) return "TESTING";
     if (exp > EDGE_PCT) return "PROVEN EDGE";
@@ -122,7 +129,7 @@ tried as before, and a missing one is still just empty. */
   // date (the earliest run_utc of a duplicate group stands); returned in the rows' own order
   const DATE_COL = { COMMERCE: "entry_date" };
   function tradeRows(rows, dateCol = "date") {
-    const live = (rows || []).map((r, i) => [i, r]).filter(([, r]) => String(r.trade_mode || "").trim().toUpperCase() !== "WATCH");
+    const live = (rows || []).map((r, i) => [i, r]).filter(([, r]) => !["WATCH", "BACKFILL"].includes(modeOf(r)));
     const first = new Map();
     for (const [i, r] of live) {
       const t = String(r.ticker || "").trim().toUpperCase(), d = String(r[dateCol] || "").trim().slice(0, 10);
@@ -177,7 +184,7 @@ tried as before, and a missing one is still just empty. */
   const ENGINES = [["COMMERCE", "Commerce", "COMMERCE"], ["INSIDER", "Insider buying", "INSIDER"],
     ["UK_RNS", "UK RNS", "UK_RNS"], ["OPTIONS_SWEEP", "Options sweep", "OPTIONS"], ["PEAD", "Earnings drift (PEAD)", "PEAD"],
     ["MATERIAL_8K", "Material 8-K", "MATERIAL_8K"], ["WIDENET", "Wide-Net discovery", "WIDENET"],
-    ["CONFLUENCE", "Confluence", "CONFLUENCE"], ["SCORECARD", "Scorecard", null]];
+    ["INDEX_INCLUSION", "Index inclusion", "INDEX_INCLUSION"], ["CONFLUENCE", "Confluence", "CONFLUENCE"], ["SCORECARD", "Scorecard", null]];
 
   function engineStatus(e) {
     if (!e || !e.run_utc) return "NO_RUN";
@@ -193,7 +200,7 @@ tried as before, and a missing one is still just empty. */
     const rows = key => ((scanners || []).find(s => s.key === key) || { rows: [] }).rows;
     return ENGINES.map(([key, name, ledger]) => {
       const e = eng[key] || null;
-      const total = ledger ? rows(ledger).length
+      const total = ledger ? rows(ledger).filter(r => !isRecord(r)).length
         : (scanners || []).reduce((n, s) => n + s.rows.filter(r => num(r.price_0d) != null).length, 0);
       return { engine: key, name, status: engineStatus(e), run_utc: e ? e.run_utc || null : null,
                tickers: e ? count(e.tickers) : null, hits: e ? count(e.hits) : null,
@@ -297,6 +304,14 @@ tried as before, and a missing one is still just empty. */
     return { scored: rows("scored"), open: rows("open"), all: (a.scored || {}).ALL || null, all_open: (a.open || {}).ALL || null,
              silent: doc.silent_engines || [] };
   }
+  // data/learnings.json index_inclusion: closed index-addition trades by tier, forward (live) and backfill apart
+  function indexTierView(doc) {
+    const ix = (doc && doc.index_inclusion) || {};
+    const rows = k => Object.entries(ix[k] || {}).flatMap(([name, m]) => Object.entries(m).map(([mode, v]) => ({ name, mode, trades: v.trades,
+      win: num(v.win_pct), net: num(v.net_pct), bench: num(v.bench_pct), alpha: num(v.alpha_pct), beat: num(v.beat_pct), auction: num(v.auction_net_pct) })))
+      .sort((a, b) => (b.mode === "live") - (a.mode === "live") || (b.alpha ?? -Infinity) - (a.alpha ?? -Infinity));
+    return { tiers: rows("tiers"), indexes: rows("indexes") };
+  }
   function revisionsView(doc) {
     const s = (doc && doc.last_run) || null;
     return { hits: ((s && s.top) || []).map(h => ({ ticker: h.ticker, breadth: num(h.breadth_pct), up: num(h.up_30d),
@@ -384,7 +399,8 @@ tried as before, and a missing one is still just empty. */
     return "Pending: entry priced at the 22:45 UTC scorecard";
   }
   function openTrades(doc, now) {
-    const trades = ((doc && doc.trades) || []).map(t => ({ ...t, uk: /\.L$/i.test(t.ticker || ""),
+    const trades = ((doc && doc.trades) || []).map(t => ({ ...t, uk: /\.L$/i.test(t.ticker || ""), sym: symbolOf(t.ticker),
+      effective: t.effective_date ? `${t.index_name} · ${effectiveText(t.effective_date, now)}` : null,
       note: t.status === "pending" ? pendingText(t.entry_close_utc, now) : t.note }));
     const stake = (doc && num(doc.stake_gbp)) || STAKE_GBP;
     const value = round(fsum(trades.map(t => num(t.current_value_gbp) ?? stake)), 2);
@@ -406,31 +422,47 @@ tried as before, and a missing one is still just empty. */
       .formatToParts(new Date(ms)).map(x => [x.type, x.value]));
     return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - ms;
   }
-  function sessionCloseUtc(day, uk) {  // "YYYY-MM-DD" -> ms of that session's close
+  // = scorecard.EXCHANGES: the other exchanges an index addition can list on
+  const EXCHANGES = { ".LS": ["Europe/Lisbon", 16, 30, "€"], ".IR": ["Europe/Dublin", 16, 28, "€"], ".HE": ["Europe/Helsinki", 18, 25, "€"],
+    ".AT": ["Europe/Athens", 17, 0, "€"], ".SW": ["Europe/Zurich", 17, 20, "CHF "], ".ST": ["Europe/Stockholm", 17, 25, "SEK "],
+    ".CO": ["Europe/Copenhagen", 16, 55, "DKK "], ".OL": ["Europe/Oslo", 16, 20, "NOK "], ".WA": ["Europe/Warsaw", 16, 50, "PLN "],
+    ".T": ["Asia/Tokyo", 15, 25, "¥"], ".HK": ["Asia/Hong_Kong", 16, 0, "HK$"], ".KS": ["Asia/Seoul", 15, 20, "₩"], ".NS": ["Asia/Kolkata", 15, 30, "₹"],
+    ".TW": ["Asia/Taipei", 13, 25, "NT$"], ".TO": ["America/Toronto", 16, 0, "C$"], ".AX": ["Australia/Sydney", 16, 0, "A$"] };
+  for (const s of [".DE", ".PA", ".AS", ".BR", ".MI", ".MC", ".VI"]) EXCHANGES[s] = ["Europe/Paris", 17, 30, "€"];
+  const exchangeOf = t => EXCHANGES[(String(t || "").toUpperCase().match(/\.[A-Z]+$/) || [""])[0]] || null;
+  const symbolOf = t => (exchangeOf(t) || [0, 0, 0, /\.L$/i.test(t || "") ? "£" : "$"])[3];
+  // "effective Mon 4 Jan (in 5 days)": the countdown of an index addition
+  function effectiveText(date, now) {
+    const d = Date.parse(`${String(date || "").slice(0, 10)}T00:00:00Z`), n = Date.parse(String(now).slice(0, 10) + "T00:00:00Z");
+    if (!Number.isFinite(d) || !Number.isFinite(n)) return "";
+    const x = new Date(d), k = Math.round((d - n) / 864e5);
+    return `effective ${WD[x.getUTCDay()]} ${x.getUTCDate()} ${MO[x.getUTCMonth()]} (${k > 1 ? `in ${k} days` : k === 1 ? "tomorrow" : k === 0 ? "today" : "passed"})`;
+  }
+  function sessionCloseUtc(day, uk, ex = null) {  // "YYYY-MM-DD" -> ms of that session's close
     const [y, m, d] = day.split("-").map(Number);
-    const [tz, h, mi] = uk ? ["Europe/London", 16, 30] : ["America/New_York", 16, 0];
+    const [tz, h, mi] = ex ? ex : uk ? ["Europe/London", 16, 30] : ["America/New_York", 16, 0];
     const guess = Date.UTC(y, m - 1, d, h, mi);
     return guess - tzOffsetMs(guess, tz);
   }
-  function entryCloseUtc(alertMs, uk) {
+  function entryCloseUtc(alertMs, uk, ex = null) {
     const a = new Date(alertMs);
     for (let i = 0, day = Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate()); i < 10; i++, day += 864e5) {
       const wd = new Date(day).getUTCDay();
       if (wd === 0 || wd === 6) continue;
-      const c = sessionCloseUtc(new Date(day).toISOString().slice(0, 10), uk);
+      const c = sessionCloseUtc(new Date(day).toISOString().slice(0, 10), uk, ex);
       if (c > alertMs) return c;
     }
     return null;
   }
   const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  function waitingText(closeMs, nowMs, uk) {
-    const mkt = uk ? "London" : "US";
+  function waitingText(closeMs, nowMs, uk, ex = null) {
+    const mkt = ex ? ex[0].split("/")[1].replace("_", " ") : uk ? "London" : "US";
     if (!Number.isFinite(closeMs)) return `Enters at the next ${mkt} close`;
     const d = new Date(closeMs), hhmm = d.toISOString().slice(11, 16);
     if (closeMs > nowMs) {
       if (d.toISOString().slice(0, 10) === new Date(nowMs).toISOString().slice(0, 10))
-        return `Enters at ${uk ? "today's" : "tonight's"} ${mkt} close (${hhmm} UTC)`;
+        return `Enters at ${uk || ex ? "today's" : "tonight's"} ${mkt} close (${hhmm} UTC)`;
       return `Enters at the ${mkt} close on ${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]} (${hhmm} UTC)`;
     }
     return `Entered at the ${mkt} close (${hhmm} UTC) · priced by the 22:45 UTC scorecard`;
@@ -442,12 +474,12 @@ tried as before, and a missing one is still just empty. */
   // Return and £1,000 P&L are net of the same friction buffer as the Scoreboard Verdict.
   function markToMarket(r, alertMs, mark, now) {
     if (tradeRet(r) != null) return null;
-    const uk = /\.L$/i.test(r.ticker || "");
+    const uk = /\.L$/i.test(r.ticker || ""), ex = exchangeOf(r.ticker);
     const entry = num(r.price_0d) ?? (mark ? num(mark.entry_close) : null);
     if (entry == null || entry <= 0) {
-      const close = Number.isFinite(alertMs) ? entryCloseUtc(alertMs, uk) : null;
+      const close = Number.isFinite(alertMs) ? entryCloseUtc(alertMs, uk, ex) : null;
       return { status: "waiting", entry_close_utc: close == null ? null : new Date(close).toISOString(),
-               note: waitingText(close, Date.parse(now), uk) };
+               note: waitingText(close, Date.parse(now), uk, ex) };
     }
     let last = entry, sessions = 0, lastDate = mark ? mark.entry_date || null : null, source = "entry";
     if (mark && num(mark.last_close) != null) {
@@ -469,7 +501,7 @@ tried as before, and a missing one is still just empty. */
   // ---- Dashboard: live signals feed, health pill, last update ----
   const sgn = v => `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
   // one line saying what fired, from each ledger's own columns
-  function catalystSummary(key, r) {
+  function catalystSummary(key, r, now = null) {
     const n = c => num(r[c]);
     const j = (...xs) => xs.filter(Boolean).join(" · ");
     switch (key) {
@@ -482,6 +514,7 @@ tried as before, and a missing one is still just empty. */
       case "OPTIONS": return j(r.trigger || r.type, n("call_volume") != null && `${n("call_volume").toLocaleString("en-US")} calls`,
                                n("volume_oi_ratio") != null && `vol/OI ${n("volume_oi_ratio")}`);
       case "MATERIAL_8K": return j(r.items && `Items ${r.items}`, r.catalyst, n("move_pct") != null && `move ${sgn(n("move_pct"))}`);
+      case "INDEX_INCLUSION": return j(`Joins the ${r.index_name || "index"}`, now && effectiveText(r.effective_date, now), r.effective_stated === "no" && "date assumed: +5 trading days");
       case "WIDENET": return j(r.type, r.signal_detail);
       case "CONFLUENCE": return j(r.label, r.scanners, r.summary);
       case "COMMERCE": return j(r.layer, r.phrase);
@@ -497,16 +530,18 @@ tried as before, and a missing one is still just empty. */
     for (const s of scanners || []) {
       const trades = new Set(tradeRows(s.rows || [], s.date || "date"));
       for (const r of s.rows || []) {
+        if (isRecord(r)) continue;
         const date = r[s.date] || r.date || "";
-        const watch = String(r.trade_mode || "").trim().toUpperCase() === "WATCH", trade = trades.has(r);
+        const watch = modeOf(r) === "WATCH", trade = trades.has(r);
         const at = r.run_utc || r.accepted_utc || (date ? `${date.slice(0, 10)}T00:00:00+00:00` : "");
-        const ms = Date.parse(at), best = bestRet(r), tag = ENGINE_NAME[s.key] || s.key;
+        const inc = isInclusion(r), exit = inc ? num(r.net_inclusion_pct) : null;
+        const ms = Date.parse(at), best = inc ? (exit == null ? null : [exit, "exit"]) : bestRet(r), tag = ENGINE_NAME[s.key] || s.key;
         const mark = byKey.get(`${tag}|${r.ticker || ""}|${date}`) || null;
         const scored = num(r.price_0d) ?? (mark ? num(mark.entry_close) : null);
         out.push({ engine: s.key, tag, ticker: r.ticker || "", uk: /\.L$/i.test(r.ticker || ""),
-                   summary: catalystSummary(s.key, r), alert_utc: at || null, ms: Number.isFinite(ms) ? ms : null,
+                   sym: symbolOf(r.ticker), ref_major: inc, summary: catalystSummary(s.key, r, now), effective_date: r.effective_date || null, alert_utc: at || null, ms: Number.isFinite(ms) ? ms : null,
                    entry: scored ?? num(r.close) ?? num(r.entry_price) ?? num(r.spot), entry_ref: scored == null,
-                   stop: num(r.stop_loss), last_close: best ? num(r[`price_${best[1]}d`]) : null,
+                   stop: num(r.stop_loss), last_close: best ? num(inc ? r.exit_price : r[`price_${best[1]}d`]) : null,
                    ret_pct: best ? best[0] : null, ret_horizon: best ? best[1] : null, net_pct: tradeRet(r),
                    mtm: trade ? markToMarket(r, ms, mark, now) : null, watch, duplicate: !watch && !trade,
                    alerted: String(r.alerted || "").toLowerCase() === "true",
@@ -534,7 +569,7 @@ tried as before, and a missing one is still just empty. */
                 catalystSummary, signalFeed, healthSummary, newestUtc,
                 sessionCloseUtc, entryCloseUtc, waitingText, markToMarket, openPnl, pendingText, openTrades,
                 learningCards, tradeRows, cohort, cohortLine, ADAPTED_ON, alphaView, alphaBacktestView,
-                benchAlphaView, primaryView, zeroReason, isPrimary, isDisabled, PRIMARY, revisionsView, sizeFor, breakerView };
+                benchAlphaView, indexTierView, effectiveText, symbolOf, primaryView, zeroReason, isPrimary, isDisabled, PRIMARY, revisionsView, sizeFor, breakerView };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Catalysts = api;
 })(typeof window !== "undefined" ? window : globalThis);

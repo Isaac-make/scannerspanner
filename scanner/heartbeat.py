@@ -4,7 +4,7 @@ data/heartbeat.json (written at the end of each non-dry run; read by the dashboa
   {"updated": ISO UTC,
    "engines": {ENGINE: {"run_utc", "tickers", "hits", "data_missing", "warn", "error",
                          "near_misses": [{"ticker", "score" 0-1, "detail"}], "note"}}}
-Engines: COMMERCE, INSIDER, UK_RNS, OPTIONS_SWEEP, PEAD, MATERIAL_8K, WIDENET, CONFLUENCE, SCORECARD. Each run
+Engines: COMMERCE, INSIDER, UK_RNS, OPTIONS_SWEEP, PEAD, MATERIAL_8K, WIDENET, INDEX_INCLUSION, CONFLUENCE, SCORECARD. Each run
 replaces only its own engine's key, so two workflows pushing at once merge cleanly (merge3.py merges
 JSON key by key).
 
@@ -36,19 +36,21 @@ from .state import atomic_write_text
 
 log = logging.getLogger(__name__)
 
-ENGINES = ["COMMERCE", "INSIDER", "UK_RNS", "OPTIONS_SWEEP", "PEAD", "MATERIAL_8K", "WIDENET", "CONFLUENCE",
-           "SCORECARD"]
+ENGINES = ["COMMERCE", "INSIDER", "UK_RNS", "OPTIONS_SWEEP", "PEAD", "MATERIAL_8K", "WIDENET", "INDEX_INCLUSION",
+           "CONFLUENCE", "SCORECARD"]
 FILE = "heartbeat.json"
 MAX_NEAR = 5
 # module logger prefix -> engine (longest prefix wins); anything else counts for the run's own engine
 LOGGER_ENGINE = {"scanner.catalysts.insider": "INSIDER", "scanner.catalysts.pead": "PEAD",
                  "scanner.catalysts.fast_watch": "MATERIAL_8K", "scanner.catalysts.uk_rns": "UK_RNS",
                  "scanner.catalysts.options_flow": "OPTIONS_SWEEP", "scanner.confluence": "CONFLUENCE",
-                 "scanner.scorecard": "SCORECARD", "scanner.commerce": "COMMERCE", "scanner.wide_net": "WIDENET"}
+                 "scanner.scorecard": "SCORECARD", "scanner.commerce": "COMMERCE", "scanner.wide_net": "WIDENET",
+                 "scanner.catalysts.index_inclusion": "INDEX_INCLUSION"}
 # which ledger holds each engine's signals (scorecard.LEDGERS names), for "signals to date" / "new today"
 LEDGER = {"COMMERCE": ("paper_ledger.csv", "entry_date"), "INSIDER": ("insider_ledger.csv", "date"),
           "PEAD": ("pead_ledger.csv", "date"), "UK_RNS": ("uk_rns_ledger.csv", "date"),
           "OPTIONS_SWEEP": ("options_ledger.csv", "date"), "MATERIAL_8K": ("material_8k_ledger.csv", "date"),
+          "INDEX_INCLUSION": ("index_inclusion_ledger.csv", "date"),
           "WIDENET": ("widenet_ledger.csv", "date"), "CONFLUENCE": ("confluence_ledger.csv", "date")}
 
 
@@ -289,7 +291,7 @@ def _ledger_rows(data_dir, fname: str) -> list[dict]:
 
 DIGEST_TOP = 5
 # ranking of held signals (higher = more conviction); priority types only reach the digest when their push failed
-TYPE_WEIGHT = {"CONFLUENCE": 1.0, "INSIDER_CLUSTER": 1.0, "PEAD_BREAKOUT": 1.0, "UK_RNS_UPGRADE": 1.0,
+TYPE_WEIGHT = {"CONFLUENCE": 1.0, "INDEX_INCLUSION": 1.0, "INSIDER_CLUSTER": 1.0, "PEAD_BREAKOUT": 1.0, "UK_RNS_UPGRADE": 1.0,
                "MATERIAL_8K": 0.9, "UK_RNS_COMMERCIAL": 0.85, "INSIDER_SINGLE_LARGE": 0.8, "UK_PDMR_BUY": 0.8,
                "WIDENET_13D": 0.75, "COMMERCE": 0.7, "OPTIONS_SWEEP": 0.6, "WIDENET_RVOL": 0.55,
                "WIDENET_FILING": 0.5, "WIDENET_CATALYST": 0.45, "WIDENET_13G": 0.4, "WIDENET_SOCIAL": 0.35}
@@ -318,8 +320,8 @@ def held_today(data_dir=None, today: Optional[date] = None, vs: Optional[list[di
         for r in _ledger_rows(data_dir, fname):
             if str(r.get(col) or "")[:10] != today.isoformat():
                 continue
-            if str(r.get("trade_mode") or "").strip().upper() == "WATCH":
-                continue  # Wide-Net confluence-only: logged for the record, not a signal to act on
+            if str(r.get("trade_mode") or "").strip().upper() in ("WATCH", "BACKFILL"):
+                continue  # Wide-Net confluence-only / found after the fact: logged for the record, not a signal to act on
             typ = r.get("type") or DEFAULT_TYPE.get(eng, eng)
             if route({**r, "type": typ}, proven)[0] and str(r.get("alerted", "")).lower() in _TRUE:
                 continue  # already pinged the phone

@@ -24,6 +24,8 @@ Rules (no engine is ever discarded):
                ("Wins +4.2% avg when 30d prior run < +5% vs. -2.1% when > +8%"), and #1 parameter
                adjustment = the strongest finding of all five, hold time included ("Shorten target
                hold from 20d to 5d"), stated as "Adapt filter — do not discard engine."
+INDEX_INCLUSION also gets its results by index tier and by index (index_slices): forward (LIVE) trades and the
+backfill apart, each with the return at the effective-date close and at the funds' closing auction before it.
 top_learning: the strongest finding across engines with >= 5 scored trades (None until one has).
 """
 from __future__ import annotations
@@ -203,12 +205,49 @@ def top_learning(cards: list[dict]) -> Optional[str]:
     return f"Top Learning: {c['engine']} {what}{' -> ' if what else ''}{c['top_adjustment']}. {ADAPT}"[:300]
 
 
+def index_slices(rows: list[dict]) -> dict:
+    """Pure: index-inclusion results by tier and by index: {"tiers" / "indexes": {name: {"live" / "backfill": {trades,
+    win_pct, net_pct, bench_pct, alpha_pct, beat_pct, auction_net_pct, auction_n}}}}. Closed trades only."""
+    def agg(xs):
+        f = lambda c: [v for v in (scorecard._f_any(r.get(c)) for r in xs) if v is not None]  # noqa: E731
+        net, al, au = f("net_inclusion_pct"), f("alpha_inclusion_pct"), f("net_auction_pct")
+        return {"trades": len(net), "win_pct": round(100 * sum(v > 0 for v in net) / len(net), 1), "net_pct": _mean(net),
+                "bench_pct": _mean(f("bench_inclusion_pct")), "alpha_pct": _mean(al),
+                "beat_pct": round(100 * sum(v > 0 for v in al) / len(al), 1) if al else None, "auction_net_pct": _mean(au), "auction_n": len(au)}
+    one_each = lambda xs: scorecard.trade_rows([{**r, "trade_mode": "LIVE"} for r in xs])  # noqa: E731  one trade per ticker + date
+    done = [r for r in rows if scorecard.is_inclusion(r) and scorecard._f_any(r.get("net_inclusion_pct")) is not None]
+    modes = {"live": one_each([r for r in done if r.get("trade_mode") == "LIVE"]),
+             "backfill": one_each([r for r in done if r.get("trade_mode") == scorecard.BACKFILL])}
+    out = {}
+    for key, col in (("tiers", "index_tier"), ("indexes", "index_name")):
+        out[key] = {n: {m: agg(xs) for m, rs in modes.items() if (xs := [r for r in rs if r.get(col) == n])}
+                    for n in sorted({r.get(col) for r in done if r.get(col)})}
+    out["all"] = {m: agg(rs) for m, rs in modes.items() if rs}
+    return out
+
+
+def index_lines(s: Optional[dict]) -> list[str]:
+    """Pure: the index-tier table of the Scoreboard summary."""
+    if not s or not s.get("tiers"):
+        return []
+    p = lambda v: "—" if v is None else f"{v:+.2f}%"  # noqa: E731
+    out = ["", "### Index inclusion by tier (first close after the notice → effective-date close, net)", "",
+           "| Tier / index | Mode | Trades | Win | Net | SPY / ^FTSE | Alpha | Net if sold at the funds' auction |", "|---|---|---:|---:|---:|---:|---:|---:|"]
+    for key in ("tiers", "indexes"):
+        for n, modes in s[key].items():
+            for m, a in modes.items():
+                out.append(f"| {'**' + n + '**' if key == 'tiers' else n} | {m} | {a['trades']} | {a['win_pct']:.1f}% | {p(a['net_pct'])} | "
+                           f"{p(a['bench_pct'])} | {p(a['alpha_pct'])} | {p(a['auction_net_pct'])} |")
+    return out + ["", "Backfill rows were found after the fact (no forward forecast): kept out of the verdict, sizing and confluence.", ""]
+
+
 def analyze(ledgers: list[tuple[str, str, list[dict]]], bars: Optional[dict] = None,
             caps: Optional[dict] = None, today: Optional[date] = None) -> dict:
     """Pure: the data/learnings.json document. ledgers = [(LEDGERS name, date column, rows)],
     bars = {ticker: completed (date, open, high, low, close) bars} (optional: run-up then comes from
     the ledgers' own columns only), caps = {ticker: market cap in USD}."""
     bars, caps = bars or {}, caps or {}
+    index = index_slices(next((rows for name, _, rows in ledgers if name == scorecard.INCLUSION), []))
     ledgers = [(name, col, scorecard.trade_rows(rows, col)) for name, col, rows in ledgers]  # virtual trades only
     seen: dict[str, list[tuple[str, date]]] = {}
     for name, col, rows in ledgers:
@@ -223,7 +262,7 @@ def analyze(ledgers: list[tuple[str, str, list[dict]]], bars: Optional[dict] = N
         trades = [features(name, r, col, bars.get(r.get("ticker") or ""), caps, seen) for r in rows]
         cards.append(diagnose(scorecard.ENGINE_NAME.get(name, name), trades, len(rows)))
     return {"as_of": (today or date.today()).isoformat(), "min_scored": MIN_SCORED, "min_bucket": MIN_BUCKET,
-            "engines": cards, "top_learning": top_learning(cards)}
+            "engines": cards, "index_inclusion": index, "top_learning": top_learning(cards)}
 
 
 # ---------------------------------------------------------------- render (pure)
@@ -245,6 +284,7 @@ def markdown(doc: dict) -> list[str]:
                    + f" **{ADAPT}**")
         for d in DIMENSIONS:
             out.append(f"  - {d.replace('_', ' ')}: {c['dimensions'][d]['finding'] or '—'}")
+    out += index_lines(doc.get("index_inclusion"))
     if doc.get("top_learning"):
         out += ["", doc["top_learning"]]
     return out + [""]

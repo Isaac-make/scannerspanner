@@ -97,6 +97,13 @@ one day are one £1,000 trade; the earliest-logged row stands), and never a row 
 WATCH (Wide-Net's confluence-only mode: logged and scored for the record, not traded). The
 Scoreboard Verdict, open trades, marks and learnings all use them; the forward-return table counts
 every row. The ledgers themselves are never changed by this.
+INDEX_INCLUSION (data/index_inclusion_ledger.csv, scanner/catalysts/index_inclusion.py) has its own exit: entered at
+the first close after the notice like every trade, but held, without a stop, to the closing price on the effective
+inclusion date (score_inclusion), then graded net of friction and vs SPY / ^FTSE over entry_date -> exit_date.
+net_auction_pct is the same trade sold one close earlier when the change takes effect at the open (the close in
+which index funds actually trade): a diagnostic, not the trade's result. trade_mode BACKFILL rows are priced but
+are never virtual trades: not in the verdict, the open trades, sizing or the alpha board.
+
 --dry-run downloads and computes everything, prints the summary, and writes nothing.
 """
 from __future__ import annotations
@@ -117,7 +124,8 @@ log = logging.getLogger(__name__)
 LEDGERS = [("COMMERCE", "paper_ledger.csv", "entry_date"), ("INSIDER", "insider_ledger.csv", "date"),
            ("PEAD", "pead_ledger.csv", "date"), ("UK_RNS", "uk_rns_ledger.csv", "date"),
            ("OPTIONS", "options_ledger.csv", "date"), ("MATERIAL_8K", "material_8k_ledger.csv", "date"),
-           ("WIDENET", "widenet_ledger.csv", "date"), ("CONFLUENCE", "confluence_ledger.csv", "date")]
+           ("WIDENET", "widenet_ledger.csv", "date"), ("INDEX_INCLUSION", "index_inclusion_ledger.csv", "date"),
+           ("CONFLUENCE", "confluence_ledger.csv", "date")]
 HORIZONS = (1, 5, 10, 20)
 SCORE_COLS = csvlog.SCORE_COLS
 WINDOW_END = date(2027, 1, 6)
@@ -138,7 +146,8 @@ DATE_COL = {name: col for name, _, col in LEDGERS}
 # Disabled as standalone virtual trades (0 allocation, never in open_trades.json): their rows are still
 # scored for the record and Wide-Net still votes in CONFLUENCE, silently.
 SILENT_ENGINES = ("WIDENET", "OPTIONS_SWEEP")
-CATALYST_ENGINES = ("COMMERCE", "MATERIAL_8K", "PEAD", "INSIDER", "UK_RNS", "CONFLUENCE")
+CATALYST_ENGINES = ("COMMERCE", "MATERIAL_8K", "PEAD", "INSIDER", "UK_RNS", "INDEX_INCLUSION", "CONFLUENCE")
+INCLUSION = "INDEX_INCLUSION"
 US_BENCH, UK_BENCH = "SPY", "^FTSE"
 
 
@@ -166,6 +175,9 @@ def alpha_pct(net_pct: Optional[float], bench_pct: Optional[float]) -> Optional[
 
 def scored_alpha(row: dict, date_col: str, bars: list[tuple], bench_bars: list[tuple]) -> Optional[dict]:
     """Pure: a scored trade's {net_pct, bench_pct, alpha_pct} over its own entry -> +20d (else +5d) dates."""
+    if is_inclusion(row):
+        net, b = _f_any(row.get("net_inclusion_pct")), _f_any(row.get("bench_inclusion_pct"))
+        return None if net is None or b is None else {"net_pct": round(net, 2), "bench_pct": b, "alpha_pct": alpha_pct(net, b)}
     n = 20 if net_ret(row, 20) is not None else 5 if net_ret(row, 5) is not None else None
     i0 = entry_index(row, date_col, bars) if n else None
     if i0 is None or i0 + n >= len(bars):
@@ -188,14 +200,17 @@ def alpha_board(items: list[dict]) -> dict:
     out = {e: agg([x for x in items if x["engine"] == e]) for e in sorted({x["engine"] for x in items})}
     out["ALL"] = agg(items)
     return out
+
+
 WATCH = "WATCH"  # trade_mode of a row that is logged and scored but is not a virtual trade
+BACKFILL = "BACKFILL"  # ... of one found after the fact: priced like a trade, reported apart, never a virtual trade
 
 
 def trade_rows(rows: list[dict], date_col: str = "date") -> list[dict]:
-    """Pure: the rows that are virtual trades, in their own order: no trade_mode WATCH row, and one
+    """Pure: the rows that are virtual trades, in their own order: no trade_mode WATCH / BACKFILL row, and one
     per (ticker, alert date): the earliest run_utc of a duplicate group stands. A row without a
     ticker or date is never merged with another."""
-    live = [(i, r) for i, r in enumerate(rows) if str(r.get("trade_mode") or "").strip().upper() != WATCH]
+    live = [(i, r) for i, r in enumerate(rows) if str(r.get("trade_mode") or "").strip().upper() not in (WATCH, BACKFILL)]
     first: dict = {}
     for i, r in live:
         t, d = str(r.get("ticker") or "").strip().upper(), str(r.get(date_col) or "").strip()[:10]
@@ -226,6 +241,34 @@ def is_uk(ticker: str) -> bool:
     return ticker.upper().endswith(".L")
 
 
+def is_inclusion(row: dict) -> bool:
+    """Pure: an index-inclusion trade (exits at its effective date, not at +5d / +20d)."""
+    return row.get("type") == INCLUSION
+
+
+# Yahoo suffix -> (time zone, end of continuous trading, currency) of the other exchanges an index addition can list on
+EXCHANGES = {**{s: ("Europe/Paris", dtime(17, 30), "EUR") for s in (".DE", ".PA", ".AS", ".BR", ".MI", ".MC", ".VI")},
+             ".LS": ("Europe/Lisbon", dtime(16, 30), "EUR"), ".IR": ("Europe/Dublin", dtime(16, 28), "EUR"),
+             ".HE": ("Europe/Helsinki", dtime(18, 25), "EUR"), ".AT": ("Europe/Athens", dtime(17, 0), "EUR"),
+             ".SW": ("Europe/Zurich", dtime(17, 20), "CHF"), ".ST": ("Europe/Stockholm", dtime(17, 25), "SEK"),
+             ".CO": ("Europe/Copenhagen", dtime(16, 55), "DKK"), ".OL": ("Europe/Oslo", dtime(16, 20), "NOK"),
+             ".WA": ("Europe/Warsaw", dtime(16, 50), "PLN"), ".T": ("Asia/Tokyo", dtime(15, 25), "JPY"),
+             ".HK": ("Asia/Hong_Kong", dtime(16, 0), "HKD"), ".KS": ("Asia/Seoul", dtime(15, 20), "KRW"),
+             ".NS": ("Asia/Kolkata", dtime(15, 30), "INR"), ".TW": ("Asia/Taipei", dtime(13, 25), "TWD"),
+             ".TO": ("America/Toronto", dtime(16, 0), "CAD"), ".AX": ("Australia/Sydney", dtime(16, 0), "AUD")}
+
+
+def _exchange(ticker: str) -> Optional[tuple]:
+    t = (ticker or "").upper()
+    return EXCHANGES.get(t[t.rfind("."):]) if "." in t else None
+
+
+def currency_of(ticker: str) -> str:
+    """Pure: the currency prices are shown in (London in pounds)."""
+    ex = _exchange(ticker)
+    return "GBP" if is_uk(ticker or "") else ex[2] if ex else "USD"
+
+
 # ---------------------------------------------------------------- pure
 
 def to_gbp(bars: list[tuple], currency: Optional[str]) -> list[tuple]:
@@ -240,6 +283,8 @@ def completed(bars: list[tuple], ticker: str, now: datetime) -> list[tuple]:
     now = now.astimezone(timezone.utc)
     cut = CLOSE_UTC["UK" if is_uk(ticker) else "US"]
     out = sorted(b for b in bars if b[0] and _f(b[4]))
+    if _exchange(ticker):   # neither London nor US hours: closed once its own session (and closing auction) is over
+        return [b for b in out if session_close_utc(b[0], ticker) + timedelta(minutes=20) <= now]
     return [b for b in out if b[0] < now.date() or (b[0] == now.date() and now.time() >= cut)]
 
 
@@ -250,7 +295,8 @@ TIME_COLS = ("alert_utc", "run_utc")
 def session_close_utc(d: date, ticker: str) -> datetime:
     """Pure: when the session dated `d` closes, in UTC (DST-aware)."""
     from zoneinfo import ZoneInfo
-    tz, t = SESSION_CLOSE["UK" if is_uk(ticker) else "US"]
+    ex = _exchange(ticker)
+    tz, t = ex[:2] if ex else SESSION_CLOSE["UK" if is_uk(ticker) else "US"]
     return datetime.combine(d, t, ZoneInfo(tz)).astimezone(timezone.utc)
 
 
@@ -282,18 +328,20 @@ def entry_index(row: dict, date_col: str, bars: list[tuple]) -> Optional[int]:
 
 def mark_row(row: dict, date_col: str, bars: list[tuple]) -> Optional[dict]:
     """Pure: an open trade's latest completed close: the entry session has closed and the +5d close
-    is not in yet (sessions 0-4 after entry). None for a scored row or one still waiting to enter."""
-    if _f_any(row.get("ret_5d_pct")) is not None:
+    is not in yet (sessions 0-4 after entry). None for a scored row or one still waiting to enter.
+    An index-inclusion trade stays open until its effective-date exit instead."""
+    inc = is_inclusion(row)
+    if _f_any(row.get("net_inclusion_pct" if inc else "ret_5d_pct")) is not None:
         return None
     i0 = entry_index(row, date_col, bars)
-    if i0 is None or len(bars) - 1 - i0 >= 5:
+    if i0 is None or (not inc and len(bars) - 1 - i0 >= 5):
         return None
     entry, last = _f(row.get("price_0d")) or bars[i0][4], bars[-1]
     t = row.get("ticker") or ""
     return {"ticker": t, "date": str(row.get(date_col) or ""), "alert_utc": alert_time(row, date_col).isoformat(timespec="minutes"),
             "entry_date": bars[i0][0].isoformat(), "entry_close": round(entry, 4),
             "last_date": last[0].isoformat(), "last_close": round(last[4], 4), "sessions": len(bars) - 1 - i0,
-            "currency": "GBP" if is_uk(t) else "USD"}
+            "currency": currency_of(t)}
 
 
 def next_close_utc(at: datetime, ticker: str) -> Optional[datetime]:
@@ -398,7 +446,8 @@ def exit_summary(trades: list[dict]) -> dict:
 def open_trade(row: dict, date_col: str, bars: list[tuple], now: datetime, regime: Optional[str] = None) -> Optional[dict]:
     """Pure: one ledger row as an open trade (see the module docstring), or None when it is scored
     (+5d in) or too old to be waiting for its first close."""
-    if _f_any(row.get("ret_5d_pct")) is not None:
+    inc = is_inclusion(row)
+    if _f_any(row.get("net_inclusion_pct" if inc else "ret_5d_pct")) is not None:
         return None
     at = alert_time(row, date_col)
     if not at:
@@ -406,12 +455,15 @@ def open_trade(row: dict, date_col: str, bars: list[tuple], now: datetime, regim
     t = row.get("ticker") or ""
     fr = friction(t)
     base = {"ticker": t, "date": str(row.get(date_col) or ""), "alert_utc": at.isoformat(timespec="minutes"),
-            "currency": "GBP" if is_uk(t) else "USD", "friction_pct": fr}
+            "currency": currency_of(t), "friction_pct": fr}
+    if inc:
+        base.update({k: row.get(k) for k in ("index_name", "index_tier", "effective_date", "effective_timing", "effective_stated")})
     m = mark_row(row, date_col, bars)
     if m:
         i0 = entry_index(row, date_col, bars)
         from .quant.regime import stop_max_pct
-        ex = exit_path(m["entry_close"], bars[i0 + 1:], atr_at(bars, i0), fr, stop_max_pct(regime))
+        ex = ({"status": "open", "stop": None, "stage": None, "high_close": None, "exit_date": None} if inc   # held to the effective date
+              else exit_path(m["entry_close"], bars[i0 + 1:], atr_at(bars, i0), fr, stop_max_pct(regime)))
         last = ex["exit_price"] if ex["status"] == "stopped" else m["last_close"]
         ret = (last / m["entry_close"] - 1) * 100
         net = ret - fr
@@ -465,6 +517,39 @@ def score_row(row: dict, date_col: str, bars: list[tuple]) -> dict:
     return {k: v for k, v in out.items() if row.get(k) in (None, "")}
 
 
+def inclusion_dates(rows: list[dict]) -> dict[int, str]:
+    """Pure: {id(row): effective date} for the additions whose date a later INDEX_INCLUSION_UPDATE row moved."""
+    out = {}
+    ups = sorted((r for r in rows if r.get("type") == INCLUSION + "_UPDATE"), key=lambda r: str(r.get("run_utc") or ""))
+    for r in rows:
+        if not is_inclusion(r) or _f_any(r.get("net_inclusion_pct")) is not None:
+            continue
+        for u in ups:
+            if (u.get("ticker"), u.get("index_name")) == (r.get("ticker"), r.get("index_name")) and str(u.get("date")) >= str(r.get("date")) \
+                    and u.get("effective_date"):
+                out[id(r)] = u["effective_date"]
+    return out
+
+
+def score_inclusion(row: dict, date_col: str, bars: list[tuple], bench_bars: list[tuple], effective: Optional[str] = None) -> dict:
+    """Pure: an index-inclusion row's exit cells (csvlog.INCLUSION_COLS), all at once, when the effective-date session has
+    closed: sold at that day's close (the next session's when the exchange was shut that day). {} until then, once
+    scored, or when the entry close is not before the exit."""
+    eff, i0 = _date(effective or row.get("effective_date")), entry_index(row, date_col, bars)
+    if not is_inclusion(row) or eff is None or i0 is None or _f_any(row.get("net_inclusion_pct")) is not None:
+        return {}
+    i1 = next((i for i, b in enumerate(bars) if b[0] >= eff), None)
+    if i1 is None or i1 <= i0:
+        return {}
+    entry, fr = _f(row.get("price_0d")) or bars[i0][4], friction(row.get("ticker") or "")
+    net = lambda i: round((bars[i][4] / entry - 1) * 100 - fr, 2)  # noqa: E731
+    bench = bench_ret_pct(bench_bars, bars[i0][0], bars[i1][0])
+    auction = i1 if row.get("effective_timing") == "CLOSE" else i1 - 1
+    return {"entry_date": bars[i0][0].isoformat(), "exit_date": bars[i1][0].isoformat(), "exit_price": round(bars[i1][4], 4),
+            "net_inclusion_pct": net(i1), "bench_inclusion_pct": bench, "alpha_inclusion_pct": alpha_pct(net(i1), bench),
+            "net_auction_pct": net(auction) if auction > i0 else None}
+
+
 def best_ret(row: dict) -> Optional[tuple[float, int]]:
     for n in reversed(HORIZONS):
         v = _f_any(row.get(f"ret_{n}d_pct"))
@@ -482,7 +567,8 @@ def _f_any(x) -> Optional[float]:
 
 
 def summarize(name: str, rows: list[dict]) -> dict:
-    """Pure: one scanner's scorecard line."""
+    """Pure: one scanner's scorecard line (rows found after the fact and date-change notes are not alerts)."""
+    rows = [r for r in rows if r.get("trade_mode") != BACKFILL and not str(r.get("type") or "").endswith("_UPDATE")]
     r5 = [v for v in (_f_any(r.get("ret_5d_pct")) for r in rows) if v is not None]
     avg = lambda n: (lambda xs: round(sum(xs) / len(xs), 2) if xs else None)(
         [v for v in (_f_any(r.get(f"ret_{n}d_pct")) for r in rows) if v is not None])
@@ -504,7 +590,10 @@ def net_ret(row: dict, n: int) -> Optional[float]:
 
 
 def trade_ret(row: dict) -> Optional[float]:
-    """Pure: one virtual trade's net return: +20d once in, else +5d, else None (open)."""
+    """Pure: one virtual trade's net return: +20d once in, else +5d, else None (open). An index-inclusion trade's is
+    the one at its effective-date close."""
+    if is_inclusion(row):
+        return _f_any(row.get("net_inclusion_pct"))
     v = net_ret(row, 20)
     return v if v is not None else net_ret(row, 5)
 
@@ -599,7 +688,7 @@ def verdict_markdown(vs: list[dict]) -> list[str]:
 def standings(vs: list[dict]) -> tuple[str, str]:
     """Pure: the two Scoreboard Standings lines of the 22:45 UTC digest (wins/scored, £ P&L)."""
     short = {"COMMERCE": "COM", "INSIDER": "INS", "UK_RNS": "RNS", "OPTIONS_SWEEP": "OPT", "PEAD": "PEAD",
-             "MATERIAL_8K": "8K", "WIDENET": "WN", "CONFLUENCE": "CONF"}
+             "MATERIAL_8K": "8K", "WIDENET": "WN", "INDEX_INCLUSION": "IDX", "CONFLUENCE": "CONF"}
     total = sum(v["pnl_gbp"] for v in vs)
     a = "Scoreboard W/scored: " + " ".join(f"{short.get(v['engine'], v['engine'])} {v['wins']}/{v['scored']}" for v in vs)
     b = (f"Sim £{STAKE_GBP:,.0f}/alert P&L: {gbp(total)} total | "
@@ -699,10 +788,14 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
     regime_doc = rg_load(d)   # yesterday's data/regime.json (the sizer refreshes it after this run)
     for name, (fname, col, header, rows) in ledgers.items():
         n, trades = 0, {id(r) for r in trade_rows(rows, col)}
+        moved = inclusion_dates(rows) if name == INCLUSION else {}
         for r in rows:
             b = completed(bars.get(r.get("ticker"), []), r.get("ticker") or "", now)
             cbars[r.get("ticker") or ""] = b
+            bb = bench.get(bench_for(r.get("ticker") or "")) or []
             cells = score_row(r, col, b)  # every row is scored (watch-only and duplicates too) ...
+            if name == INCLUSION:
+                cells.update(score_inclusion({**r, **cells}, col, b, bb, moved.get(id(r))))
             r.update(cells)
             n += len(cells)
             if id(r) not in trades:  # ... but only a virtual trade is marked or shown as an open trade
@@ -713,17 +806,16 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
             eng = ENGINE_NAME.get(name, name)
             if eng in SILENT_ENGINES:   # scored above, never a standalone virtual trade
                 continue
-            bb = bench.get(bench_for(r.get("ticker") or "")) or []
             sa = scored_alpha(r, col, b, bb) if eng in CATALYST_ENGINES else None
             if sa:
                 graded.append({"engine": eng, **sa})
-            o = open_trade(r, col, b, now, rg_for(regime_doc, r.get("ticker") or ""))
+            o = open_trade({**r, "effective_date": moved[id(r)]} if id(r) in moved else r, col, b, now, rg_for(regime_doc, r.get("ticker") or ""))
             if o and o.get("entry_date"):
                 bp = bench_ret_pct(bb, o["entry_date"], o["latest_date"])
                 o = {**o, "benchmark": bench_for(o["ticker"]), "bench_ret_pct": bp, "alpha_pct": alpha_pct(o["current_ret_pct"], bp)}
             if o:
                 opens.append({"engine": ENGINE_NAME.get(name, name), **o})
-            elif name != "CONFLUENCE":   # its trades repeat its sources'
+            elif name not in ("CONFLUENCE", INCLUSION):   # repeats its sources' trades / exits on its date, not a stop
                 mt = managed_trade(r, col, b)
                 if mt:
                     managed.append({"engine": ENGINE_NAME.get(name, name), **mt})
@@ -731,7 +823,7 @@ def run(dry_run: bool = False, now: Optional[datetime] = None, data_dir=None,
         lines.append(summarize(name, rows))
         vs.append(verdict(name, rows))
         if n and write:
-            atomic_write_text(d / fname, csvlog.render(csvlog.union(header, SCORE_COLS), rows))
+            atomic_write_text(d / fname, csvlog.render(csvlog.union(header, SCORE_COLS + (csvlog.INCLUSION_COLS if name == INCLUSION else [])), rows))
             changed_files.append(fname)
     try:  # diagnostics only: a failure here never stops the scoring above from being written
         from . import learnings

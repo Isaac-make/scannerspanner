@@ -27,7 +27,7 @@ def no_widenet_extra_network(monkeypatch):
     monkeypatch.setattr(wide_net, "default_extra_modules", lambda *a, **k: {})
 
 
-ALL_ENGINES = {"COMMERCE", "INSIDER", "PEAD", "UK_RNS", "OPTIONS_SWEEP", "MATERIAL_8K", "WIDENET", "CONFLUENCE"}
+ALL_ENGINES = {"COMMERCE", "INSIDER", "PEAD", "UK_RNS", "OPTIONS_SWEEP", "MATERIAL_8K", "WIDENET", "INDEX_INCLUSION", "CONFLUENCE"}
 
 
 def pytest_configure(config):

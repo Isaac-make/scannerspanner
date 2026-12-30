@@ -330,8 +330,8 @@ def test_no_workflow_runs_a_separate_legacy_marker_scan():
     """daily-scan.yml runs the one combined scan command once; the other routed workflows are the
     standalone catalyst scanners and the intraday catalyst watcher (all started by clock.yml)."""
     routed = sorted({wf for _, _, wf, _ in _clock()["ROUTES"]})
-    assert routed == ["alpha.yml", "catalyst-scan.yml", "daily-scan.yml", "fast-catalyst-watch.yml", "options-watch.yml",
-                      "rns-fast-watch.yml", "scorecard.yml", "uk-rns-watch.yml", "widenet.yml"]
+    assert routed == ["alpha.yml", "catalyst-scan.yml", "daily-scan.yml", "fast-catalyst-watch.yml", "index-inclusion-watch.yml",
+                      "options-watch.yml", "rns-fast-watch.yml", "scorecard.yml", "uk-rns-watch.yml", "widenet.yml"]
     times = lambda name: [at for at, _, wf, _ in _clock()["ROUTES"] if wf == name]
     assert times("uk-rns-watch.yml") == ["16:45"]   # batch safety net after the live window
     assert times("rns-fast-watch.yml") == ["07:00", "11:45"]   # 3-minute warm loop, 07:00-16:35 UTC
@@ -446,7 +446,9 @@ CLOCK_SPEC = [
     ("21:30", WD, "catalyst-scan.yml", LIVE),
     ("22:45", WD, "scorecard.yml", LIVE),
     ("18:00", {6}, "alpha.yml", LIVE),                                     # alpha engine + dual momentum, Sunday only
-] + [(f"{h:02d}:15", ALL, "widenet.yml", LIVE) for h in range(0, 24, 2)]  # Wide-Net, every 2 h, every day
+] + [(f"{h:02d}:15", ALL, "widenet.yml", LIVE) for h in range(0, 24, 2)] + [  # Wide-Net, every 2 h, every day
+    (f"{h}:00", WD, "index-inclusion-watch.yml", {"duration_minutes": "58", "until_utc": f"{h + 1}:00", "max_iterations": "0", **LIVE})
+    for h in (16, 17, 18, 19, 20, 21, 22)]                                # index additions, 16:00-23:00 UTC in hourly runs
 
 
 def test_clock_is_dispatch_only_with_actions_write_and_one_lane():
@@ -475,7 +477,7 @@ def test_clock_routes_every_slot_of_the_week_exactly_as_specified():
             assert sorted((wf, sorted(inp.items())) for wf, inp in got) == want, start
         assert len({wf for wf, _ in want}) == len(want), start  # one dispatch per workflow per slot
         routed += len(want)
-    assert routed == 11 * 5 + 2 * 7 + 12 * 7 + 1  # eleven weekday routes, two daily ones, twelve Wide-Net slots a day, QVM
+    assert routed == 11 * 5 + 7 * 5 + 2 * 7 + 12 * 7 + 1  # seven index-inclusion hours, eleven other weekday routes, two daily ones, twelve Wide-Net slots a day, QVM
 
 
 def test_clock_inputs_are_ones_each_target_workflow_accepts():
@@ -515,10 +517,10 @@ def _run_clock(monkeypatch, at, dispatched_already=(), dry=False, fail=()):
 
 def test_clock_dispatches_what_is_due_and_skips_a_slot_already_dispatched(monkeypatch, capsys):
     code, runs, checks = _run_clock(monkeypatch, "2026-12-07T18:09")  # Monday 18:00 slot
-    assert code == 0 and runs == [("workflow", "run", "daily-scan.yml", "-R", "owner/repo", "--ref", "main",
-                                   "-f", "dry_run=false")]
+    assert code == 0 and [r[2] for r in runs] == ["daily-scan.yml", "index-inclusion-watch.yml"]
+    assert runs[0] == ("workflow", "run", "daily-scan.yml", "-R", "owner/repo", "--ref", "main", "-f", "dry_run=false")
     assert "created=>=2026-12-07T18:00:00Z" in checks[0]
-    code, runs, _ = _run_clock(monkeypatch, "2026-12-07T18:14", dispatched_already={"daily-scan.yml"})
+    code, runs, _ = _run_clock(monkeypatch, "2026-12-07T18:14", dispatched_already={"daily-scan.yml", "index-inclusion-watch.yml"})
     assert code == 0 and runs == []  # a second ping in the same slot starts nothing
     assert "already dispatched in this slot" in capsys.readouterr().out
 
@@ -558,7 +560,8 @@ def test_clock_is_the_sole_dispatcher():
         if name != "clock.yml":
             assert "gh workflow run" not in text and "/dispatches" not in text, name
     assert routed == {"daily-scan.yml", "uk-rns-watch.yml", "options-watch.yml", "catalyst-scan.yml",
-                      "fast-catalyst-watch.yml", "scorecard.yml", "widenet.yml", "rns-fast-watch.yml", "alpha.yml"}
+                      "fast-catalyst-watch.yml", "scorecard.yml", "widenet.yml", "rns-fast-watch.yml", "alpha.yml",
+                      "index-inclusion-watch.yml"}
 
 
 def test_fast_watch_jobs_follow_the_mode_and_window_the_clock_passes():

@@ -221,6 +221,14 @@ confluence:                      # python -m scanner confluence (read-only cross
     "5/7": 3500
     "6/7": 4000
     "7/7": 4500
+    "2/9": 1500                  # any other pair incl. INDEX_INCLUSION (e.g. INDEX_INCLUSION + PEAD)
+    "3/9": 2500                  # three of the nine sources (INDEX_INCLUSION one of them)
+    "4/9": 3000
+    "5/9": 3500
+    "6/9": 4000
+    "7/9": 4500
+    "8/9": 5000
+    "9/9": 5000
 
 widenet:                         # python -m scanner watch-widenet (every 2 h at :15 UTC, widenet.yml); no SerpApi
   subreddits: [wallstreetbets, stocks, investing, BuyItForLife, gaming, SkincareAddiction]  # via Arctic Shift

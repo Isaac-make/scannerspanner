@@ -425,6 +425,7 @@ const CAT_DESC = {
   OPTIONS: "US unusual call buying 1–90 days out: whole-chain calls vs open interest, or one strike swept (stock $2.00+, strike up to 1.25× the price)",
   MATERIAL_8K: "SEC 8-K Items 1.01 / 7.01 / 8.01 naming a commercial catalyst, +5% on 2× volume, no more than +15% in the 30 days before",
   WIDENET: "Wide-Net discovery beyond the universe: Reddit / Bluesky mention spikes (+300% vs 14 days), App Store / Steam chart jumps and Polymarket / Kalshi swings naming a listed company, federal contracts ≥ 10% of revenue and material 8-Ks at ≤ $10B caps; never more than +20% in the 30 days before",
+  INDEX_INCLUSION: "Additions to passively tracked indexes (S&P 500 / 400 / 600, Nasdaq-100, Russell, FTSE, STOXX, DAX, CAC 40, MSCI, Nikkei 225): entered at the first close after the notice, sold at the close on the effective date. BACKFILL rows were found after the fact and never count in the verdict",
   CONFLUENCE: "Tickers flagged by two or more independent scanners inside the rolling window",
 };
 const CAT_COLS = {
@@ -446,6 +447,10 @@ const CAT_COLS = {
     ["Signal", r => safeUrl(r.url) ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener">${esc(r.signal_detail || "signal")}</a>` : esc(r.signal_detail || "—")],
     ["Entry", r => money(r.entry_price)], ["30d before", r => catRet(r.move_30d_pct)],
     ["Squeeze", r => `<span class="hint">${esc(r.squeeze || "—")}</span>`]],
+  INDEX_INCLUSION: [["Index", r => safeUrl(r.url) ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener">${esc(r.index_name)}</a>` : esc(r.index_name || "—")],
+    ["Tier", r => `<span class="hint">${esc(r.index_tier || "—")}</span>`], ["Effective", r => `${fdate(r.effective_date)}${r.effective_stated === "no" ? ' <span class="hint">assumed</span>' : ""}`],
+    ["Mode", r => `<span class="badge ${r.trade_mode === "LIVE" ? "up" : "flat"}">${esc(/_UPDATE$/.test(r.type || "") ? "DATE CHANGE" : r.trade_mode || "—")}</span>`],
+    ["Net at exit", r => catRet(r.net_inclusion_pct)], ["Alpha", r => catRet(r.alpha_inclusion_pct)]],
   CONFLUENCE: [["Label", r => `<span class="badge up">${esc(r.label || "—")}</span>`], ["Scanners", r => esc(r.scanners || "—")],
     ["Summary", r => `<span class="hint">${esc(r.summary || "")}</span>`], ["Target", r => gbp(r.target_gbp)]],
 };
@@ -463,14 +468,14 @@ const dash = '<span class="dim">—</span>';
 const p2 = v => v == null ? dash : `<span class="${pcls(v)}">${v > 0 ? "+" : ""}${v.toFixed(2)}%</span>`;
 const gbpPnl = v => v == null ? dash : v === 0 ? '<span class="dim">£0.00</span>' : `<span class="${pcls(v)}">${v < 0 ? "-" : "+"}£${Math.abs(v).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
 // prices: US in $; London as the scanners logged them (pence) unless scored (the scorecard prices in £)
-const px = (v, uk, gbp = false) => v == null ? dash : uk ? (gbp ? `£${v.toFixed(2)}` : `${v.toLocaleString("en-GB", { maximumFractionDigits: 2 })}p`) : `$${v.toFixed(2)}`;
+const px = (v, uk, gbp = false, sym = "$") => v == null ? dash : uk ? (gbp ? `£${v.toFixed(2)}` : `${v.toLocaleString("en-GB", { maximumFractionDigits: 2 })}p`) : `${sym}${v.toFixed(2)}`;
 let NOW = () => new Date().toISOString();  // one clock for the feed (tests pin it)
 const gbpTxt = v => `${v < 0 ? "-" : "+"}£${Math.abs(v).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 // an open trade now: "+$0.45 (+2.0% / +£20.00)" at the latest close, or when it enters
 function mtmHTML(f) {
   const m = f.mtm;
   if (m.status === "waiting") return `<span class="wait">${esc(m.note)}</span>`;
-  const ch = f.uk ? `${m.change < 0 ? "-" : "+"}${(Math.abs(m.change) * 100).toFixed(1)}p` : `${m.change < 0 ? "-" : "+"}$${Math.abs(m.change).toFixed(2)}`;
+  const ch = f.uk ? `${m.change < 0 ? "-" : "+"}${(Math.abs(m.change) * 100).toFixed(1)}p` : `${m.change < 0 ? "-" : "+"}${f.sym || "$"}${Math.abs(m.change).toFixed(2)}`;
   return `<span class="${pcls(m.net_pct)}">${ch} (${m.net_pct > 0 ? "+" : ""}${m.net_pct.toFixed(1)}% / ${gbpTxt(m.pnl_gbp)})</span> <span class="dim">${m.sessions ? `day ${m.sessions}` : "entry day"}</span>`;
 }
 const td = (label, html, cls = "") => `<td data-l="${label}"${cls ? ` class="${cls}"` : ""}>${html}</td>`;
@@ -562,12 +567,12 @@ const sizeHTML = (ticker, engine, pending = false) => {
 function openTradesHTML() {
   const ot = Catalysts.openTrades(CAT.openTrades, NOW());
   const head = `<div class="ot-head"><h3>Open trades</h3><span class="dim">£1,000 virtual stake each · net of 0.15% US / 0.60% UK friction (spread + stamp duty, 0% commission) · latest close ${ot.as_of ? esc(ot.as_of) : "—"} (22:45 UTC scorecard)</span></div>`;
-  if (!ot.trades.length) return `<div class="ot">${head}<div class="empty slim"><b>No open trades</b>An alert shows here from its first close until its +5d result is scored.</div></div>`;
-  const price = (v, t, d) => v == null ? dash : `${t.uk ? "£" : "$"}${(+v).toFixed(2)}${d ? ` <span class="dim">${esc(String(d).slice(5))}</span>` : ""}`;
+  if (!ot.trades.length) return `<div class="ot">${head}<div class="empty slim"><b>No open trades</b>An alert shows here from its first close until its +5d result is scored (an index addition until its effective-date close).</div></div>`;
+  const price = (v, t, d) => v == null ? dash : `${t.sym || (t.uk ? "£" : "$")}${(+v).toFixed(2)}${d ? ` <span class="dim">${esc(String(d).slice(5))}</span>` : ""}`;
   const row = t => {
     const p = t.status === "pending";
     const net = p ? 0 : +t.current_ret_pct, pnl = p ? 0 : +t.pnl_gbp;
-    return `<tr class="${p ? "ot-pending" : `ot-${signCls(net)}`}">${td("Ticker", `<b class="mono">${esc(t.ticker)}</b> <span class="tag">${esc(t.engine)}</span>${Catalysts.isPrimary(t.engine) ? ` <span class="badge up">Primary</span>` : ""}${t.alpha_pct != null ? ` <span class="${pcls(t.alpha_pct)}" title="vs ${esc(t.benchmark || "benchmark")} over the same dates">${t.alpha_pct > 0 ? "+" : ""}${(+t.alpha_pct).toFixed(2)} pp α</span>` : ""}`, "lead")}
+    return `<tr class="${p ? "ot-pending" : `ot-${signCls(net)}`}">${td("Ticker", `<b class="mono">${esc(t.ticker)}</b> <span class="tag">${esc(t.engine)}</span>${Catalysts.isPrimary(t.engine) ? ` <span class="badge up">Primary</span>` : ""}${t.alpha_pct != null ? ` <span class="${pcls(t.alpha_pct)}" title="vs ${esc(t.benchmark || "benchmark")} over the same dates">${t.alpha_pct > 0 ? "+" : ""}${(+t.alpha_pct).toFixed(2)} pp α</span>` : ""}${t.effective ? `<br><span class="hint">${esc(t.effective)}</span>` : ""}`, "lead")}
       ${td("Entry", p ? `<span class="wait">${esc(t.note)}</span>` : price(t.entry_close, t, t.entry_date), "num")}
       ${td("Latest", p ? dash : `${price(t.latest_close, t, t.latest_date)} <span class="dim">${esc(t.note || "")}</span>`, "num")}
       ${td("Net %", `<b class="${signCls(net)}">${pctTxt(net)}</b>`, "num")}
@@ -590,23 +595,23 @@ function feedHTML() {
   const keep = f => FEED === "all" || (FEED === "new" ? f.is_new : f.engine === FEED);
   const shown = all.filter(keep).slice(0, 60);
   const ret = f => f.mtm ? mtmHTML(f) : f.ret_pct == null ? '<span class="dim">open</span>'
-    : `<span class="${pcls(f.ret_pct)}">${f.ret_pct > 0 ? "+" : ""}${f.ret_pct.toFixed(1)}%</span> <span class="dim">${f.ret_horizon}d</span>`;
-  const entryPx = f => px(f.entry, f.uk, !f.entry_ref) + (f.entry_ref && f.entry != null ? ' <span class="dim" title="Price the scanner saw at alert time; the trade enters at the next close">ref</span>' : "");
+    : `<span class="${pcls(f.ret_pct)}">${f.ret_pct > 0 ? "+" : ""}${f.ret_pct.toFixed(1)}%</span> <span class="dim">${f.ret_horizon === "exit" ? "net at exit" : `${f.ret_horizon}d`}</span>`;
+  const entryPx = f => px(f.entry, f.uk, !f.entry_ref || f.ref_major, f.sym) + (f.entry_ref && f.entry != null ? ' <span class="dim" title="Price the scanner saw at alert time; the trade enters at the next close">ref</span>' : "");
   const lastPx = f => f.mtm && f.mtm.status === "marked"
-    ? `${px(f.mtm.last, f.uk, true)}${f.mtm.last_date ? ` <span class="dim">${esc(f.mtm.last_date.slice(5))}</span>` : ""}`
-    : f.mtm ? dash : px(f.last_close, f.uk, true);
+    ? `${px(f.mtm.last, f.uk, true, f.sym)}${f.mtm.last_date ? ` <span class="dim">${esc(f.mtm.last_date.slice(5))}</span>` : ""}`
+    : f.mtm ? dash : px(f.last_close, f.uk, true, f.sym);
   const newB = f => f.is_new ? ' <span class="badge new">New</span>' : "";
   const spot = top ? `<div class="spot${top.is_new ? " is-new" : ""}"><div><small>${top.is_new ? "New signal" : "Latest signal"}</small>
       <div class="spot-t"><b>${esc(top.ticker)}</b><span class="tag">${esc(top.tag)}</span>${newB(top)}</div><p>${esc(top.summary || "—")}</p></div>
       <div class="spot-r"><div><small>Alert</small><b>${utc(top.alert_utc)}</b></div><div><small>Entry</small><b>${entryPx(top)}</b></div>
-      <div><small>Latest close</small><b>${lastPx(top)}</b></div><div><small>Stop</small><b>${px(top.stop, top.uk)}</b></div>
+      <div><small>Latest close</small><b>${lastPx(top)}</b></div><div><small>Stop</small><b>${px(top.stop, top.uk, false, top.sym)}</b></div>
       <div><small>${top.mtm ? "Now (net · £1,000 P&amp;L)" : "Return"}</small><b>${ret(top)}</b></div><div><small>Size (£50k)</small><b>${sizeHTML(top.ticker, top.engine, !!top.mtm && top.mtm.status !== "marked")}</b></div></div></div>` : "";
   const chips = [["all", `All ${all.length}`], ["new", `New ${fresh}`], ...tags.map(([k, t]) => [k, `${t} ${all.filter(f => f.engine === k).length}`])];
   const table = shown.length ? `<table class="rt feed"><tr class="h"><th>Ticker</th><th>Engine</th><th>Catalyst</th><th>Alert (UTC)</th><th class="num">Entry</th><th class="num">Latest close</th><th class="num">Stop</th><th class="num">Return / now</th><th class="num" title="Volatility-scaled quarter-Kelly size on £50k">Size</th></tr>
     ${shown.map(f => `<tr class="${[f.is_new && "new", f === top && "top"].filter(Boolean).join(" ")}">${td("Ticker", `<b class="mono">${esc(f.ticker)}</b>${newB(f)}`, "lead")}
-      ${td("Engine", `<span class="tag">${esc(f.tag)}</span>${Catalysts.isPrimary(f.engine) ? ` <span class="badge up">Primary</span>` : ""}${f.watch ? ` <span class="tag dim" title="Logged and scored, not a virtual trade (Wide-Net confluence-only mode)">watch only</span>` : f.duplicate ? ` <span class="tag dim" title="Same ticker, engine and alert date as another row: one virtual trade">duplicate</span>` : ""}`)}${td("Catalyst", `<span class="sum">${esc(f.summary || "—")}</span>`, "wide")}
+      ${td("Engine", `<span class="tag">${esc(f.tag)}</span>${Catalysts.isPrimary(f.engine) ? ` <span class="badge up">Primary</span>` : ""}${f.watch ? ` <span class="tag dim" title="Logged and scored, not a virtual trade (Wide-Net confluence-only mode, or an index addition with no close left before its effective date)">watch only</span>` : f.duplicate ? ` <span class="tag dim" title="Same ticker, engine and alert date as another row: one virtual trade">duplicate</span>` : ""}`)}${td("Catalyst", `<span class="sum">${esc(f.summary || "—")}</span>`, "wide")}
       ${td("Alert (UTC)", utcShort(f.alert_utc), "mono")}${td("Entry", entryPx(f), "num")}${td("Latest close", lastPx(f), "num")}
-      ${td("Stop", px(f.stop, f.uk), "num")}${td("Return / now", ret(f), "num ret")}${td("Size", sizeHTML(f.ticker, f.engine, !!f.mtm && f.mtm.status !== "marked"), "num")}</tr>`).join("")}</table>
+      ${td("Stop", px(f.stop, f.uk, false, f.sym), "num")}${td("Return / now", ret(f), "num ret")}${td("Size", sizeHTML(f.ticker, f.engine, !!f.mtm && f.mtm.status !== "marked"), "num")}</tr>`).join("")}</table>
     ${all.filter(keep).length > shown.length ? `<p class="hint">Newest ${shown.length}; every row is in the engines' CSV ledgers (Catalysts deep dive).</p>` : ""}`
     : `<div class="empty"><b>${all.length ? "Nothing in this filter" : "No alerts yet"}</b>${all.length ? "Pick another filter." : "Every engine's alerts land here the moment one fires."}</div>`;
   return panel("02", "Live signals", "Active and recent alerts across all engines, newest first", `${all.length} alert${all.length === 1 ? "" : "s"} · ${fresh} new in 72 h`,
@@ -640,7 +645,7 @@ function quantPanel() {
   const kb = K ? `<p class="hint" style="margin:12px 0 0">Sizing: WIDENET and OPTIONS_SWEEP are disabled (£0, no standalone trades; Wide-Net still votes silently in CONFLUENCE). NO EDGE and QUARANTINED engines £0; TESTING £250–£500 by 20-day ATR; PROVEN EDGE / CONFLUENCE 0.25× Kelly in £4,000–£6,000; × the SPY / ^FTSE regime (BULL 1×, CAUTION 0.5×, BEAR 0.25× leaders only). Drawdown breaker <b class="${K.active ? "neg" : "pos"}">${K.active ? "ON · sizes halved" : "off"}</b> (equity £${Math.round(K.equity || 0).toLocaleString("en-GB")}, ${f(K.dd, 2, "%")} from peak; halves at −5.0%, resets above −2.5%).</p>` : "";
   return panel("03", "Institutional Cross-Sectional Alpha Engine (Residual Momentum · SUE · Sloan Accruals · Equal-Weight)",
     "Sector-neutral factor portfolio and every catalyst trade graded against SPY / ^FTSE (only engines with positive excess alpha are shown)", meta,
-    bt + head + tbl + benchAlphaBlock(f, sg, pp) + rev + kb, "quant");
+    bt + head + tbl + benchAlphaBlock(f, sg, pp) + indexTierBlock(f, sg, pp) + rev + kb, "quant");
 }
 // vs-benchmark alpha of every catalyst trade: net return minus SPY (US) / ^FTSE (UK) over identical dates
 function benchAlphaBlock(f, sg, pp) {
@@ -653,6 +658,18 @@ function benchAlphaBlock(f, sg, pp) {
     ${td("Open alpha", op[r.engine] ? `${pp(op[r.engine].alpha)} <span class="dim">(${op[r.engine].trades})</span>` : dash, "num")}</tr>`;
   const all = V.all ? `<p class="hint">All catalyst trades: ${V.all.trades} scored, avg alpha ${pp(V.all.alpha_pct)} (net ${sg(V.all.net_pct, 2)} vs benchmark ${sg(V.all.bench_pct, 2)}), ${f(V.all.beat_pct, 0, "%")} beat it${V.all_open && V.all_open.trades ? ` · ${V.all_open.trades} open, avg alpha ${pp(V.all_open.alpha_pct)}` : ""}.${V.silent.length ? ` ${esc(V.silent.join(" and "))} are disabled as standalone trades (scored for the record only).` : ""}</p>` : "";
   return head + `<table class="rt"><tr class="h"><th>Engine</th><th class="num">Scored</th><th class="num">Avg net</th><th class="num">Avg benchmark</th><th class="num">Avg alpha</th><th class="num">Beat benchmark</th><th class="num">Open alpha</th></tr>${V.scored.map(row).join("")}</table>` + all;
+}
+
+// index additions by tier: closed trades only; backfill (found after the fact) is labelled and never in the table above
+function indexTierBlock(f, sg, pp) {
+  const V = Catalysts.indexTierView(CAT.learnings);
+  const head = `<div class="ot-head"><h3>Index inclusion by tier</h3><span class="dim">first close after the notice → close on the effective date · net of friction, vs SPY / ^FTSE over the same dates</span></div>`;
+  if (!V.tiers.length) return head + `<div class="empty slim"><b>No closed index-addition trades yet</b>Each closes at its effective-date close (22:45 UTC scorecard).</div>`;
+  const row = r => `<tr>${td("Tier / index", esc(r.name), "lead")}${td("Mode", `<span class="badge ${r.mode === "live" ? "up" : "flat"}">${r.mode === "live" ? "Live" : "Backfill"}</span>`)}${td("Trades", r.trades, "num")}
+    ${td("Win", f(r.win, 0, "%"), "num")}${td("Avg net", sg(r.net, 2), "num")}${td("Avg benchmark", sg(r.bench, 2), "num")}${td("Avg alpha", `<b>${pp(r.alpha)}</b>`, "num")}${td("Net at funds' auction", sg(r.auction, 2), "num")}</tr>`;
+  const tbl = rows => `<table class="rt"><tr class="h"><th>Tier / index</th><th>Mode</th><th class="num">Trades</th><th class="num">Win</th><th class="num">Avg net</th><th class="num">Avg benchmark</th><th class="num">Avg alpha</th><th class="num" title="Sold one close earlier when the change takes effect at the open: the close in which index funds trade">Net at funds' auction</th></tr>${rows.map(row).join("")}</table>`;
+  return head + tbl(V.tiers) + `<details class="more"><summary>By index</summary>${tbl(V.indexes)}</details>
+    <p class="hint">Backfill = notices found after the fact and priced the same way: context only, never in the verdict, sizing or the table above.</p>`;
 }
 
 // 04 · Top near-misses (heartbeat.json near_misses, closest to firing first)

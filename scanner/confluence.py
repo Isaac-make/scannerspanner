@@ -46,6 +46,8 @@ the votes, out of eight: two PRE-JUMP sources -> PRE_JUMP_PAIR, otherwise 2/8 ..
 combination is NEVER pushed: it is logged with alerted = False and held for the 22:45 UTC digest.
   The confluence ledger has no widenet_date column (its schema is frozen for the 30-day test):
   the WIDENET date and signal are in its `scanners` and `summary` columns.
+  INDEX_INCLUSION  data/index_inclusion_ledger.csv rows until their effective date (backfilled rows never vote);
+                   a PRE-JUMP source, counted out of nine (PRE_JUMP_PAIR, otherwise 2/9 ... 9/9), pushed as usual
 Every new overlap also gets the short-squeeze multiplier tag when short interest qualifies.
 Each combination (ticker + exact scanner set) alerts once per window: high-priority push first,
 then a ledger row and a dedupe stamp, both written atomically. --dry-run writes and sends nothing.
@@ -69,13 +71,14 @@ log = logging.getLogger(__name__)
 COMMERCE, INSIDER_CLUSTER, PEAD = timing.COMMERCE, timing.INSIDER_CLUSTER, timing.PEAD
 UK_RNS, OPTIONS_SWEEP, MATERIAL_8K = timing.UK_RNS, timing.OPTIONS_SWEEP, timing.MATERIAL_8K
 WIDENET = timing.WIDENET
+INDEX_INCLUSION = timing.INDEX_INCLUSION
 REVISIONS = timing.REVISIONS
 WIDENET_TYPES = (timing.WIDENET_SOCIAL, timing.WIDENET_CATALYST, timing.WIDENET_FILING,
                  timing.WIDENET_13D, timing.WIDENET_13G, timing.WIDENET_RVOL)
-SCANNERS = (COMMERCE, INSIDER_CLUSTER, PEAD, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET, REVISIONS)
+SCANNERS = (COMMERCE, INSIDER_CLUSTER, PEAD, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET, REVISIONS, INDEX_INCLUSION)
 DIGEST_ONLY = {REVISIONS}                                     # sources whose combinations are held, never pushed
 CORE = {COMMERCE, INSIDER_CLUSTER, PEAD}                      # the original three scanners
-PRE_JUMP = {COMMERCE, INSIDER_CLUSTER, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET, REVISIONS}  # sources that fire before the move
+PRE_JUMP = {COMMERCE, INSIDER_CLUSTER, UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET, REVISIONS, INDEX_INCLUSION}  # sources that fire before the move
 UK_RNS_TYPES = (timing.UK_RNS_UPGRADE, timing.UK_RNS_COMMERCIAL, timing.UK_PDMR_BUY)
 PRE_JUMP_DOUBLE, PRE_JUMP_PAIR = "PRE_JUMP_DOUBLE", "PRE_JUMP_PAIR"
 DEFAULTS = {"window_days": 45, "min_scanners": 2,
@@ -83,7 +86,8 @@ DEFAULTS = {"window_days": 45, "min_scanners": 2,
                            "2/5": 1500, "3/5": 2500, "4/5": 3000, "5/5": 3500,
                            "2/6": 1500, "3/6": 2500, "4/6": 3000, "5/6": 3500, "6/6": 4000,
                            "2/7": 1500, "3/7": 2500, "4/7": 3000, "5/7": 3500, "6/7": 4000, "7/7": 4500,
-                           "2/8": 1500, "3/8": 2500, "4/8": 3000, "5/8": 3500, "6/8": 4000, "7/8": 4500, "8/8": 5000}}
+                           "2/8": 1500, "3/8": 2500, "4/8": 3000, "5/8": 3500, "6/8": 4000, "7/8": 4500, "8/8": 5000,
+                           "2/9": 1500, "3/9": 2500, "4/9": 3000, "5/9": 3500, "6/9": 4000, "7/9": 4500, "8/9": 5000, "9/9": 5000}}
 LEDGER_FIELDS = ["date", "run_utc", "ticker", "label", "scanners", "commerce_date", "insider_date", "pead_date",
                  "uk_rns_date", "options_date", "material_8k_date", "days_to_earnings", "timing", "squeeze",
                  "target_gbp", "summary", "alerted"]
@@ -196,6 +200,11 @@ def read_hits(today: date, window_days: int = 45, data_dir=None) -> list[dict]:
             if t_ in types and ticker:
                 hits.append({"scanner": scanner, "ticker": ticker, "date": _d(when), "summary": f"{t_} alert",
                              "source": f"{kind}_state.json"})
+    for r in _csv(d / "index_inclusion_ledger.csv"):   # votes until its effective date: after it the funds have bought
+        eff = _d(r.get("effective_date"))
+        if r.get("type") == INDEX_INCLUSION and r.get("trade_mode") != "BACKFILL" and eff and eff >= today:
+            hits.append({"scanner": INDEX_INCLUSION, "ticker": r["ticker"], "date": _d(r.get("date")),
+                         "summary": f"joins the {r.get('index_name')}, effective {eff.isoformat()}", "source": "index_inclusion_ledger.csv"})
     return [h for h in hits if in_window(h["date"], today, window_days)]
 
 
@@ -224,9 +233,9 @@ def label(scanners) -> str:
 
 def _of(scanners) -> int:
     """How many sources a combination is counted out of: 3 (original), 5, 6 with MATERIAL_8K, 7 with WIDENET,
-    8 with REVISIONS."""
+    8 with REVISIONS, 9 with INDEX_INCLUSION."""
     s = set(scanners)
-    return 3 if s <= CORE else 8 if REVISIONS in s else 7 if WIDENET in s else 6 if MATERIAL_8K in s else 5
+    return 3 if s <= CORE else 9 if INDEX_INCLUSION in s else 8 if REVISIONS in s else 7 if WIDENET in s else 6 if MATERIAL_8K in s else 5
 
 
 def overlaps(hits: list[dict], min_scanners: int = 2) -> list[dict]:

@@ -14,6 +14,7 @@ high-conviction:
                     it has no ledger, so holding it would lose it)
   UK_RNS_UPGRADE    "ahead of expectations" trading update
   UK_PDMR_BUY       director / PDMR open-market buy >= £100k
+  INDEX_INCLUSION   the company is being added to a passively tracked index
   or any signal whose engine holds PROVEN EDGE on the Scoreboard Verdict (scorecard.verdicts).
 Everything else (WIDENET_*, COMMERCE, OPTIONS_SWEEP, MATERIAL_8K, UK_RNS_COMMERCIAL, smaller PDMR
 buys, INSIDER_SINGLE_LARGE) is HELD: its dedupe stamp and ledger row land exactly as before (alerted
@@ -70,7 +71,8 @@ def _send(title: str, body: str, urgent: bool = False) -> int:
 
 # ---------------------------------------------------------------- two-tier routing
 
-PRIORITY_TYPES = {"CONFLUENCE", "INSIDER_CLUSTER", "PEAD_BREAKOUT", "EARNINGS_8K", "UK_RNS_UPGRADE", "UK_PDMR_BUY"}
+PRIORITY_TYPES = {"CONFLUENCE", "INSIDER_CLUSTER", "PEAD_BREAKOUT", "EARNINGS_8K", "UK_RNS_UPGRADE", "UK_PDMR_BUY",
+                  "INDEX_INCLUSION"}
 PRIORITY_PDMR_GBP = 100_000.0
 # signal type -> Scoreboard Verdict engine (scorecard.LEDGERS names, OPTIONS as OPTIONS_SWEEP)
 _ENGINE = {"INSIDER_CLUSTER": "INSIDER", "INSIDER_SINGLE_LARGE": "INSIDER", "PEAD_BREAKOUT": "PEAD",

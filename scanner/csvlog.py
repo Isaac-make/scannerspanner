@@ -16,6 +16,10 @@ from pathlib import Path
 
 SCORE_COLS = ["price_0d", "price_1d", "ret_1d_pct", "price_5d", "ret_5d_pct", "price_10d", "ret_10d_pct",
               "price_20d", "ret_20d_pct", "max_gain_20d_pct"]
+# the scorecard's cells in data/index_inclusion_ledger.csv only (never added to another ledger): the trade closed at
+# the effective-date close, its benchmark and alpha over the same dates, and the return at the funds' closing auction
+INCLUSION_COLS = ["entry_date", "exit_date", "exit_price", "net_inclusion_pct", "bench_inclusion_pct", "alpha_inclusion_pct",
+                  "net_auction_pct"]
 
 
 def parse(text: str) -> tuple[list[str], list[dict]]:
@@ -72,7 +76,8 @@ def merge_rows(ancestor: str, remote: str, ours: str) -> str:
         return remote
     _, arows = parse(ancestor)
     header = union(rh, oh)
-    key_cols = [c for c in rh if c in oh and c not in SCORE_COLS]
+    filled = SCORE_COLS + (INCLUSION_COLS if "effective_date" in rh else [])
+    key_cols = [c for c in rh if c in oh and c not in filled]
     index = {}
     for r in rr:
         index.setdefault(identity(r, key_cols), r)
@@ -81,7 +86,7 @@ def merge_rows(ancestor: str, remote: str, ours: str) -> str:
         k = identity(r, key_cols)
         if k in index:
             mine = index[k]
-            for c in SCORE_COLS:
+            for c in filled:
                 if r.get(c) not in (None, "") and mine.get(c) in (None, ""):
                     mine[c] = r[c]
         elif k not in gone:

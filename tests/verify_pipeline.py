@@ -46,7 +46,7 @@ if str(ROOT) not in sys.path:
 
 from scanner import confluence, csvlog, heartbeat, ledger, notify, scorecard, timing, wide_net  # noqa: E402
 from scanner.catalysts import (DATA_MISSING, HIT, INSIDER_CLUSTER, NO_SIGNAL, PEAD_BREAKOUT,  # noqa: E402
-                               fast_watch as fw, insider, options_flow as opt, pead, squeeze, store, uk_rns as rns)
+                               fast_watch as fw, index_inclusion as ix, insider, options_flow as opt, pead, squeeze, store, uk_rns as rns)
 from scanner.commerce import run as commerce  # noqa: E402
 from scanner.config import DATA_DIR  # noqa: E402
 from tests import test_catalysts as tcat, test_commerce as tc, test_fast_watch as tfw, test_new_checkers as tnc  # noqa: E402
@@ -290,6 +290,7 @@ def test_dashboard_parses_every_ledger_header_and_new_tags():
         "confluence_ledger.csv": (confluence.LEDGER_FIELDS, {"date": "2026-12-07", "ticker": "ELF", "label": "2/3"}),
         "widenet_ledger.csv": (wide_net.LEDGER_FIELDS, {"date": "2026-12-07", "ticker": "KTOS", "type": "WIDENET_FILING",
                                                         "signal_detail": '$310.0M award = 27% of revenue, "Air Force"'}),
+        "index_inclusion_ledger.csv": (ix.FIELDS, {"date": "2026-12-07", "ticker": "IONQ", "type": "INDEX_INCLUSION", "trade_mode": "LIVE"}),
     }
     files = {name: csvlog.render(f + csvlog.SCORE_COLS, [r]) for name, (f, r) in rows.items()}
     expr = """C.load('data/', async url => {
@@ -366,10 +367,10 @@ def test_daily_digest_dry_run_prints_and_sends_nothing(tmp_path, capsys):
     _seed_heartbeat(tmp_path)
     out = heartbeat.send_digest(dry_run=True, now=HB_NOW, data_dir=tmp_path, send=tfw.never)
     assert out["sent"] == 0 and out["dry_run"] is True
-    assert out["title"] == "Scanner daily 2026-12-07: 4/9 engines ran, 1 new alert"
+    assert out["title"] == "Scanner daily 2026-12-07: 4/10 engines ran, 1 new alert"
     lines = out["body"].splitlines()
     assert lines[0] == "Engines today: COMMERCE, INSIDER, PEAD, SCORECARD | health 2 warn / 1 error"
-    assert lines[1] == "Not run today: UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET, CONFLUENCE"
+    assert lines[1] == "Not run today: UK_RNS, OPTIONS_SWEEP, MATERIAL_8K, WIDENET, INDEX_INCLUSION, CONFLUENCE"
     assert lines[2] == "New alerts today: 1 (INSIDER 1)"
     assert lines[3].startswith("Top near-miss: GIII (COMMERCE, 90% of trigger): demand confirmed")
     assert lines[4] == ("Open ledger positions (2): DECK INSIDER 2026-12-07 awaiting first close; "
@@ -382,7 +383,7 @@ def test_daily_digest_goes_out_once_even_on_a_quiet_day(tmp_path):
     sent = []
     out = heartbeat.send_digest(now=HB_NOW, data_dir=tmp_path, send=lambda t, b: sent.append((t, b)) or 1)
     assert out["sent"] == 1 and len(sent) == 1
-    assert sent[0][0] == "Scanner daily 2026-12-07: 0/9 engines ran, 0 new alerts"
+    assert sent[0][0] == "Scanner daily 2026-12-07: 0/10 engines ran, 0 new alerts"
     assert "Top near-miss: none recorded" in sent[0][1] and "Open ledger positions (0): none" in sent[0][1]
 
 
@@ -710,7 +711,7 @@ def test_widenet_rvol_wants_a_controlled_breakout_not_a_chased_spike():
 
 
 ALERTING = {"daily-scan.yml", "uk-rns-watch.yml", "options-watch.yml", "catalyst-scan.yml", "fast-catalyst-watch.yml",
-            "rns-fast-watch.yml", "scorecard.yml", "widenet.yml", "manual-lookup.yml", "notify-test.yml"}
+            "rns-fast-watch.yml", "index-inclusion-watch.yml", "scorecard.yml", "widenet.yml", "manual-lookup.yml", "notify-test.yml"}
 SILENT = {"backtest.yml", "track-position.yml", "alpha.yml"}   # run the scanner but never push (no notify call on their path)
 
 
@@ -938,7 +939,7 @@ def test_daily_digest_carries_the_scoreboard_standings(tmp_path):
                         tmp_path / "uk_rns_ledger.csv", rns.LEDGER_FIELDS + ["ret_5d_pct"])
     out = heartbeat.send_digest(dry_run=True, now=HB_NOW, data_dir=tmp_path)
     lines = out["body"].splitlines()
-    assert lines[-2] == "Scoreboard W/scored: COM 0/0 INS 1/1 PEAD 0/0 RNS 0/1 OPT 0/0 8K 0/0 WN 0/0 CONF 0/0"
+    assert lines[-2] == "Scoreboard W/scored: COM 0/0 INS 1/1 PEAD 0/0 RNS 0/1 OPT 0/0 8K 0/0 WN 0/0 IDX 0/0 CONF 0/0"
     assert lines[-1] == "Sim £1,000/alert P&L: +£40.00 total | INS +£60.00 RNS -£20.00"
 
 
@@ -1018,14 +1019,14 @@ def test_dashboard_asks_only_for_files_the_pages_manifest_lists():
     got = _js(expr, {"files": present})
     assert got["asked"][0] == "data-files.json"
     assert sorted(got["asked"][1:]) == ["pead_ledger.csv", "pead_state.json"]   # no request for a file not there: no 404
-    assert got["rows"] == [0, 0, 1, 0, 0, 0, 0, 0] and got["files"] == ["pead_ledger.csv", "pead_state.json", "site.json"]
+    assert got["rows"] == [0, 0, 1, 0, 0, 0, 0, 0, 0] and got["files"] == ["pead_ledger.csv", "pead_state.json", "site.json"]
     # the list cannot be trusted -> every file is tried, as before (and a missing one is still just empty)
     for manifest in ("{% comment %}raw Liquid{% endcomment %}{\"files\": [{% for f in x %}]}",   # opened without Jekyll
                      {"files": ["pead_ledger.csv"]},                                            # no site.json: looks wrong
                      None):                                                                     # 404
-        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 8 ledgers, 6 states, heartbeat, marks, open trades, learnings, alpha + backtest, revisions, sizes
+        files = {"pead_ledger.csv": pead} | ({} if manifest is None else {"data-files.json": manifest})  # tries 9 ledgers, 7 states, heartbeat, marks, open trades, learnings, alpha + backtest, revisions, sizes
         got = _js(expr, {"files": files})
-        assert len(got["asked"]) == 1 + 8 + 6 + 8 and got["files"] is None and got["rows"][2] == 1, manifest
+        assert len(got["asked"]) == 1 + 9 + 7 + 8 and got["files"] is None and got["rows"][2] == 1, manifest
     page = PAGE.read_text(encoding="utf-8")
     assert 'Catalysts.load("data/", fetch, "assets/data-files.json")' in page
 
@@ -1081,10 +1082,10 @@ def test_signal_feed_rows_newest_first_with_new_hits_flagged():
 @pytest.mark.skipif(not NODE, reason="node not installed")
 def test_health_pill_and_heartbeat_drawer_open_only_on_warn_or_error():
     ok = {"run_utc": "2026-12-07T21:35+00:00", "tickers": 260, "hits": 0, "warn": 0, "error": 0}
-    for engines, pill, opened in (({}, "0/9 Engines Healthy", False),
-                                  ({"PEAD": ok, "INSIDER": ok}, "2/9 Engines Healthy", False),
-                                  ({"PEAD": ok, "UK_RNS": ok | {"warn": 2}}, "1/9 Engines Healthy", True),
-                                  ({"PEAD": ok | {"error": 1}}, "0/9 Engines Healthy", True)):
+    for engines, pill, opened in (({}, "0/10 Engines Healthy", False),
+                                  ({"PEAD": ok, "INSIDER": ok}, "2/10 Engines Healthy", False),
+                                  ({"PEAD": ok, "UK_RNS": ok | {"warn": 2}}, "1/10 Engines Healthy", True),
+                                  ({"PEAD": ok | {"error": 1}}, "0/10 Engines Healthy", True)):
         got = _page("""(() => { CAT = { scanners: C.SCANNERS.map(s => ({ ...s, rows: [] })), heartbeat: DATA, verdicts: [] };
           headerBar(); return { pill: ELS.pill.innerHTML, cls: ELS.pill.className, hb: heartbeatHTML(),
                                 sum: C.healthSummary(C.heartbeatRows(DATA, CAT.scanners)) }; })()""", _hb(engines))
@@ -1119,7 +1120,7 @@ def test_dashboard_renders_five_sections_in_order_with_the_signal_spotlight():
     assert '<button data-feed="PEAD" aria-pressed="false">PEAD 1</button>' in main
     assert main.count('data-l="Closeness"') == 7 and "Show 2 more</summary>" in main      # 5 shown, 2 in the drawer
     assert '<details class="drawer">' in main                                           # all ran engines OK: collapsed
-    assert got["pill"] == "<i></i>1/9 Engines Healthy"
+    assert got["pill"] == "<i></i>1/10 Engines Healthy"
     assert got["upd"].startswith("Updated <b>2026-12-07 21:40 UTC</b>")                 # newest of site / heartbeat / runs
     assert '<a href="#rules"' in got["foot"] and '<a href="#today"' in got["foot"]      # deep dives kept, out of the way
 
@@ -1354,9 +1355,9 @@ def test_digest_lists_top_5_held_alerts_open_marks_and_the_verdict(tmp_path, cap
                                   "  4. WFF WIDENET_RVOL: +7.5% on 3.5x 20-day volume",     # pre-earnings +0.1
                                   "  5. TWG WIDENET_RVOL: +6.1% on 3.2x 20-day volume"]
     assert lines[i + 6] == "Open trades MTM (1, +£21.88): LWAY PEAD day 2 +2.2% net +£21.88"
-    assert lines[i + 7] == "Scoreboard Verdict: PROVEN EDGE none | TESTING 8 engines | NO EDGE none"
+    assert lines[i + 7] == "Scoreboard Verdict: PROVEN EDGE none | TESTING 9 engines | NO EDGE none"
     assert lines[-2].startswith("Scoreboard W/scored: ") and lines[-1].startswith("Sim £1,000/alert P&L: ")
-    assert out["title"] == "Scanner daily 2026-12-07: 0/9 engines ran, 8 new alerts" and out["sent"] == 1
+    assert out["title"] == "Scanner daily 2026-12-07: 0/10 engines ran, 8 new alerts" and out["sent"] == 1
     assert "daily digest: sent to 1 channel(s)" in capsys.readouterr().out
     assert len(out["body"].encode("utf-8")) < 4096                                   # one ntfy message
     quiet = heartbeat.send_digest(dry_run=True, now=HB_NOW, data_dir=tmp_path / "none")["body"]
@@ -1691,7 +1692,7 @@ def test_dashboard_learnings_card_collecting_and_adapt():
     }})()"""
     html = _page(expr, {"files": files, "now": "2026-12-20T12:00:00Z"})
     assert "Engine Learnings &amp; Recommended Adaptations" in html and html.index("</table>") < html.index("Engine Learnings")
-    assert html.count('<li class="lc collecting">') == 8 and SAMPLE_0.replace("&", "&amp;") in html   # no ledgers: 0/5 everywhere
+    assert html.count('<li class="lc collecting">') == 9 and SAMPLE_0.replace("&", "&amp;") in html   # no ledgers: 0/5 everywhere
     assert html.index("Engine Learnings") < html.index("A virtual £1,000 per alert")
 
 
@@ -2691,6 +2692,276 @@ def test_dual_momentum_inverse_volatility_weights_and_12pct_vol_target():
     out = dm.backtest(closes, days[-1], start=date(2018, 1, 1))
     assert out["months"][0]["date"].startswith("2018-01") and all(k in out for k in ("cagr_pct", "max_drawdown_pct", "sortino", "alpha_vs_spy_pct"))
     assert out["months"][0]["turnover_pct"] > 0 and out["months"][1]["turnover_pct"] < out["months"][0]["turnover_pct"]
+
+
+# ---------------------------------------------------------------- Task AA: index inclusion
+
+IX_NOW = datetime(2026, 12, 28, 23, 55, tzinfo=timezone.utc)   # Monday evening, New York shut
+
+
+def _sp_page(rows, when="2026-12-28 18:50:00 EST"):
+    cells = lambda xs: "<tr>" + "".join(f"<td>{x}</td>" for x in xs) + "</tr>"  # noqa: E731
+    return (f"<!-- DATE: {when} --><p>changes will be effective prior to the opening of trading on the dates below</p><table>"
+            + cells(["Effective Date", "Index Name", "Action", "Company Name", "Ticker", "GICS Sector"])
+            + "".join(cells(r) for r in rows) + "</table>")
+
+
+SP_PAGE = _sp_page([
+    ["January 4, 2027", "S&amp;P 500", "Addition", "Big Co", "BIG", "Industrials"],
+    ["January 4, 2027", "S&amp;P 500", "Deletion", "Faded Co", "FADE", "Industrials"],
+    ["January 4, 2027", "S&amp;P SmallCap 600", "Addition", "Faded Co", "FADE", "Industrials"],        # a demotion
+    ["January 4, 2027", "S&amp;P MidCap 400", "Addition", "Mid Class B", "MID.B", "Industrials"],
+    ["January 4, 2027", "S&amp;P SmallCap 600", "Deletion", "Gone Co", "GONE", "Industrials"],
+    ["January 4, 2027", "S&amp;P 500 Equal Weight", "Addition", "Big Co", "BIG", "Industrials"]])        # a derived index
+
+
+def _ix_docs(notices, announced=datetime(2026, 12, 28, 23, 50, tzinfo=timezone.utc), **kw):
+    return [{"url": "https://example.test/n1", "announced": announced, "date_only": False, "headline": "notice", "source": "sp",
+             "notices": notices, **kw}]
+
+
+def _ix_notice(ticker="BIG", index="S&P 500", eff=date(2027, 1, 4), stated=True, timing_="OPEN"):
+    return {"ticker": ticker, "company": f"{ticker} Co", "index_name": index, "effective_date": eff, "effective_timing": timing_,
+            "effective_stated": stated}
+
+
+def _ix_liq(t, d):
+    return {"ok": True, "reason": None, "close": 10.0, "adv_usd": 5_000_000}
+
+
+def test_index_inclusion_parses_us_notices_and_drops_deletions_and_demotions():
+    p = ix.parse_sp(SP_PAGE)
+    assert p["announced"] == datetime(2026, 12, 28, 23, 50, tzinfo=timezone.utc)                        # 18:50 New York
+    assert [(a["ticker"], a["index_name"], a["effective_date"], a["effective_timing"]) for a in p["additions"]] == \
+        [("BIG", "S&P 500", date(2027, 1, 4), "OPEN"), ("MID-B", "S&P MidCap 400", date(2027, 1, 4), "OPEN")]
+    assert p["skipped"] == ["FADE: demotion into the S&P SmallCap 600"]
+    ref = date(2026, 12, 11)
+    n = ix.parse_notice("Acme Inc. announced that it will be added to the Nasdaq-100 Index, effective prior to market open on "
+                        "Monday, December 21, 2026.", ref)
+    assert n["status"] == HIT and n["additions"][0]["index_name"] == "Nasdaq-100" and n["additions"][0]["effective_date"] == date(2026, 12, 21)
+    r = ix.parse_notice("Acme Corp. is set to join the Russell 2000® Index after markets close on December 11.", date(2026, 11, 20))
+    assert [(a["index_name"], a["effective_date"], a["effective_timing"]) for a in r["additions"]] == [("Russell 2000", date(2026, 12, 11), "CLOSE")]
+    assert ix.parse_russell("Company Symbol Industry\nACME HOLDINGS INC ACME Industrials\nBIO B CORP BIO.B Health Care\nPage 1 of 3\n") == \
+        [("ACME", "ACME HOLDINGS INC"), ("BIO-B", "BIO B CORP")]
+    # no date in the notice: +5 trading days, marked as assumed (Fri 11 Dec -> Fri 18 Dec)
+    d = ix.parse_notice("Acme will join the S&P 500.", ref)["additions"][0]
+    assert d["effective_date"] == date(2026, 12, 18) and d["effective_stated"] is False
+    assert {n: ix.tier_of(n) for n in ("S&P 500", "Nasdaq-100", "Russell 2000", "S&P SmallCap 600", "FTSE 250", "MSCI World", "DAX")} == {
+        "S&P 500": "US_LARGE", "Nasdaq-100": "US_LARGE", "Russell 2000": "US_MID_SMALL", "S&P SmallCap 600": "US_MID_SMALL",
+        "FTSE 250": "UK_FTSE", "MSCI World": "GLOBAL_MSCI_STOXX", "DAX": "GLOBAL_MSCI_STOXX"}
+
+
+def test_index_inclusion_parses_uk_and_global_notices():
+    ref = date(2026, 12, 2)
+    f1 = ix.parse_notice("Acme plc notes that it will be promoted to the FTSE 100 Index with effect from 21 December 2026.", ref)
+    assert [(a["index_name"], a["effective_date"]) for a in f1["additions"]] == [("FTSE 100", date(2026, 12, 21))]
+    f2 = ix.parse_headline("The Beauty Tech Group to Join FTSE 250 Index on December 21 - Some Paper", ref)
+    assert [(a["company"], a["index_name"], a["effective_date"]) for a in f2] == [("The Beauty Tech Group", "FTSE 250", date(2026, 12, 21))]
+    m = ix.parse_headline("MSCI announces November index changes, adds Moderna to World Index - Seeking Alpha", date(2026, 11, 12))
+    assert [(a["company"], a["index_name"], a["effective_stated"]) for a in m] == [("Moderna", "MSCI World", False)]
+    many = ix.parse_headline("GM, Hilton and Medline to Join the Nasdaq-100 on December 21 - X", date(2026, 12, 13))
+    assert [a["company"] for a in many] == ["GM", "Hilton", "Medline"]
+    stoxx = ("<p>Effective with the open of December 21, 2026, the following stocks will be added:</p><table><tr><td>Additions</td><td>Deletions</td></tr>"
+             "<tr><td>HELIOS TOWERS PLC (GB, Telecommunications Services, HTWS.L)</td><td>CSG A (NL, Defense, CSG.AS1)</td></tr></table>")
+    s, = ix.parse_stoxx("STOXX Europe 600 index composition changes (Dec. 01, 2026)", stoxx, ref)
+    assert (s["company"], s["index_name"], s["country"], s["effective_date"]) == ("HELIOS TOWERS PLC", "STOXX Europe 600", "GB", date(2026, 12, 21))
+    move = lambda a, b: f"<table><tr><td>Additions</td><td>Deletions</td></tr><tr><td>{a}</td><td>{b}</td></tr></table>"  # noqa: E731
+    dax = ("<p>take effect on December 21, 2026.</p><h3>DAX</h3>" + move("Newcomer SE", "Leaver AG") + "<h3>MDAX</h3>" + move("Middle SE", "Newcomer SE")
+           + "<h3>DAX® 50 ESG+</h3>" + move("Green AG", "Brown AG"))
+    assert [a["company"] for a in ix.parse_stoxx("December review results for DAX", dax, ref)] == ["Newcomer SE"]   # not MDAX, not the ESG index
+    cac = ("<p>effective from Monday 21 December 2026</p><p>CAC 40® Index</p><table><tr><td>Inclusion of:</td><td>Exclusion of:</td></tr>"
+           "<tr><td>OVH</td><td>EDENRED</td></tr></table><p>CAC® Mid 60 Index</p><table><tr><td>Inclusion of:</td><td>Exclusion of:</td></tr>"
+           "<tr><td>EDENRED</td><td>OVH</td></tr></table>")
+    assert [(a["company"], a["index_name"]) for a in ix.parse_euronext(cac, date(2026, 12, 10))] == [("OVH", "CAC 40")]
+    nk = ix.parse_nikkei("Constituent changes ( October 1 ) A ddition D eletion 5016 JX ADVANCED METALS CORP. (1) 4902 KONICA MINOLTA, INC. "
+                         "Note) KONICA MINOLTA will be deleted. JX ADVANCED METALS will be added because of its liquidity.", date(2026, 9, 4))
+    assert [(a["ticker"], a["effective_date"]) for a in nk["additions"]] == [("5016.T", date(2026, 10, 1))]
+    # the London listing is chosen on its own exchange, and only when the names match
+    found = lambda q: [{"symbol": "HLTRF", "longname": "Helios Towers plc", "quoteType": "EQUITY"},  # noqa: E731
+                       {"symbol": "HTWS.L", "longname": "Helios Towers plc", "quoteType": "EQUITY"}]
+    assert ix.resolve(s, found) == "HTWS.L" and ix.resolve({**s, "company": "Olympus Towers"}, found) is None
+
+
+@pytest.mark.parametrize("text", [
+    "Acme will be removed from the S&P 500, effective December 21, 2026.",
+    "IG Group to leave FTSE 100 Index",
+    "Acme plc will be relegated from the FTSE 100 to the FTSE 250 on 21 December 2026.",
+    "S&P 500 share count change: 2,000,000 additional shares will be added to the S&P 500 on December 21, 2026.",
+    "The weighting of Acme in the Nasdaq-100 will be reduced; Acme will be added to the special reweight of the Nasdaq-100.",
+    "Acme notes will be added to the S&P 500 Investment Grade Corporate Bond Index on December 21, 2026.",
+    "Copper will be added to the S&P 500 commodity index basket on December 21, 2026.",
+    "Acme will be added to the Russell 2000 Dynamic Index on December 21, 2026.",
+    "Acme will be added to the DAX 50 ESG on December 21, 2026.",
+    "Which stocks could join the FTSE 100?",
+    "Acme tipped to join the S&P 500",
+    "Acme joined the S&P 500 last year and reports record sales."])
+def test_index_inclusion_rejects_deletions_reweights_bonds_derived_and_speculation(text):
+    out = ix.parse_notice(text, date(2026, 12, 4))
+    assert out["status"] == NO_SIGNAL and out["additions"] == [] and out["reason"], out
+
+
+def test_index_inclusion_headline_needs_two_outlets_and_takes_a_later_date_as_an_update():
+    at = lambda h: datetime(2026, 12, 3, h, 0, tzinfo=timezone.utc)  # noqa: E731
+    it = lambda h, outlet, title: {"at": at(h), "date_only": False, "outlet": outlet, "link": f"https://n.test/{h}", "title": title}  # noqa: E731
+    one = [it(9, "CNBC", "Acme to join Nasdaq-100 - CNBC"), it(10, "CNBC", "Acme to join Nasdaq 100 index - CNBC")]
+    assert ix.corroborate(one) == []
+    docs = ix.corroborate(one + [it(12, "Reuters", "Acme to join Nasdaq 100 - Reuters"), it(15, "FT", "Acme to join Nasdaq 100 on December 21 - FT")])
+    assert [(d["announced"], d["notices"][0]["effective_date"]) for d in docs] == [(at(12), date(2026, 12, 10)), (at(15), date(2026, 12, 21))]
+    out = ix.process(docs, [], at(16), resolve_fn=lambda n: "ACME", liquidity_fn=_ix_liq)
+    assert len(out["rows"]) == 1 and [u["effective_date"] for u in out["updates"]] == ["2026-12-21"]
+    rows = out["rows"] + out["updates"]
+    assert list(scorecard.inclusion_dates(rows).values()) == ["2026-12-21"]
+
+
+def test_index_inclusion_push_is_urgent_once_and_never_for_backfill(tmp_path, monkeypatch):
+    sent = []
+    monkeypatch.setattr(notify, "_send", lambda t, b, urgent=False: sent.append((t, b, urgent)) or 1)
+    docs = _ix_docs([_ix_notice(), _ix_notice("MID", "S&P MidCap 400")])
+    go = lambda ds, now: ix.scan(now=now, data_dir=tmp_path, resolve_fn=lambda n: n["ticker"], liquidity_fn=_ix_liq,  # noqa: E731
+                                 collect_fn=lambda *a: (ds, {"sp": "OK (1 new)"}))
+    go(docs, IX_NOW)
+    assert [(t, u) for t, _, u in sent] == [("[INDEX ADDITION] BIG -> S&P 500 (effective 2027-01-04)", True),
+                                           ("[INDEX ADDITION] MID -> S&P MidCap 400 (effective 2027-01-04)", True)]
+    assert notify.route({"type": "INDEX_INCLUSION"}, set())[0] is True                      # high conviction: no proven edge needed
+    assert timing.prefix("INDEX_INCLUSION") == "[PRE-JUMP | INDEX_INCLUSION]"
+    header, rows = csvlog.read(tmp_path / "index_inclusion_ledger.csv")
+    assert header == ix.FIELDS and [(r["ticker"], r["trade_mode"], r["alerted"], r["index_tier"]) for r in rows] == \
+        [("BIG", "LIVE", "True", "US_LARGE"), ("MID", "LIVE", "True", "US_MID_SMALL")]
+    go(docs, IX_NOW + timedelta(minutes=5))                                                 # seen again: nothing more
+    go(_ix_docs([_ix_notice("OLD", eff=date(2026, 12, 21))], datetime(2026, 12, 4, 23, 0, tzinfo=timezone.utc)), IX_NOW)
+    go(_ix_docs([_ix_notice("LATE", eff=date(2026, 12, 29))]), IX_NOW)                       # no close left before it is effective
+    rows = {r["ticker"]: r for r in csvlog.read(tmp_path / "index_inclusion_ledger.csv")[1]}
+    assert len(rows) == 4 and rows["OLD"]["trade_mode"] == "BACKFILL" and rows["LATE"]["trade_mode"] == "WATCH"
+    assert [t.split()[2] for t, _, _ in sent] == ["BIG", "MID", "LATE"] and "Too late to trade" in sent[-1][1]
+    many = [_ix_notice(f"R{chr(65 + i)}", "Russell 3000", timing_="CLOSE") for i in range(20)]
+    go(_ix_docs(many), IX_NOW)
+    assert len(sent) == 4 and sent[-1][0] == "[INDEX ADDITION] 20 new additions" and sent[-1][2] is True   # one push, not twenty
+    # a dry run writes and sends nothing
+    before = sorted(f.name for f in tmp_path.iterdir())
+    ix.scan(dry_run=True, now=IX_NOW, data_dir=tmp_path / "dry", resolve_fn=lambda n: n["ticker"], liquidity_fn=_ix_liq,
+            collect_fn=lambda *a: (docs, {}))
+    assert len(sent) == 4 and sorted(f.name for f in tmp_path.iterdir()) == before
+
+
+def test_index_inclusion_entry_is_never_a_close_already_past():
+    ann = datetime(2026, 12, 28, 23, 50, tzinfo=timezone.utc)
+    eff = date(2027, 1, 4)
+    assert ix.plan(ann, eff, "BIG", IX_NOW) == ("LIVE", ann)
+    late = datetime(2026, 12, 30, 13, 0, tzinfo=timezone.utc)                               # Tuesday's close has passed
+    mode, alert = ix.plan(ann, eff, "BIG", late)
+    assert (mode, alert) == ("LIVE", late) and scorecard.next_close_utc(alert, "BIG") == datetime(2026, 12, 30, 21, 0, tzinfo=timezone.utc)
+    # each exchange's own close: 19:10 UTC is after Xetra and before New York; Tokyo closes 06:25 UTC the next day
+    t = datetime(2026, 12, 3, 19, 10, tzinfo=timezone.utc)
+    assert [scorecard.next_close_utc(t, x).isoformat()[:16] for x in ("BVB.DE", "BIG", "HTWS.L", "5016.T")] == \
+        ["2026-12-04T16:30", "2026-12-03T21:00", "2026-12-04T16:30", "2026-12-04T06:25"]
+    assert [scorecard.currency_of(x) for x in ("BVB.DE", "BIG", "HTWS.L", "5016.T")] == ["EUR", "USD", "GBP", "JPY"]
+    seen = []
+    ix.liquidity("BIG", date(2026, 12, 3), daily=lambda s, a: seen.append(s) or [(date(2026, 11, 2) + timedelta(days=i), 5.0 if i < 32 else 0.5, 1e6)
+                                                                                for i in range(60)])
+    assert ix.liquidity("BIG", date(2026, 12, 3), daily=lambda s, a: [(date(2026, 11, 2) + timedelta(days=i), 5.0 if i < 32 else 0.5, 1e6)
+                                                                    for i in range(60)])["close"] == 5.0   # later prices never read
+
+
+def _ix_bars(closes, start=date(2026, 12, 21)):
+    out, d = [], start
+    for c in closes:
+        while d.weekday() > 4:
+            d += timedelta(days=1)
+        out.append((d, c, c, c, c, 1e6))
+        d += timedelta(days=1)
+    return out
+
+
+def _ix_ledger(d, *rows):
+    base = {"run_utc": "2026-12-28T23:55+00:00", "alert_utc": "2026-12-28T23:50+00:00", "date": "2026-12-28", "type": "INDEX_INCLUSION",
+            "effective_date": "2027-01-04", "effective_timing": "OPEN", "effective_stated": "yes", "trade_mode": "LIVE", "alerted": True}
+    store.append_ledger([{**base, **r} for r in rows], d / "index_inclusion_ledger.csv", ix.FIELDS)
+
+
+def test_index_inclusion_trade_closes_on_the_effective_date_with_benchmark_alpha(tmp_path):
+    # sessions: Mon 21 Dec ... Mon 28 (index 5) | Tue 29 entry 100 | 30: 90 | 31: 104 | Fri 1 Jan: 108 (bars here ignore the holiday) | Mon 4 Jan: 110 | 5: 80
+    big = _ix_bars([95, 95, 95, 95, 95, 96, 100, 90, 104, 108, 110, 80, 80])
+    spy = _ix_bars([400, 400, 400, 400, 400, 400, 400, 402, 404, 406, 408, 300, 300])
+    ftse = _ix_bars([8000] * 10 + [8080, 8080, 8080])
+    fetch = lambda tickers, start: {"BIG": big, "UKX.L": big, "BACK": big, "SPY": spy, "^FTSE": ftse}  # noqa: E731
+    _ix_ledger(tmp_path, {"ticker": "BIG", "index_name": "S&P 500", "index_tier": "US_LARGE"},
+               {"ticker": "UKX.L", "index_name": "FTSE 100", "index_tier": "UK_FTSE"},
+               {"ticker": "BACK", "index_name": "S&P MidCap 400", "index_tier": "US_MID_SMALL", "trade_mode": "BACKFILL"})
+    run = lambda now: (scorecard.run(now=now, data_dir=tmp_path, fetch=fetch),  # noqa: E731
+                       json.loads((tmp_path / "open_trades.json").read_text(encoding="utf-8")))[1]
+    ot = run(datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc))
+    assert {(t["ticker"], t["status"]) for t in ot["trades"]} == {("BIG", "pending"), ("UKX.L", "pending")}      # a backfill row is never a trade
+    ot = run(datetime(2027, 1, 1, 22, 45, tzinfo=timezone.utc))
+    t = next(x for x in ot["trades"] if x["ticker"] == "BIG")
+    assert (t["status"], t["entry_date"], t["entry_close"], t["effective_date"], t["index_name"]) == ("open", "2026-12-29", 100, "2027-01-04", "S&P 500")
+    # -10% on day 1 did not stop it out: it is held to the effective date
+    ot = run(datetime(2027, 1, 4, 22, 45, tzinfo=timezone.utc))
+    assert ot["trades"] == []
+    rows = {r["ticker"]: r for r in csvlog.read(tmp_path / "index_inclusion_ledger.csv")[1]}
+    b = rows["BIG"]
+    assert (b["entry_date"], b["exit_date"], float(b["exit_price"])) == ("2026-12-29", "2027-01-04", 110.0)
+    assert float(b["net_inclusion_pct"]) == 9.85 and float(b["bench_inclusion_pct"]) == 2.0 and float(b["alpha_inclusion_pct"]) == 7.85
+    assert float(b["net_auction_pct"]) == 7.85                                               # the close before an OPEN change: 108
+    u = rows["UKX.L"]
+    assert float(u["net_inclusion_pct"]) == 9.4 and float(u["bench_inclusion_pct"]) == 1.0 and float(u["alpha_inclusion_pct"]) == 8.4   # 0.60%, ^FTSE
+    assert float(rows["BACK"]["net_inclusion_pct"]) == 9.85                                   # priced for the record ...
+    v = next(x for x in scorecard.verdicts(tmp_path) if x["engine"] == "INDEX_INCLUSION")
+    assert (v["alerts"], v["scored"], v["wins"], v["pnl_gbp"]) == (2, 2, 2, 192.5)            # ... never in the verdict
+    a = ot["alpha_vs_benchmark"]["scored"]["INDEX_INCLUSION"]
+    assert a["trades"] == 2 and a["beat_pct"] == 100.0 and a["alpha_pct"] in (8.12, 8.13)
+    # the crash after the inclusion changes nothing
+    run(datetime(2027, 1, 6, 22, 45, tzinfo=timezone.utc))
+    assert csvlog.read(tmp_path / "index_inclusion_ledger.csv")[1][0]["net_inclusion_pct"] == b["net_inclusion_pct"]
+    learn = json.loads((tmp_path / "learnings.json").read_text(encoding="utf-8"))["index_inclusion"]["tiers"]
+    assert learn["US_LARGE"]["live"]["alpha_pct"] == 7.85 and learn["UK_FTSE"]["live"]["trades"] == 1 and list(learn["US_MID_SMALL"]) == ["backfill"]
+
+
+def test_index_inclusion_votes_in_confluence_until_effective_and_the_watchdog_covers_it(tmp_path):
+    from scanner import learnings, watchdog
+    _ix_ledger(tmp_path, {"ticker": "BIG", "index_name": "S&P 500"}, {"ticker": "OLD", "index_name": "S&P 500", "trade_mode": "BACKFILL"})
+    hits = lambda day: [(h["scanner"], h["ticker"]) for h in confluence.read_hits(day, 45, tmp_path)]  # noqa: E731
+    assert hits(date(2027, 1, 4)) == [("INDEX_INCLUSION", "BIG")] and hits(date(2027, 1, 5)) == []
+    assert confluence.label({"INDEX_INCLUSION", "COMMERCE"}) == "PRE_JUMP_PAIR" and confluence.label({"INDEX_INCLUSION", "PEAD"}) == "2/9"
+    assert confluence.DEFAULTS["sizing_gbp"]["2/9"] == 1500 and confluence.DEFAULTS["sizing_gbp"]["9/9"] == 5000
+    assert "INDEX_INCLUSION" in watchdog.WEEKDAY_ENGINES and watchdog.RECOVERY["INDEX_INCLUSION"] == "watch-index-inclusion"
+    assert "INDEX_INCLUSION" in heartbeat.ENGINES and learnings.index_slices([])["tiers"] == {}
+
+
+def test_index_inclusion_merge_treats_its_exit_cells_as_scores():
+    from tests.test_commit_data import merge3
+    assert merge3.INCLUSION_COLS == csvlog.INCLUSION_COLS and not set(csvlog.INCLUSION_COLS) & set(csvlog.SCORE_COLS)
+    row = {"date": "2026-12-28", "ticker": "BIG", "effective_date": "2027-01-04"}
+    head = ["date", "ticker", "effective_date"]
+    base = csvlog.render(head, [row])
+    remote = csvlog.render(head, [row, {**row, "ticker": "NEW"}])
+    ours = csvlog.render(head + csvlog.SCORE_COLS + csvlog.INCLUSION_COLS, [{**row, "price_0d": "100", "net_inclusion_pct": "9.85"}])
+    out = merge3.merge_csv(base, remote, ours)
+    assert out == csvlog.merge_rows(base, remote, ours)
+    assert [(r["ticker"], r["net_inclusion_pct"]) for r in csvlog.parse(out)[1]] == [("BIG", "9.85"), ("NEW", "")]
+
+
+@pytest.mark.skipif(not NODE, reason="node not installed")
+def test_dashboard_shows_index_inclusion_countdown_trades_and_tiers():
+    row = {"date": "2026-12-28", "run_utc": "2026-12-28T23:55+00:00", "alert_utc": "2026-12-28T23:50+00:00", "ticker": "BIG", "type": "INDEX_INCLUSION",
+           "index_name": "S&P 500", "index_tier": "US_LARGE", "effective_date": "2027-01-04", "effective_stated": "yes", "trade_mode": "LIVE", "close": "10"}
+    text = csvlog.render(ix.FIELDS, [row, {**row, "ticker": "OLD", "trade_mode": "BACKFILL"}, {**row, "ticker": "BVB.DE", "index_name": "DAX"}])
+    trade = {"engine": "INDEX_INCLUSION", "ticker": "BIG", "status": "open", "entry_close": 10, "entry_date": "2026-12-29", "latest_close": 11,
+             "latest_date": "2026-12-30", "current_ret_pct": 9.85, "current_value_gbp": 1098.5, "pnl_gbp": 98.5, "note": "day 1",
+             "effective_date": "2027-01-04", "index_name": "S&P 500", "index_tier": "US_LARGE"}
+    tier = {"trades": 3, "win_pct": 66.7, "net_pct": 1.5, "bench_pct": 0.5, "alpha_pct": 1.0, "beat_pct": 66.7, "auction_net_pct": 2.0, "auction_n": 3}
+    files = {"data-files.json": {"files": ["site.json", "index_inclusion_ledger.csv", "open_trades.json", "learnings.json"]},
+             "index_inclusion_ledger.csv": text, "open_trades.json": {"as_of": "2026-12-30", "stake_gbp": 1000, "trades": [trade]},
+             "learnings.json": {"engines": [], "index_inclusion": {"tiers": {"US_LARGE": {"backfill": tier}}, "indexes": {}}}}
+    got = _page(f"""(async () => {{
+      NOW = () => DATA.now;
+      CAT = await C.load('data/', {_fake_fetch("DATA.files")}, 'assets/data-files.json');
+      return {{ board: scoreboardHTML(), feed: feedHTML(), quant: quantPanel(), rows: C.signalFeed(CAT.scanners, DATA.now).map(f => [f.ticker, f.summary]) }};
+    }})()""", {"files": files, "now": "2026-12-30T12:00:00Z"})
+    assert "INDEX_INCLUSION" in got["board"]                                                   # Section 01
+    assert "S&amp;P 500 · effective Mon 4 Jan (in 5 days)" in got["feed"]                      # Section 02: open trade + live signal
+    assert sorted(got["rows"]) == [["BIG", "Joins the S&P 500 · effective Mon 4 Jan (in 5 days)"], ["BVB.DE", "Joins the DAX · effective Mon 4 Jan (in 5 days)"]]
+    assert "€10.00" in got["feed"]
+    assert "Index inclusion by tier" in got["quant"] and "US_LARGE" in got["quant"] and "Backfill" in got["quant"]   # Section 03
 
 
 if __name__ == "__main__":

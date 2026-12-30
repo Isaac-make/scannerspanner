@@ -8,7 +8,7 @@ Silent auto-repair, every run:
                    still holds), learnings from the ledgers, the rest reset to a clean empty document
                    that the next scheduled run fills.
   2. Stale engines a weekday engine (COMMERCE, INSIDER, UK_RNS, OPTIONS_SWEEP, PEAD, MATERIAL_8K,
-                   WIDENET) whose last heartbeat is > 26 weekday hours old gets ONE recovery pass a day
+                   WIDENET, INDEX_INCLUSION) whose last heartbeat is > 26 weekday hours old gets ONE recovery pass a day
                    (`python -m scanner <its command>`, 15-minute timeout). Recovery runs in this job:
                    clock.yml stays the only workflow dispatcher.
   3. Pruning       duplicate (ticker, date, type) rows and impossible NaN / <= 0 entry prices are
@@ -40,9 +40,11 @@ FROZEN = ("paper_ledger.csv", "insider_ledger.csv", "uk_rns_ledger.csv", "option
 CORE_JSON = ("heartbeat.json", "open_trades.json", "learnings.json", "alpha_portfolio.json", "alpha_backtest.json",
              "position_sizes.json", "regime.json")
 MUST_EXIST = ("heartbeat.json", "open_trades.json")
-WEEKDAY_ENGINES = ("COMMERCE", "INSIDER", "UK_RNS", "OPTIONS_SWEEP", "PEAD", "MATERIAL_8K", "WIDENET")
+WEEKDAY_ENGINES = ("COMMERCE", "INSIDER", "UK_RNS", "OPTIONS_SWEEP", "PEAD", "MATERIAL_8K", "WIDENET",
+                   "INDEX_INCLUSION")
 RECOVERY = {"COMMERCE": "scan", "INSIDER": "catalysts", "PEAD": "catalysts", "MATERIAL_8K": "catalysts",
-            "UK_RNS": "watch-rns", "OPTIONS_SWEEP": "watch-options", "WIDENET": "watch-widenet"}
+            "UK_RNS": "watch-rns", "OPTIONS_SWEEP": "watch-options", "WIDENET": "watch-widenet",
+            "INDEX_INCLUSION": "watch-index-inclusion"}
 STALE_HOURS = 26
 RUNS_KEEP_DAYS = 14
 STAMP_DAYS = 45

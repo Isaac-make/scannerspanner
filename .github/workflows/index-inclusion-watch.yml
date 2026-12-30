@@ -1,0 +1,79 @@
+name: Index inclusion watch
+
+# Index-addition notices (scanner/catalysts/index_inclusion.py): S&P DJI, STOXX and UK RNS every 5 minutes, the
+# slower sources (Russell, Euronext, Nikkei, SEC 8-Ks, news) every 15. A new addition is pushed (urgent) the moment it
+# is read and written to data/index_inclusion_ledger.csv; the hour's rows are committed when the run ends, then
+# confluence and the open-trades table are refreshed on the latest main.
+# Started only by clock.yml, on the hour 16:00-22:00 UTC Mon-Fri, one hour each (the 16:00-23:00 UTC window).
+# backfill_days reads past notices once: rows found after the fact are logged as BACKFILL and never pushed.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: One read-only pass, no pushes, no commit
+        type: boolean
+        default: true
+      duration_minutes:
+        description: Minutes to stay warm (0 = one pass)
+        type: string
+        default: "0"
+      max_iterations:
+        description: Passes before stopping (0 = stay warm for duration_minutes)
+        type: string
+        default: "1"
+      until_utc:
+        description: Hard stop at HH:MM UTC today
+        type: string
+        default: "23:00"
+      backfill_days:
+        description: Also read this many days of past notices on the first pass
+        type: string
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scanner-index-inclusion   # own lane: only a second run of this workflow queues behind it
+  cancel-in-progress: false
+
+jobs:
+  index-inclusion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      DRY: ${{ inputs.dry_run }}
+      ITER: ${{ inputs.max_iterations }}
+      DURATION: ${{ inputs.duration_minutes }}
+      UNTIL: ${{ inputs.until_utc || '23:00' }}
+      BACKFILL: ${{ inputs.backfill_days || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Index additions (every 300 s)
+        id: watch
+        run: |
+          set -- watch-index-inclusion --duration-minutes "$DURATION" --interval-seconds 300 --until-utc "$UNTIL" --backfill-days "$BACKFILL"
+          if [ "$DRY" = "true" ]; then set -- "$@" --dry-run; fi
+          if [ -n "$ITER" ] && [ "$ITER" != "0" ]; then set -- "$@" --max-iterations "$ITER"; fi
+          python -m scanner "$@"
+      # rebases onto the latest main, so the two steps below read every other scanner's newest rows
+      - uses: ./.github/actions/commit-data
+        if: always() && inputs.dry_run != true
+        with:
+          message: "index inclusion: run ${{ github.run_id }} [skip ci]"
+      - name: Confluence cross-compare and open trades (only after a new addition)
+        if: inputs.dry_run != true && steps.watch.outputs.additions == 'true'
+        run: |
+          python -m scanner confluence
+          python -m scanner scorecard --open-trades-only
+      - uses: ./.github/actions/commit-data
+        if: inputs.dry_run != true && steps.watch.outputs.additions == 'true'
+        with:
+          message: "index inclusion: confluence + open trades ${{ github.run_id }} [skip ci]"

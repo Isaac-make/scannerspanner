@@ -11,6 +11,7 @@ from datetime import date, timedelta
 PEAD_BREAKOUT, INSIDER_CLUSTER = "PEAD_BREAKOUT", "INSIDER_CLUSTER"
 INSIDER_SINGLE_LARGE = "INSIDER_SINGLE_LARGE"  # one CEO / CFO / President / Director buying >= $250k
 MATERIAL_8K = "MATERIAL_8K"  # 8-K Item 1.01 / 7.01 / 8.01 + >= +5% price on >= 2.0x average volume
+INDEX_INCLUSION = "INDEX_INCLUSION"  # added to a passively tracked index (scanner/catalysts/index_inclusion.py)
 HIT, NO_SIGNAL, DATA_MISSING = "HIT", "NO_SIGNAL", "DATA_MISSING"
 
 

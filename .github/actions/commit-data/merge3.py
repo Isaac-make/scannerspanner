@@ -27,6 +27,8 @@ import sys
 MISSING = object()
 SCORE_COLS = ["price_0d", "price_1d", "ret_1d_pct", "price_5d", "ret_5d_pct", "price_10d", "ret_10d_pct",
               "price_20d", "ret_20d_pct", "max_gain_20d_pct"]  # = scanner/csvlog.SCORE_COLS
+INCLUSION_COLS = ["entry_date", "exit_date", "exit_price", "net_inclusion_pct", "bench_inclusion_pct", "alpha_inclusion_pct",
+                  "net_auction_pct"]  # = scanner/csvlog.INCLUSION_COLS (index_inclusion_ledger.csv only)
 
 
 def stage(n, path):
@@ -75,7 +77,8 @@ def merge_csv(ancestor, remote, ours):
     if not oh:
         return remote
     header = rh + [c for c in oh if c not in rh]
-    key_cols = [c for c in rh if c in oh and c not in SCORE_COLS]
+    filled = SCORE_COLS + (INCLUSION_COLS if "effective_date" in rh else [])
+    key_cols = [c for c in rh if c in oh and c not in filled]
     ident = lambda row: tuple((row.get(c) or "") for c in key_cols)
     index = {}
     for r in rr:
@@ -84,7 +87,7 @@ def merge_csv(ancestor, remote, ours):
     for r in orows:
         k = ident(r)
         if k in index:
-            for c in SCORE_COLS:
+            for c in filled:
                 if r.get(c) not in (None, "") and index[k].get(c) in (None, ""):
                     index[k][c] = r[c]
         elif k not in gone:
