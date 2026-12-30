@@ -454,7 +454,7 @@
     "hits": 0
    },
    "ownership": {
-    "candidates": 5,
+    "candidates": 1,
     "errors": [],
     "hits": 0
    },
@@ -473,9 +473,9 @@
   },
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-30T04:16+00:00",
-  "runtime_sec": 8,
-  "tickers": 5
+  "run_utc": "2026-12-30T06:16+00:00",
+  "runtime_sec": 5,
+  "tickers": 1
  },
  "mentions": {
   "ACHR": {
