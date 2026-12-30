@@ -7,6 +7,26 @@
  },
  "trades": [
   {
+   "engine": "COMMERCE",
+   "ticker": "LWAY",
+   "date": "2026-12-30",
+   "alert_utc": "2026-12-30T11:01+00:00",
+   "currency": "USD",
+   "friction_pct": 0.15,
+   "status": "pending",
+   "entry_close": null,
+   "entry_date": null,
+   "latest_close": null,
+   "latest_date": null,
+   "sessions": 0,
+   "ret_pct": 0.0,
+   "current_ret_pct": 0.0,
+   "current_value_gbp": 1000.0,
+   "pnl_gbp": 0.0,
+   "entry_close_utc": "2026-12-30T21:00+00:00",
+   "note": "Pending today's close"
+  },
+  {
    "engine": "CONFLUENCE",
    "ticker": "PTON",
    "date": "2026-12-28",
@@ -24,16 +44,13 @@
    "current_value_gbp": 977.81,
    "pnl_gbp": -22.19,
    "entry_close_utc": "2026-12-28T21:00+00:00",
-   "stop_price": 5.423,
+   "stop_price": 5.51,
    "stop_stage": "HARD",
    "high_close": 5.8,
    "note": "day 1",
    "benchmark": "SPY",
    "bench_ret_pct": -0.313,
-   "alpha_pct": -1.91,
-   "size_gbp": 1000.0,
-   "size_basis": "CONFLUENCE: quarter-Kelly in £4,000-£6,000, volatility-capped x 0.25 (BEAR regime)",
-   "size_reason": null
+   "alpha_pct": -1.91
   },
   {
    "engine": "COMMERCE",
@@ -59,10 +76,7 @@
    "note": "entry day",
    "benchmark": "^FTSE",
    "bench_ret_pct": 0.0,
-   "alpha_pct": -0.6,
-   "size_gbp": 500.0,
-   "size_basis": "TESTING: volatility size in the £250-£500 test band",
-   "size_reason": null
+   "alpha_pct": -0.6
   },
   {
    "engine": "COMMERCE",
@@ -82,16 +96,13 @@
    "current_value_gbp": 1013.01,
    "pnl_gbp": 13.01,
    "entry_close_utc": "2026-12-28T21:00+00:00",
-   "stop_price": 41.8787,
+   "stop_price": 42.5505,
    "stop_stage": "HARD",
    "high_close": 45.44,
    "note": "day 1",
    "benchmark": "SPY",
    "bench_ret_pct": -0.313,
-   "alpha_pct": 1.61,
-   "size_gbp": 0.0,
-   "size_basis": "BEAR regime (benchmark < 200d MA): only PROVEN EDGE / CONFLUENCE leaders trade",
-   "size_reason": "BEAR REGIME"
+   "alpha_pct": 1.61
   },
   {
    "engine": "UK_RNS",
@@ -117,10 +128,7 @@
    "note": "entry day",
    "benchmark": "^FTSE",
    "bench_ret_pct": 0.0,
-   "alpha_pct": -0.6,
-   "size_gbp": 500.0,
-   "size_basis": "TESTING: volatility size in the £250-£500 test band",
-   "size_reason": null
+   "alpha_pct": -0.6
   },
   {
    "engine": "COMMERCE",
@@ -146,10 +154,7 @@
    "note": "entry day",
    "benchmark": "^FTSE",
    "bench_ret_pct": 0.0,
-   "alpha_pct": -0.6,
-   "size_gbp": 500.0,
-   "size_basis": "TESTING: volatility size in the £250-£500 test band",
-   "size_reason": null
+   "alpha_pct": -0.6
   },
   {
    "engine": "CONFLUENCE",
@@ -169,16 +174,13 @@
    "current_value_gbp": 1021.35,
    "pnl_gbp": 21.35,
    "entry_close_utc": "2026-12-28T21:00+00:00",
-   "stop_price": 122.3354,
+   "stop_price": 124.298,
    "stop_stage": "HARD",
    "high_close": 133.83,
    "note": "day 1",
    "benchmark": "SPY",
    "bench_ret_pct": -0.313,
-   "alpha_pct": 2.45,
-   "size_gbp": 0.0,
-   "size_basis": "BEAR regime: the stock is not above its own 200d MA (not a relative-strength leader)",
-   "size_reason": "BEAR REGIME"
+   "alpha_pct": 2.45
   },
   {
    "engine": "CONFLUENCE",
@@ -198,16 +200,13 @@
    "current_value_gbp": 986.33,
    "pnl_gbp": -13.67,
    "entry_close_utc": "2026-12-24T21:00+00:00",
-   "stop_price": 5.3763,
+   "stop_price": 5.4625,
    "stop_stage": "HARD",
    "high_close": 5.8,
    "note": "day 2",
    "benchmark": "SPY",
    "bench_ret_pct": -0.535,
-   "alpha_pct": -0.84,
-   "size_gbp": 1000.0,
-   "size_basis": "CONFLUENCE: quarter-Kelly in £4,000-£6,000, volatility-capped x 0.25 (BEAR regime)",
-   "size_reason": null
+   "alpha_pct": -0.84
   },
   {
    "engine": "CONFLUENCE",
@@ -232,11 +231,8 @@
    "high_close": 2.038,
    "note": "day 1",
    "benchmark": "^FTSE",
-   "bench_ret_pct": 0.068,
-   "alpha_pct": -0.37,
-   "size_gbp": 4000.0,
-   "size_basis": "CONFLUENCE: quarter-Kelly in £4,000-£6,000, volatility-capped",
-   "size_reason": null
+   "bench_ret_pct": 0.069,
+   "alpha_pct": -0.37
   },
   {
    "engine": "CONFLUENCE",
@@ -256,16 +252,13 @@
    "current_value_gbp": 1029.24,
    "pnl_gbp": 29.24,
    "entry_close_utc": "2026-12-24T21:00+00:00",
-   "stop_price": 92.3172,
+   "stop_price": 93.7982,
    "stop_stage": "HARD",
    "high_close": 101.8,
    "note": "day 2",
    "benchmark": "SPY",
    "bench_ret_pct": -0.535,
-   "alpha_pct": 3.46,
-   "size_gbp": 1000.0,
-   "size_basis": "CONFLUENCE: quarter-Kelly in £4,000-£6,000, volatility-capped x 0.25 (BEAR regime)",
-   "size_reason": null
+   "alpha_pct": 3.46
   },
   {
    "engine": "CONFLUENCE",
@@ -285,16 +278,13 @@
    "current_value_gbp": 1016.88,
    "pnl_gbp": 16.88,
    "entry_close_utc": "2026-12-24T21:00+00:00",
-   "stop_price": 9.6679,
+   "stop_price": 9.823,
    "stop_stage": "HARD",
    "high_close": 10.53,
    "note": "day 2",
    "benchmark": "SPY",
    "bench_ret_pct": -0.535,
-   "alpha_pct": 2.23,
-   "size_gbp": 1000.0,
-   "size_basis": "CONFLUENCE: quarter-Kelly in £4,000-£6,000, volatility-capped x 0.25 (BEAR regime)",
-   "size_reason": null
+   "alpha_pct": 2.23
   },
   {
    "engine": "CONFLUENCE",
@@ -320,10 +310,7 @@
    "note": "day 2",
    "benchmark": "SPY",
    "bench_ret_pct": -0.535,
-   "alpha_pct": 0.42,
-   "size_gbp": 1000.0,
-   "size_basis": "CONFLUENCE: quarter-Kelly in £4,000-£6,000, volatility-capped x 0.25 (BEAR regime)",
-   "size_reason": null
+   "alpha_pct": 0.42
   },
   {
    "engine": "COMMERCE",
@@ -343,16 +330,13 @@
    "current_value_gbp": 999.53,
    "pnl_gbp": -0.47,
    "entry_close_utc": "2026-12-23T21:00+00:00",
-   "stop_price": 198.8651,
+   "stop_price": 202.0555,
    "stop_stage": "HARD",
    "high_close": 212.91,
    "note": "day 3",
    "benchmark": "SPY",
    "bench_ret_pct": 0.249,
-   "alpha_pct": -0.3,
-   "size_gbp": 0.0,
-   "size_basis": "BEAR regime (benchmark < 200d MA): only PROVEN EDGE / CONFLUENCE leaders trade",
-   "size_reason": "BEAR REGIME"
+   "alpha_pct": -0.3
   },
   {
    "engine": "INSIDER",
@@ -372,16 +356,13 @@
    "current_value_gbp": 1009.78,
    "pnl_gbp": 9.78,
    "entry_close_utc": "2026-12-23T21:00+00:00",
-   "stop_price": 4.9742,
+   "stop_price": 5.054,
    "stop_stage": "HARD",
    "high_close": 5.38,
    "note": "day 3",
    "benchmark": "SPY",
    "bench_ret_pct": 0.249,
-   "alpha_pct": 0.73,
-   "size_gbp": 0.0,
-   "size_basis": "NO EDGE: no position",
-   "size_reason": "NO EDGE"
+   "alpha_pct": 0.73
   },
   {
    "engine": "COMMERCE",
@@ -406,11 +387,8 @@
    "high_close": 0.2575,
    "note": "day 3",
    "benchmark": "^FTSE",
-   "bench_ret_pct": 1.325,
-   "alpha_pct": -3.29,
-   "size_gbp": 500.0,
-   "size_basis": "TESTING: volatility size in the £250-£500 test band",
-   "size_reason": null
+   "bench_ret_pct": 1.326,
+   "alpha_pct": -3.29
   },
   {
    "engine": "UK_RNS",
@@ -436,18 +414,15 @@
    "note": "day 4",
    "benchmark": "^FTSE",
    "bench_ret_pct": 1.785,
-   "alpha_pct": -1.79,
-   "size_gbp": 500.0,
-   "size_basis": "TESTING: volatility size in the £250-£500 test band",
-   "size_reason": null
+   "alpha_pct": -1.79
   }
  ],
  "totals": {
   "open": 15,
-  "pending": 0,
+  "pending": 1,
   "stopped": 0,
-  "stake_gbp": 15000.0,
-  "value_gbp": 15011.98,
+  "stake_gbp": 16000.0,
+  "value_gbp": 16011.98,
   "pnl_gbp": 11.98
  },
  "exit_engine": {
