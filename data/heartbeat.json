@@ -47,9 +47,9 @@
    "warn": 0
   },
   "INDEX_INCLUSION": {
-   "data_missing": 1,
+   "data_missing": 0,
    "error": 0,
-   "hits": 0,
+   "hits": 2,
    "near_misses": [
     {
      "detail": "joins the Russell 3000; held: illiquid: average daily value $289,101 < $2,000,000",
@@ -77,10 +77,10 @@
      "ticker": "BSET"
     }
    ],
-   "note": "1 passes; 7/8 sources answered; down: sp",
-   "run_utc": "2026-12-30T13:21+00:00",
-   "tickers": 84,
-   "warn": 1
+   "note": "1 passes; 8/8 sources answered",
+   "run_utc": "2026-12-30T13:28+00:00",
+   "tickers": 102,
+   "warn": 0
   },
   "INSIDER": {
    "data_missing": 49,
@@ -211,5 +211,5 @@
    "warn": 1
   }
  },
- "updated": "2026-12-30T13:21+00:00"
+ "updated": "2026-12-30T13:28+00:00"
 }
