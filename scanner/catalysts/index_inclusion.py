@@ -7,7 +7,9 @@ virtual £1,000 trade at the first close after the notice; scanner/scorecard.py 
 price on the effective date and grades it against SPY / ^FTSE over exactly those dates.
 
 Sources (each one that cannot be read is DATA_MISSING with its reason; nothing is worked around):
-  sp        S&P Dow Jones Indices press releases (press.spglobal.com): S&P 500 / MidCap 400 / SmallCap 600
+  sp        S&P Dow Jones Indices press releases: S&P 500 / MidCap 400 / SmallCap 600. Read from press.spglobal.com or,
+            when that site refuses the reader (it answers GitHub's servers with 403), from S&P's own distribution of
+            the same releases on PR Newswire
   stoxx     STOXX's RSS feed: STOXX Europe 600, EURO STOXX 50, DAX
   russell   LSEG's dated Russell 3000 addition lists (PDF; Russell 1000 + 2000 together are the 3000)
   euronext  Euronext's CAC family review press releases: CAC 40
@@ -404,6 +406,9 @@ def parse_sp(page: str, announced: Optional[datetime] = None) -> dict:
     m = re.search(r"DATE:\s*(\d{4}-\d\d-\d\d \d\d:\d\d):\d\d\s+(EST|EDT|ET)", page or "")
     if m:
         announced = (datetime.fromisoformat(m[1]) - timedelta(hours=TZ[m[2]])).replace(tzinfo=timezone.utc)
+    m = re.search(r'<meta name="date" content="(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)Z"', page or "")   # PR Newswire
+    if m:
+        announced = datetime.fromisoformat(m[1]).replace(tzinfo=timezone.utc)
     rows, cols = [], None
     for t in tables(page):
         for r in t["rows"]:
@@ -592,6 +597,7 @@ def liquidity(sym: str, asof: date, daily: Optional[Callable] = None) -> dict:
 # ---------------------------------------------------------------- sources: each returns [{url, announced, date_only, notices}]
 
 SP_RSS = "https://press.spglobal.com/index.php?s=2429&pagetemplate=rss"
+SP_PRN = "https://www.prnewswire.com/news/s%26p-dow-jones-indices/?page=1&pagesize={n}"
 SP_ARCHIVE = "https://press.spglobal.com/index.php?s=2429&l=100"
 STOXX_FEED = "https://stoxx.com/feed/?paged={page}"
 RUSSELL_PAGE = "https://www.lseg.com/en/ftse-russell/russell-reconstitution"
@@ -636,7 +642,43 @@ def end_of_day(d: date) -> datetime:
     return datetime.combine(d, dtime(23, 59), timezone.utc)
 
 
+SP_TITLE = re.compile(r"\bJoin\b|Effective Date|C O R R E C T I O N|S&P (?:500|MidCap|SmallCap)")
+PRN_ITEM = re.compile(r'href="(/news-releases/[^"]+-\d+\.html)"[^>]*>\s*<h3[^>]*>\s*<small>([^<]+)</small>\s*(.*?)</h3>', re.S)
+
+
 def src_sp(now: datetime, days: int, get: Callable, seen) -> list[dict]:
+    try:
+        return _sp_press(now, days, get, seen)
+    except Exception as exc:
+        log.info("press.spglobal.com unavailable (%s): reading S&P's releases on PR Newswire", type(exc).__name__)
+        return _sp_prn(now, days, get, seen)
+
+
+def _sp_doc(url: str, title: str, p: dict) -> dict:
+    return {"url": url, "announced": p["announced"], "date_only": False, "headline": title, "source": "sp",
+            "update": bool(re.search(r"Updated|C O R R E C T I O N", title)), "notices": p["additions"], "skipped": p["skipped"]}
+
+
+def _sp_prn(now: datetime, days: int, get: Callable, seen) -> list[dict]:
+    items = PRN_ITEM.findall(get(SP_PRN.format(n=25 if days <= LIVE_DAYS else 100)).text)
+    if not items:
+        raise Source("no releases on S&P's PR Newswire page")
+    docs = []
+    for href, stamp, title in items:
+        title = _plain(htmllib.unescape(re.sub(r"<[^>]+>", " ", title)))
+        # a correction replaces the release at the same address, so the listed time is part of what has been seen
+        u = f"https://www.prnewswire.com{href}#{re.sub(r'[^0-9A-Za-z]+', '-', stamp.strip())}"
+        ds = dates_in(stamp, now.date())
+        listed = ds[0][1] if ds else now.date()   # "18:50 ET" alone: today
+        if (now.date() - listed).days > days or u in seen or not SP_TITLE.search(title):
+            continue
+        p = parse_sp(get(u.split("#")[0]).text)
+        p["announced"] = p["announced"] or end_of_day(listed)
+        docs.append(_sp_doc(u, title, p))
+    return docs
+
+
+def _sp_press(now: datetime, days: int, get: Callable, seen) -> list[dict]:
     links: dict[str, Optional[datetime]] = {}
     root = ET.fromstring(get(SP_RSS).content)
     for it in root.iter("item"):
@@ -649,13 +691,12 @@ def src_sp(now: datetime, days: int, get: Callable, seen) -> list[dict]:
         d = re.search(r"/(\d{4}-\d\d-\d\d)-", u)
         if not d or (now.date() - date.fromisoformat(d[1])).days > days or u in seen:
             continue
-        if not re.search(r"\bJoin\b|Effective Date|C O R R E C T I O N|S&P (?:500|MidCap|SmallCap)", title):
+        if not SP_TITLE.search(title):
             continue
         p = parse_sp(get(u).text, when)
         if not p["announced"]:
-            p["announced"], when = end_of_day(date.fromisoformat(d[1])), None
-        docs.append({"url": u, "announced": p["announced"], "date_only": False, "headline": _plain(title), "source": "sp",
-                     "update": bool(re.search(r"Updated|C O R R E C T I O N", title)), "notices": p["additions"], "skipped": p["skipped"]})
+            p["announced"] = end_of_day(date.fromisoformat(d[1]))
+        docs.append(_sp_doc(u, _plain(title), p))
     return docs
 
 

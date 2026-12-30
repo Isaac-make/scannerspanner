@@ -2751,6 +2751,31 @@ def test_index_inclusion_parses_us_notices_and_drops_deletions_and_demotions():
         "FTSE 250": "UK_FTSE", "MSCI World": "GLOBAL_MSCI_STOXX", "DAX": "GLOBAL_MSCI_STOXX"}
 
 
+def test_index_inclusion_reads_sp_on_pr_newswire_when_the_press_site_refuses():
+    class R:
+        def __init__(self, text): self.text = text  # noqa: E704
+    href = "/news-releases/big-set-to-join-sp-500-302975560.html"
+    listing = lambda t, title: (f'<a class="x" href="{href}"> <h3 class="y"> <small>{t}</small> {title} </h3></a>'  # noqa: E731
+                                '<a class="x" href="/news-releases/home-prices-1.html"><h3><small>Dec 29, 2026, 09:00 ET</small>Case-Shiller results</h3></a>')
+    art = SP_PAGE.replace("<!-- DATE: 2026-12-28 18:50:00 EST -->", '<meta name="date" content="2026-12-28T23:50:00Z">')
+    asked = []
+
+    def site(page):
+        def get(url):
+            asked.append(url)
+            if "spglobal" in url:
+                raise RuntimeError("403")
+            return R(page if "/news/" in url else art)
+        return get
+    first = site(listing("Dec 28, 2026, 17:54 ET", "Big Set to Join S&amp;P 500"))
+    d, = ix.src_sp(IX_NOW, 4, first, set())
+    assert d["announced"] == datetime(2026, 12, 28, 23, 50, tzinfo=timezone.utc) and [n["ticker"] for n in d["notices"]] == ["BIG", "MID-B"]
+    assert not any("home-prices" in u for u in asked) and sum("spglobal" in u for u in asked) == 1      # refused once: not retried, not disguised
+    assert ix.src_sp(IX_NOW, 4, first, {d["url"]}) == []
+    c, = ix.src_sp(IX_NOW, 4, site(listing("Dec 28, 2026, 18:50 ET", "/C O R R E C T I O N - S&amp;P Dow Jones Indices/")), {d["url"]})
+    assert c["update"] is True and c["url"] != d["url"]                                                  # same address, corrected: read again
+
+
 def test_index_inclusion_parses_uk_and_global_notices():
     ref = date(2026, 12, 2)
     f1 = ix.parse_notice("Acme plc notes that it will be promoted to the FTSE 100 Index with effect from 21 December 2026.", ref)
