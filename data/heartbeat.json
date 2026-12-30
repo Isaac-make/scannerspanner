@@ -49,37 +49,11 @@
   "INDEX_INCLUSION": {
    "data_missing": 0,
    "error": 0,
-   "hits": 2,
-   "near_misses": [
-    {
-     "detail": "joins the Russell 3000; held: illiquid: average daily value $289,101 < $2,000,000",
-     "score": 0.9,
-     "ticker": "ANNA"
-    },
-    {
-     "detail": "joins the Russell 3000; held: illiquid: average daily value $121,162 < $2,000,000",
-     "score": 0.9,
-     "ticker": "AENT"
-    },
-    {
-     "detail": "joins the Russell 3000; held: illiquid: average daily value $1,901,138 < $2,000,000",
-     "score": 0.9,
-     "ticker": "AMWL"
-    },
-    {
-     "detail": "joins the Russell 3000; held: illiquid: average daily value $222,477 < $2,000,000",
-     "score": 0.9,
-     "ticker": "AUC"
-    },
-    {
-     "detail": "joins the Russell 3000; held: illiquid: average daily value $725,620 < $2,000,000",
-     "score": 0.9,
-     "ticker": "BSET"
-    }
-   ],
-   "note": "1 passes; 8/8 sources answered",
-   "run_utc": "2026-12-30T13:28+00:00",
-   "tickers": 102,
+   "hits": 0,
+   "near_misses": [],
+   "note": "12 passes; 8/8 sources answered",
+   "run_utc": "2026-12-30T16:56+00:00",
+   "tickers": 3,
    "warn": 0
   },
   "INSIDER": {
@@ -211,5 +185,5 @@
    "warn": 1
   }
  },
- "updated": "2026-12-30T16:46+00:00"
+ "updated": "2026-12-30T16:56+00:00"
 }
