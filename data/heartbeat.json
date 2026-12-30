@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "6 overlaps in 45d",
-   "run_utc": "2026-12-30T20:16+00:00",
+   "run_utc": "2026-12-30T21:35+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -62,33 +62,33 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 5.38 vs 50d avg 6.08, 30d -8.7%); passed the insider $ rule",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 5.35 vs 50d avg 6.07, 30d -7.1%); passed the insider $ rule",
      "score": 0.99,
      "ticker": "VRA"
     },
     {
-     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 23.53 vs 50d avg 26.08, 30d -12.0%); passed the insider $ rule",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 23.29 vs 50d avg 26.01, 30d -11.0%); passed the insider $ rule",
      "score": 0.99,
      "ticker": "OXM"
     },
     {
-     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 13.34 vs 50d avg 16.60, 30d -11.0%); passed the insider $ rule",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 13.08 vs 50d avg 16.47, 30d -12.6%); passed the insider $ rule",
      "score": 0.99,
      "ticker": "ETD"
     },
     {
-     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 36.00 vs 50d avg 42.08, 30d -19.2%); passed the insider $ rule",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 35.60 vs 50d avg 41.82, 30d -16.5%); passed the insider $ rule",
      "score": 0.99,
      "ticker": "CTRN"
     },
     {
-     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 468.88 vs 50d avg 570.96, 30d -21.7%); passed the insider $ rule",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 469.18 vs 50d avg 567.01, 30d -19.3%); passed the insider $ rule",
      "score": 0.99,
      "ticker": "DDS"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-29T21:31+00:00",
+   "run_utc": "2026-12-30T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -98,13 +98,13 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "8-K Item 7.01 -0.4% on 0.2x volume: move -0.4% < +5%",
-     "score": 0.04,
+     "detail": "8-K Item 7.01 +0.0% on 0.4x volume: move +0.0% < +5%",
+     "score": 0.08,
      "ticker": "NUS"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-29T21:31+00:00",
+   "run_utc": "2026-12-30T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -150,7 +150,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "",
-   "run_utc": "2026-12-29T21:31+00:00",
+   "run_utc": "2026-12-30T21:31+00:00",
    "tickers": 260,
    "warn": 9
   },
@@ -185,5 +185,5 @@
    "warn": 1
   }
  },
- "updated": "2026-12-30T20:56+00:00"
+ "updated": "2026-12-30T21:35+00:00"
 }
