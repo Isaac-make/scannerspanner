@@ -53,8 +53,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 379.0799865722656,
-   "return_pct": 2.41,
-   "last_price": 388.2200012207031,
+   "return_pct": 1.68,
+   "last_price": 385.44000244140625,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -75,8 +75,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 368.1300048828125,
-   "return_pct": 3.19,
-   "last_price": 379.8699951171875,
+   "return_pct": 3.87,
+   "last_price": 382.3599853515625,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -97,8 +97,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-23",
    "entry_price": 29.51005615234375,
-   "return_pct": 0.47,
-   "last_price": 29.62,
+   "return_pct": 0.2,
+   "last_price": 29.54,
    "index": "FTSE 100",
    "catalysts": []
   },
@@ -119,8 +119,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 159.19000244140625,
-   "return_pct": 1.74,
-   "last_price": 161.9600067138672,
+   "return_pct": -0.49,
+   "last_price": 158.41000366210938,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -141,8 +141,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 493.260009765625,
-   "return_pct": 2.93,
-   "last_price": 507.7099914550781,
+   "return_pct": 6.01,
+   "last_price": 522.9199829101562,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -163,8 +163,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 1055.02001953125,
-   "return_pct": 1.61,
-   "last_price": 1072.010009765625,
+   "return_pct": 0.93,
+   "last_price": 1064.8399658203125,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -185,8 +185,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 143.57000732421875,
-   "return_pct": 4.79,
-   "last_price": 150.44000244140625,
+   "return_pct": 4.1,
+   "last_price": 149.4600067138672,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -207,8 +207,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 19.59000015258789,
-   "return_pct": -1.53,
-   "last_price": 19.290000915527344,
+   "return_pct": -2.4,
+   "last_price": 19.1200008392334,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -229,8 +229,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 73.5199966430664,
-   "return_pct": -1.2,
-   "last_price": 72.63999938964844,
+   "return_pct": -1.4,
+   "last_price": 72.48999786376953,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -251,8 +251,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 94.52999877929688,
-   "return_pct": 1.34,
-   "last_price": 95.80000305175781,
+   "return_pct": -0.35,
+   "last_price": 94.19999694824219,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -273,8 +273,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 401.1199951171875,
-   "return_pct": 1.88,
-   "last_price": 408.6700134277344,
+   "return_pct": 1.81,
+   "last_price": 408.3800048828125,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -339,8 +339,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 1421.31005859375,
-   "return_pct": 0.83,
-   "last_price": 1433.0899658203125,
+   "return_pct": -0.13,
+   "last_price": 1419.449951171875,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -361,8 +361,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-23",
    "entry_price": 26.68,
-   "return_pct": 0.37,
-   "last_price": 26.93,
+   "return_pct": 0.45,
+   "last_price": 26.95,
    "index": "FTSE 100",
    "catalysts": []
   },
@@ -383,8 +383,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 92.13999938964844,
-   "return_pct": 2.12,
-   "last_price": 94.08999633789062,
+   "return_pct": 1.23,
+   "last_price": 93.2699966430664,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -405,8 +405,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 268.3399963378906,
-   "return_pct": 1.85,
-   "last_price": 273.30999755859375,
+   "return_pct": 1.97,
+   "last_price": 273.6300048828125,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -427,8 +427,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 470.1300048828125,
-   "return_pct": 1.37,
-   "last_price": 476.5899963378906,
+   "return_pct": 0.59,
+   "last_price": 472.8900146484375,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -449,8 +449,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 500.5,
-   "return_pct": 2.29,
-   "last_price": 511.9599914550781,
+   "return_pct": 1.15,
+   "last_price": 506.2699890136719,
    "index": "S&P 500",
    "catalysts": []
   },
@@ -471,8 +471,8 @@
    "gbp": 2500.0,
    "entry_date": "2026-12-21",
    "entry_price": 253.36000061035156,
-   "return_pct": -2.49,
-   "last_price": 247.05999755859375,
+   "return_pct": -3.56,
+   "last_price": 244.3300018310547,
    "index": "S&P 500",
    "catalysts": []
   }
@@ -559,5 +559,5 @@
    "z_accruals": -0.46
   }
  ],
- "marked_utc": "2026-12-29T22:46+00:00"
+ "marked_utc": "2026-12-30T22:46+00:00"
 }
