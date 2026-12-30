@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "6 overlaps in 45d",
-   "run_utc": "2026-12-30T18:16+00:00",
+   "run_utc": "2026-12-30T19:46+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -124,23 +124,23 @@
      "ticker": "LWAY"
     },
     {
-     "detail": "calls 1.35x open interest (needs 3x), call/put 51.5",
-     "score": 0.62,
-     "ticker": "REF"
+     "detail": "calls 0.99x open interest (needs 3x), call/put 1139.5",
+     "score": 0.55,
+     "ticker": "CLAR"
     },
     {
-     "detail": "calls 0.96x open interest (needs 3x), call/put 5.41",
-     "score": 0.54,
+     "detail": "calls 0.98x open interest (needs 3x), call/put 5.53",
+     "score": 0.55,
      "ticker": "LE"
     },
     {
-     "detail": "calls 0.88x open interest (needs 3x), call/put 1004.0",
-     "score": 0.53,
-     "ticker": "CLAR"
+     "detail": "calls 0.80x open interest (needs 3x), call/put 2.98",
+     "score": 0.51,
+     "ticker": "BC"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-29T19:46+00:00",
+   "run_utc": "2026-12-30T19:46+00:00",
    "tickers": 212,
    "warn": 0
   },
@@ -185,5 +185,5 @@
    "warn": 1
   }
  },
- "updated": "2026-12-30T18:56+00:00"
+ "updated": "2026-12-30T19:46+00:00"
 }
