@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "7 overlaps in 45d",
-   "run_utc": "2026-12-31T18:16+00:00",
+   "run_utc": "2026-12-31T19:46+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -114,7 +114,7 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "calls 6.40x open interest (needs 3x), call/put 10.67",
+     "detail": "calls 7.15x open interest (needs 3x), call/put 11.92",
      "score": 0.95,
      "ticker": "HBB"
     },
@@ -124,23 +124,23 @@
      "ticker": "LWAY"
     },
     {
+     "detail": "calls 1.59x open interest (needs 3x), call/put 31.77",
+     "score": 0.67,
+     "ticker": "COCO"
+    },
+    {
+     "detail": "calls 1.09x open interest (needs 3x), call/put 18.89",
+     "score": 0.57,
+     "ticker": "BC"
+    },
+    {
      "detail": "calls 0.99x open interest (needs 3x), call/put 1139.5",
      "score": 0.55,
      "ticker": "CLAR"
-    },
-    {
-     "detail": "calls 0.98x open interest (needs 3x), call/put 5.53",
-     "score": 0.55,
-     "ticker": "LE"
-    },
-    {
-     "detail": "calls 0.80x open interest (needs 3x), call/put 2.98",
-     "score": 0.51,
-     "ticker": "BC"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-30T19:46+00:00",
+   "run_utc": "2026-12-31T19:46+00:00",
    "tickers": 212,
    "warn": 0
   },
@@ -185,5 +185,5 @@
    "warn": 1
   }
  },
- "updated": "2026-12-31T18:56+00:00"
+ "updated": "2026-12-31T19:46+00:00"
 }
