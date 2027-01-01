@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "7 overlaps in 45d",
-   "run_utc": "2027-01-01T20:16+00:00",
+   "run_utc": "2027-01-01T21:35+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -62,33 +62,33 @@
    "hits": 0,
    "near_misses": [
     {
-     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 5.28 vs 50d avg 6.06, 30d -4.9%); passed the insider $ rule",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 5.28 vs 50d avg 6.06, 30d -5.0%); passed the insider $ rule",
      "score": 0.99,
      "ticker": "VRA"
     },
     {
-     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 23.14 vs 50d avg 25.93, 30d -9.3%); passed the insider $ rule",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 23.14 vs 50d avg 25.93, 30d -8.0%); passed the insider $ rule",
      "score": 0.99,
      "ticker": "OXM"
     },
     {
-     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 13.04 vs 50d avg 16.33, 30d -14.4%); passed the insider $ rule",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 13.04 vs 50d avg 16.33, 30d -8.1%); passed the insider $ rule",
      "score": 0.99,
      "ticker": "ETD"
     },
     {
-     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 34.23 vs 50d avg 41.53, 30d -13.4%); passed the insider $ rule",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 34.23 vs 50d avg 41.53, 30d -10.9%); passed the insider $ rule",
      "score": 0.99,
      "ticker": "CTRN"
     },
     {
-     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 466.40 vs 50d avg 562.86, 30d -19.7%); passed the insider $ rule",
+     "detail": "Blocked by Trend Gate (below the 50d MA and 30d outside +2% to +15%: close 466.40 vs 50d avg 562.86, 30d -18.5%); passed the insider $ rule",
      "score": 0.99,
      "ticker": "DDS"
     }
    ],
    "note": "",
-   "run_utc": "2026-12-31T21:31+00:00",
+   "run_utc": "2027-01-01T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -96,15 +96,9 @@
    "data_missing": 49,
    "error": 0,
    "hits": 0,
-   "near_misses": [
-    {
-     "detail": "8-K Item 7.01 -0.2% on 0.3x volume: move -0.2% < +5%",
-     "score": 0.06,
-     "ticker": "NUS"
-    }
-   ],
+   "near_misses": [],
    "note": "",
-   "run_utc": "2026-12-31T21:31+00:00",
+   "run_utc": "2027-01-01T21:31+00:00",
    "tickers": 260,
    "warn": 0
   },
@@ -150,7 +144,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "",
-   "run_utc": "2026-12-31T21:31+00:00",
+   "run_utc": "2027-01-01T21:31+00:00",
    "tickers": 260,
    "warn": 9
   },
@@ -185,5 +179,5 @@
    "warn": 1
   }
  },
- "updated": "2027-01-01T20:56+00:00"
+ "updated": "2027-01-01T21:35+00:00"
 }
