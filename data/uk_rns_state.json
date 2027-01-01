@@ -10,18 +10,22 @@
  },
  "form4_seen": {},
  "last_run": {
-  "announcements_today": 25,
+  "announcements_today": 18,
   "data_missing": [],
   "dry_run": false,
-  "duplicates_suppressed": [],
+  "duplicates_suppressed": [
+   "UK_RNS_COMMERCIAL:AO.L"
+  ],
   "fallback": [
    "AO.L",
    "JD.L"
   ],
-  "hits": [],
+  "hits": [
+   "UK_RNS_COMMERCIAL:AO.L"
+  ],
   "new": [],
   "pushes_sent": 0,
-  "run_utc": "2026-12-31T16:46+00:00",
+  "run_utc": "2027-01-01T16:46+00:00",
   "tickers": 48
  },
  "seen": {}
