@@ -1,6 +1,6 @@
 # 30-day paper ledger scorecard
 
-As of 2026-12-31 · test window 2026-12-07 → 2027-01-06 (day 24 of 30)
+As of 2027-01-01 · test window 2026-12-07 → 2027-01-06 (day 25 of 30)
 
 ## Scoreboard Verdict
 
