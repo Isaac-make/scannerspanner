@@ -16,7 +16,7 @@
      "ticker": "HELE"
     },
     {
-     "detail": "demand confirmed; Wall Street lag: 12 mainstream finance stories in 30d",
+     "detail": "demand confirmed; Wall Street lag: 11 mainstream finance stories in 30d",
      "score": 0.9,
      "ticker": "CRSR"
     },
@@ -31,8 +31,8 @@
      "ticker": "DOCS.L"
     }
    ],
-   "note": "277s; 762 commerce sources answered",
-   "run_utc": "2027-01-02T11:06+00:00",
+   "note": "266s; 762 commerce sources answered",
+   "run_utc": "2027-01-02T18:05+00:00",
    "tickers": 260,
    "warn": 19
   },
@@ -42,7 +42,7 @@
    "hits": 0,
    "near_misses": [],
    "note": "7 overlaps in 45d",
-   "run_utc": "2027-01-02T16:16+00:00",
+   "run_utc": "2027-01-02T18:05+00:00",
    "tickers": null,
    "warn": 0
   },
@@ -179,5 +179,5 @@
    "warn": 1
   }
  },
- "updated": "2027-01-02T16:16+00:00"
+ "updated": "2027-01-02T18:05+00:00"
 }
